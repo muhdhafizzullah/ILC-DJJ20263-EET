@@ -519,7 +519,8 @@ const loginHtml = `<!DOCTYPE html>
                 name: online.user.name,
                 matric: online.user.matric || codeUp,
                 studentClass: online.user.studentClass || 'JKM PMM',
-                email: online.user.email
+                email: online.user.email,
+                token: online.token || ''
               });
               msg.style.color = '#166534';
               msg.textContent = \`✓ Welcome, \${online.user.name} (\${roleLabel})! Entering course...\`;

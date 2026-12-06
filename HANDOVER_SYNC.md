@@ -99,6 +99,7 @@ My next task is: [DESCRIBE YOUR NEXT TASK HERE]
 ---
 
 ## 5. Pending / Future Ideas (Optional)
+- **Security fix (2026-12-06):** `?action=list` and all admin/staff endpoints now need a server-issued login token. After merging, deploy `Code.gs` as a **New version**, then Logout and log in again ONLINE as JMHZ so the dashboard gets a token.
 - **Before 2026-12-09:** create the next class Access Code in the Admin Dashboard.
 - Apply the same Idle Auto-Logout + Email TAC to `ILC-DJJ40352-Computer-Programming` (use the reusable prompt above).
 - `materials/image/` is currently empty — if new custom diagrams/photos are added there later, copy optimized web images to `assets/img/` and embed them in the corresponding `scripts/build_topic*.js`.

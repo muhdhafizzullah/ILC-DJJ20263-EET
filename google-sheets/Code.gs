@@ -6,6 +6,7 @@ var ADMIN_DEFAULT_PASS_HASH = 'b2588f381a06d9c79597e85c1a69db54aa839b3762c931461
 var TAC_EXPIRY_MIN = 10;
 var IDLE_LOGOUT_DEFAULT_MIN = 30;
 var IDLE_LOGOUT_PROP = 'IDLE_LOGOUT_MIN';
+var SESSION_TTL_SEC = 21600;
 var COURSE_TITLE = 'DJJ20263 - Electrical and Electronic Technology (PMM)';
 
 var SHEET_USERS = 'Users';
@@ -169,6 +170,33 @@ function checkTac_(t, email, tac, purpose) {
   return { ok: false, error: 'Invalid or already-used 6-digit TAC code.' };
 }
 
+// === Server-side session tokens (issued at password login, kept in CacheService for 6 h) ===
+function issueSession_(row) {
+  var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  CacheService.getScriptCache().put('sess_' + token, String(row[0]).trim().toLowerCase(), SESSION_TTL_SEC);
+  return token;
+}
+
+// Returns the live user row for a valid token whose account is active and holds one of the roles, else null.
+function sessionUser_(u, token, roles) {
+  var t = String(token || '').trim();
+  if (!/^[a-f0-9]{64}$/.test(t)) return null;
+  var email = CacheService.getScriptCache().get('sess_' + t);
+  if (!email) return null;
+  var found = findUser_(u, email);
+  if (!found) return null;
+  if (String(found.row[8] || '').trim().toLowerCase() !== 'active') return null;
+  var roleStr = String(found.row[3] || '').toLowerCase();
+  for (var i = 0; i < roles.length; i++) {
+    if (roleStr.indexOf(roles[i]) !== -1) return found;
+  }
+  return null;
+}
+
+function denied_(what) {
+  return out_({ ok: false, unauthorized: true, error: 'Unauthorized: please log in again as ' + what + ' (online login required).' });
+}
+
 function getIdleMin_() {
   var v = parseInt(PropertiesService.getScriptProperties().getProperty(IDLE_LOGOUT_PROP), 10);
   if (isNaN(v) || v < 5 || v > 1440) return IDLE_LOGOUT_DEFAULT_MIN;
@@ -190,6 +218,7 @@ function doGet(e) {
     }
 
     if (action === 'list') {
+      if (!sessionUser_(s.u, e.parameter.token, ['staff', 'admin'])) return denied_('Staff or Admin');
       var uRows = s.u.getDataRange().getValues();
       var rRows = s.r.getDataRange().getValues();
       var cRows = s.c.getDataRange().getValues();
@@ -237,6 +266,7 @@ function doGet(e) {
     }
 
     if (matricParam) {
+      if (!sessionUser_(s.u, e.parameter.token, ['staff', 'admin'])) return denied_('Staff or Admin');
       var found = findUser_(s.u, matricParam);
       var rRows2 = s.r.getDataRange().getValues();
       var myRecords = [];
@@ -333,8 +363,11 @@ function doPost(e) {
       var okPw = (storedSalt === 'DIRECT_SHA256') ? (sha256Hex_(pw) === storedHash) : (hashPw_(pw, storedSalt) === storedHash);
       if (!okPw) return out_({ ok: false, error: 'Incorrect password.' });
       s.u.getRange(found.rowIndex, 11).setValue(nowIso);
+      var loginRole = String(found.row[3]).toLowerCase();
+      var sessToken = (loginRole.indexOf('staff') !== -1 || loginRole.indexOf('admin') !== -1) ? issueSession_(found.row) : '';
       return out_({
         ok: true,
+        token: sessToken,
         user: {
           email: found.row[0],
           role: String(found.row[3]),
@@ -377,6 +410,7 @@ function doPost(e) {
     }
 
     if (act === 'create_code' || act === 'admin_create_access_code') {
+      if (!sessionUser_(s.u, b.token, ['staff', 'admin'])) return denied_('Staff or Admin');
       var newCode = String(b.code || '').trim().toUpperCase();
       var label = String(b.label || 'DJJ20263 Class').trim();
       var expStr = b.expires_at ? new Date(b.expires_at).toISOString() : new Date(Date.now() + Number(b.hours || 24) * 3600000).toISOString();
@@ -395,6 +429,7 @@ function doPost(e) {
     }
 
     if (act === 'toggle_code' || act === 'admin_toggle_access_code') {
+      if (!sessionUser_(s.u, b.token, ['staff', 'admin'])) return denied_('Staff or Admin');
       var targetCode = String(b.code || '').trim().toUpperCase();
       var newStatus = String(b.status || 'disabled').trim().toLowerCase();
       var tRows = s.c.getDataRange().getValues();
@@ -408,6 +443,7 @@ function doPost(e) {
     }
 
     if (act === 'admin_list_users') {
+      if (!sessionUser_(s.u, b.token, ['staff', 'admin'])) return denied_('Staff or Admin');
       var uRowsA = s.u.getDataRange().getValues();
       var usersA = [];
       for (var ua = 1; ua < uRowsA.length; ua++) {
@@ -421,6 +457,7 @@ function doPost(e) {
     }
 
     if (act === 'admin_list_records') {
+      if (!sessionUser_(s.u, b.token, ['staff', 'admin'])) return denied_('Staff or Admin');
       var rRowsA = s.r.getDataRange().getValues();
       var recsA = [];
       for (var ra = 1; ra < rRowsA.length; ra++) {
@@ -433,6 +470,7 @@ function doPost(e) {
     }
 
     if (act === 'admin_list_access_codes') {
+      if (!sessionUser_(s.u, b.token, ['staff', 'admin'])) return denied_('Staff or Admin');
       var cRowsA = s.c.getDataRange().getValues();
       var codesA = [];
       for (var ca = 1; ca < cRowsA.length; ca++) {
@@ -445,6 +483,7 @@ function doPost(e) {
     }
 
     if (act === 'admin_reset_password') {
+      if (!sessionUser_(s.u, b.token, ['admin'])) return denied_('Admin');
       var targetUser = findUser_(s.u, b.email || b.matric);
       if (!targetUser) return out_({ ok: false, error: 'User not found.' });
       var tempPw = String(b.temp_password || ('PMM' + Math.floor(100000 + Math.random() * 900000)));
@@ -464,8 +503,9 @@ function doPost(e) {
     }
 
     if (act === 'admin_add_user') {
-      var actorAdd = b.actor_email || b.actor_matric || '';
-      if (!isAdminActor_(s.u, actorAdd)) {
+      var actorAddRow = sessionUser_(s.u, b.token, ['admin']);
+      var actorAdd = actorAddRow ? String(actorAddRow.row[0]) : '';
+      if (!actorAddRow) {
         return out_({ ok: false, error: 'Unauthorized: Admin role required to add users.' });
       }
       var nEmail = String(b.email || '').trim().toLowerCase();
@@ -514,8 +554,9 @@ function doPost(e) {
     }
 
     if (act === 'admin_edit_user') {
-      var actorEdit = b.actor_email || b.actor_matric || '';
-      if (!isAdminActor_(s.u, actorEdit)) {
+      var actorEditRow = sessionUser_(s.u, b.token, ['admin']);
+      var actorEdit = actorEditRow ? String(actorEditRow.row[0]) : '';
+      if (!actorEditRow) {
         return out_({ ok: false, error: 'Unauthorized: Admin role required to edit users.' });
       }
       var origId = b.original_email || b.original_matric || b.email || b.matric;
@@ -577,8 +618,9 @@ function doPost(e) {
     }
 
     if (act === 'admin_set_role') {
-      var actorRole = b.actor_email || b.actor_matric || '';
-      if (!isAdminActor_(s.u, actorRole)) {
+      var actorRoleRow = sessionUser_(s.u, b.token, ['admin']);
+      var actorRole = actorRoleRow ? String(actorRoleRow.row[0]) : '';
+      if (!actorRoleRow) {
         return out_({ ok: false, error: 'Unauthorized: Admin role required to assign roles.' });
       }
       var roleTarget = findUser_(s.u, b.email || b.matric);
@@ -592,8 +634,9 @@ function doPost(e) {
     }
 
     if (act === 'admin_set_idle_timeout') {
-      var actorIdle = b.actor_email || b.actor_matric || '';
-      if (!isAdminActor_(s.u, actorIdle)) {
+      var actorIdleRow = sessionUser_(s.u, b.token, ['admin']);
+      var actorIdle = actorIdleRow ? String(actorIdleRow.row[0]) : '';
+      if (!actorIdleRow) {
         return out_({ ok: false, error: 'Unauthorized: Admin role required to change the auto-logout period.' });
       }
       var idleMin = parseInt(b.minutes, 10);
@@ -605,8 +648,9 @@ function doPost(e) {
     }
 
     if (act === 'admin_delete_user') {
-      var actorDel = b.actor_email || b.actor_matric || '';
-      if (!isAdminActor_(s.u, actorDel)) {
+      var actorDelRow = sessionUser_(s.u, b.token, ['admin']);
+      var actorDel = actorDelRow ? String(actorDelRow.row[0]) : '';
+      if (!actorDelRow) {
         return out_({ ok: false, error: 'Unauthorized: Admin role required to remove users.' });
       }
       var delTarget = findUser_(s.u, b.email || b.matric);

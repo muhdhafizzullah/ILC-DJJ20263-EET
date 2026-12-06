@@ -9,6 +9,14 @@
     DEFAULT_WEB_APP_URL: ''
   };
 
+  // Idle auto-logout settings (admin-adjustable via Admin Dashboard -> Code.gs Script Property)
+  var LAST_ACTIVE_KEY = cfg.LAST_ACTIVE_KEY || 'djj20263_last_active';
+  var IDLE_MIN_KEY = cfg.IDLE_MIN_KEY || 'djj20263_idle_logout_min';
+  var IDLE_SYNC_KEY = 'djj20263_idle_logout_synced_at';
+  var IDLE_MIN_FLOOR = 5;
+  var IDLE_MIN_CEIL = 1440;
+  var DEFAULT_IDLE_MIN = Number(cfg.IDLE_LOGOUT_DEFAULT_MIN) || 30;
+
   // Auto-save ?api= Web App URL if provided in invite link
   try {
     if (window.location && window.location.search) {
@@ -30,10 +38,55 @@
 
   function setSession(profile) {
     try {
-      if (profile) localStorage.setItem(cfg.PROFILE_KEY, JSON.stringify(profile));
-      else localStorage.removeItem(cfg.PROFILE_KEY);
+      if (profile) {
+        localStorage.setItem(cfg.PROFILE_KEY, JSON.stringify(profile));
+        localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+      } else {
+        localStorage.removeItem(cfg.PROFILE_KEY);
+        localStorage.removeItem(LAST_ACTIVE_KEY);
+      }
     } catch (e) {}
     window.__eet_memory_profile = profile;
+  }
+
+  function clampIdleMin(v) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return DEFAULT_IDLE_MIN;
+    if (n < IDLE_MIN_FLOOR) return IDLE_MIN_FLOOR;
+    if (n > IDLE_MIN_CEIL) return IDLE_MIN_CEIL;
+    return n;
+  }
+
+  function getIdleMinutes() {
+    try {
+      var v = localStorage.getItem(IDLE_MIN_KEY);
+      if (v) return clampIdleMin(v);
+    } catch (e) {}
+    return DEFAULT_IDLE_MIN;
+  }
+
+  function setIdleMinutes(min) {
+    var n = clampIdleMin(min);
+    try { localStorage.setItem(IDLE_MIN_KEY, String(n)); } catch (e) {}
+    return n;
+  }
+
+  function getLastActive() {
+    try {
+      var v = parseInt(localStorage.getItem(LAST_ACTIVE_KEY), 10);
+      if (!isNaN(v)) return v;
+    } catch (e) {}
+    return 0;
+  }
+
+  function touchActivity() {
+    try { localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now())); } catch (e) {}
+  }
+
+  function isIdleExpired() {
+    var last = getLastActive();
+    if (!last) return false;
+    return (Date.now() - last) > getIdleMinutes() * 60000;
   }
 
   function isStaffOrAdmin(p) {
@@ -73,6 +126,12 @@
     window.location.replace('login.html');
   }
 
+  function idleLogout() {
+    var target = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search + window.location.hash;
+    setSession(null);
+    window.location.replace('login.html?timeout=1&next=' + encodeURIComponent(target));
+  }
+
   // Zero-Flash Pre-Paint Gate (runs immediately in <head>)
   var pageName = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
   var isLoginPage = (pageName === 'login.html');
@@ -87,7 +146,20 @@
     var session = getSession();
     var allowed = false;
 
-    if (isDashboardPage) {
+    // Idle auto-logout: expire a saved session after N idle minutes (default 30)
+    var idleExpired = false;
+    if (session) {
+      if (isIdleExpired()) {
+        idleExpired = true;
+        idleLogout();
+      } else if (!getLastActive()) {
+        touchActivity();
+      }
+    }
+
+    if (idleExpired) {
+      allowed = false;
+    } else if (isDashboardPage) {
       if (isAdmin(session)) {
         allowed = true;
       } else {
@@ -107,7 +179,44 @@
     }
   }
 
+  // Live idle tracking (throttled; shared across tabs via localStorage)
+  if (!isLoginPage && getSession()) {
+    var lastWrite = 0;
+    var onActivity = function() {
+      var now = Date.now();
+      if (now - lastWrite < 15000) return;
+      if (isIdleExpired()) { idleLogout(); return; }
+      lastWrite = now;
+      touchActivity();
+    };
+    ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(function(evt) {
+      window.addEventListener(evt, onActivity, { passive: true });
+    });
+    setInterval(function() {
+      if (!getSession()) return;
+      if (isIdleExpired()) idleLogout();
+    }, 30000);
+
+    // Refresh the admin-set idle period from Google Sheets at most every 10 minutes
+    try {
+      var syncedAt = parseInt(localStorage.getItem(IDLE_SYNC_KEY), 10) || 0;
+      var apiUrl = getApiUrl();
+      if (apiUrl && apiUrl.indexOf('https://script.google.com/') === 0 && (Date.now() - syncedAt) > 600000 && window.fetch) {
+        localStorage.setItem(IDLE_SYNC_KEY, String(Date.now()));
+        fetch(apiUrl + '?action=get_settings')
+          .then(function(r) { return r.json(); })
+          .then(function(res) {
+            if (res && res.ok && res.idle_logout_min) setIdleMinutes(res.idle_logout_min);
+          })
+          .catch(function() {});
+      }
+    } catch (e) {}
+  }
+
   window.EETAuth = {
+    getIdleMinutes: getIdleMinutes,
+    setIdleMinutes: setIdleMinutes,
+    touchActivity: touchActivity,
     getSession: getSession,
     setSession: setSession,
     isStaffOrAdmin: isStaffOrAdmin,

@@ -10,6 +10,9 @@ window.EET_AUTH_CONFIG = {
   PROGRESS_KEY: 'djj20263_progress_v2025',
   ENDPOINT_KEY: 'djj20263_google_script_url',
   DEFAULT_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbzyqMinna8Q8riamGqnuskBXo4JR-19wZFWuN_zg6l734vY0aA67VH_0cldyS2kOUjA/exec',
+  IDLE_LOGOUT_DEFAULT_MIN: 30,
+  LAST_ACTIVE_KEY: 'djj20263_last_active',
+  IDLE_MIN_KEY: 'djj20263_idle_logout_min',
   MQTT_PREFIX: 'pmm/djj20263/live',
   STAFF_DIRECTORY: {
     JMHZ: {

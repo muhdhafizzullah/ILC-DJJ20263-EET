@@ -322,6 +322,12 @@
         banner.innerHTML = `✓ Active session: <strong>${existing.name} (${existing.matric})</strong>. <a href="index.html" style="font-weight:700; color:#14304E;">Enter Course Hub &rarr;</a>`;
       }
 
+      if (!existing && new URLSearchParams(window.location.search).get('timeout') === '1') {
+        const idleMin = (window.EETAuth && window.EETAuth.getIdleMinutes) ? window.EETAuth.getIdleMinutes() : 30;
+        banner.style.display = 'block';
+        banner.innerHTML = `⏱️ You were logged out automatically after <strong>${idleMin} minutes</strong> of inactivity. Please log in again.`;
+      }
+
       const nextParam = new URLSearchParams(window.location.search).get('next');
       function getSafeNext(fallback) {
         if (nextParam && /^[a-zA-Z0-9_.-]+\.html(\?[^\s]*)?(#[^\s]*)?$/.test(nextParam) && !nextParam.startsWith('login.html')) {

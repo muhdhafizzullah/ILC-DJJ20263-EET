@@ -36,6 +36,25 @@
     return window.__eet_memory_profile || null;
   }
 
+  // Browser-session marker: a cookie with no expiry is deleted when the browser closes,
+  // so a saved login is not reused after the browser is reopened (no auto-login on shared PCs).
+  var BROWSER_COOKIE = cfg.BROWSER_SESSION_COOKIE || 'djj20263_browser_session';
+  function cookiePath() {
+    var p = window.location.pathname || '/';
+    return p.substring(0, p.lastIndexOf('/') + 1) || '/';
+  }
+  function setBrowserCookie(on) {
+    try {
+      var secure = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = BROWSER_COOKIE + '=' + (on ? '1' : '') + '; path=' + cookiePath() + '; SameSite=Lax' + secure + (on ? '' : '; max-age=0');
+    } catch (e) {}
+  }
+  function hasBrowserCookie() {
+    try {
+      return document.cookie.split(';').some(function(c) { return c.trim() === BROWSER_COOKIE + '=1'; });
+    } catch (e) { return true; }
+  }
+
   function setSession(profile) {
     try {
       if (profile) {
@@ -46,6 +65,7 @@
         localStorage.removeItem(LAST_ACTIVE_KEY);
       }
     } catch (e) {}
+    setBrowserCookie(!!profile);
     window.__eet_memory_profile = profile;
   }
 
@@ -148,6 +168,11 @@
 
     // Idle auto-logout: expire a saved session after N idle minutes (default 30)
     var idleExpired = false;
+    if (session && !hasBrowserCookie()) {
+      // Browser was closed and reopened since login: require a fresh login
+      setSession(null);
+      session = null;
+    }
     if (session) {
       if (isIdleExpired()) {
         idleExpired = true;

@@ -11,6 +11,7 @@ window.EET_AUTH_CONFIG = {
   ENDPOINT_KEY: 'djj20263_google_script_url',
   DEFAULT_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbzyqMinna8Q8riamGqnuskBXo4JR-19wZFWuN_zg6l734vY0aA67VH_0cldyS2kOUjA/exec',
   IDLE_LOGOUT_DEFAULT_MIN: 30,
+  BROWSER_SESSION_COOKIE: 'djj20263_browser_session',
   LAST_ACTIVE_KEY: 'djj20263_last_active',
   IDLE_MIN_KEY: 'djj20263_idle_logout_min',
   MQTT_PREFIX: 'pmm/djj20263/live',

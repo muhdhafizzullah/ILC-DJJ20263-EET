@@ -1,8 +1,8 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-03 23:29 (+08:00)  
-> **Latest Synced Commit:** Synced all Markdown docs (`README.md`, `AGENTS.md`, `HANDOVER_SYNC.md`) with current `scripts/` architecture, Mechanical-Diploma & SVG plot guardrails, OneDrive-safe Windows Git flags, latest local workspace path, and verified live Admin (`JMHZ`) login status on `main`  
-> **Project Status:** ✅ Admin-Only Dashboard & User CRUD, Collapsible Sidebar UX, Clean `scripts/` Structure, All Applied Extensions Integrated into Topics 1–5, 100% Aligned & Cited with Local eBook, 3-Submission OCR Policy Active, Live Admin Login Verified, QA `Total failures: 0`, Live on GitHub Pages
+> **Last Updated:** 2026-12-06 10:40 (+08:00)  
+> **Latest Synced Commit:** `67dea47` (merge of PR #1, `4377913` feat(auth): idle auto-logout, default 30 min, admin-adjustable) + this docs sync. Live Apps Script redeployed as **Version 9** (email permission granted) and Student Email TAC verified working end-to-end on 2026-12-06.  
+> **Project Status:** ✅ Idle Auto-Logout (30 min default, Admin-adjustable), Student Email TAC Verified Live, Admin-Only Dashboard & User CRUD, Collapsible Sidebar UX, Clean `scripts/` Structure, All Applied Extensions Integrated into Topics 1–5, 100% Aligned & Cited with Local eBook, 3-Submission OCR Policy Active, Live Admin Login Verified, QA `Total failures: 0`, Live on GitHub Pages
 
 ---
 
@@ -13,10 +13,11 @@
 | **Local Workspace Path (OneDrive)** | `C:\Users\emhzx\OneDrive - Politeknik merlimau melaka\Documents\Antigravity\ILC-DJJ20263-EET` |
 | **Live Website (GitHub Pages)** | `https://muhdhafizzullah.github.io/ILC-DJJ20263-EET/` |
 | **GitHub Repository** | `https://github.com/muhdhafizzullah/ILC-DJJ20263-EET.git` (`main` branch) |
-| **Live Google Apps Script (`/exec`)** | `https://script.google.com/macros/s/AKfycbzyqMinna8Q8riamGqnuskBXo4JR-19wZFWuN_zg6l734vY0aA67VH_0cldyS2kOUjA/exec` |
+| **Live Google Apps Script (`/exec`)** | `https://script.google.com/macros/s/AKfycbzyqMinna8Q8riamGqnuskBXo4JR-19wZFWuN_zg6l734vY0aA67VH_0cldyS2kOUjA/exec` (live deployment: **Version 9**, Execute as: Me, Access: Anyone) |
+| **Idle Auto-Logout Period** | Default `30` min; Admin changes it in Admin Dashboard (stored as Script Property `IDLE_LOGOUT_MIN`, range 5–1440) |
 | **MQTT Live Slides Broker** | `wss://broker.emqx.io:8084/mqtt` (isolated topic: `pmm/djj20263/live/<ROOM_CODE>/...`) |
 | **Primary Admin / Staff Code** | `JMHZ` (`muhdhafizzullah@pmm.edu.my`, dual `admin,staff` roles, SHA-256 hash only — never plaintext in repo) |
-| **Active Class Access Code** | `DTP2C@S2-2627` (`DJJ20263-DTP2C`, active until `2026-12-09`) |
+| **Active Class Access Code** | `DTP2C@S2-2627` (`DJJ20263-DTP2C`, active until `2026-12-09`) — ⚠️ create a new code in the Admin Dashboard before it expires, or new students cannot register |
 
 ---
 
@@ -31,19 +32,19 @@
 - `topic5.html` (`scripts/build_topic5.js`) — Official 5.1–5.3 + 4-Band Resistor Colour Code Decoder & DMM Safety Trainer + **Integrated 5.4 Electrical Protection & Earthing & 5.5 Malaysian Cable Sizing** + 3-Submission OCR Checker + 10-Q Quiz + Official Topic 5 PDF bar.
 - `circuits_lab.html` (`scripts/build_circuits_lab.js`) — Lightweight 7 KB redirect directory pointing legacy bookmarks to the integrated sections inside Topics 1, 2, 3, and 5.
 - `glossary.html` (`scripts/build_glossary.js`) — 32 searchable EET terms.
-- `login.html` (`scripts/build_login.js`) — 100% English Unified Role Dropdown (`Student` / `Staff` / `Admin`), 3-Layer Registration (live `verify_code` before TAC + 60s resend cooldown + 6-digit Email TAC), Self-Service Password Reset, `?api=` auto-sync banner, strict RBAC role verification on Staff/Admin login, and Offline SHA-256 fallback for `JMHZ`.
-- `lecturer_dashboard.html` (`scripts/build_dashboard.js`) — **🛡️ Admin Dashboard (Admin-Only Access)**: gated by `EETAuth.isAdmin()`, 4 KPI cards (students & student classes only), Google Sheets URL + `🔄 Reload All Data` + `🔗 Copy Student Registration Link`, dynamic `Access_Codes` manager, **Full Admin User CRUD Modal** (Add User, Edit Details, Assign Role `student`/`staff`/`admin`/`admin,staff`, Suspend/Activate, Remove with primary-admin & self protection), separate `studentsTbody` & `staffTbody` tables, Quiz/Progress search & CSV export, and 1-click Copy `Code.gs`.
+- `login.html` (`scripts/build_login.js`) — 100% English Unified Role Dropdown (`Student` / `Staff` / `Admin`), 3-Layer Registration (live `verify_code` before TAC + 60s resend cooldown + 6-digit Email TAC, 10-min single-use, sent via `MailApp` from the script owner's Gmail), Self-Service Password Reset, `?api=` auto-sync banner, strict RBAC role verification on Staff/Admin login, Offline SHA-256 fallback for `JMHZ`, and a `?timeout=1` notice after an automatic idle logout.
+- `lecturer_dashboard.html` (`scripts/build_dashboard.js`) — **🛡️ Admin Dashboard (Admin-Only Access)**: gated by `EETAuth.isAdmin()`, 4 KPI cards (students & student classes only), Google Sheets URL + `🔄 Reload All Data` + `🔗 Copy Student Registration Link`, dynamic `Access_Codes` manager, **Full Admin User CRUD Modal** (Add User, Edit Details, Assign Role `student`/`staff`/`admin`/`admin,staff`, Suspend/Activate, Remove with primary-admin & self protection), separate `studentsTbody` & `staffTbody` tables, Quiz/Progress search & CSV export, **⏱️ Admin-only Auto-Logout After Inactivity card** (5–1440 min, saves via `admin_set_idle_timeout`), and 1-click Copy `Code.gs`.
 - `interactive_slides.html` (`scripts/build_slides.js`) — **8K-Sharp PDF.js Vector Viewer** (7680 px desktop / 3840 px mobile, 140ms crisp post-zoom re-render) loading all 6 official PDFs from `assets/slides/`, with `📄 PDF Deck` ↔ `⚡ Vector Notes` toggle (52 built-in vector slides offline fallback), `📥 PDF` download, zero-blur `transform: none` at 100%, iOS Immersive Fullscreen (`F`), and MQTT real-time classroom sync (`pmm/djj20263/live/`).
 
 ### Key Modular Assets, Scripts & Backend
 - `AGENTS.md` — Persistent workspace rules (HTML generator discipline, SVG no-shorting & orthogonal wiring, academic X/Y axes, integrated curriculum, Admin-only RBAC, pure-ASCII `Code.gs`, and `HANDOVER_SYNC.md` updates).
 - `scripts/build_circuit_svgs.js` & `scripts/build_ref_studio_data.js` — Shared orthogonal SVG schematic builder and 24-combination anti-copy Fixed-Value Reference Studio dataset.
 - `scripts/extra_notes_sections.js` — Modular applied industrial extension sections injected into Topics 1, 2, 3, and 5.
-- `assets/js/auth-config.js` & `assets/js/auth.js` — Zero-flash pre-paint auth gate (`isAdmin()` gates `lecturer_dashboard.html`; `isStaffOrAdmin()` for Staff/Admin features).
+- `assets/js/auth-config.js` & `assets/js/auth.js` — Zero-flash pre-paint auth gate (`isAdmin()` gates `lecturer_dashboard.html`; `isStaffOrAdmin()` for Staff/Admin features) + **Idle Auto-Logout**: `djj20263_last_active` timestamp (shared across tabs, throttled 15 s on mouse/keyboard/scroll/touch), 30 s expiry check, redirect to `login.html?timeout=1&next=…`; period cached in `djj20263_idle_logout_min` and refreshed from `get_settings` at most every 10 min (default `IDLE_LOGOUT_DEFAULT_MIN: 30`).
 - `assets/js/tracker.js` — Real JSON `POST` (`Content-Type: text/plain; charset=utf-8`, zero `mode: 'no-cors'`), 100% English status bar (shows `🛡️ Admin Dashboard` exclusively for `admin`, `📡 Live Slides` for `admin` & `staff`).
 - `assets/js/app.js` & `assets/css/eet-extras.css` — Collapsible left **Topic Contents** sidebar (`❮ Hide` / `☰ Show Topic Contents ❯`) with `localStorage` persistence (`djj20263_sidebar_collapsed`).
 - `assets/js/calc-checker.js` — Tesseract.js v5 client-side OCR photo scanner with strict **3-submission limit** (`MAX_ATTEMPTS = 3`) and explicit image-quality/handwriting error diagnostics.
-- `google-sheets/Code.gs` — 100% pure-ASCII, starts directly with `var ADMIN_EMAIL` at line 1, auto-creates 4 tabs (`Users`, `TAC_Codes`, `Access_Codes`, `Rekod_Kemajuan_Kuiz`), includes server-side `isAdminActor_` guarded endpoints (`admin_add_user`, `admin_edit_user`, `admin_set_role`, `admin_delete_user`), live and verified.
+- `google-sheets/Code.gs` — 100% pure-ASCII, starts directly with `var ADMIN_EMAIL` at line 1, auto-creates 4 tabs (`Users`, `TAC_Codes`, `Access_Codes`, `Rekod_Kemajuan_Kuiz`), includes server-side `isAdminActor_` guarded endpoints (`admin_add_user`, `admin_edit_user`, `admin_set_role`, `admin_delete_user`, `admin_set_idle_timeout`) plus public `GET ?action=get_settings` (returns `idle_logout_min` from Script Property `IDLE_LOGOUT_MIN`), live and verified (Version 9).
 - `assets/slides/*.pdf` (6 official PDF decks, ~5.95 MB) & `assets/video/001-how-single-phase-transformer-works.mp4` (4.16 MB).
 - `fallback-content/topic1..5-notes-and-quiz.txt` — Option B Google Sites/Forms plain-text fallback.
 
@@ -66,6 +67,22 @@
    git -c windows.appendAtomically=false push origin main
    ```
 
+7. **Deploy Every `Code.gs` Change as a NEW Version:** Paste the latest `Code.gs` into Apps Script → **Deploy → Manage deployments → select Web app → pencil ✏️ (Edit) → Version: `New version` → Deploy**. The `/exec` URL stays the same. Confirm in **Apps Script → Executions** that website `doPost`/`doGet` runs show the new version number (they kept showing the old version until `New version` was actually chosen).
+
+---
+
+## 3A. Apps Script Email (TAC) Troubleshooting — Solved 2026-12-06
+
+- **Symptom:** Registration showed `Exception: You do not have permission to call MailApp.sendEmail. Required permissions: https://www.googleapis.com/auth/script.send_mail`.
+- **Cause:** The script owner had never granted the **Send email as you** permission, and the live web app was still on the old deployment (Version 8).
+- **Fix that worked:**
+  1. In the Apps Script editor run a function that is visible in the Run dropdown (`doGet`, or a temporary `testMail()` that emails the owner). Functions ending in `_` (e.g. `getSheets_`) are hidden from the dropdown.
+  2. If no "Authorization required" prompt appears (Google's granular consent may have left email unticked), show `appsscript.json` (Project Settings → "Show appsscript.json manifest file in editor") and add:
+     `"oauthScopes": ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/script.send_mail", "https://www.googleapis.com/auth/userinfo.email"]`, run again, tick **Select all** → Allow. Last resort: remove the app at `myaccount.google.com/permissions` and re-run.
+  3. Deploy a **New version** (Version 9) — Execute as **Me**, Access **Anyone**.
+- **Notes:** The TAC goes to the email the student types; it is sent **from** the script owner's Gmail. Apps Script daily email quota ≈ 100/day (consumer Gmail). A temporary `testMail()` may still exist in the live Apps Script editor — it is not in the repo and can be deleted.
+- **Reusable prompt** for adding Idle Auto-Logout + Email TAC to other ILC sites (e.g. DJJ40352): `prompts/auto-logout-and-email-tac-prompt.md` in the Claude project files.
+
 ---
 
 ## 4. Ready-to-Paste Prompt to Continue on Another PC
@@ -82,5 +99,7 @@ My next task is: [DESCRIBE YOUR NEXT TASK HERE]
 ---
 
 ## 5. Pending / Future Ideas (Optional)
+- **Before 2026-12-09:** create the next class Access Code in the Admin Dashboard.
+- Apply the same Idle Auto-Logout + Email TAC to `ILC-DJJ40352-Computer-Programming` (use the reusable prompt above).
 - `materials/image/` is currently empty — if new custom diagrams/photos are added there later, copy optimized web images to `assets/img/` and embed them in the corresponding `scripts/build_topic*.js`.
 - If additional videos are added to `materials/video/`, copy to `assets/video/` with clean lowercase URL-safe filenames and embed with `<video controls playsinline preload="metadata">`.

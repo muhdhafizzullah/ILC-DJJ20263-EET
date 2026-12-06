@@ -21,7 +21,8 @@ A mobile-first, zero-dependency **Interactive Learning Course (ILC)** built in v
 - **📸 3-Submission Photo-Scan OCR Working Checker (`assets/js/calc-checker.js`)**: Client-side Tesseract.js v5 OCR scanner with automated image-quality/handwriting diagnostics and a strict **3-submission limit** per student per module.
 - **📡 8K-Sharp Live Classroom Slides (`interactive_slides.html`)**: PDF.js vector viewer for all 6 official PDF decks (`assets/slides/*.pdf`), offline 52-slide native vector fallback, and real-time MQTT classroom sync (`pmm/djj20263/live/`).
 - **🔐 3-Layer Auth & 🛡️ Admin Dashboard (`login.html`, `lecturer_dashboard.html`)**:
-  - Zero-flash pre-paint auth gate (`assets/js/auth.js`) with 3-Layer Student Registration (Matric + Active Access Code + 6-Digit Email TAC).
+  - Zero-flash pre-paint auth gate (`assets/js/auth.js`) with 3-Layer Student Registration (Matric + Active Access Code + 6-Digit Email TAC, 10-min single-use).
+  - **⏱️ Idle Auto-Logout:** users are logged out after 30 minutes of inactivity by default (all tabs counted); the period (5–1440 min) is adjustable by Admins in the Admin Dashboard.
   - **Admin Dashboard** restricted strictly to `role === 'admin'` (Add, Edit, Assign Role/Level, Suspend/Activate, and Remove users; Dynamic Access Code Manager; separated Student vs Admin/Staff tables; CSV export; 1-click Copy `Code.gs`).
   - Regular `staff` accounts access Course Content and Live Classroom Slides only.
 - **Interactive Glossary (`glossary.html`) & Global Search (`/`)**: 32 searchable EET terms and instant modal search across all topics.
@@ -63,4 +64,5 @@ node scripts/quality_check.js   # Must report: Total failures: 0
 ### Hosting & Multi-PC Handover
 - Hosted purely as a static site on **GitHub Pages** (`main` branch).
 - Backend sync powered by **Google Apps Script** (`google-sheets/Code.gs`) connected to Google Sheets.
+- After any `Code.gs` change, deploy it in Apps Script as a **New version** (Deploy → Manage deployments → ✏️ Edit → Version: New version). The script owner must have granted the **Send email as you** permission for Email TAC to work (see `HANDOVER_SYNC.md` §3A).
 - See [`AGENTS.md`](AGENTS.md) for workspace guardrails and [`HANDOVER_SYNC.md`](HANDOVER_SYNC.md) for multi-PC handover status and live endpoints.

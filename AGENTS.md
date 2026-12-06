@@ -34,6 +34,9 @@
 - **Real JSON requests:** All Apps Script `POST` calls must use `Content-Type: text/plain; charset=utf-8` and parse real JSON responses — never use silent `mode: 'no-cors'`.
 - **Admin-Only Dashboard & Strict RBAC:** `lecturer_dashboard.html` is titled **Admin Dashboard** and restricted strictly to `role === 'admin'` (via `auth.js` pre-paint gate, `tracker.js` status bar, and `isAdminActor_` server check in `Code.gs`). Regular `staff` accounts only access Course Content and Live Slides; only designated Course Administrators (such as `JMHZ`) hold dual `admin,staff` roles. Keep students (`studentsTbody`) strictly separated from Admin/Staff (`staffTbody`), and count only `role === 'student'` for student and class KPIs.
 
+- **Idle Auto-Logout contract:** Keep all session writes going through `EETAuth.setSession` (which also sets/clears `djj20263_last_active`); `tracker.js` `setProfile` must keep delegating to it. The idle period lives server-side in Script Property `IDLE_LOGOUT_MIN` (`get_settings` public GET, `admin_set_idle_timeout` admin-only POST, range 5–1440, default 30) and is cached client-side in `djj20263_idle_logout_min`.
+- **Deploy as New Version:** Any `Code.gs` change only goes live after Apps Script **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**. Verify the version number in Apps Script → Executions. `MailApp` (Email TAC) needs the owner's `script.send_mail` permission (see `HANDOVER_SYNC.md` §3A).
+
 ## Git & Multi-PC Handover Workflow
 
 - **Exclude raw `materials/` from Git:** Keep heavy source files (`.pptx`, raw media) in local/OneDrive `materials/` only. Copy only lightweight web-ready assets (`assets/slides/*.pdf`, `assets/video/*.mp4`, `assets/img/*`) into `assets/`.

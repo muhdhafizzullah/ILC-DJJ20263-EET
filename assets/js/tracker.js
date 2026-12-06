@@ -199,7 +199,8 @@ const EETTracker = (function() {
     fetchDashboardData: function() {
       const scriptUrl = getScriptUrl();
       if (!scriptUrl) return Promise.reject('Google Apps Script Web App URL has not been configured.');
-      return fetch(`${scriptUrl}?action=list`).then(res => res.json());
+      const prof = getProfile() || {};
+      return fetch(`${scriptUrl}?action=list&token=${encodeURIComponent(prof.token || '')}`).then(res => res.json());
     },
 
     sendProgressToCloud: function(topicId, scoreString = '') {

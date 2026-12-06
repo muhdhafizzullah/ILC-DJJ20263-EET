@@ -385,7 +385,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-              body: JSON.stringify({ action: 'toggle_code', code, status })
+              body: JSON.stringify({ token: currentSession.token || '', action: 'toggle_code', code, status })
             }).then(r => r.json()).then(res => {
               if (!res || !res.ok) { acMsg.style.color = '#991B1B'; acMsg.textContent = '✗ Failed to update code status.'; return; }
               acMsg.style.color = '#166534';
@@ -426,7 +426,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-          body: JSON.stringify({ action: 'create_code', code, label, expires_at })
+          body: JSON.stringify({ token: currentSession.token || '', action: 'create_code', code, label, expires_at })
         })
           .then(r => r.json())
           .then(res => {
@@ -525,6 +525,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         }
         const mode = ucmMode.value;
         const payload = {
+          token: currentSession.token || '',
           action: mode === 'add' ? 'admin_add_user' : 'admin_edit_user',
           actor_email: currentSession.email || '',
           actor_matric: currentSession.matric || '',
@@ -591,7 +592,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-              body: JSON.stringify({ action: 'admin_reset_password', email, matric, send_email: true })
+              body: JSON.stringify({ token: currentSession.token || '', action: 'admin_reset_password', email, matric, send_email: true })
             }).then(r => r.json()).then(res => {
               if (res && res.ok) {
                 alert(\`✓ Password for \${matric} has been reset!\\nTemporary Password: \${res.temp_password}\\n(Email notification sent if the address is valid.)\`);
@@ -627,6 +628,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
               method: 'POST',
               headers: { 'Content-Type': 'text/plain; charset=utf-8' },
               body: JSON.stringify({
+                token: currentSession.token || '',
                 action: 'admin_delete_user',
                 actor_email: currentSession.email || '',
                 actor_matric: currentSession.matric || '',
@@ -760,6 +762,9 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
 
         EETTracker.fetchDashboardData()
           .then(data => {
+            if (data && data.unauthorized) {
+              throw new Error('Session not verified by the server. Please Logout and log in again ONLINE as Staff/Admin (offline login cannot load student data).');
+            }
             if (!data || !data.ok) throw new Error((data && data.error) || 'Invalid server response');
             const rawUsers = data.users || data.students || [];
             allStaff = rawUsers.filter(isStaffUser);
@@ -828,6 +833,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             method: 'POST',
             headers: { 'Content-Type': 'text/plain; charset=utf-8' },
             body: JSON.stringify({
+              token: currentSession.token || '',
               action: 'admin_set_idle_timeout',
               actor_email: currentSession.email || '',
               actor_matric: currentSession.matric || '',

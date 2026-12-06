@@ -4,6 +4,8 @@ var ADMIN_NAME = 'Muhammad Hafizzullah bin Zakaria';
 var ADMIN_DEPT = 'JKM PMM';
 var ADMIN_DEFAULT_PASS_HASH = 'b2588f381a06d9c79597e85c1a69db54aa839b3762c931461a6ec638462bd277';
 var TAC_EXPIRY_MIN = 10;
+var IDLE_LOGOUT_DEFAULT_MIN = 30;
+var IDLE_LOGOUT_PROP = 'IDLE_LOGOUT_MIN';
 var COURSE_TITLE = 'DJJ20263 - Electrical and Electronic Technology (PMM)';
 
 var SHEET_USERS = 'Users';
@@ -167,6 +169,12 @@ function checkTac_(t, email, tac, purpose) {
   return { ok: false, error: 'Invalid or already-used 6-digit TAC code.' };
 }
 
+function getIdleMin_() {
+  var v = parseInt(PropertiesService.getScriptProperties().getProperty(IDLE_LOGOUT_PROP), 10);
+  if (isNaN(v) || v < 5 || v > 1440) return IDLE_LOGOUT_DEFAULT_MIN;
+  return v;
+}
+
 function doGet(e) {
   try {
     var s = getSheets_();
@@ -175,6 +183,10 @@ function doGet(e) {
 
     if (action === 'verify_code') {
       return out_(checkCode_(s.c, e.parameter.code));
+    }
+
+    if (action === 'get_settings') {
+      return out_({ ok: true, idle_logout_min: getIdleMin_() });
     }
 
     if (action === 'list') {
@@ -577,6 +589,19 @@ function doPost(e) {
       }
       s.u.getRange(roleTarget.rowIndex, 4).setValue(nextRole);
       return out_({ ok: true, email: roleTarget.row[0], matric: roleTarget.row[5], role: nextRole });
+    }
+
+    if (act === 'admin_set_idle_timeout') {
+      var actorIdle = b.actor_email || b.actor_matric || '';
+      if (!isAdminActor_(s.u, actorIdle)) {
+        return out_({ ok: false, error: 'Unauthorized: Admin role required to change the auto-logout period.' });
+      }
+      var idleMin = parseInt(b.minutes, 10);
+      if (isNaN(idleMin) || idleMin < 5 || idleMin > 1440) {
+        return out_({ ok: false, error: 'Auto-logout period must be between 5 and 1440 minutes.' });
+      }
+      PropertiesService.getScriptProperties().setProperty(IDLE_LOGOUT_PROP, String(idleMin));
+      return out_({ ok: true, idle_logout_min: idleMin });
     }
 
     if (act === 'admin_delete_user') {

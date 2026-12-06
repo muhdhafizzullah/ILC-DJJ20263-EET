@@ -78,6 +78,19 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       <div id="gs-status" style="margin-top:0.65rem; font-size:0.88rem; font-weight:700;"></div>
     </section>
 
+    <!-- Section 1A: Admin-only Idle Auto-Logout Period -->
+    <section class="dash-card" id="idle-logout-card" style="border-left:5px solid #0B2A4A; display:none;">
+      <h2>⏱️ Auto-Logout After Inactivity (Admin Only)</h2>
+      <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.85rem;">
+        Students, staff and admins are logged out automatically after this many minutes with no mouse, keyboard, scroll or touch activity (default <strong>30 minutes</strong>, allowed 5 to 1440). Browsers pick up a new value within about 10 minutes.
+      </p>
+      <div class="sim-controls" style="margin-bottom:0.85rem;">
+        <div class="sim-field"><label for="idle-min">Idle Period (minutes)</label><input type="number" id="idle-min" min="5" max="1440" step="1" value="30" style="font-weight:700;"></div>
+      </div>
+      <button type="button" class="sim-btn" id="btn-save-idle" style="margin-bottom:0.75rem;">💾 Save Auto-Logout Period</button>
+      <div id="idle-msg" style="font-size:0.86rem; font-weight:700;"></div>
+    </section>
+
     <!-- Section 1B: Dynamic Student Access Code Manager -->
     <section class="dash-card" style="border-left:5px solid #E0A526;">
       <h2>🔑 Student Access Code Manager (Tab: Access_Codes)</h2>
@@ -773,6 +786,72 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             statusEl.style.color = '#991B1B';
             statusEl.textContent = '✗ Failed to load data: ' + err;
           });
+      }
+
+      // === Admin-only Idle Auto-Logout Period ===
+      const idleCard = document.getElementById('idle-logout-card');
+      const idleInput = document.getElementById('idle-min');
+      const idleMsg = document.getElementById('idle-msg');
+      const idleSaveBtn = document.getElementById('btn-save-idle');
+      if (isAdmin && idleCard) {
+        idleCard.style.display = 'block';
+        if (window.EETAuth && window.EETAuth.getIdleMinutes) idleInput.value = window.EETAuth.getIdleMinutes();
+        const idleUrl = EETTracker.getScriptUrl();
+        if (idleUrl && idleUrl.startsWith('https://script.google.com/')) {
+          fetch(\`\${idleUrl}?action=get_settings\`)
+            .then(r => r.json())
+            .then(res => {
+              if (res && res.ok && res.idle_logout_min) {
+                idleInput.value = res.idle_logout_min;
+                if (window.EETAuth && window.EETAuth.setIdleMinutes) window.EETAuth.setIdleMinutes(res.idle_logout_min);
+              }
+            })
+            .catch(() => {});
+        }
+        idleSaveBtn.addEventListener('click', () => {
+          const minutes = parseInt(idleInput.value, 10);
+          if (isNaN(minutes) || minutes < 5 || minutes > 1440) {
+            idleMsg.style.color = '#991B1B';
+            idleMsg.textContent = '✗ Please enter a whole number of minutes between 5 and 1440.';
+            return;
+          }
+          const url = EETTracker.getScriptUrl();
+          if (!url || !url.startsWith('https://script.google.com/')) {
+            idleMsg.style.color = '#991B1B';
+            idleMsg.textContent = '✗ Please save your Google Apps Script Web App URL in Section 1 first.';
+            return;
+          }
+          idleSaveBtn.disabled = true;
+          idleMsg.style.color = '#1F5FA8';
+          idleMsg.textContent = '⏳ Saving auto-logout period...';
+          fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            body: JSON.stringify({
+              action: 'admin_set_idle_timeout',
+              actor_email: currentSession.email || '',
+              actor_matric: currentSession.matric || '',
+              minutes
+            })
+          })
+            .then(r => r.json())
+            .then(res => {
+              idleSaveBtn.disabled = false;
+              if (!res || !res.ok) {
+                idleMsg.style.color = '#991B1B';
+                idleMsg.textContent = '✗ ' + ((res && res.error) || 'Failed. Ensure the latest Code.gs (Section 5) is deployed as a New version.');
+                return;
+              }
+              if (window.EETAuth && window.EETAuth.setIdleMinutes) window.EETAuth.setIdleMinutes(res.idle_logout_min);
+              idleMsg.style.color = '#166534';
+              idleMsg.textContent = \`✓ Auto-logout period set to \${res.idle_logout_min} minutes.\`;
+            })
+            .catch(() => {
+              idleSaveBtn.disabled = false;
+              idleMsg.style.color = '#991B1B';
+              idleMsg.textContent = '✗ Connection error. Check Web App URL and re-deploy latest Code.gs if needed.';
+            });
+        });
       }
 
       document.getElementById('btn-save-gs').addEventListener('click', loadDashboard);

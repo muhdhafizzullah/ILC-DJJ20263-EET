@@ -22,6 +22,8 @@ A mobile-first, zero-dependency **Interactive Learning Course (ILC)** built in v
 - **📡 8K-Sharp Live Classroom Slides (`interactive_slides.html`)**: PDF.js vector viewer for all 6 official PDF decks (`assets/slides/*.pdf`), offline 52-slide native vector fallback, and real-time MQTT classroom sync (`pmm/djj20263/live/`).
 - **🔐 3-Layer Auth & 🛡️ Admin Dashboard (`login.html`, `lecturer_dashboard.html`)**:
   - Zero-flash pre-paint auth gate (`assets/js/auth.js`) with 3-Layer Student Registration (Matric + Active Access Code + 6-Digit Email TAC, 10-min single-use).
+  - **🔒 Server-verified Staff/Admin sessions:** the user list (`?action=list`) and all admin endpoints require a token issued at online Staff/Admin login (6 h); students and logged-out visitors are refused.
+  - **🚪 No auto-login after browser restart:** closing the browser ends the login, so shared lab PCs do not reopen the previous user's session.
   - **⏱️ Idle Auto-Logout:** users are logged out after 30 minutes of inactivity by default (all tabs counted); the period (5–1440 min) is adjustable by Admins in the Admin Dashboard.
   - **Admin Dashboard** restricted strictly to `role === 'admin'` (Add, Edit, Assign Role/Level, Suspend/Activate, and Remove users; Dynamic Access Code Manager; separated Student vs Admin/Staff tables; CSV export; 1-click Copy `Code.gs`).
   - Regular `staff` accounts access Course Content and Live Classroom Slides only.

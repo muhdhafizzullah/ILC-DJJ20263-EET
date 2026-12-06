@@ -1,8 +1,8 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-06 10:40 (+08:00)  
-> **Latest Synced Commit:** `67dea47` (merge of PR #1, `4377913` feat(auth): idle auto-logout, default 30 min, admin-adjustable) + this docs sync. Live Apps Script redeployed as **Version 9** (email permission granted) and Student Email TAC verified working end-to-end on 2026-12-06.  
-> **Project Status:** ✅ Idle Auto-Logout (30 min default, Admin-adjustable), Student Email TAC Verified Live, Admin-Only Dashboard & User CRUD, Collapsible Sidebar UX, Clean `scripts/` Structure, All Applied Extensions Integrated into Topics 1–5, 100% Aligned & Cited with Local eBook, 3-Submission OCR Policy Active, Live Admin Login Verified, QA `Total failures: 0`, Live on GitHub Pages
+> **Last Updated:** 2026-12-06 13:55 (+08:00)  
+> **Latest Synced Commit:** `06c7256` (merge of PR #4, `2ff0bed` feat(auth): require fresh login after the browser is closed). Earlier today: PR #3 `068eb6d` fix(security): server-issued Staff/Admin token for `?action=list` and all admin endpoints; PR #1 idle auto-logout; Apps Script email permission fixed (Version 9) and Student Email TAC verified live. Owner redeployed `Code.gs` as a New version after PR #3.  
+> **Project Status:** ✅ Server-Verified Staff/Admin Sessions (list & admin endpoints locked), No Auto-Login After Browser Restart, Idle Auto-Logout (30 min default, Admin-adjustable), Student Email TAC Verified Live, Admin-Only Dashboard & User CRUD, Collapsible Sidebar UX, Clean `scripts/` Structure, All Applied Extensions Integrated into Topics 1–5, 100% Aligned & Cited with Local eBook, 3-Submission OCR Policy Active, Live Admin Login Verified, QA `Total failures: 0`, Live on GitHub Pages
 
 ---
 
@@ -13,7 +13,7 @@
 | **Local Workspace Path (OneDrive)** | `C:\Users\emhzx\OneDrive - Politeknik merlimau melaka\Documents\Antigravity\ILC-DJJ20263-EET` |
 | **Live Website (GitHub Pages)** | `https://muhdhafizzullah.github.io/ILC-DJJ20263-EET/` |
 | **GitHub Repository** | `https://github.com/muhdhafizzullah/ILC-DJJ20263-EET.git` (`main` branch) |
-| **Live Google Apps Script (`/exec`)** | `https://script.google.com/macros/s/AKfycbzyqMinna8Q8riamGqnuskBXo4JR-19wZFWuN_zg6l734vY0aA67VH_0cldyS2kOUjA/exec` (live deployment: **Version 9**, Execute as: Me, Access: Anyone) |
+| **Live Google Apps Script (`/exec`)** | `https://script.google.com/macros/s/AKfycbzyqMinna8Q8riamGqnuskBXo4JR-19wZFWuN_zg6l734vY0aA67VH_0cldyS2kOUjA/exec` (redeployed as a New version after PR #3 on 2026-12-06 — Version 9 was the email-permission fix; check Manage deployments for the current number. Execute as: Me, Access: Anyone) |
 | **Idle Auto-Logout Period** | Default `30` min; Admin changes it in Admin Dashboard (stored as Script Property `IDLE_LOGOUT_MIN`, range 5–1440) |
 | **MQTT Live Slides Broker** | `wss://broker.emqx.io:8084/mqtt` (isolated topic: `pmm/djj20263/live/<ROOM_CODE>/...`) |
 | **Primary Admin / Staff Code** | `JMHZ` (`muhdhafizzullah@pmm.edu.my`, dual `admin,staff` roles, SHA-256 hash only — never plaintext in repo) |
@@ -40,11 +40,11 @@
 - `AGENTS.md` — Persistent workspace rules (HTML generator discipline, SVG no-shorting & orthogonal wiring, academic X/Y axes, integrated curriculum, Admin-only RBAC, pure-ASCII `Code.gs`, and `HANDOVER_SYNC.md` updates).
 - `scripts/build_circuit_svgs.js` & `scripts/build_ref_studio_data.js` — Shared orthogonal SVG schematic builder and 24-combination anti-copy Fixed-Value Reference Studio dataset.
 - `scripts/extra_notes_sections.js` — Modular applied industrial extension sections injected into Topics 1, 2, 3, and 5.
-- `assets/js/auth-config.js` & `assets/js/auth.js` — Zero-flash pre-paint auth gate (`isAdmin()` gates `lecturer_dashboard.html`; `isStaffOrAdmin()` for Staff/Admin features) + **Idle Auto-Logout**: `djj20263_last_active` timestamp (shared across tabs, throttled 15 s on mouse/keyboard/scroll/touch), 30 s expiry check, redirect to `login.html?timeout=1&next=…`; period cached in `djj20263_idle_logout_min` and refreshed from `get_settings` at most every 10 min (default `IDLE_LOGOUT_DEFAULT_MIN: 30`).
+- `assets/js/auth-config.js` & `assets/js/auth.js` — Zero-flash pre-paint auth gate (`isAdmin()` gates `lecturer_dashboard.html`; `isStaffOrAdmin()` for Staff/Admin features) + **Idle Auto-Logout**: `djj20263_last_active` timestamp (shared across tabs, throttled 15 s on mouse/keyboard/scroll/touch), 30 s expiry check, redirect to `login.html?timeout=1&next=…`; period cached in `djj20263_idle_logout_min` and refreshed from `get_settings` at most every 10 min (default `IDLE_LOGOUT_DEFAULT_MIN: 30`) + **No Auto-Login After Browser Restart**: `setSession` also writes the session cookie `djj20263_browser_session` (no expiry, path = site folder); the gate clears a saved profile when it is missing. Staff/Admin profiles also carry the server `token` from login.
 - `assets/js/tracker.js` — Real JSON `POST` (`Content-Type: text/plain; charset=utf-8`, zero `mode: 'no-cors'`), 100% English status bar (shows `🛡️ Admin Dashboard` exclusively for `admin`, `📡 Live Slides` for `admin` & `staff`).
 - `assets/js/app.js` & `assets/css/eet-extras.css` — Collapsible left **Topic Contents** sidebar (`❮ Hide` / `☰ Show Topic Contents ❯`) with `localStorage` persistence (`djj20263_sidebar_collapsed`).
 - `assets/js/calc-checker.js` — Tesseract.js v5 client-side OCR photo scanner with strict **3-submission limit** (`MAX_ATTEMPTS = 3`) and explicit image-quality/handwriting error diagnostics.
-- `google-sheets/Code.gs` — 100% pure-ASCII, starts directly with `var ADMIN_EMAIL` at line 1, auto-creates 4 tabs (`Users`, `TAC_Codes`, `Access_Codes`, `Rekod_Kemajuan_Kuiz`), includes server-side `isAdminActor_` guarded endpoints (`admin_add_user`, `admin_edit_user`, `admin_set_role`, `admin_delete_user`, `admin_set_idle_timeout`) plus public `GET ?action=get_settings` (returns `idle_logout_min` from Script Property `IDLE_LOGOUT_MIN`), live and verified (Version 9).
+- `google-sheets/Code.gs` — 100% pure-ASCII, starts directly with `var ADMIN_EMAIL` at line 1, auto-creates 4 tabs (`Users`, `TAC_Codes`, `Access_Codes`, `Rekod_Kemajuan_Kuiz`), **server-verified sessions**: Staff/Admin password `login` returns a random 64-hex `token` kept in `CacheService` for 6 h; `sessionUser_` re-checks the account is active and holds the role on every call. **Staff or Admin token** required for `GET ?action=list`, `GET ?matric=`, `create_code`/`toggle_code`, `admin_list_users/records/access_codes`; **Admin token** required for `admin_add_user`, `admin_edit_user`, `admin_set_role`, `admin_delete_user`, `admin_reset_password`, `admin_set_idle_timeout` (the old browser-sent `actor_email` check is no longer trusted; `isAdminActor_` kept but unused). Still public: student `login`, `request_tac`, `verify_register`, password reset TAC, `verify_code`, `get_settings` (returns `idle_logout_min` from Script Property `IDLE_LOGOUT_MIN`).
 - `assets/slides/*.pdf` (6 official PDF decks, ~5.95 MB) & `assets/video/001-how-single-phase-transformer-works.mp4` (4.16 MB).
 - `fallback-content/topic1..5-notes-and-quiz.txt` — Option B Google Sites/Forms plain-text fallback.
 
@@ -85,6 +85,14 @@
 
 ---
 
+## 3B. Security & Session Changes — 2026-12-06
+
+- **Closed data leak (PR #3):** `?action=list` used to return every user's email and all records to anyone. It (and the other admin/staff endpoints, listed in §2) now needs a server-issued token from an online Staff/Admin login. Owner chose: **Staff and Admin** may read the list.
+- **No auto-login after browser restart (PR #4):** closing the browser ends the login (session cookie). Tabs in the same open browser share one login; 30-min idle logout still applies. Browsers set to "Continue where you left off" may restore the cookie — idle logout still covers that.
+- After any future auth change: Logout and log in again ONLINE as JMHZ so the browser holds a fresh token.
+
+---
+
 ## 4. Ready-to-Paste Prompt to Continue on Another PC
 
 Copy and paste this prompt into Antigravity on any other PC after running `git pull origin main`:
@@ -99,7 +107,7 @@ My next task is: [DESCRIBE YOUR NEXT TASK HERE]
 ---
 
 ## 5. Pending / Future Ideas (Optional)
-- **Security fix (2026-12-06):** `?action=list` and all admin/staff endpoints now need a server-issued login token. After merging, deploy `Code.gs` as a **New version**, then Logout and log in again ONLINE as JMHZ so the dashboard gets a token.
+- **Verify the security fix:** open `/exec?action=list` in a private window — it must reply `Unauthorized`. The Admin Dashboard must still load after an ONLINE JMHZ login (offline SHA-256 login has no token and cannot load student data).
 - **Before 2026-12-09:** create the next class Access Code in the Admin Dashboard.
 - Apply the same Idle Auto-Logout + Email TAC to `ILC-DJJ40352-Computer-Programming` (use the reusable prompt above).
 - `materials/image/` is currently empty — if new custom diagrams/photos are added there later, copy optimized web images to `assets/img/` and embed them in the corresponding `scripts/build_topic*.js`.

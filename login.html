@@ -221,15 +221,15 @@
         </form>
       </div>
 
-      <!-- STAFF / ADMIN SECTION (Lecturer Code JMHZ or Email + Offline SHA-256 Fallback) -->
+      <!-- STAFF / ADMIN SECTION (Staff Code or Email + Offline SHA-256 Fallback) -->
       <div id="section-staff" class="role-section">
         <div class="staff-note" id="staff-role-desc">
           <strong>🛡️ Staff / Lecturer Mode:</strong> Log in using your <strong>Staff Code</strong> or PMM email to access Course Content &amp; Live Classroom Slides.
         </div>
         <form id="page-staff-form">
           <div class="form-group">
-            <label for="p-staff-code" id="staff-name-label">Staff Code or PMM Email (e.g., JMHZ)</label>
-            <input type="text" id="p-staff-code" class="form-input" placeholder="JMHZ or muhdhafizzullah@pmm.edu.my" autocomplete="username" required>
+            <label for="p-staff-code" id="staff-name-label">Staff Code or PMM Email</label>
+            <input type="text" id="p-staff-code" class="form-input" placeholder="Enter staff code or PMM email" autocomplete="username" required>
           </div>
           <div class="form-group">
             <label for="p-staff-pin">Password</label>
@@ -294,11 +294,13 @@
         } else {
           secStudent.classList.remove('active'); secStaff.classList.add('active');
           if (val === 'admin') {
-            staffNameLabel.textContent = 'Admin Code or PMM Email (e.g., JMHZ)';
+            staffNameLabel.textContent = 'Admin Code or PMM Email';
+            document.getElementById('p-staff-code').placeholder = 'Enter admin code or PMM email';
             staffDesc.innerHTML = '<strong>👑 Course Administrator Mode:</strong> Full access to <strong>Admin Dashboard</strong> (Access Codes, Add/Edit/Remove Users &amp; Roles, Password Reset) &amp; <strong>Live Classroom Slides (MQTT)</strong>.';
             staffSubmitBtn.textContent = '👑 Login as Admin & Enter Course →';
           } else {
             staffNameLabel.textContent = 'Staff Code or PMM Email';
+            document.getElementById('p-staff-code').placeholder = 'Enter staff code or PMM email';
             staffDesc.innerHTML = '<strong>🛡️ Staff / Lecturer Mode:</strong> Log in using your Staff Code or PMM email to access Course Content &amp; <strong>Live Classroom Slides (MQTT)</strong>.';
             staffSubmitBtn.textContent = '🛡️ Login as Staff & Enter Course →';
           }

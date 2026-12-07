@@ -6,6 +6,7 @@
 - **Escape inline `<script>` strings safely inside template literals**:
   - Never write `\'` inside a single-quoted inline JS string within a `` `...` `` template literal — Node.js strips the single backslash during generation, producing an unescaped `'` and a fatal `SyntaxError` in the generated HTML.
   - Wrap strings containing apostrophes in double quotes (`"..."`) or double-escape (`\\'`).
+- **No credentials in login UI:** Labels, placeholders and hints on `login.html` (Student, Staff and Admin) must never show a real or example admin code, email, matric number, name, class or TAC. Use generic text such as `Enter your matric number` or `Enter admin code or PMM email` (PR #6, #7).
 - **Sync initial UI state on load**: For dropdown- or tab-driven views (such as `#role-dropdown` on `login.html`), call the view-sync function on initial page load as well as on `change` events so hash routes and browser-restored form states always match the rendered section.
 
 ## Mandatory Build & Verification

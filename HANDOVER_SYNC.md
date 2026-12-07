@@ -1,8 +1,8 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-06 13:55 (+08:00)  
-> **Latest Synced Commit:** `06c7256` (merge of PR #4, `2ff0bed` feat(auth): require fresh login after the browser is closed). Earlier today: PR #3 `068eb6d` fix(security): server-issued Staff/Admin token for `?action=list` and all admin endpoints; PR #1 idle auto-logout; Apps Script email permission fixed (Version 9) and Student Email TAC verified live. Owner redeployed `Code.gs` as a New version after PR #3.  
-> **Project Status:** ✅ Server-Verified Staff/Admin Sessions (list & admin endpoints locked), No Auto-Login After Browser Restart, Idle Auto-Logout (30 min default, Admin-adjustable), Student Email TAC Verified Live, Admin-Only Dashboard & User CRUD, Collapsible Sidebar UX, Clean `scripts/` Structure, All Applied Extensions Integrated into Topics 1–5, 100% Aligned & Cited with Local eBook, 3-Submission OCR Policy Active, Live Admin Login Verified, QA `Total failures: 0`, Live on GitHub Pages
+> **Last Updated:** 2026-12-07 23:20 (+08:00)  
+> **Latest Synced Commit:** `dd001c3` (merge of PR #7, `3ac2bfc` generic placeholders for Student login/register/TAC fields). Also 2026-12-07: PR #6 `bef38fa` (`ff5327b` hide real admin code and email from the Staff/Admin login label and placeholder). 2026-12-06: PR #4 `06c7256` (`2ff0bed` require fresh login after the browser is closed); PR #3 `068eb6d` fix(security): server-issued Staff/Admin token for `?action=list` and all admin endpoints; PR #1 idle auto-logout; Apps Script email permission fixed (Version 9) and Student Email TAC verified live. Owner redeployed `Code.gs` as a New version after PR #3.  
+> **Project Status:** ✅ No Real or Example Credentials on Login Page (all roles), Server-Verified Staff/Admin Sessions (list & admin endpoints locked), No Auto-Login After Browser Restart, Idle Auto-Logout (30 min default, Admin-adjustable), Student Email TAC Verified Live, Admin-Only Dashboard & User CRUD, Collapsible Sidebar UX, Clean `scripts/` Structure, All Applied Extensions Integrated into Topics 1–5, 100% Aligned & Cited with Local eBook, 3-Submission OCR Policy Active, Live Admin Login Verified, QA `Total failures: 0`, Live on GitHub Pages
 
 ---
 
@@ -32,7 +32,7 @@
 - `topic5.html` (`scripts/build_topic5.js`) — Official 5.1–5.3 + 4-Band Resistor Colour Code Decoder & DMM Safety Trainer + **Integrated 5.4 Electrical Protection & Earthing & 5.5 Malaysian Cable Sizing** + 3-Submission OCR Checker + 10-Q Quiz + Official Topic 5 PDF bar.
 - `circuits_lab.html` (`scripts/build_circuits_lab.js`) — Lightweight 7 KB redirect directory pointing legacy bookmarks to the integrated sections inside Topics 1, 2, 3, and 5.
 - `glossary.html` (`scripts/build_glossary.js`) — 32 searchable EET terms.
-- `login.html` (`scripts/build_login.js`) — 100% English Unified Role Dropdown (`Student` / `Staff` / `Admin`), 3-Layer Registration (live `verify_code` before TAC + 60s resend cooldown + 6-digit Email TAC, 10-min single-use, sent via `MailApp` from the script owner's Gmail), Self-Service Password Reset, `?api=` auto-sync banner, strict RBAC role verification on Staff/Admin login, Offline SHA-256 fallback for `JMHZ`, and a `?timeout=1` notice after an automatic idle logout.
+- `login.html` (`scripts/build_login.js`) — 100% English Unified Role Dropdown (`Student` / `Staff` / `Admin`), 3-Layer Registration (live `verify_code` before TAC + 60s resend cooldown + 6-digit Email TAC, 10-min single-use, sent via `MailApp` from the script owner's Gmail), Self-Service Password Reset, `?api=` auto-sync banner, strict RBAC role verification on Staff/Admin login, Offline SHA-256 fallback for the primary admin, generic placeholders on every field (no real or example codes, emails, matric numbers, names or TAC digits; the Staff/Admin placeholder switches between "Enter staff code or PMM email" and "Enter admin code or PMM email" in `updateRoleView`), and a `?timeout=1` notice after an automatic idle logout.
 - `lecturer_dashboard.html` (`scripts/build_dashboard.js`) — **🛡️ Admin Dashboard (Admin-Only Access)**: gated by `EETAuth.isAdmin()`, 4 KPI cards (students & student classes only), Google Sheets URL + `🔄 Reload All Data` + `🔗 Copy Student Registration Link`, dynamic `Access_Codes` manager, **Full Admin User CRUD Modal** (Add User, Edit Details, Assign Role `student`/`staff`/`admin`/`admin,staff`, Suspend/Activate, Remove with primary-admin & self protection), separate `studentsTbody` & `staffTbody` tables, Quiz/Progress search & CSV export, **⏱️ Admin-only Auto-Logout After Inactivity card** (5–1440 min, saves via `admin_set_idle_timeout`), and 1-click Copy `Code.gs`.
 - `interactive_slides.html` (`scripts/build_slides.js`) — **8K-Sharp PDF.js Vector Viewer** (7680 px desktop / 3840 px mobile, 140ms crisp post-zoom re-render) loading all 6 official PDFs from `assets/slides/`, with `📄 PDF Deck` ↔ `⚡ Vector Notes` toggle (52 built-in vector slides offline fallback), `📥 PDF` download, zero-blur `transform: none` at 100%, iOS Immersive Fullscreen (`F`), and MQTT real-time classroom sync (`pmm/djj20263/live/`).
 
@@ -69,6 +69,8 @@
 
 7. **Deploy Every `Code.gs` Change as a NEW Version:** Paste the latest `Code.gs` into Apps Script → **Deploy → Manage deployments → select Web app → pencil ✏️ (Edit) → Version: `New version` → Deploy**. The `/exec` URL stays the same. Confirm in **Apps Script → Executions** that website `doPost`/`doGet` runs show the new version number (they kept showing the old version until `New version` was actually chosen).
 
+8. **No Credentials in Login UI (all roles):** Labels, placeholders and hints on `login.html` (Student, Staff, Admin) must never show a real or example admin code, email, matric number, name, class or TAC. Use generic text such as `Enter your matric number` or `Enter admin code or PMM email`.
+
 ---
 
 ## 3A. Apps Script Email (TAC) Troubleshooting — Solved 2026-12-06
@@ -90,6 +92,13 @@
 - **Closed data leak (PR #3):** `?action=list` used to return every user's email and all records to anyone. It (and the other admin/staff endpoints, listed in §2) now needs a server-issued token from an online Staff/Admin login. Owner chose: **Staff and Admin** may read the list.
 - **No auto-login after browser restart (PR #4):** closing the browser ends the login (session cookie). Tabs in the same open browser share one login; 30-min idle logout still applies. Browsers set to "Continue where you left off" may restore the cookie — idle logout still covers that.
 - After any future auth change: Logout and log in again ONLINE as JMHZ so the browser holds a fresh token.
+
+## 3C. Login Page Privacy — 2026-12-07
+
+- **PR #6** (`ff5327b`, merged `bef38fa`): Staff/Admin label no longer says `(e.g., JMHZ)`; placeholder no longer shows the admin code and email. Placeholder now changes with the role.
+- **PR #7** (`3ac2bfc`, merged `dd001c3`): Student login, register and TAC fields no longer show a sample email, matric number, name, class or TAC; they read `Enter your email or matric number`, `Enter your full name`, `Enter your matric number`, `Enter your class`, `Enter your active email`, `6 digits`.
+- Login logic unchanged. Only `scripts/build_login.js` and the generated `login.html` changed. QA `Total failures: 0`.
+- Note: the admin code and email still exist in `assets/js/auth-config.js` and the login script for the offline SHA-256 fallback, so they are visible via View Source (not on the page). Removing them would need the offline fallback reworked.
 
 ---
 

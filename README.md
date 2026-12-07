@@ -26,6 +26,7 @@ A mobile-first, zero-dependency **Interactive Learning Course (ILC)** built in v
   - **🚪 No auto-login after browser restart:** closing the browser ends the login, so shared lab PCs do not reopen the previous user's session.
   - **⏱️ Idle Auto-Logout:** users are logged out after 30 minutes of inactivity by default (all tabs counted); the period (5–1440 min) is adjustable by Admins in the Admin Dashboard.
   - **Admin Dashboard** restricted strictly to `role === 'admin'` (Add, Edit, Assign Role/Level, Suspend/Activate, and Remove users; Dynamic Access Code Manager; separated Student vs Admin/Staff tables; CSV export; 1-click Copy `Code.gs`).
+  - **🙈 No example credentials on the login page:** every field uses generic placeholder text, so no real admin code, email or student details are shown.
   - Regular `staff` accounts access Course Content and Live Classroom Slides only.
 - **Interactive Glossary (`glossary.html`) & Global Search (`/`)**: 32 searchable EET terms and instant modal search across all topics.
 - **Option B Fallback (`fallback-content/`)**: Plain-text notes & Google Forms–ready quiz banks (`topic1..5-notes-and-quiz.txt`).

@@ -1,7 +1,7 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-08 15:58 (+08:00)  
-> **Latest Synced Commit:** Added dedicated Admin/Staff-only **Student Progress Matrix & Class Analytics** page (`student_analytics.html` via `scripts/build_student_analytics.js`) with class filter, natural Matric No. sort, 4 dynamic class KPIs, 2 pure HTML/CSS achievement charts, 1-row-per-student T1–T5 progress matrix, individual activity timeline modal, and class CSV export. Built atop PR #7 (`dd001c3` generic login placeholders), PR #6 (`bef38fa`), PR #4 (`06c7256` browser-session logout), PR #3 (`068eb6d` server-issued Staff/Admin token), and PR #1 (idle auto-logout).  
+> **Last Updated:** 2026-12-08 16:02 (+08:00)  
+> **Latest Synced Commit:** Auto-uppercase Full Name & Matric/Registration No. on new user registration (live input + payload in `login.html` & Admin Add User modal + server-side `Code.gs`). Built atop `2b3601f` (`student_analytics.html`), PR #7 (`dd001c3`), PR #6 (`bef38fa`), PR #4 (`06c7256`), PR #3 (`068eb6d`), and PR #1.  
 > **Project Status:** ✅ Student Analytics Matrix, No Real or Example Credentials on Login Page (all roles), Server-Verified Staff/Admin Sessions (list & admin endpoints locked), No Auto-Login After Browser Restart, Idle Auto-Logout (30 min default, Admin-adjustable), Student Email TAC Verified Live, Admin-Only Dashboard & User CRUD, Collapsible Sidebar UX, Clean `scripts/` Structure, All Applied Extensions Integrated into Topics 1–5, 100% Aligned & Cited with Local eBook, 3-Submission OCR Policy Active, Live Admin Login Verified, QA `Total failures: 0`, Live on GitHub Pages
 
 ---

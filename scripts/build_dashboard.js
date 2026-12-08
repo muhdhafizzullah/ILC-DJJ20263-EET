@@ -208,7 +208,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
 
           <div class="modal-field">
             <label for="ucm-name">Full Name</label>
-            <input type="text" id="ucm-name" placeholder="e.g., Ahmad Syafiq bin Razak" required>
+            <input type="text" id="ucm-name" placeholder="e.g., Ahmad Syafiq bin Razak" style="text-transform:uppercase;" required>
           </div>
 
           <div class="modal-grid">
@@ -508,6 +508,19 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         ucmModal.classList.remove('open');
       }
 
+      ['ucm-name', 'ucm-matric', 'ucm-class'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          const s = el.selectionStart, e = el.selectionEnd;
+          const up = el.value.toUpperCase();
+          if (el.value !== up) {
+            el.value = up;
+            if (s != null && e != null) el.setSelectionRange(s, e);
+          }
+        });
+      });
+
       const btnAddStudent = document.getElementById('btn-add-student');
       const btnAddStaff = document.getElementById('btn-add-staff');
       if (btnAddStudent) btnAddStudent.addEventListener('click', () => openUserModal('add', null, 'student'));
@@ -532,7 +545,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           actor_matric: currentSession.matric || '',
           original_email: ucmOrigEmail.value,
           original_matric: ucmOrigMatric.value,
-          name: ucmName.value.trim(),
+          name: ucmName.value.trim().toUpperCase(),
           matric: ucmMatric.value.trim().toUpperCase(),
           student_class: ucmClass.value.trim().toUpperCase(),
           email: ucmEmail.value.trim().toLowerCase(),

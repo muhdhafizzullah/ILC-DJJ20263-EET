@@ -331,7 +331,7 @@ function doPost(e) {
       var rEmail = String(b.email || '').trim().toLowerCase();
       var rTac = String(b.tac || '').trim();
       var rPw = String(b.password || '');
-      var rName = String(b.name || '').trim();
+      var rName = String(b.name || '').trim().toUpperCase();
       var rMatric = String(b.matric || '').trim().toUpperCase();
       var rCls = String(b.student_class || b.studentClass || '').trim().toUpperCase();
       var rCode = String(b.access_code || b.accessCode || '').trim().toUpperCase();
@@ -509,7 +509,7 @@ function doPost(e) {
         return out_({ ok: false, error: 'Unauthorized: Admin role required to add users.' });
       }
       var nEmail = String(b.email || '').trim().toLowerCase();
-      var nName = String(b.name || '').trim();
+      var nName = String(b.name || '').trim().toUpperCase();
       var nMatric = String(b.matric || '').trim().toUpperCase();
       var nClass = String(b.student_class || b.studentClass || '').trim().toUpperCase();
       var nRole = normalizeRole_(b.role || 'student');

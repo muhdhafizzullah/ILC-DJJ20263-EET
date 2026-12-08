@@ -57,6 +57,16 @@ const EETQuiz = (function() {
       const retryBtn = document.getElementById(`btn-retry-quiz-${topicId}`);
       const scoreBanner = document.getElementById(`quiz-score-${topicId}`);
 
+      let quizActiveSec = 0;
+      const quizTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') quizActiveSec++;
+      }, 1000);
+      function fmtQuizTime(s) {
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}m ${String(r).padStart(2, '0')}s`;
+      }
+
       submitBtn.addEventListener('click', () => {
         let score = 0;
 
@@ -89,26 +99,31 @@ const EETQuiz = (function() {
 
         scoreBanner.style.display = 'block';
         const pct = Math.round((score / quizData.length) * 100);
-        const scoreStr = `${score} / ${quizData.length} (${pct}%)`;
+        const timeStr = fmtQuizTime(quizActiveSec);
+        const scoreStr = `${score}/${quizData.length} (${pct}%) | Time: ${timeStr}`;
         if (score === quizData.length) {
           scoreBanner.style.backgroundColor = '#E6F4EA';
           scoreBanner.style.color = '#137333';
-          scoreBanner.innerHTML = `🎉 <strong>Congratulations! Score: ${scoreStr}.</strong> You have mastered Topic ${topicId}.0! Click <em>Submit Progress to Lecturer</em> below to record your score.`;
+          scoreBanner.innerHTML = `🎉 <strong>Congratulations! Score: ${scoreStr}.</strong> You have mastered Topic ${topicId}.0! Your score has been logged automatically.`;
         } else {
           scoreBanner.style.backgroundColor = '#FFF8E6';
           scoreBanner.style.color = '#7A5308';
-          scoreBanner.innerHTML = `<strong>Your Score: ${scoreStr}.</strong> Review the explanations above and click 'Retry Quiz' to try again, or submit your current score.`;
+          scoreBanner.innerHTML = `<strong>Your Score: ${scoreStr}.</strong> Review the explanations above and click 'Retry Quiz' to try again.`;
         }
 
         submitBtn.style.display = 'none';
         retryBtn.style.display = 'inline-block';
 
         if (typeof EETTracker !== 'undefined' && EETTracker.getProfile()) {
-          EETTracker.sendProgressToCloud(topicId, scoreStr).catch(() => {});
+          EETTracker.sendProgressToCloud(topicId, scoreStr, {
+            activity: 'Topic Quiz',
+            detail: `Reinforcement Quiz (${timeStr})`
+          }).catch(() => {});
         }
       });
 
       retryBtn.addEventListener('click', () => {
+        quizActiveSec = 0;
         const radios = container.querySelectorAll('input[type="radio"]');
         radios.forEach(r => { r.disabled = false; r.checked = false; });
         const feedbacks = container.querySelectorAll('.quiz-feedback');

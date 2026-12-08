@@ -564,7 +564,7 @@ function doPost(e) {
       if (!editTarget) return out_({ ok: false, error: 'Target user not found.' });
 
       var eEmail = String(b.email || editTarget.row[0] || '').trim().toLowerCase();
-      var eName = String(b.name || editTarget.row[4] || '').trim();
+      var eName = String(b.name || editTarget.row[4] || '').trim().toUpperCase();
       var eMatric = String(b.matric || editTarget.row[5] || '').trim().toUpperCase();
       var eClass = String(typeof b.student_class !== 'undefined' ? b.student_class : (typeof b.studentClass !== 'undefined' ? b.studentClass : editTarget.row[6])).trim().toUpperCase();
       var eRole = normalizeRole_(b.role || editTarget.row[3]);
@@ -671,9 +671,18 @@ function doPost(e) {
     var pMatric = String(b.matric || '').trim().toUpperCase();
     if (!pMatric) return out_({ ok: false, error: 'Missing matric.' });
     if (b.topic) {
+      var pName = String(b.name || '').trim().toUpperCase();
+      var pClass = String(b.studentClass || b.student_class || '').trim().toUpperCase();
+      var rawProg = (b.progress !== undefined && b.progress !== null && String(b.progress).trim() !== '') ? b.progress : 0;
+      var pProg = isNaN(Number(rawProg)) ? String(rawProg).trim() : Number(rawProg);
+      var pScore = String(b.score || 'Completed').trim();
+      var pDetail = String(b.detail || '').trim();
+      if (pDetail && pScore.indexOf(pDetail) === -1) {
+        pScore = pScore + ' | ' + pDetail;
+      }
       s.r.appendRow([
-        nowMy, pMatric, String(b.name || ''), String(b.studentClass || ''),
-        String(b.topic), Number(b.progress || 0), String(b.score || 'Completed')
+        nowMy, pMatric, pName, pClass,
+        String(b.topic), pProg, pScore
       ]);
     }
     return out_({ ok: true, matric: pMatric, timestamp: nowMy });

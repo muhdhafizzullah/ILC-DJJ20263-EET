@@ -22,10 +22,32 @@ const EETTracker = (function() {
     }
   } catch (e) {}
 
+  // Active study timer (counts only while tab is visible)
+  let activeStudySec = 0;
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    setInterval(() => {
+      if (document.visibilityState === 'visible') activeStudySec++;
+    }, 1000);
+  }
+
+  function formatDuration(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}m ${String(r).padStart(2, '0')}s`;
+  }
+
+  function getUserStorageKey() {
+    const p = getProfile();
+    const acct = (p && (p.email || p.matric)) ? String(p.email || p.matric).trim().toLowerCase() : '';
+    return acct ? `${STORAGE_KEY}::${acct}` : STORAGE_KEY;
+  }
+
   function getStorageData() {
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
-        const data = localStorage.getItem(STORAGE_KEY);
+        const key = getUserStorageKey();
+        const data = localStorage.getItem(key);
         return data ? JSON.parse(data) : {};
       }
     } catch (e) {
@@ -37,7 +59,7 @@ const EETTracker = (function() {
   function setStorageData(data) {
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        localStorage.setItem(getUserStorageKey(), JSON.stringify(data));
       }
     } catch (e) {
       window.__eet_memory_store = data;
@@ -161,12 +183,24 @@ const EETTracker = (function() {
     }
   }
 
+  function getSectionTitle(cb, sectionId) {
+    if (!cb) return String(sectionId || '');
+    const sec = cb.closest('section, .content-section, .card, div');
+    if (sec) {
+      const h = sec.querySelector('h2, h3');
+      if (h && h.textContent) return h.textContent.replace(/\s+/g, ' ').trim().slice(0, 90);
+    }
+    return String(sectionId || '');
+  }
+
   return {
     getProfile,
     setProfile,
     isStaffOrAdmin,
     getScriptUrl,
     setScriptUrl,
+    formatDuration,
+    getActiveTimeStr: function() { return formatDuration(activeStudySec); },
 
     getStoredTopicPct: function(topicId, totalSections) {
       const data = getStorageData();
@@ -176,25 +210,65 @@ const EETTracker = (function() {
       return Math.min(100, Math.round((done / totalSections) * 100));
     },
 
-    setSectionDone: function(topicId, sectionId, isDone) {
+    getTopicSectionCounts: function(topicId) {
+      const boxes = Array.from(document.querySelectorAll(`input.section-chk[data-topic="${topicId}"]`));
+      const uniqueIds = [];
+      boxes.forEach(cb => {
+        const sid = cb.getAttribute('data-section');
+        if (sid && !uniqueIds.includes(sid)) uniqueIds.push(sid);
+      });
+      const data = getStorageData();
+      const tData = data[topicId] || {};
+      let doneCount = 0;
+      uniqueIds.forEach(sid => { if (tData[sid]) doneCount++; });
+      return { doneCount, total: uniqueIds.length, pct: uniqueIds.length ? Math.round((doneCount / uniqueIds.length) * 100) : 0 };
+    },
+
+    setSectionDone: function(topicId, sectionId, isDone, triggerCb) {
       const data = getStorageData();
       if (!data[topicId]) data[topicId] = {};
       data[topicId][sectionId] = !!isDone;
+
+      // Enforce sequential order: if unchecking an earlier section, uncheck subsequent ones
+      if (!isDone) {
+        const boxes = Array.from(document.querySelectorAll(`input.section-chk[data-topic="${topicId}"]`));
+        let seenTarget = false;
+        boxes.forEach(cb => {
+          const sid = cb.getAttribute('data-section');
+          if (sid === sectionId) { seenTarget = true; return; }
+          if (seenTarget && sid) data[topicId][sid] = false;
+        });
+      }
+
       setStorageData(data);
       this.updateUI(topicId);
+
+      // Auto-log verified Self-Study Progress to Google Sheets when student marks a section done
+      if (isDone) {
+        const profile = getProfile();
+        if (profile && profile.matric) {
+          const counts = this.getTopicSectionCounts(topicId);
+          const timeStr = formatDuration(activeStudySec);
+          const secTitle = getSectionTitle(triggerCb, sectionId);
+          const scoreStr = `${counts.doneCount}/${counts.total} sections (${counts.pct}%)`;
+          const detailStr = `Self-directed revision (${timeStr}) - Up to: ${secTitle}`;
+          this.sendProgressToCloud(topicId, scoreStr, {
+            activity: 'Self-Study Progress',
+            progress: `${counts.pct}% (Self-Study)`,
+            detail: detailStr
+          }).then(res => {
+            const statusMsg = document.getElementById(`sync-status-${topicId}`);
+            if (statusMsg && res && res.ok && !res.local) {
+              statusMsg.textContent = `✓ Auto-saved to Google Sheet (${scoreStr} • ${timeStr})`;
+              statusMsg.style.color = '#166534';
+            }
+          }).catch(() => {});
+        }
+      }
     },
 
     getTopicProgress: function(topicId) {
-      const uniqueSections = new Set();
-      document.querySelectorAll(`input.section-chk[data-topic="${topicId}"]`).forEach(cb => {
-        uniqueSections.add(cb.getAttribute('data-section'));
-      });
-      if (uniqueSections.size === 0) return 0;
-      const data = getStorageData();
-      const topicData = data[topicId] || {};
-      let doneCount = 0;
-      uniqueSections.forEach(secId => { if (topicData[secId]) doneCount++; });
-      return Math.round((doneCount / uniqueSections.size) * 100);
+      return this.getTopicSectionCounts(topicId).pct;
     },
 
     fetchDashboardData: function() {
@@ -204,23 +278,26 @@ const EETTracker = (function() {
       return fetch(`${scriptUrl}?action=list&token=${encodeURIComponent(prof.token || '')}`).then(res => res.json());
     },
 
-    sendProgressToCloud: function(topicId, scoreString = '') {
+    sendProgressToCloud: function(topicId, scoreString = '', opts = {}) {
       const profile = getProfile();
       if (!profile || !profile.matric) {
         window.location.href = 'login.html';
         return Promise.reject('Login required');
       }
       const scriptUrl = getScriptUrl();
-      const progress = this.getTopicProgress(topicId);
+      const pct = this.getTopicProgress(topicId);
+      const timeStr = formatDuration(activeStudySec);
       const payload = {
         action: 'log_progress',
         course: 'DJJ20263',
-        matric: profile.matric,
-        name: profile.name,
-        studentClass: profile.studentClass || 'PMM',
+        activity: opts.activity || 'Self-Study Progress',
+        matric: String(profile.matric || '').trim().toUpperCase(),
+        name: String(profile.name || '').trim().toUpperCase(),
+        studentClass: String(profile.studentClass || 'PMM').trim().toUpperCase(),
         topic: 'Topic ' + topicId,
-        progress: progress,
-        score: scoreString || 'Completed Study'
+        progress: opts.progress != null ? opts.progress : `${pct}% (Self-Study)`,
+        score: scoreString || `Completed Study (${pct}%) | Time: ${timeStr}`,
+        detail: opts.detail || `Self-directed revision (${timeStr})`
       };
       if (!scriptUrl) {
         return Promise.resolve({ local: true, ok: true });
@@ -237,10 +314,38 @@ const EETTracker = (function() {
 
     updateUI: function(topicId) {
       const data = getStorageData();
-      document.querySelectorAll(`input.section-chk[data-topic="${topicId}"]`).forEach(cb => {
+      const boxes = Array.from(document.querySelectorAll(`input.section-chk[data-topic="${topicId}"]`));
+      const bypassLock = isStaffOrAdmin();
+      let prevDone = true;
+
+      boxes.forEach((cb, idx) => {
         const secId = cb.getAttribute('data-section');
-        cb.checked = !!(data[topicId] && data[topicId][secId]);
+        const isDone = !!(data[topicId] && data[topicId][secId]);
+        cb.checked = isDone;
+
+        const locked = !bypassLock && idx > 0 && !prevDone;
+        cb.disabled = locked;
+        const lbl = cb.closest('label');
+        if (lbl) {
+          lbl.style.opacity = locked ? '0.62' : '1';
+          lbl.style.cursor = locked ? 'not-allowed' : 'pointer';
+          lbl.title = locked ? 'Complete previous section first' : '';
+          let lockTag = lbl.querySelector('.seq-lock-hint');
+          if (locked) {
+            if (!lockTag) {
+              lockTag = document.createElement('span');
+              lockTag.className = 'seq-lock-hint';
+              lockTag.style.cssText = 'margin-left:6px; font-size:0.75rem; color:#B45309; font-weight:700;';
+              lockTag.textContent = '🔒 Complete previous section first';
+              lbl.appendChild(lockTag);
+            }
+          } else if (lockTag) {
+            lockTag.remove();
+          }
+        }
+        prevDone = prevDone && isDone;
       });
+
       const pct = this.getTopicProgress(topicId);
       const textElem = document.getElementById(`progress-text-${topicId}`);
       const barElem = document.getElementById(`progress-bar-${topicId}`);
@@ -256,7 +361,7 @@ const EETTracker = (function() {
         const tId = cb.getAttribute('data-topic');
         const sId = cb.getAttribute('data-section');
         if (data[tId] && data[tId][sId]) cb.checked = true;
-        cb.addEventListener('change', (e) => this.setSectionDone(tId, sId, e.target.checked));
+        cb.addEventListener('change', (e) => this.setSectionDone(tId, sId, e.target.checked, cb));
       });
 
       if (topicId) {

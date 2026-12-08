@@ -302,7 +302,7 @@ const html = `${getHead('Student Progress Matrix & Class Analytics', extraCss)}
 
       function parseQuizScore(scoreStr) {
         const s = String(scoreStr || '').trim();
-        if (!s || /^completed/i.test(s)) return null;
+        if (!s || /^completed/i.test(s) || /section|self-study|self-directed|paper scan|paper check/i.test(s)) return null;
         const frac = s.match(/(\\d+(?:\\.\\d+)?)\\s*\\/\\s*(\\d+(?:\\.\\d+)?)/);
         if (frac) {
           const num = parseFloat(frac[1]);
@@ -318,6 +318,14 @@ const html = `${getHead('Student Progress Matrix & Class Analytics', extraCss)}
           return { label: pct + '%', pct };
         }
         return null;
+      }
+
+      function parseProgressPct(val) {
+        if (typeof val === 'number' && !isNaN(val)) return Math.min(100, Math.max(0, Math.round(val)));
+        const m = String(val == null ? '' : val).match(/(\\d+(?:\\.\\d+)?)/);
+        if (!m) return 0;
+        const n = parseFloat(m[1]);
+        return isNaN(n) ? 0 : Math.min(100, Math.max(0, Math.round(n)));
       }
 
       function isIntegrityFlagged(rec) {
@@ -345,7 +353,7 @@ const html = `${getHead('Student Progress Matrix & Class Analytics', extraCss)}
 
         computedRows = rawStudents.map(stu => {
           const matric = String(stu.matric || '').trim().toUpperCase();
-          const name = String(stu.name || '').trim() || '-';
+          const name = String(stu.name || '').trim().toUpperCase() || '-';
           const email = String(stu.email || '').trim();
           const studentClass = String(stu.studentClass || 'UNASSIGNED').trim().toUpperCase() || 'UNASSIGNED';
           const logs = (recByMatric[matric] || []).slice();
@@ -363,9 +371,9 @@ const html = `${getHead('Student Progress Matrix & Class Analytics', extraCss)}
             if (!tNum || !topicStats[tNum]) return;
             const st = topicStats[tNum];
             st.logCount++;
-            const prog = Number(r.progress);
-            if (!isNaN(prog) && prog > st.maxProgress) {
-              st.maxProgress = Math.min(100, Math.max(0, Math.round(prog)));
+            const prog = parseProgressPct(r.progress);
+            if (prog > st.maxProgress) {
+              st.maxProgress = prog;
             }
             const q = parseQuizScore(r.score);
             if (q && (st.bestQuizPct === null || q.pct > st.bestQuizPct)) {

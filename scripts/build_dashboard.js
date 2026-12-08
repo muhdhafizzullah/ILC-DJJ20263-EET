@@ -754,12 +754,15 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         } else if (filtered.length === 0) {
           tbRecords.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#5B6675;">No records match your search query.</td></tr>';
         } else {
-          tbRecords.innerHTML = filtered.slice().reverse().map(r => \`
+          tbRecords.innerHTML = filtered.slice().reverse().map(r => {
+            const progDisplay = String(r.progress == null ? '' : r.progress).includes('%') ? r.progress : (r.progress + '%');
+            return \`
             <tr>
-              <td>\${r.timestamp || '-'}</td><td><strong>\${r.matric}</strong></td>
-              <td>\${r.name}</td><td>\${r.studentClass}</td>
-              <td>\${r.topic}</td><td>\${r.progress}%</td><td><strong>\${r.score}</strong></td>
-            </tr>\`).join('');
+              <td>\${escHtml(r.timestamp || '-')}</td><td><strong>\${escHtml(String(r.matric || '').toUpperCase())}</strong></td>
+              <td>\${escHtml(String(r.name || '').toUpperCase())}</td><td>\${escHtml(String(r.studentClass || '').toUpperCase())}</td>
+              <td>\${escHtml(r.topic)}</td><td>\${escHtml(progDisplay)}</td><td><strong>\${escHtml(r.score)}</strong></td>
+            </tr>\`;
+          }).join('');
         }
       }
 

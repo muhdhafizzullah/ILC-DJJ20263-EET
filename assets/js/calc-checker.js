@@ -482,10 +482,14 @@ const EETCalcChecker = (function() {
           }
 
           if (typeof EETTracker !== 'undefined' && EETTracker.getProfile()) {
+            const timeStr = EETTracker.getActiveTimeStr ? EETTracker.getActiveTimeStr() : '0m 00s';
             const statusTag = scanRes.unclear
-              ? `Paper Scan #${attemptNum}/${MAX_ATTEMPTS} (Unclear: ${scanRes.errorReasons[0] || 'Low clarity'})`
-              : `Paper Scan #${attemptNum}/${MAX_ATTEMPTS} (Clear)`;
-            EETTracker.sendProgressToCloud(topicId, statusTag).catch(() => {});
+              ? `Paper Scan #${attemptNum}/${MAX_ATTEMPTS} (Unclear: ${scanRes.errorReasons[0] || 'Low clarity'}) | Time: ${timeStr}`
+              : `Paper Scan #${attemptNum}/${MAX_ATTEMPTS} (Clear) | Time: ${timeStr}`;
+            EETTracker.sendProgressToCloud(topicId, statusTag, {
+              activity: 'Paper-Work OCR',
+              detail: `OCR Photo Upload #${attemptNum}/${MAX_ATTEMPTS} (${timeStr})`
+            }).catch(() => {});
           }
         });
 
@@ -531,7 +535,11 @@ const EETCalcChecker = (function() {
             </div>`;
 
           if (typeof EETTracker !== 'undefined' && EETTracker.getProfile()) {
-            EETTracker.sendProgressToCloud(topicId, `Paper Scan #${getAttemptsUsed(scopeKey)}/${MAX_ATTEMPTS}: ${correctCount}/${total}`).catch(() => {});
+            const timeStr = EETTracker.getActiveTimeStr ? EETTracker.getActiveTimeStr() : '0m 00s';
+            EETTracker.sendProgressToCloud(topicId, `Paper Scan #${getAttemptsUsed(scopeKey)}/${MAX_ATTEMPTS}: ${correctCount}/${total} | Time: ${timeStr}`, {
+              activity: 'Paper-Work OCR',
+              detail: `OCR Photo Scan #${getAttemptsUsed(scopeKey)}/${MAX_ATTEMPTS} (${timeStr})`
+            }).catch(() => {});
           }
         });
       }

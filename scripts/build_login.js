@@ -321,7 +321,7 @@ const loginHtml = `<!DOCTYPE html>
         const dashLink = existing.role === 'admin'
           ? ' &bull; <a href="lecturer_dashboard.html" style="font-weight:700; color:#14304E;">Admin Dashboard</a>'
           : '';
-        banner.innerHTML = \`🛡️ Active session: <strong>\${existing.name} (\${existing.matric})</strong>. <a href="index.html" style="font-weight:700; color:#14304E;">Course Hub</a>\${dashLink} &bull; <a href="interactive_slides.html" style="font-weight:700; color:#14304E;">Live Slides &rarr;</a>\`;
+        banner.innerHTML = \`🛡️ Active session: <strong>\${existing.name} (\${existing.matric})</strong>. <a href="index.html" style="font-weight:700; color:#14304E;">Course Hub</a>\${dashLink} &bull; <a href="student_analytics.html" style="font-weight:700; color:#14304E;">Student Analytics</a> &bull; <a href="interactive_slides.html" style="font-weight:700; color:#14304E;">Live Slides &rarr;</a>\`;
       } else if (existing && existing.matric) {
         banner.style.display = 'block';
         banner.innerHTML = \`✓ Active session: <strong>\${existing.name} (\${existing.matric})</strong>. <a href="index.html" style="font-weight:700; color:#14304E;">Enter Course Hub &rarr;</a>\`;

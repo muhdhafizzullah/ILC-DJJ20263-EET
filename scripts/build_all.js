@@ -11,6 +11,7 @@ const scripts = [
   'build_glossary.js',
   'build_login.js',
   'build_dashboard.js',
+  'build_student_analytics.js',
   'build_slides.js',
   'build_search_index.js',
   'build_fallback_files.js'

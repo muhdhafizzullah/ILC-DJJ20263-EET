@@ -11,7 +11,7 @@ function check(cond, msg) {
 console.log('=== 1. VERIFYING GENERATED HTML PAGES (AUTH GATE, BRANDING, ZERO RAW LATEX) ===');
 const pages = [
   'index.html', 'topic1.html', 'topic2.html', 'topic3.html', 'topic4.html', 'topic5.html',
-  'circuits_lab.html', 'glossary.html', 'login.html', 'lecturer_dashboard.html', 'interactive_slides.html'
+  'circuits_lab.html', 'glossary.html', 'login.html', 'lecturer_dashboard.html', 'student_analytics.html', 'interactive_slides.html'
 ];
 const forbiddenMalayUI = [
   'Pelajar Berdaftar', 'Hantar Kemajuan', 'Kenapa Tak Boleh', 'Langkah 1:',
@@ -123,6 +123,12 @@ check(
 const slidesHtml = fs.readFileSync(path.join(__dirname, '..', 'interactive_slides.html'), 'utf8');
 check(slidesHtml.includes('pmm/djj20263/live/'), 'interactive_slides.html uses isolated MQTT topic pmm/djj20263/live/');
 check(slidesHtml.includes("transform = 'none'"), 'interactive_slides.html enforces transform = none at 100% zoom');
+const analyticsHtml = fs.readFileSync(path.join(__dirname, '..', 'student_analytics.html'), 'utf8');
+check(
+  analyticsHtml.includes('id="selClass"') && analyticsHtml.includes('id="selSort"') &&
+  analyticsHtml.includes('id="matrixTbody"') && analyticsHtml.includes('id="student-detail-modal"'),
+  'student_analytics.html includes class filter, sort dropdown, progress matrix, and student detail modal'
+);
 
 console.log('\n=== 5. VERIFYING ZERO PLAINTEXT PASSWORDS & ZERO NO-CORS ===');
 const trackerSrc = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'tracker.js'), 'utf8');

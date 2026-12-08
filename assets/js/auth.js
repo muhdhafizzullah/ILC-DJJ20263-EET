@@ -156,6 +156,7 @@
   var pageName = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
   var isLoginPage = (pageName === 'login.html');
   var isDashboardPage = (pageName === 'lecturer_dashboard.html');
+  var isAnalyticsPage = (pageName === 'student_analytics.html');
 
   if (!isLoginPage) {
     var gateStyle = document.createElement('style');
@@ -189,6 +190,12 @@
         allowed = true;
       } else {
         window.location.replace(session ? 'index.html' : 'login.html#admin');
+      }
+    } else if (isAnalyticsPage) {
+      if (isStaffOrAdmin(session)) {
+        allowed = true;
+      } else {
+        window.location.replace(session ? 'index.html' : 'login.html#staff');
       }
     } else {
       if (session && (session.matric || isStaffOrAdmin(session))) {

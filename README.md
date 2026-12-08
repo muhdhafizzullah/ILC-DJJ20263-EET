@@ -20,14 +20,15 @@ A mobile-first, zero-dependency **Interactive Learning Course (ILC)** built in v
   - **Topic 5 (Electrical Measurement & Instrumentation):** 5.1–5.3 + 4-Band Resistor Colour Code Decoder & DMM Safety Trainer + **5.4 Electrical Protection & Earthing** + **5.5 Malaysian Cable Sizing**.
 - **📸 3-Submission Photo-Scan OCR Working Checker (`assets/js/calc-checker.js`)**: Client-side Tesseract.js v5 OCR scanner with automated image-quality/handwriting diagnostics and a strict **3-submission limit** per student per module.
 - **📡 8K-Sharp Live Classroom Slides (`interactive_slides.html`)**: PDF.js vector viewer for all 6 official PDF decks (`assets/slides/*.pdf`), offline 52-slide native vector fallback, and real-time MQTT classroom sync (`pmm/djj20263/live/`).
-- **🔐 3-Layer Auth & 🛡️ Admin Dashboard (`login.html`, `lecturer_dashboard.html`)**:
+- **🔐 3-Layer Auth, 📈 Student Analytics & 🛡️ Admin Dashboard (`login.html`, `student_analytics.html`, `lecturer_dashboard.html`)**:
   - Zero-flash pre-paint auth gate (`assets/js/auth.js`) with 3-Layer Student Registration (Matric + Active Access Code + 6-Digit Email TAC, 10-min single-use).
   - **🔒 Server-verified Staff/Admin sessions:** the user list (`?action=list`) and all admin endpoints require a token issued at online Staff/Admin login (6 h); students and logged-out visitors are refused.
   - **🚪 No auto-login after browser restart:** closing the browser ends the login, so shared lab PCs do not reopen the previous user's session.
   - **⏱️ Idle Auto-Logout:** users are logged out after 30 minutes of inactivity by default (all tabs counted); the period (5–1440 min) is adjustable by Admins in the Admin Dashboard.
+  - **📈 Student Progress Matrix & Class Analytics (`student_analytics.html`)** for `admin` & `staff`: filter by class (including 0-activity students), natural Matric No. sorting, 4 dynamic class KPI cards, 2 pure HTML/CSS achievement charts, 1-row-per-student T1–T5 progress matrix, individual activity timeline modal, and Class CSV export.
   - **Admin Dashboard** restricted strictly to `role === 'admin'` (Add, Edit, Assign Role/Level, Suspend/Activate, and Remove users; Dynamic Access Code Manager; separated Student vs Admin/Staff tables; CSV export; 1-click Copy `Code.gs`).
   - **🙈 No example credentials on the login page:** every field uses generic placeholder text, so no real admin code, email or student details are shown.
-  - Regular `staff` accounts access Course Content and Live Classroom Slides only.
+  - Regular `staff` accounts access Course Content, Student Analytics, and Live Classroom Slides.
 - **Interactive Glossary (`glossary.html`) & Global Search (`/`)**: 32 searchable EET terms and instant modal search across all topics.
 - **Option B Fallback (`fallback-content/`)**: Plain-text notes & Google Forms–ready quiz banks (`topic1..5-notes-and-quiz.txt`).
 

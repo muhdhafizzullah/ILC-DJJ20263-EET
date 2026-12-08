@@ -167,6 +167,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         <h2 style="margin:0; border:none; padding:0;">4. 📈 Topic Progress &amp; Quiz Score Records (Tab: Rekod_Kemajuan_Kuiz)</h2>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
           <input type="text" id="filter-record" placeholder="Search matric / name / topic..." style="padding:0.45rem 0.75rem; border:1px solid #C9D3E0; border-radius:6px; font-size:0.88rem;">
+          <a href="student_analytics.html" class="sim-btn" style="background:#1F5FA8; color:#FFF; text-decoration:none;">📈 Student Analytics</a>
           <button type="button" class="sim-btn" id="btn-export-records-csv" style="background:#16A34A; color:#FFF;">📥 Export CSV</button>
         </div>
       </div>

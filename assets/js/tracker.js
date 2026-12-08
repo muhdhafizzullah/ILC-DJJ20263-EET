@@ -114,6 +114,7 @@ const EETTracker = (function() {
         </div>
         <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
           ${adminDashBtn}
+          <a href="student_analytics.html" class="btn-auth-action" style="background:#1F5FA8; color:#FFFFFF; text-decoration:none; font-weight:700;">📈 Student Analytics</a>
           <a href="interactive_slides.html" class="btn-auth-action" style="background:#E0A526; color:#0B2A4A; text-decoration:none; font-weight:700;">📡 Live Slides</a>
           <button type="button" class="btn-auth-action" id="btn-change-student">🚪 Logout</button>
         </div>

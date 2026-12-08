@@ -12,7 +12,7 @@ A mobile-first, zero-dependency **Interactive Learning Course (ILC)** built in v
 ### Key Features
 - **Course Hub (`index.html`)**: Official synopsis, CLO1–CLO3 & PLO1/PLO5/PLO11 mapping, Teaching Schedule (Topics 1.0–5.0), live topic progress bars, official Course Outline PDF bar, and complete APA 7th source citations.
 - **5 Integrated Topic Modules (`topic1.html` – `topic5.html`)**:
-  - **Collapsible Left Sidebar (`❮ Hide` / `☰ Show Topic Contents ❯`)** with `localStorage` persistence and per-section **Mark as done** progress tracking.
+  - **Collapsible Left Sidebar (`❮ Hide` / `☰ Show Topic Contents ❯`)** with `localStorage` persistence, **sequential section locking** (`🔒 Complete previous section first`), per-account progress isolation (`::email`), active study timer, and verified auto-logging to Google Sheets.
   - **Topic 1 (Basic Electrical Principles):** 1.1–1.4 + AC-to-DC Rectifier Lab, DC R–L–C Transient Lab, Ohm's Law Simulator + **1.5 Three-Phase Star (Y) & Delta (Δ) with Live 120° Canvas** + **1.6 Power Factor Correction (PFC)**.
   - **Topic 2 (Electromagnetism & Transformers):** 2.1–2.4 + Embedded Figure 2.2 Transformer Video (`assets/video/`), Faraday/Lenz & Solenoid Flux Labs + **2.5–2.9 DC vs AC R–C / R–L / R–L–C** + **2.10 🔒 Fixed-Value Interactive Circuit Reference Studio (24 locked combinations across 4 topologies)**.
   - **Topic 3 (Electrical Machines):** 3.1–3.4 + Animated 3-Phase Induction Motor Canvas & Slip Calculator + **3.5 DOL vs Star–Delta Starting** + **3.6 VFD & Affinity Laws**.
@@ -21,7 +21,7 @@ A mobile-first, zero-dependency **Interactive Learning Course (ILC)** built in v
 - **📸 3-Submission Photo-Scan OCR Working Checker (`assets/js/calc-checker.js`)**: Client-side Tesseract.js v5 OCR scanner with automated image-quality/handwriting diagnostics and a strict **3-submission limit** per student per module.
 - **📡 8K-Sharp Live Classroom Slides (`interactive_slides.html`)**: PDF.js vector viewer for all 6 official PDF decks (`assets/slides/*.pdf`), offline 52-slide native vector fallback, and real-time MQTT classroom sync (`pmm/djj20263/live/`).
 - **🔐 3-Layer Auth, 📈 Student Analytics & 🛡️ Admin Dashboard (`login.html`, `student_analytics.html`, `lecturer_dashboard.html`)**:
-  - Zero-flash pre-paint auth gate (`assets/js/auth.js`) with 3-Layer Student Registration (Matric + Active Access Code + 6-Digit Email TAC, 10-min single-use).
+  - Zero-flash pre-paint auth gate (`assets/js/auth.js`) with 3-Layer Student Registration (Matric + Active Access Code + 6-Digit Email TAC, 10-min single-use) and **4-layer auto-UPPERCASE** on Full Name, Matric No., and Class.
   - **🔒 Server-verified Staff/Admin sessions:** the user list (`?action=list`) and all admin endpoints require a token issued at online Staff/Admin login (6 h); students and logged-out visitors are refused.
   - **🚪 No auto-login after browser restart:** closing the browser ends the login, so shared lab PCs do not reopen the previous user's session.
   - **⏱️ Idle Auto-Logout:** users are logged out after 30 minutes of inactivity by default (all tabs counted); the period (5–1440 min) is adjustable by Admins in the Admin Dashboard.
@@ -38,7 +38,7 @@ A mobile-first, zero-dependency **Interactive Learning Course (ILC)** built in v
 ```text
 ├── AGENTS.md, HANDOVER_SYNC.md, README.md
 ├── index.html, topic1..5.html, glossary.html, login.html
-├── lecturer_dashboard.html, interactive_slides.html, circuits_lab.html
+├── lecturer_dashboard.html, student_analytics.html, interactive_slides.html, circuits_lab.html
 ├── assets/
 │   ├── css/      (style.css, components.css, eet-extras.css)
 │   ├── js/       (auth-config.js, auth.js, tracker.js, app.js, calc-checker.js, ...)

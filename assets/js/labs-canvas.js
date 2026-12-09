@@ -1196,7 +1196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const colors = {
       0: '#111827', 1: '#78350F', 2: '#DC2626', 3: '#EA580C', 4: '#EAB308',
       5: '#16A34A', 6: '#2563EB', 7: '#7C3AED', 8: '#6B7280', 9: '#F8FAFC',
-      gold: '#D97706', silver: '#94A3B8'
+      gold: '#C9A227', silver: '#A8B3C2'
     };
 
     function updateResistor() {

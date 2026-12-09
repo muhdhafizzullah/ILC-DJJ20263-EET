@@ -1,9 +1,9 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-09 14:10 (+08:00)  
-> **Slide decks (2026-12-09):** 16 circuit pages in the Topic 1–5 PDFs corrected to IEC 60617 (battery polarity, bridge rectifier, motor force directions, thermistor, LED resistor + 0 V). Only the circuit areas were patched into the PowerPoint-exported PDFs. Corrected source .pptx files are in the project Library (`slides-corrected/`); copy them over `materials/` and re-export from PowerPoint for a fully native PDF.  
-> **Latest Synced Commit:** Completed 100% ILC DJJ40352 parity upgrade: 4-layer auto-UPPERCASE (`login.html`, `lecturer_dashboard.html`, `Code.gs` incl. `admin_edit_user`, `student_analytics.html` display/CSV), sequential section locking (`🔒 Complete previous section first`) + per-account `localStorage` (`::email`) + active study timer (`document.visibilityState === 'visible'`) + auto-logging Self-Study, Quiz & Paper-Work OCR with active time (`Time: Xm YYs`) to `Rekod_Kemajuan_Kuiz`.  
-> **Project Status:** ✅ Student Analytics Matrix, No Real or Example Credentials on Login Page (all roles), Server-Verified Staff/Admin Sessions (list & admin endpoints locked), No Auto-Login After Browser Restart, Idle Auto-Logout (30 min default, Admin-adjustable), Student Email TAC Verified Live, Admin-Only Dashboard & User CRUD, Collapsible Sidebar UX, Clean `scripts/` Structure, All Applied Extensions Integrated into Topics 1–5, 100% Aligned & Cited with Local eBook, 3-Submission OCR Policy Active, Live Admin Login Verified, QA `Total failures: 0`, Live on GitHub Pages
+> **Last Updated:** 2026-12-09 14:45 (+08:00)  
+> **Latest Synced Commit:** `721b30f` (merge of PR #10, `14d5f0d`) — 16 circuit pages in the Topic 1–5 slide PDFs corrected to IEC 60617. Before that: PR #9 (`df663b2`, merged `e004579`) — website SVG schematics corrected to IEC 60617 (symbols, polarity, label placement).  
+> **Previous Sync (`3e47c2e`):** Completed 100% ILC DJJ40352 parity upgrade: 4-layer auto-UPPERCASE (`login.html`, `lecturer_dashboard.html`, `Code.gs` incl. `admin_edit_user`, `student_analytics.html` display/CSV), sequential section locking (`🔒 Complete previous section first`) + per-account `localStorage` (`::email`) + active study timer (`document.visibilityState === 'visible'`) + auto-logging Self-Study, Quiz & Paper-Work OCR with active time (`Time: Xm YYs`) to `Rekod_Kemajuan_Kuiz`.  
+> **Project Status:** ✅ Student Analytics Matrix, No Real or Example Credentials on Login Page (all roles), Server-Verified Staff/Admin Sessions (list & admin endpoints locked), No Auto-Login After Browser Restart, Idle Auto-Logout (30 min default, Admin-adjustable), Student Email TAC Verified Live, Admin-Only Dashboard & User CRUD, Collapsible Sidebar UX, Clean `scripts/` Structure, All Applied Extensions Integrated into Topics 1–5, 100% Aligned & Cited with Local eBook, 3-Submission OCR Policy Active, Live Admin Login Verified, IEC 60617 Circuits on Website & Slide PDFs, QA `Total failures: 0`, Live on GitHub Pages
 
 ---
 
@@ -47,7 +47,7 @@
 - `assets/js/app.js` & `assets/css/eet-extras.css` — Collapsible left **Topic Contents** sidebar (`❮ Hide` / `☰ Show Topic Contents ❯`) with `localStorage` persistence (`djj20263_sidebar_collapsed`).
 - `assets/js/calc-checker.js` & `assets/js/quiz.js` — Tesseract.js v5 client-side OCR photo scanner (strict 3-submission limit `MAX_ATTEMPTS = 3` + image/handwriting diagnostics) and 10-Q reinforcement quiz engine, both auto-logging active time (`| Time: Xm YYs`) and scores to `Rekod_Kemajuan_Kuiz`.
 - `google-sheets/Code.gs` — 100% pure-ASCII, starts directly with `var ADMIN_EMAIL` at line 1, auto-creates 4 tabs (`Users`, `TAC_Codes`, `Access_Codes`, `Rekod_Kemajuan_Kuiz`), enforces `.trim().toUpperCase()` on `name`/`matric`/`studentClass` across `verify_register`, `admin_add_user`, `admin_edit_user`, and `Rekod_Kemajuan_Kuiz` (supporting both string & numeric `progress` + `detail`), and uses **server-verified sessions**: Staff/Admin password `login` returns a random 64-hex `token` kept in `CacheService` for 6 h; `sessionUser_` re-checks the account is active and holds the role on every call. **Staff or Admin token** required for `GET ?action=list`, `GET ?matric=`, `create_code`/`toggle_code`, `admin_list_users/records/access_codes`; **Admin token** required for `admin_add_user`, `admin_edit_user`, `admin_set_role`, `admin_delete_user`, `admin_reset_password`, `admin_set_idle_timeout`. Still public: student `login`, `request_tac`, `verify_register`, password reset TAC, `verify_code`, `get_settings`.
-- `assets/slides/*.pdf` (6 official PDF decks, ~5.95 MB) & `assets/video/001-how-single-phase-transformer-works.mp4` (4.16 MB).
+- `assets/slides/*.pdf` (6 official PDF decks, ~5.8 MB; Topic 1–5 circuits corrected Dec 2026) & `assets/video/001-how-single-phase-transformer-works.mp4` (4.16 MB).
 - `fallback-content/topic1..5-notes-and-quiz.txt` — Option B Google Sites/Forms plain-text fallback.
 
 ---
@@ -104,6 +104,19 @@
 
 ---
 
+## 3D. Circuit & Symbol Corrections (IEC 60617) — 2026-12-09
+- **PR #9** (`df663b2`, merged `e004579`): website SVG schematics in `scripts/build_circuit_svgs.js`, `build_topic1.js`, `build_topic4.js`, `build_topic5.js`, `extra_notes_sections.js`. Battery +/− beside the plates, bridge rectifier/diode/NPN/polarised-capacitor helpers (`diodeSym`, `bridgeRectifier`, `polarCapV`, `capV`, `npnSym`), H-bridge drawn with NPN symbols, IEC symbol table rows for cell/battery and electrolytic capacitor, no labels on top of symbols, gold tolerance band `#C9A227`.
+- **PR #10** (`14d5f0d`, merged `721b30f`): slide PDFs in `assets/slides/`.
+  - Topic 1: p8, 18, 74 stray shapes removed; p60 bridge rectifier redrawn (4 diodes correctly oriented, R_L +/−, current arrow); p79 battery plates reversed fixed; p80 − sign; p81 missing source cell added; p74 +/− on E.
+  - Topic 2: p40 cell polarity + signs; p73, 77 terminal wire now touches the coil; p75 return-flux arrow points left.
+  - Topic 3: p53 ⊗/⊙ swapped so F = I L × B matches F up/F down; p54 +/− on V and E_b.
+  - Topic 4: p17 wiring made orthogonal; p60 R_T drawn as IEC thermistor (−t°).
+  - Topic 5: p30 LED now has a 330 Ω series resistor and 0 V return.
+- **How the PDFs were patched:** only the circuit area of each page was replaced (vector, via PyMuPDF) inside the original PowerPoint export, so fonts and equations elsewhere are unchanged. Do not replace whole decks with LibreOffice exports (equations lose formatting).
+- **Source decks:** the corrected `.pptx` files are in the Claude project Library under `slides-corrected/`. Copy them over the matching files in local `materials/` (not in Git) so the next PowerPoint export keeps the fixes.
+
+---
+
 ## 4. Ready-to-Paste Prompt to Continue on Another PC
 
 Copy and paste this prompt into Antigravity on any other PC after running `git pull origin main`:
@@ -118,8 +131,9 @@ My next task is: [DESCRIBE YOUR NEXT TASK HERE]
 ---
 
 ## 5. Pending / Future Ideas (Optional)
+- **Slides:** copy the corrected `.pptx` decks (Claude Library `slides-corrected/`) into local `materials/`; optionally re-export the Topic 1–5 PDFs from PowerPoint for a fully native file and replace `assets/slides/`.
 - **Verify the security fix:** open `/exec?action=list` in a private window — it must reply `Unauthorized`. The Admin Dashboard must still load after an ONLINE JMHZ login (offline SHA-256 login has no token and cannot load student data).
-- **Before 2026-12-09:** create the next class Access Code in the Admin Dashboard.
+- **Access code expires 2026-12-09 (today):** create the next class Access Code in the Admin Dashboard.
 - Apply the same Idle Auto-Logout + Email TAC to `ILC-DJJ40352-Computer-Programming` (use the reusable prompt above).
 - `materials/image/` is currently empty — if new custom diagrams/photos are added there later, copy optimized web images to `assets/img/` and embed them in the corresponding `scripts/build_topic*.js`.
 - If additional videos are added to `materials/video/`, copy to `assets/video/` with clean lowercase URL-safe filenames and embed with `<video controls playsinline preload="metadata">`.

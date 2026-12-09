@@ -43,7 +43,7 @@ A mobile-first, zero-dependency **Interactive Learning Course (ILC)** built in v
 │   ├── css/      (style.css, components.css, eet-extras.css)
 │   ├── js/       (auth-config.js, auth.js, tracker.js, app.js, calc-checker.js, ...)
 │   ├── img/      (pmm-logo.png)
-│   ├── slides/   (6 official PDF decks)
+│   ├── slides/   (6 official PDF decks; circuits follow IEC 60617)
 │   └── video/    (001-how-single-phase-transformer-works.mp4)
 ├── google-sheets/
 │   └── Code.gs   (100% pure-ASCII 4-tab Google Apps Script backend)

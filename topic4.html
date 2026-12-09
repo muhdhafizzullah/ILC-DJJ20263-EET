@@ -232,18 +232,54 @@
               <text x="270" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#C92A2A">+V_cc (e.g., 12 V DC Supply)</text>
               <line x1="90" y1="190" x2="450" y2="190" stroke="#0B2A4A" stroke-width="3"/>
               <text x="270" y="207" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2A4A">GND (0 V)</text>
-              <!-- Left and Right Legs -->
-              <line x1="150" y1="25" x2="150" y2="190" stroke="#0B2A4A" stroke-width="2"/>
-              <line x1="390" y1="25" x2="390" y2="190" stroke="#0B2A4A" stroke-width="2"/>
-              <!-- Q1..Q4 boxes -->
-              <rect x="122" y="45" width="56" height="32" rx="5" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
-              <text x="150" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Q1 (ON)</text>
-              <rect x="362" y="45" width="56" height="32" rx="5" fill="#F1F5F9" stroke="#64748B" stroke-width="2"/>
-              <text x="390" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Q2 (OFF)</text>
-              <rect x="122" y="138" width="56" height="32" rx="5" fill="#F1F5F9" stroke="#64748B" stroke-width="2"/>
-              <text x="150" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Q3 (OFF)</text>
-              <rect x="362" y="138" width="56" height="32" rx="5" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
-              <text x="390" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Q4 (ON)</text>
+              <!-- Left and Right Legs: rail -> high-side Q -> motor node -> low-side Q -> GND -->
+              <line x1="150" y1="25" x2="150" y2="50" stroke="#0B2A4A" stroke-width="2"/>
+              <line x1="150" y1="82" x2="150" y2="133" stroke="#0B2A4A" stroke-width="2"/>
+              <line x1="150" y1="165" x2="150" y2="190" stroke="#0B2A4A" stroke-width="2"/>
+              <line x1="390" y1="25" x2="390" y2="50" stroke="#0B2A4A" stroke-width="2"/>
+              <line x1="390" y1="82" x2="390" y2="133" stroke="#0B2A4A" stroke-width="2"/>
+              <line x1="390" y1="165" x2="390" y2="190" stroke="#0B2A4A" stroke-width="2"/>
+              <!-- Q1..Q4 as IEC NPN transistor symbols (collector up, emitter arrow down) -->
+              
+    <circle cx="142" cy="66" r="16" fill="#DCFCE7" stroke="#166534" stroke-width="1.6"/>
+    <line x1="136" y1="56" x2="136" y2="76" stroke="#166534" stroke-width="2.6"/>
+    <line x1="116" y1="66" x2="136" y2="66" stroke="#166534" stroke-width="2"/>
+    <line x1="136" y1="61" x2="150" y2="53" stroke="#166534" stroke-width="2"/>
+    <line x1="150" y1="53" x2="150" y2="50" stroke="#166534" stroke-width="2"/>
+    <line x1="136" y1="71" x2="150" y2="79" stroke="#166534" stroke-width="2"/>
+    <polygon points="149.1,78.5 141.3,78.2 144.8,71.9" fill="#166534"/>
+    <line x1="150" y1="79" x2="150" y2="82" stroke="#166534" stroke-width="2"/>
+              <text x="110" y="70" text-anchor="end" font-size="12" font-weight="800" fill="#166534">Q1 (ON)</text>
+              <g transform="translate(780,0) scale(-1,1)">
+    <circle cx="382" cy="66" r="16" fill="#F1F5F9" stroke="#475569" stroke-width="1.6"/>
+    <line x1="376" y1="56" x2="376" y2="76" stroke="#475569" stroke-width="2.6"/>
+    <line x1="356" y1="66" x2="376" y2="66" stroke="#475569" stroke-width="2"/>
+    <line x1="376" y1="61" x2="390" y2="53" stroke="#475569" stroke-width="2"/>
+    <line x1="390" y1="53" x2="390" y2="50" stroke="#475569" stroke-width="2"/>
+    <line x1="376" y1="71" x2="390" y2="79" stroke="#475569" stroke-width="2"/>
+    <polygon points="389.1,78.5 381.3,78.2 384.8,71.9" fill="#475569"/>
+    <line x1="390" y1="79" x2="390" y2="82" stroke="#475569" stroke-width="2"/></g>
+              <text x="430" y="70" text-anchor="start" font-size="12" font-weight="800" fill="#475569">Q2 (OFF)</text>
+              
+    <circle cx="142" cy="149" r="16" fill="#F1F5F9" stroke="#475569" stroke-width="1.6"/>
+    <line x1="136" y1="139" x2="136" y2="159" stroke="#475569" stroke-width="2.6"/>
+    <line x1="116" y1="149" x2="136" y2="149" stroke="#475569" stroke-width="2"/>
+    <line x1="136" y1="144" x2="150" y2="136" stroke="#475569" stroke-width="2"/>
+    <line x1="150" y1="136" x2="150" y2="133" stroke="#475569" stroke-width="2"/>
+    <line x1="136" y1="154" x2="150" y2="162" stroke="#475569" stroke-width="2"/>
+    <polygon points="149.1,161.5 141.3,161.2 144.8,154.9" fill="#475569"/>
+    <line x1="150" y1="162" x2="150" y2="165" stroke="#475569" stroke-width="2"/>
+              <text x="110" y="153" text-anchor="end" font-size="12" font-weight="800" fill="#475569">Q3 (OFF)</text>
+              <g transform="translate(780,0) scale(-1,1)">
+    <circle cx="382" cy="149" r="16" fill="#DCFCE7" stroke="#166534" stroke-width="1.6"/>
+    <line x1="376" y1="139" x2="376" y2="159" stroke="#166534" stroke-width="2.6"/>
+    <line x1="356" y1="149" x2="376" y2="149" stroke="#166534" stroke-width="2"/>
+    <line x1="376" y1="144" x2="390" y2="136" stroke="#166534" stroke-width="2"/>
+    <line x1="390" y1="136" x2="390" y2="133" stroke="#166534" stroke-width="2"/>
+    <line x1="376" y1="154" x2="390" y2="162" stroke="#166534" stroke-width="2"/>
+    <polygon points="389.1,161.5 381.3,161.2 384.8,154.9" fill="#166534"/>
+    <line x1="390" y1="162" x2="390" y2="165" stroke="#166534" stroke-width="2"/></g>
+              <text x="430" y="153" text-anchor="start" font-size="12" font-weight="800" fill="#166534">Q4 (ON)</text>
               <!-- Center Motor Branch -->
               <line x1="150" y1="108" x2="232" y2="108" stroke="#0B2A4A" stroke-width="2.5"/>
               <line x1="308" y1="108" x2="390" y2="108" stroke="#0B2A4A" stroke-width="2.5"/>

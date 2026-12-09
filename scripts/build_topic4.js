@@ -1,6 +1,18 @@
 const fs = require('fs');
 const path = require('path');
 const { getHead, getHeader, getFooter, formatWorkedExample, formatSyncCard, formatSlideDeckBar, getCommonScripts } = require('./build_helpers');
+const { npnSym } = require('./build_circuit_svgs');
+
+// H-bridge switch drawn as an IEC NPN transistor; right-hand leg is mirrored so its base faces outward.
+function hbQ(legX, cy, on, name, side) {
+  const r = 16, cx = legX - 8;
+  const sym = npnSym(cx, cy, { r, baseLead: 10, fill: on ? '#DCFCE7' : '#F1F5F9', color: on ? '#166534' : '#475569' });
+  const g = side === 'right' ? `<g transform="translate(${2 * legX},0) scale(-1,1)">${sym}</g>` : sym;
+  const tx = side === 'right' ? legX + 40 : legX - 40;
+  const anchor = side === 'right' ? 'start' : 'end';
+  return `${g}
+              <text x="${tx}" y="${cy + 4}" text-anchor="${anchor}" font-size="12" font-weight="800" fill="${on ? '#166534' : '#475569'}">${name} (${on ? 'ON' : 'OFF'})</text>`;
+}
 
 const topic4Quiz = [
   {
@@ -256,18 +268,18 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
               <text x="270" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#C92A2A">+V_cc (e.g., 12 V DC Supply)</text>
               <line x1="90" y1="190" x2="450" y2="190" stroke="#0B2A4A" stroke-width="3"/>
               <text x="270" y="207" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2A4A">GND (0 V)</text>
-              <!-- Left and Right Legs -->
-              <line x1="150" y1="25" x2="150" y2="190" stroke="#0B2A4A" stroke-width="2"/>
-              <line x1="390" y1="25" x2="390" y2="190" stroke="#0B2A4A" stroke-width="2"/>
-              <!-- Q1..Q4 boxes -->
-              <rect x="122" y="45" width="56" height="32" rx="5" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
-              <text x="150" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Q1 (ON)</text>
-              <rect x="362" y="45" width="56" height="32" rx="5" fill="#F1F5F9" stroke="#64748B" stroke-width="2"/>
-              <text x="390" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Q2 (OFF)</text>
-              <rect x="122" y="138" width="56" height="32" rx="5" fill="#F1F5F9" stroke="#64748B" stroke-width="2"/>
-              <text x="150" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Q3 (OFF)</text>
-              <rect x="362" y="138" width="56" height="32" rx="5" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
-              <text x="390" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Q4 (ON)</text>
+              <!-- Left and Right Legs: rail -> high-side Q -> motor node -> low-side Q -> GND -->
+              <line x1="150" y1="25" x2="150" y2="50" stroke="#0B2A4A" stroke-width="2"/>
+              <line x1="150" y1="82" x2="150" y2="133" stroke="#0B2A4A" stroke-width="2"/>
+              <line x1="150" y1="165" x2="150" y2="190" stroke="#0B2A4A" stroke-width="2"/>
+              <line x1="390" y1="25" x2="390" y2="50" stroke="#0B2A4A" stroke-width="2"/>
+              <line x1="390" y1="82" x2="390" y2="133" stroke="#0B2A4A" stroke-width="2"/>
+              <line x1="390" y1="165" x2="390" y2="190" stroke="#0B2A4A" stroke-width="2"/>
+              <!-- Q1..Q4 as IEC NPN transistor symbols (collector up, emitter arrow down) -->
+              ${hbQ(150, 66, true, 'Q1', 'left')}
+              ${hbQ(390, 66, false, 'Q2', 'right')}
+              ${hbQ(150, 149, false, 'Q3', 'left')}
+              ${hbQ(390, 149, true, 'Q4', 'right')}
               <!-- Center Motor Branch -->
               <line x1="150" y1="108" x2="232" y2="108" stroke="#0B2A4A" stroke-width="2.5"/>
               <line x1="308" y1="108" x2="390" y2="108" stroke="#0B2A4A" stroke-width="2.5"/>

@@ -48,10 +48,10 @@ function drawSource(source, x, yTop, yBot) {
       <line x1="${x - 16}" y1="${ym - 8}" x2="${x + 16}" y2="${ym - 8}" stroke="#C92A2A" stroke-width="2.6"/>
       <line x1="${x - 9}" y1="${ym + 8}" x2="${x + 9}" y2="${ym + 8}" stroke="#0B2A4A" stroke-width="3.6"/>
       <line x1="${x}" y1="${ym + 8}" x2="${x}" y2="${yBot}" stroke="#0B2A4A" stroke-width="2.2"/>
-      <text x="${x - 20}" y="${ym - 7}" text-anchor="end" font-size="12" font-weight="800" fill="#C92A2A">+</text>
-      <text x="${x - 20}" y="${ym + 14}" text-anchor="end" font-size="13" font-weight="800" fill="#1F5FA8">&minus;</text>
-      <text x="${x - 28}" y="${ym - 2}" text-anchor="end" font-size="11" font-weight="800" fill="#0B2A4A">${label}</text>
-      ${sub ? `<text x="${x - 28}" y="${ym + 11}" text-anchor="end" font-size="9.5" font-weight="600" fill="#5B6675">${sub}</text>` : ''}`;
+      <text x="${x + 20}" y="${ym - 4}" text-anchor="start" font-size="13" font-weight="800" fill="#C92A2A">+</text>
+      <text x="${x + 20}" y="${ym + 17}" text-anchor="start" font-size="14" font-weight="800" fill="#1F5FA8">&minus;</text>
+      <text x="${x - 22}" y="${ym - 2}" text-anchor="end" font-size="11" font-weight="800" fill="#0B2A4A">${label}</text>
+      ${sub ? `<text x="${x - 22}" y="${ym + 11}" text-anchor="end" font-size="9.5" font-weight="600" fill="#5B6675">${sub}</text>` : ''}`;
   }
 
   if (source.type === 'ac') {
@@ -70,7 +70,6 @@ function drawSource(source, x, yTop, yBot) {
     <circle cx="${x}" cy="${yBot}" r="4.5" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="2.2"/>
     <text x="${x - 10}" y="${yTop + 4}" text-anchor="end" font-size="11" font-weight="800" fill="#0B2A4A">A</text>
     <text x="${x - 10}" y="${yBot + 4}" text-anchor="end" font-size="11" font-weight="800" fill="#0B2A4A">B</text>
-    <line x1="${x}" y1="${yTop + 12}" x2="${x}" y2="${yBot - 12}" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,3"/>
     <text x="${x - 10}" y="${ym - 2}" text-anchor="end" font-size="11" font-weight="800" fill="#1F5FA8">${label}</text>
     ${sub ? `<text x="${x - 10}" y="${ym + 12}" text-anchor="end" font-size="9.5" font-weight="700" fill="#5B6675">${sub}</text>` : ''}`;
 }
@@ -107,14 +106,15 @@ function drawCompH(comp, x1, x2, y) {
     valColor = '#15803D';
   }
 
-  const labelY = y - 22;
-  const valY = comp.below ? y + 27 : y - 10;
-  const topLabelY = comp.below ? y - 16 : labelY;
+  // Labels never overlap the symbol or each other: name above, value below, optional note on its own line.
+  const topLabelY = y - 18;
+  const valY = y + 30;
+  const noteY = y + 43;
 
   return `${sym}
     <text x="${xm}" y="${topLabelY}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">${esc(comp.label)}</text>
     <text x="${xm}" y="${valY}" text-anchor="middle" font-size="9.8" font-weight="700" fill="${valColor}">${esc(comp.val)}</text>
-    ${comp.note ? `<text x="${xm}" y="${y + 28}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#5B6675">${esc(comp.note)}</text>` : ''}`;
+    ${comp.note ? `<text x="${xm}" y="${noteY}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#5B6675">${esc(comp.note)}</text>` : ''}`;
 }
 
 function drawCompV(comp, x, y1, y2, side = 'right') {
@@ -277,8 +277,8 @@ function svgParallelSeries({ source, branchA, branchB, currentLabel, title, capt
     <line x1="${xL}" y1="${yB}" x2="${xB}" y2="${yB}" stroke="#0B2A4A" stroke-width="2.2"/>
     ${drawNode(xA, yT)}
     ${drawNode(xA, yB)}
-    <text x="${xA + 22}" y="${yT - 8}" text-anchor="start" font-size="9.5" font-weight="800" fill="#1F5FA8">${esc(branchA.name || 'Branch A')}</text>
-    <text x="${xB + 22}" y="${yT - 8}" text-anchor="start" font-size="9.5" font-weight="800" fill="#15803D">${esc(branchB.name || 'Branch B')}</text>`;
+    <text x="${xA}" y="${yB + 22}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1F5FA8">${esc(branchA.name || 'Branch A')}</text>
+    <text x="${xB}" y="${yB + 22}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803D">${esc(branchB.name || 'Branch B')}</text>`;
 
   if (currentLabel) {
     body += drawArrowH(xL + 14, xA - 18, yT - 12, currentLabel, -5);
@@ -287,17 +287,135 @@ function svgParallelSeries({ source, branchA, branchB, currentLabel, title, capt
   // Branch A: 2 vertical components in series
   body += drawCompV(branchA.c1, xA, yT, yM, 'right');
   body += drawCompV(branchA.c2, xA, yM, yB, 'right');
-  if (branchA.current) body += drawArrowV(xA - 12, yT + 8, yT + 34, branchA.current, 'left');
+  if (branchA.current) body += drawArrowV(xA - 16, yT + 4, yT + 18, branchA.current, 'left');
 
   // Branch B: 2 vertical components in series
   body += drawCompV(branchB.c1, xB, yT, yM, 'right');
   body += drawCompV(branchB.c2, xB, yM, yB, 'right');
-  if (branchB.current) body += drawArrowV(xB - 12, yT + 8, yT + 34, branchB.current, 'left');
+  if (branchB.current) body += drawArrowV(xB - 16, yT + 4, yT + 18, branchB.current, 'left');
 
   return wrapDiagram(W, H, title || 'Parallel-Series Circuit Schematic', body, caption);
 }
 
+/* ------------------------------------------------------------------
+ * IEC 60617 component symbol helpers (shared by Topic pages)
+ * ------------------------------------------------------------------ */
+
+function f1(n) { return Math.round(n * 10) / 10; }
+
+/**
+ * Diode (IEC 60617-05-03-01) drawn on the straight segment Anode (ax,ay) -> Cathode (kx,ky).
+ * Triangle points in the direction of conventional current; the bar marks the cathode (K).
+ */
+function diodeSym(ax, ay, kx, ky, opts = {}) {
+  const s = opts.size || 8;
+  const col = opts.color || '#0B2A4A';
+  const wire = opts.wire || '#0B2A4A';
+  const fill = opts.fill || '#FFFFFF';
+  const len = Math.hypot(kx - ax, ky - ay);
+  const ux = (kx - ax) / len, uy = (ky - ay) / len;
+  const nx = -uy, ny = ux;
+  const mx = (ax + kx) / 2, my = (ay + ky) / 2;
+  const bx = mx - ux * s, by = my - uy * s; // triangle base centre (anode side)
+  const tx = mx + ux * s, ty = my + uy * s; // triangle tip (cathode side)
+  return `
+    <line x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx)}" y2="${f1(by)}" stroke="${wire}" stroke-width="2"/>
+    <polygon points="${f1(bx + nx * s)},${f1(by + ny * s)} ${f1(bx - nx * s)},${f1(by - ny * s)} ${f1(tx)},${f1(ty)}" fill="${fill}" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>
+    <line x1="${f1(tx + nx * s)}" y1="${f1(ty + ny * s)}" x2="${f1(tx - nx * s)}" y2="${f1(ty - ny * s)}" stroke="${col}" stroke-width="2.4"/>
+    <line x1="${f1(tx)}" y1="${f1(ty)}" x2="${f1(kx)}" y2="${f1(ky)}" stroke="${wire}" stroke-width="2"/>`;
+}
+
+/**
+ * Full-wave bridge rectifier (4 diodes) on a diamond.
+ * Top = AC1, Bottom = AC2, Right = +DC (both cathodes meet), Left = 0 V / -DC (both anodes meet).
+ */
+function bridgeRectifier(cx, cy, rx, ry, opts = {}) {
+  const T = [cx, cy - ry], R = [cx + rx, cy], B = [cx, cy + ry], L = [cx - rx, cy];
+  const o = { size: opts.size || 7, color: opts.color || '#C2410C', wire: opts.wire || '#0B2A4A' };
+  const lbl = opts.labels !== false;
+  const fs = opts.fontSize || 9.5;
+  return `
+    ${diodeSym(L[0], L[1], T[0], T[1], o)}
+    ${diodeSym(T[0], T[1], R[0], R[1], o)}
+    ${diodeSym(B[0], B[1], R[0], R[1], o)}
+    ${diodeSym(L[0], L[1], B[0], B[1], o)}
+    <circle cx="${T[0]}" cy="${T[1]}" r="3.2" fill="#1F5FA8"/>
+    <circle cx="${B[0]}" cy="${B[1]}" r="3.2" fill="#1F5FA8"/>
+    <circle cx="${R[0]}" cy="${R[1]}" r="3.5" fill="#C92A2A"/>
+    <circle cx="${L[0]}" cy="${L[1]}" r="3.5" fill="#0B2A4A"/>
+    ${lbl ? `
+    <text x="${f1(cx - rx / 2 - 8)}" y="${f1(cy - ry / 2 - 6)}" text-anchor="end" font-size="${fs}" font-weight="700" fill="${o.color}">D1</text>
+    <text x="${f1(cx + rx / 2 + 8)}" y="${f1(cy - ry / 2 - 6)}" text-anchor="start" font-size="${fs}" font-weight="700" fill="${o.color}">D2</text>
+    <text x="${f1(cx + rx / 2 + 8)}" y="${f1(cy + ry / 2 + 14)}" text-anchor="start" font-size="${fs}" font-weight="700" fill="${o.color}">D3</text>
+    <text x="${f1(cx - rx / 2 - 8)}" y="${f1(cy + ry / 2 + 14)}" text-anchor="end" font-size="${fs}" font-weight="700" fill="${o.color}">D4</text>` : ''}`;
+}
+
+/**
+ * Polarised (electrolytic) capacitor, vertical, IEC 60617-04-02-05 style:
+ * positive plate = open rectangle with "+" sign (top), negative plate = solid bar (bottom).
+ */
+function polarCapV(x, y1, y2, opts = {}) {
+  const ym = (y1 + y2) / 2;
+  const w = opts.halfWidth || 17;
+  const col = opts.color || '#0B2A4A';
+  return `
+    <line x1="${x}" y1="${y1}" x2="${x}" y2="${ym - 9}" stroke="#0B2A4A" stroke-width="2"/>
+    <rect x="${x - w}" y="${ym - 9}" width="${2 * w}" height="5" fill="#FFFFFF" stroke="${col}" stroke-width="1.8"/>
+    <rect x="${x - w}" y="${ym + 3}" width="${2 * w}" height="5" fill="${col}" stroke="${col}" stroke-width="1"/>
+    <line x1="${x}" y1="${ym + 8}" x2="${x}" y2="${y2}" stroke="#0B2A4A" stroke-width="2"/>
+    <text x="${x + w + 3}" y="${ym - 9}" font-size="12" font-weight="800" fill="#C92A2A">+</text>`;
+}
+
+/** Non-polarised capacitor, vertical (two equal plates). */
+function capV(x, y1, y2, opts = {}) {
+  const ym = (y1 + y2) / 2;
+  const w = opts.halfWidth || 12;
+  const col = opts.color || '#0B2A4A';
+  return `
+    <line x1="${x}" y1="${y1}" x2="${x}" y2="${ym - 5}" stroke="#0B2A4A" stroke-width="1.8"/>
+    <line x1="${x - w}" y1="${ym - 5}" x2="${x + w}" y2="${ym - 5}" stroke="${col}" stroke-width="2.5"/>
+    <line x1="${x - w}" y1="${ym + 5}" x2="${x + w}" y2="${ym + 5}" stroke="${col}" stroke-width="2.5"/>
+    <line x1="${x}" y1="${ym + 5}" x2="${x}" y2="${y2}" stroke="#0B2A4A" stroke-width="1.8"/>`;
+}
+
+/**
+ * NPN bipolar transistor (IEC 60617-05-05-01), vertical: collector up, emitter down, base from the left.
+ * (cx, cy) = centre of the envelope circle; returns pin coordinates via the svg only.
+ * Collector pin at (cx + 8, cy - r - lead), emitter pin at (cx + 8, cy + r + lead), base pin at (cx - r - lead, cy).
+ */
+function npnSym(cx, cy, opts = {}) {
+  const r = opts.r || 18;
+  const col = opts.color || '#0B2A4A';
+  const fill = opts.fill || '#FFFFFF';
+  const bx = cx - 6;           // base bar x
+  const px = cx + 8;           // collector / emitter pin x
+  const lead = opts.lead || 0; // extra lead length outside the circle
+  const cY = cy - r - lead, eY = cy + r + lead;
+  const bLead = opts.baseLead !== undefined ? opts.baseLead : lead;
+  // emitter diagonal from base bar (bx, cy+5) to (px, cy+12); arrow head at the emitter end, pointing outward
+  const ex1 = bx, ey1 = cy + 5, ex2 = px, ey2 = cy + 13;
+  const ux = (ex2 - ex1) / Math.hypot(ex2 - ex1, ey2 - ey1), uy = (ey2 - ey1) / Math.hypot(ex2 - ex1, ey2 - ey1);
+  const ax = ex2 - ux * 1, ay = ey2 - uy * 1;
+  const hb = 7, hw = 3.6;
+  const p1 = [ax - ux * hb - uy * hw, ay - uy * hb + ux * hw];
+  const p2 = [ax - ux * hb + uy * hw, ay - uy * hb - ux * hw];
+  return `
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${col}" stroke-width="1.6"/>
+    <line x1="${bx}" y1="${cy - 10}" x2="${bx}" y2="${cy + 10}" stroke="${col}" stroke-width="2.6"/>
+    <line x1="${cx - r - bLead}" y1="${cy}" x2="${bx}" y2="${cy}" stroke="${col}" stroke-width="2"/>
+    <line x1="${bx}" y1="${cy - 5}" x2="${px}" y2="${cy - 13}" stroke="${col}" stroke-width="2"/>
+    <line x1="${px}" y1="${cy - 13}" x2="${px}" y2="${cY}" stroke="${col}" stroke-width="2"/>
+    <line x1="${ex1}" y1="${ey1}" x2="${ex2}" y2="${ey2}" stroke="${col}" stroke-width="2"/>
+    <polygon points="${f1(ax)},${f1(ay)} ${f1(p1[0])},${f1(p1[1])} ${f1(p2[0])},${f1(p2[1])}" fill="${col}"/>
+    <line x1="${px}" y1="${ey2}" x2="${px}" y2="${eY}" stroke="${col}" stroke-width="2"/>`;
+}
+
 module.exports = {
+  diodeSym,
+  bridgeRectifier,
+  polarCapV,
+  capV,
+  npnSym,
   svgSeries,
   svgParallel,
   svgSeriesParallel,

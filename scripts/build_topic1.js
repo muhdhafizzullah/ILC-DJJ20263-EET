@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getHead, getHeader, getFooter, formatWorkedExample, formatSyncCard, formatSlideDeckBar, getCommonScripts } = require('./build_helpers');
-const { svgSeries, svgParallel, svgSeriesParallel, svgParallelSeries } = require('./build_circuit_svgs');
+const { svgSeries, svgParallel, svgSeriesParallel, svgParallelSeries, bridgeRectifier, polarCapV, capV, npnSym } = require('./build_circuit_svgs');
 const { topic1Html, topic1Script } = require('./extra_notes_sections');
 
 const topic1Quiz = [
@@ -175,6 +175,18 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                   <td>Power-supply smoothing, power factor correction, timing.</td>
                 </tr>
                 <tr>
+                  <td><strong>Polarised (Electrolytic) Capacitor</strong></td>
+                  <td><svg width="78" height="24" viewBox="0 0 78 24" role="img" aria-label="IEC polarised capacitor symbol"><line x1="2" y1="12" x2="32" y2="12" stroke="#0B2A4A" stroke-width="2"/><rect x="32" y="3" width="5" height="18" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="1.6"/><rect x="43" y="3" width="5" height="18" fill="#0B2A4A"/><line x1="48" y1="12" x2="76" y2="12" stroke="#0B2A4A" stroke-width="2"/><text x="22" y="9" font-size="11" font-weight="800" fill="#C92A2A">+</text></svg></td>
+                  <td>Large-value capacitor that has a fixed polarity: the <strong>+</strong> plate (open rectangle) must connect to the more positive point, the solid plate to the negative side.</td>
+                  <td>Smoothing filter (C1) in a DC power supply; reversed polarity can make it overheat or burst.</td>
+                </tr>
+                <tr>
+                  <td><strong>Cell / Battery (E)</strong></td>
+                  <td><svg width="78" height="24" viewBox="0 0 78 24" role="img" aria-label="IEC cell symbol"><line x1="2" y1="12" x2="34" y2="12" stroke="#0B2A4A" stroke-width="2"/><line x1="34" y1="1" x2="34" y2="23" stroke="#C92A2A" stroke-width="2"/><line x1="42" y1="6" x2="42" y2="18" stroke="#0B2A4A" stroke-width="4"/><line x1="42" y1="12" x2="76" y2="12" stroke="#0B2A4A" stroke-width="2"/><text x="24" y="9" font-size="11" font-weight="800" fill="#C92A2A">+</text><text x="47" y="9" font-size="12" font-weight="800" fill="#1F5FA8">&minus;</text></svg></td>
+                  <td>DC energy source. The <strong>long thin plate is positive (+)</strong> and the <strong>short thick plate is negative (&minus;)</strong>; conventional current leaves the + terminal.</td>
+                  <td>Torch and remote-control cells, 12 V car battery, UPS battery banks.</td>
+                </tr>
+                <tr>
                   <td><strong>Switch (SW)</strong></td>
                   <td><svg width="78" height="24" viewBox="0 0 78 24"><line x1="2" y1="16" x2="24" y2="16" stroke="#0B2A4A" stroke-width="2"/><circle cx="24" cy="16" r="2.5" fill="#0B2A4A"/><line x1="26" y1="15" x2="52" y2="5" stroke="#1F5FA8" stroke-width="2.2"/><circle cx="54" cy="16" r="2.5" fill="#0B2A4A"/><line x1="54" y1="16" x2="76" y2="16" stroke="#0B2A4A" stroke-width="2"/></svg></td>
                   <td>Manually or mechanically opens (breaks) or closes (makes) an electrical circuit path.</td>
@@ -188,7 +200,7 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                 </tr>
                 <tr>
                   <td><strong>Circuit Breaker (MCB)</strong></td>
-                  <td><svg width="78" height="24" viewBox="0 0 78 24"><line x1="2" y1="15" x2="24" y2="15" stroke="#0B2A4A" stroke-width="2"/><path d="M24 15 Q39 2 54 15" fill="none" stroke="#C92A2A" stroke-width="2.2"/><circle cx="24" cy="15" r="2.5" fill="#0B2A4A"/><circle cx="54" cy="15" r="2.5" fill="#0B2A4A"/><line x1="54" y1="15" x2="76" y2="15" stroke="#0B2A4A" stroke-width="2"/></svg></td>
+                  <td><svg width="78" height="24" viewBox="0 0 78 24" role="img" aria-label="IEC circuit breaker symbol"><line x1="2" y1="17" x2="22" y2="17" stroke="#0B2A4A" stroke-width="2"/><circle cx="22" cy="17" r="2.2" fill="#0B2A4A"/><line x1="22" y1="17" x2="50" y2="6" stroke="#1F5FA8" stroke-width="2.2"/><line x1="50" y1="13" x2="58" y2="21" stroke="#C92A2A" stroke-width="2"/><line x1="58" y1="13" x2="50" y2="21" stroke="#C92A2A" stroke-width="2"/><line x1="54" y1="17" x2="76" y2="17" stroke="#0B2A4A" stroke-width="2"/></svg></td>
                   <td>Resettable automatic switch that trips under overload or short-circuit faults.</td>
                   <td>Domestic distribution boards (DB), industrial panels.</td>
                 </tr>
@@ -200,13 +212,13 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                 </tr>
                 <tr>
                   <td><strong>Transistor (NPN BJT)</strong></td>
-                  <td><svg width="78" height="32" viewBox="0 0 78 32"><circle cx="40" cy="16" r="13" fill="#F4F7FB" stroke="#0B2A4A" stroke-width="1.5"/><line x1="12" y1="16" x2="34" y2="16" stroke="#0B2A4A" stroke-width="2"/><line x1="34" y1="8" x2="34" y2="24" stroke="#0B2A4A" stroke-width="2.5"/><line x1="34" y1="12" x2="54" y2="4" stroke="#0B2A4A" stroke-width="2"/><line x1="34" y1="20" x2="54" y2="28" stroke="#0B2A4A" stroke-width="2"/><polygon points="48,25 53,28 50,22" fill="#0B2A4A"/></svg></td>
+                  <td><svg width="78" height="44" viewBox="0 0 78 44" role="img" aria-label="IEC NPN transistor symbol">${npnSym(40, 22, { r: 15, lead: 6 })}<line x1="4" y1="22" x2="19" y2="22" stroke="#0B2A4A" stroke-width="2"/><text x="6" y="17" font-size="8" font-weight="700" fill="#5B6675">B</text><text x="53" y="8" font-size="8" font-weight="700" fill="#5B6675">C</text><text x="53" y="42" font-size="8" font-weight="700" fill="#5B6675">E</text></svg></td>
                   <td>Acts as an electronic switch (cut-off/saturation) or signal amplifier using small base current <em>I<sub>B</sub></em>.</td>
                   <td>Microcontroller load drivers, audio amplifiers, logic gates.</td>
                 </tr>
                 <tr>
                   <td><strong>Relay (RL)</strong></td>
-                  <td><svg width="78" height="28" viewBox="0 0 78 28"><rect x="8" y="6" width="22" height="16" fill="#FFF4D6" stroke="#0B2A4A" stroke-width="2"/><line x1="8" y1="22" x2="30" y2="6" stroke="#0B2A4A" stroke-width="1.5"/><line x1="32" y1="14" x2="46" y2="14" stroke="#5B6675" stroke-width="1.5" stroke-dasharray="3,2"/><line x1="48" y1="20" x2="66" y2="8" stroke="#1F5FA8" stroke-width="2"/><circle cx="48" cy="20" r="2" fill="#0B2A4A"/><circle cx="68" cy="10" r="2" fill="#0B2A4A"/></svg></td>
+                  <td><svg width="78" height="28" viewBox="0 0 78 28"><rect x="8" y="6" width="22" height="16" fill="#FFF4D6" stroke="#0B2A4A" stroke-width="2"/><line x1="32" y1="14" x2="46" y2="14" stroke="#5B6675" stroke-width="1.5" stroke-dasharray="3,2"/><line x1="48" y1="20" x2="66" y2="8" stroke="#1F5FA8" stroke-width="2"/><circle cx="48" cy="20" r="2" fill="#0B2A4A"/><circle cx="68" cy="10" r="2" fill="#0B2A4A"/></svg></td>
                   <td>Electromagnetic switch: a low-voltage coil electrically isolates and switches a high-power contact circuit.</td>
                   <td>Motor starters, PLC outputs, automotive headlights.</td>
                 </tr>
@@ -346,10 +358,10 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
               <text x="168" y="136" font-size="11" fill="#5B6675">5</text>
               <text x="270" y="136" font-size="11" fill="#5B6675">10</text>
               <text x="374" y="136" font-size="11" fill="#5B6675">15</text>
-              <text x="470" y="136" font-size="11" fill="#5B6675">20 (T)</text>
+              <text x="494" y="137" font-size="11" fill="#5B6675">20 (T)</text>
               <!-- Constant DC line -->
               <line x1="70" y1="80" x2="585" y2="80" stroke="#E0A526" stroke-width="3" stroke-dasharray="7,4"/>
-              <text x="495" y="72" font-size="12" font-weight="700" fill="#B7791F">DC (Constant)</text>
+              <text x="292" y="72" font-size="12" font-weight="700" fill="#B7791F">DC (Constant)</text>
               <!-- AC Sine Wave (1.25 cycles: 70 to 590, T = 416px) -->
               <path d="M 70 120 Q 122 40, 174 40 Q 226 40, 278 120 Q 330 200, 382 200 Q 434 200, 486 120 Q 538 40, 590 40" fill="none" stroke="#1F5FA8" stroke-width="3"/>
               <!-- Data points -->
@@ -411,8 +423,8 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
               <!-- BLOCK 1: AC Source + Step-Down Transformer T1 -->
               <circle cx="38" cy="130" r="18" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="2"/>
               <path d="M28 130 Q33 120 38 130 T48 130" fill="none" stroke="#1F5FA8" stroke-width="2"/>
-              <text x="38" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#0B2A4A">230 V AC</text>
-              <text x="38" y="177" text-anchor="middle" font-size="9.5" fill="#5B6675">50 Hz</text>
+              <text x="38" y="204" text-anchor="middle" font-size="10" font-weight="700" fill="#0B2A4A">230 V AC</text>
+              <text x="38" y="217" text-anchor="middle" font-size="9.5" fill="#5B6675">50 Hz</text>
               <!-- Primary coil -->
               <line x1="38" y1="112" x2="38" y2="85" stroke="#0B2A4A" stroke-width="2"/>
               <line x1="38" y1="85" x2="88" y2="85" stroke="#0B2A4A" stroke-width="2"/>
@@ -427,43 +439,33 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
               <text x="111" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0B2A4A">T1 (Step-Down)</text>
               <text x="111" y="224" text-anchor="middle" font-size="9.5" fill="#1F5FA8">e.g. 230 V &rarr; 12 V</text>
 
-              <!-- Wires T1 Secondary to Bridge OPPOSITE AC Corners: Top (281,74) & Bottom (281,190) -->
-              <polyline points="134,95 196,95 196,54 281,54 281,74" fill="none" stroke="#1F5FA8" stroke-width="2"/>
-              <polyline points="134,175 196,175 196,190 281,190" fill="none" stroke="#1F5FA8" stroke-width="2"/>
+              <!-- Wires T1 Secondary to Bridge AC corners: Top AC1 (280,74) & Bottom AC2 (280,190) -->
+              <polyline points="134,95 196,95 196,54 280,54 280,74" fill="none" stroke="#1F5FA8" stroke-width="2"/>
+              <polyline points="134,175 196,175 196,190 280,190" fill="none" stroke="#1F5FA8" stroke-width="2"/>
+              <!-- AC2 wire crosses the 0 V wire with NO junction dot = not connected (IEC 60617 crossing) -->
 
-              <!-- BLOCK 2: Bridge Rectifier Diamond (Top=AC1, Bottom=AC2, Right=+DC, Left=-GND) -->
-              <polygon points="281,74 345,132 281,190 215,132" fill="#FFFFFF" stroke="#EA580C" stroke-width="2.4"/>
-              <circle cx="281" cy="74" r="3.5" fill="#1F5FA8"/>
-              <circle cx="345" cy="132" r="3.5" fill="#C92A2A"/>
-              <circle cx="281" cy="190" r="3.5" fill="#1F5FA8"/>
-              <circle cx="215" cy="132" r="3.5" fill="#0B2A4A"/>
-              <text x="291" y="70" font-size="9.5" font-weight="800" fill="#1F5FA8">AC1</text>
-              <text x="291" y="196" font-size="9.5" font-weight="800" fill="#1F5FA8">AC2</text>
-              <text x="352" y="126" font-size="11" font-weight="800" fill="#C92A2A">+</text>
-              <text x="206" y="126" text-anchor="end" font-size="12" font-weight="800" fill="#0B2A4A">&minus;</text>
-              <text x="242" y="96" font-size="10" font-weight="700" fill="#C2410C">D1</text>
-              <text x="312" y="96" font-size="10" font-weight="700" fill="#C2410C">D2</text>
-              <text x="242" y="174" font-size="10" font-weight="700" fill="#C2410C">D4</text>
-              <text x="312" y="174" font-size="10" font-weight="700" fill="#C2410C">D3</text>
-              <text x="281" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#0B2A4A">4&times; 1N4007</text>
-              <text x="281" y="216" text-anchor="middle" font-size="10" font-weight="700" fill="#C2410C">Full-Wave Bridge</text>
-              <text x="281" y="230" text-anchor="middle" font-size="9.5" fill="#5B6675">V_drop = 1.4 V (2 diodes)</text>
+              <!-- BLOCK 2: Bridge rectifier, 4 x IEC diode symbols (cathodes of D2/D3 meet at +DC, anodes of D1/D4 meet at 0 V) -->
+              ${bridgeRectifier(280, 132, 65, 58)}
+              <text x="290" y="68" font-size="9.5" font-weight="800" fill="#1F5FA8">AC1</text>
+              <text x="290" y="186" font-size="9.5" font-weight="800" fill="#1F5FA8">AC2</text>
+              <text x="352" y="124" font-size="12" font-weight="800" fill="#C92A2A">+</text>
+              <text x="210" y="124" text-anchor="end" font-size="13" font-weight="800" fill="#0B2A4A">&minus;</text>
+              <text x="280" y="136" text-anchor="middle" font-size="9" font-weight="700" fill="#0B2A4A">4&times; 1N4007</text>
+              <text x="280" y="224" text-anchor="middle" font-size="10" font-weight="700" fill="#C2410C">Full-Wave Bridge</text>
+              <text x="280" y="238" text-anchor="middle" font-size="9.5" fill="#5B6675">V_drop = 1.4 V (2 diodes)</text>
 
-              <!-- Positive Rail (+) from Right Node of Bridge & Negative Rail (GND) from OPPOSITE Left Node -->
+              <!-- Positive rail (+) from bridge right node; 0 V rail from bridge left node -->
               <polyline points="345,132 365,132 365,85 555,85" fill="none" stroke="#C92A2A" stroke-width="2.2"/>
-              <text x="376" y="79" font-size="10" font-weight="700" fill="#C92A2A">+V_in (Pulsating)</text>
+              <text x="398" y="78" font-size="9.5" font-weight="700" fill="#C92A2A">+V_DC (unregulated)</text>
 
               <polyline points="215,132 204,132 204,198 705,198" fill="none" stroke="#0B2A4A" stroke-width="2.2"/>
-              <text x="415" y="214" font-size="10" font-weight="700" fill="#0B2A4A">0 V Common GND Rail</text>
+              <text x="451" y="212" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0B2A4A">0 V common rail</text>
 
-              <!-- BLOCK 3: Filter Capacitor C1 -->
-              <line x1="451" y1="85" x2="451" y2="132" stroke="#0B2A4A" stroke-width="2"/>
-              <line x1="432" y1="132" x2="470" y2="132" stroke="#0B2A4A" stroke-width="3.2"/>
-              <path d="M432 146 Q451 138 470 146" fill="none" stroke="#0B2A4A" stroke-width="2.6"/>
-              <line x1="451" y1="143" x2="451" y2="198" stroke="#0B2A4A" stroke-width="2"/>
+              <!-- BLOCK 3: Filter capacitor C1 (electrolytic, + plate to the + rail) -->
+              ${polarCapV(451, 85, 198)}
               <circle cx="451" cy="85" r="3.5" fill="#C92A2A"/>
               <circle cx="451" cy="198" r="3.5" fill="#0B2A4A"/>
-              <text x="466" y="124" font-size="11" font-weight="700" fill="#C92A2A">+</text>
+              <text x="421" y="146" text-anchor="end" font-size="10" font-weight="800" fill="#A16207">C1</text>
               <text x="451" y="229" text-anchor="middle" font-size="10" font-weight="700" fill="#A16207">C1 (Electrolytic)</text>
 
               <!-- BLOCK 4: Voltage Regulator IC U1 (LM78xx) + C2 + Load RL -->
@@ -473,23 +475,21 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
               <line x1="589" y1="108" x2="589" y2="198" stroke="#0B2A4A" stroke-width="2"/>
               <circle cx="589" cy="198" r="3.5" fill="#0B2A4A"/>
               <text x="595" y="124" font-size="9" fill="#5B6675">GND</text>
+              <text x="560" y="80" font-size="8" font-weight="700" fill="#15803D">IN</text>
+              <text x="618" y="80" text-anchor="end" font-size="8" font-weight="700" fill="#15803D">OUT</text>
 
               <!-- Regulated Output Rail -->
               <line x1="623" y1="85" x2="705" y2="85" stroke="#16A34A" stroke-width="2.4"/>
               <text x="666" y="77" text-anchor="middle" font-size="10" font-weight="800" fill="#15803D">+V_out DC</text>
 
-              <!-- Output Capacitor C2 -->
-              <line x1="648" y1="85" x2="648" y2="132" stroke="#0B2A4A" stroke-width="1.8"/>
-              <line x1="636" y1="132" x2="660" y2="132" stroke="#0B2A4A" stroke-width="2.5"/>
-              <line x1="636" y1="142" x2="660" y2="142" stroke="#0B2A4A" stroke-width="2.5"/>
-              <line x1="648" y1="142" x2="648" y2="198" stroke="#0B2A4A" stroke-width="1.8"/>
-              <text x="648" y="216" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">C2</text>
-
+              <!-- Output Capacitor C2 (non-polarised decoupling) -->
+              ${capV(648, 85, 198)}
+              <text x="664" y="146" font-size="9.5" font-weight="800" fill="#15803D">C2</text>
               <!-- Load Resistor RL -->
               <line x1="705" y1="85" x2="705" y2="112" stroke="#0B2A4A" stroke-width="2"/>
               <rect x="695" y="112" width="20" height="54" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="2"/>
               <line x1="705" y1="166" x2="705" y2="198" stroke="#0B2A4A" stroke-width="2"/>
-              <text x="705" y="216" text-anchor="middle" font-size="10" font-weight="700" fill="#0B2A4A">R_L (Load)</text>
+              <text x="726" y="216" text-anchor="end" font-size="10" font-weight="700" fill="#0B2A4A">R_L (Load)</text>
               <circle cx="648" cy="85" r="3" fill="#16A34A"/><circle cx="648" cy="198" r="3" fill="#0B2A4A"/>
             </svg>
             <div class="diagram-caption">Figure 1.2: Complete labelled linear AC-to-DC Regulated Power Supply circuit showing all 4 blocks and components: T1, D1–D4 (1N4007), C1 (Filter), U1 (LM78xx Regulator), C2 (Decoupling), and R<sub>L</sub> (Load).</div>
@@ -572,13 +572,9 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                   <polyline points="113,70 198,70 198,54 272,54" fill="none" stroke="#1F5FA8" stroke-width="2"/>
                   <polyline points="113,126 198,126 198,136 272,136" fill="none" stroke="#1F5FA8" stroke-width="2"/>
 
-                  <!-- BLOCK 2: Bridge Rectifier Diamond (Top=AC1, Bottom=AC2, Left=-GND, Right=+DC) -->
-                  <polygon points="272,54 322,95 272,136 222,95" fill="#FFF" stroke="#EA580C" stroke-width="2.2"/>
-                  <circle cx="272" cy="54" r="3" fill="#1F5FA8"/>
-                  <circle cx="272" cy="136" r="3" fill="#1F5FA8"/>
-                  <circle cx="322" cy="95" r="3.5" fill="#C92A2A"/>
-                  <circle cx="222" cy="95" r="3.5" fill="#0B2A4A"/>
-                  <text x="272" y="99" text-anchor="middle" font-size="10" font-weight="800" fill="#0B2A4A">D1–D4</text>
+                  <!-- BLOCK 2: Bridge rectifier, 4 x IEC diode symbols (Top=AC1, Bottom=AC2, Left=0 V, Right=+DC) -->
+                  ${bridgeRectifier(272, 95, 50, 41, { size: 6, labels: false })}
+                  <text x="272" y="99" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0B2A4A">D1–D4</text>
                   <text x="331" y="90" font-size="11" font-weight="800" fill="#C92A2A">+</text>
                   <text x="210" y="90" font-size="12" font-weight="800" fill="#0B2A4A">&minus;</text>
                   <text id="lbl-live-diode" x="272" y="172" text-anchor="middle" font-size="10" font-weight="800" fill="#C2410C">1N4007 (Si 0.7V)</text>
@@ -591,13 +587,9 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                   <polyline points="222,95 208,95 208,150 670,150" fill="none" stroke="#0B2A4A" stroke-width="2.2"/>
 
                   <!-- BLOCK 3: Filter Capacitor C1 Connected Strictly Between + Rail (y=86) and GND (y=150) -->
-                  <line x1="441" y1="86" x2="441" y2="112" stroke="#0B2A4A" stroke-width="2"/>
-                  <line x1="423" y1="112" x2="459" y2="112" stroke="#0B2A4A" stroke-width="3"/>
-                  <path d="M423 123 Q441 116 459 123" fill="none" stroke="#0B2A4A" stroke-width="2.4"/>
-                  <line x1="441" y1="120" x2="441" y2="150" stroke="#0B2A4A" stroke-width="2"/>
+                  ${polarCapV(441, 86, 150, { halfWidth: 16 })}
                   <circle cx="441" cy="86" r="3.5" fill="#C92A2A"/>
                   <circle cx="441" cy="150" r="3.5" fill="#0B2A4A"/>
-                  <text x="454" y="106" font-size="10" font-weight="800" fill="#C92A2A">+</text>
                   <text id="lbl-live-c1" x="441" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="#A16207">C1: 1000 &mu;F / 25V</text>
                   <text id="lbl-live-vrpp" x="441" y="186" text-anchor="middle" font-size="9.5" fill="#5B6675">Vr(pp) = 1.20 V</text>
 
@@ -614,7 +606,7 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                   <rect x="660" y="96" width="20" height="40" fill="#FFF" stroke="#0B2A4A" stroke-width="2"/>
                   <line x1="670" y1="136" x2="670" y2="150" stroke="#0B2A4A" stroke-width="2"/>
                   <circle cx="670" cy="150" r="3.5" fill="#0B2A4A"/>
-                  <text id="lbl-live-rl" x="698" y="120" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B2A4A">RL</text>
+                  <text id="lbl-live-rl" x="686" y="120" text-anchor="start" font-size="9" font-weight="800" fill="#0B2A4A">RL</text>
                   <text id="lbl-live-vout" x="628" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="#15803D">Vout = 12.00 V DC</text>
                   <text id="lbl-live-il" x="628" y="186" text-anchor="middle" font-size="9.5" fill="#5B6675">IL = 120 mA</text>
                 </svg>
@@ -717,7 +709,7 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
               <polygon points="265,146 274,150 265,154" fill="#0B2A4A"/>
               <polygon points="61,34 65,25 69,34" fill="#0B2A4A"/>
               <line x1="65" y1="150" x2="235" y2="48" stroke="#1E69AA" stroke-width="3"/>
-              <text x="180" y="72" font-size="11.5" font-weight="700" fill="#1E69AA">Slope = R (constant)</text>
+              <text x="160" y="118" font-size="11.5" font-weight="700" fill="#1E69AA">Slope = R (constant)</text>
               <text x="48" y="38" text-anchor="end" font-size="11.5" font-weight="700" fill="#0B2A4A">V (V)</text>
               <text x="265" y="168" text-anchor="end" font-size="11.5" font-weight="700" fill="#0B2A4A">I (A)</text>
               <text x="60" y="164" text-anchor="end" font-size="10.5" fill="#4A5B70">0</text>
@@ -1061,8 +1053,8 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
               <line x1="80" y1="175" x2="450" y2="175" stroke="#0B2A4A" stroke-width="2.2"/>
               <!-- DC Source -->
               <line x1="80" y1="45" x2="80" y2="95" stroke="#0B2A4A" stroke-width="2.2"/>
-              <line x1="62" y1="95" x2="98" y2="95" stroke="#0B2A4A" stroke-width="3"/>
-              <line x1="70" y1="112" x2="90" y2="112" stroke="#0B2A4A" stroke-width="2.2"/>
+              <line x1="62" y1="95" x2="98" y2="95" stroke="#C92A2A" stroke-width="2.4"/>
+              <line x1="71" y1="112" x2="89" y2="112" stroke="#0B2A4A" stroke-width="4.5"/>
               <line x1="80" y1="112" x2="80" y2="175" stroke="#0B2A4A" stroke-width="2.2"/>
               <text x="50" y="92" font-size="14" font-weight="700" fill="#C92A2A">+</text>
               <text x="52" y="122" font-size="14" font-weight="700" fill="#1F5FA8">&minus;</text>
@@ -1074,7 +1066,7 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
               <line x1="340" y1="45" x2="340" y2="80" stroke="#0B2A4A" stroke-width="2.2"/>
               <rect x="329" y="80" width="22" height="60" fill="#FFF4D6" stroke="#0B2A4A" stroke-width="2"/>
               <line x1="340" y1="140" x2="340" y2="175" stroke="#0B2A4A" stroke-width="2.2"/>
-              <text x="292" y="115" font-size="12" font-weight="700" fill="#0B2A4A">R2 = 6 &Omega;</text>
+              <text x="322" y="115" text-anchor="end" font-size="12" font-weight="700" fill="#0B2A4A">R2 = 6 &Omega;</text>
 
               <line x1="450" y1="45" x2="450" y2="80" stroke="#0B2A4A" stroke-width="2.2"/>
               <rect x="439" y="80" width="22" height="60" fill="#FFF4D6" stroke="#0B2A4A" stroke-width="2"/>

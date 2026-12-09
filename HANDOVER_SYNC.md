@@ -1,6 +1,7 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-08 16:45 (+08:00)  
+> **Last Updated:** 2026-12-09 14:10 (+08:00)  
+> **Slide decks (2026-12-09):** 16 circuit pages in the Topic 1–5 PDFs corrected to IEC 60617 (battery polarity, bridge rectifier, motor force directions, thermistor, LED resistor + 0 V). Only the circuit areas were patched into the PowerPoint-exported PDFs. Corrected source .pptx files are in the project Library (`slides-corrected/`); copy them over `materials/` and re-export from PowerPoint for a fully native PDF.  
 > **Latest Synced Commit:** Completed 100% ILC DJJ40352 parity upgrade: 4-layer auto-UPPERCASE (`login.html`, `lecturer_dashboard.html`, `Code.gs` incl. `admin_edit_user`, `student_analytics.html` display/CSV), sequential section locking (`🔒 Complete previous section first`) + per-account `localStorage` (`::email`) + active study timer (`document.visibilityState === 'visible'`) + auto-logging Self-Study, Quiz & Paper-Work OCR with active time (`Time: Xm YYs`) to `Rekod_Kemajuan_Kuiz`.  
 > **Project Status:** ✅ Student Analytics Matrix, No Real or Example Credentials on Login Page (all roles), Server-Verified Staff/Admin Sessions (list & admin endpoints locked), No Auto-Login After Browser Restart, Idle Auto-Logout (30 min default, Admin-adjustable), Student Email TAC Verified Live, Admin-Only Dashboard & User CRUD, Collapsible Sidebar UX, Clean `scripts/` Structure, All Applied Extensions Integrated into Topics 1–5, 100% Aligned & Cited with Local eBook, 3-Submission OCR Policy Active, Live Admin Login Verified, QA `Total failures: 0`, Live on GitHub Pages
 

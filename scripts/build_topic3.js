@@ -195,7 +195,7 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
                   <td><strong>AC Motor</strong></td>
                   <td>Driven by alternating current (single-phase or three-phase); rugged, low-maintenance industrial workhorse.</td>
                   <td>Pumps, HVAC fans, factory compressors, lathes.</td>
-                  <td><a href="https://youtube.com/shorts/OTx2aR32BH0" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                  <td><a href="https://youtu.be/xtVzj9Au63k" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
                 </tr>
                 <tr>
                   <td>

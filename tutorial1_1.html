@@ -254,6 +254,7 @@
         <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
           <button type="button" id="btn-final-submit" class="sim-btn" style="background:#16A34A; color:#FFF; font-size:0.95rem;">✅ Submit Final Tutorial 1.1 Score</button>
           <button type="button" id="btn-download-report-bottom" class="sim-btn" style="background:#0B2A4A; color:#FFF;">📥 Download Submission Receipt</button>
+          <button type="button" id="btn-download-json" class="sim-btn" style="background:#1F5FA8; color:#FFF;">📦 Download JSON Records</button>
         </div>
         <div id="tut-final-status" style="margin-top:0.75rem; font-size:0.9rem; font-weight:700;"></div>
       </section>
@@ -586,7 +587,7 @@
         });
       }
 
-      function gradeQuestionFromOcr(q, ocrText, ocrConfidence, pixelStats, isDuplicateHash) {
+      function gradeQuestionFromOcr(q, qNo, ocrText, ocrConfidence, pixelStats, isDuplicateHash) {
         const nums = extractNumbersFromOcr(ocrText);
         const s = q.sol;
         const txt = String(ocrText || '');
@@ -619,6 +620,18 @@
         if (!hasVerifyLine) missingItems.push('Final 1-line verification check (KCL I_T = sum I_branch or power balance P_T = sum P_R)');
 
         if (aiFlagged) {
+          const rejRecord = {
+            question_no: qNo,
+            handwritten_pass: false,
+            sketch_present: hasSketchLabels,
+            conversion_box_present: false,
+            scores: {
+              C1_RT: 0, C2_I: 0, C3_V: 0, C4_P: 0,
+              C5_E: 0, C6_steps: 0, C7_conversion: 0, C8_prefix: 0
+            },
+            total_mark: 0.0,
+            flags: ['REJECT_NOT_HANDWRITTEN'].concat(uniqueReasons)
+          };
           return {
             status: 'REJECT_NOT_HANDWRITTEN',
             rawMarks: 0,
@@ -629,6 +642,7 @@
             missingItems,
             prefixFlags: [],
             breakdown: { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0, c7: 0, c8: 0 },
+            record: rejRecord,
             ocrConfidence: Math.round(ocrConfidence || 0),
             wordCount
           };
@@ -641,58 +655,73 @@
         const hasPowUnit = /\b\d+(?:\.\d+)?\s*m?w\b/i.test(txt);
         const hasEngUnit = /\b\d+(?:\.\d+)?\s*j\b/i.test(txt);
 
-        // C1 Total Resistance (1.5 marks: 0 / 0.5 / 1.0 / 1.5)
         const hasRT = matchValueInNums(nums, s.RT, true);
         const c1 = hasRT ? (hasOhmUnit ? 1.5 : 1.0) : (/r\s*[tpab]\s*=/i.test(txt) ? 0.5 : 0);
 
-        // C2 Currents (1.5 marks: 0 / 0.5 / 1.0 / 1.5)
         const hasIT = matchValueInNums(nums, s.IT, true);
         const branchCurrents = [s.I1, s.I2, s.I3, s.I4, s.I5].filter(v => v !== null && typeof v !== 'undefined' && Math.abs(v - s.IT) > 1e-6);
         const hasBranchI = branchCurrents.some(v => matchValueInNums(nums, v, true));
         const c2 = (hasIT && hasBranchI) ? (hasCurrUnit ? 1.5 : 1.0) : ((hasIT || hasBranchI) ? (hasCurrUnit ? 1.0 : 0.5) : 0);
 
-        // C3 Voltages (1.5 marks: 0 / 0.5 / 1.0 / 1.5)
         const vVals = Array.from(new Set([s.V1, s.V2, s.V3, s.V4, s.V5].filter(v => v !== null && typeof v !== 'undefined').map(v => Number(v.toFixed(2)))));
         const vHits = vVals.filter(v => matchValueInNums(nums, v, false)).length;
         const c3 = vHits >= 2 ? (hasVoltUnit ? 1.5 : 1.0) : (vHits === 1 ? (hasVoltUnit ? 1.0 : 0.5) : 0);
 
-        // C4 Power (1.5 marks: 0 / 0.5 / 1.0 / 1.5)
         const hasPT = matchValueInNums(nums, s.PT, true);
         const compPowers = [s.P1, s.P2, s.P3, s.P4, s.P5].filter(v => v !== null && typeof v !== 'undefined');
         const hasCompP = compPowers.some(v => matchValueInNums(nums, v, true));
         const c4 = (hasPT && hasCompP) ? (hasPowUnit ? 1.5 : 1.0) : ((hasPT || hasCompP) ? (hasPowUnit ? 1.0 : 0.5) : 0);
 
-        // C5 Energy (1.0 mark: 0 / 0.5 / 1.0)
         const hasET = matchValueInNums(nums, s.ET, true);
         const compEnergies = [s.E1, s.E2, s.E3, s.E4, s.E5].filter(v => v !== null && typeof v !== 'undefined');
         const hasCompE = compEnergies.some(v => matchValueInNums(nums, v, true));
         const c5 = (hasET && hasCompE) ? (hasEngUnit ? 1.0 : 0.5) : ((hasET || hasCompE) ? 0.5 : 0);
 
-        // C6 Working Steps (formula -> substitution -> boxed answer + sketch: 1.0 mark; 0 if answer without working)
         const eqMatches = (txt.match(/=/g) || []).length;
         const opMatches = (txt.match(/[+\-\*\/×]/g) || []).length;
         const c6 = (eqMatches >= 3 && opMatches >= 2 && hasSketchLabels) ? 1.0 : ((eqMatches >= 2 && opMatches >= 1) ? 0.5 : 0);
         if (c6 === 0) missingItems.push('Step-by-step formula -> substitution working (0 marks awarded for C6)');
 
-        // C7 Unit Conversion Box (1.0 mark: 0 / 0.5 / 1.0)
         const needsConv = (q.R1 >= 1000 || q.R2 >= 1000 || q.t >= 60);
         const hasConvBox = /10\^?3|1000|10\^?-3|0\.001|60\s*s|unit\s*conv|kohm\s*=|ma\s*=/i.test(txt);
         const c7 = hasConvBox ? 1.0 : (!needsConv && (hasOhmUnit && hasCurrUnit) ? 1.0 : (hasOhmUnit || hasCurrUnit ? 0.5 : 0));
         if (needsConv && !hasConvBox) missingItems.push('Unit Conversion box (e.g., kOhm -> x10^3 Ohm, mA -> x10^-3 A, min -> x60 s)');
 
-        // C8 SI Unit Prefix & Case Discipline (1.0 mark: 0 / 0.5 / 1.0)
         const prefixFlags = [];
         const isKiloCircuit = q.R1 >= 1000 || q.R2 >= 1000;
         if (isKiloCircuit && hasCurrUnit && !/\b\d+(?:\.\d+)?\s*ma\b/i.test(txt) && !/0\.0\d+\s*a\b/i.test(txt)) {
-          prefixFlags.push('V / kOhm current appears written in A instead of mA (or missing x10^-3)');
+          prefixFlags.push('V / kOhm current was written as A instead of mA (missing x10^-3 factor)');
         }
         if (isKiloCircuit && hasPowUnit && !/\b\d+(?:\.\d+)?\s*mw\b/i.test(txt) && !/0\.\d+\s*w\b/i.test(txt)) {
-          prefixFlags.push('V * mA power appears written in W instead of mW');
+          prefixFlags.push('V * mA power was written as W instead of mW');
+        }
+        if (isKiloCircuit && hasEngUnit && matchValueInNums(nums, s.ET * 1000, false) && !matchValueInNums(nums, s.ET, false)) {
+          prefixFlags.push('mW multiplied by seconds was written directly as J without x10^-3 factor');
         }
         const unitCount = [hasOhmUnit, hasCurrUnit, hasVoltUnit, hasPowUnit, hasEngUnit].filter(Boolean).length;
         const c8 = (prefixFlags.length === 0 && unitCount >= 4) ? 1.0 : ((prefixFlags.length <= 1 && unitCount >= 2) ? 0.5 : 0);
 
         const finalMarks = +(c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8).toFixed(1);
+        const allFlags = prefixFlags.concat(missingItems);
+
+        const structuredRecord = {
+          question_no: qNo,
+          handwritten_pass: true,
+          sketch_present: hasSketchLabels,
+          conversion_box_present: hasConvBox,
+          scores: {
+            C1_RT: c1,
+            C2_I: c2,
+            C3_V: c3,
+            C4_P: c4,
+            C5_E: c5,
+            C6_steps: c6,
+            C7_conversion: c7,
+            C8_prefix: c8
+          },
+          total_mark: finalMarks,
+          flags: allFlags
+        };
 
         return {
           status: 'GRADED',
@@ -704,6 +733,7 @@
           missingItems,
           prefixFlags,
           breakdown: { c1, c2, c3, c4, c5, c6, c7, c8 },
+          record: structuredRecord,
           ocrConfidence: Math.round(ocrConfidence || 0),
           wordCount
         };
@@ -832,7 +862,7 @@
                 ocrConf = (res && res.data && res.data.confidence) || 0;
               }
 
-              const result = gradeQuestionFromOcr(q, ocrText, ocrConf, pixelStats, isDup);
+              const result = gradeQuestionFromOcr(q, idx + 1, ocrText, ocrConf, pixelStats, isDup);
               state.answers[q.id] = { ...result, timestamp: new Date().toLocaleTimeString('en-MY') };
               if (!state.hashes) state.hashes = {};
               state.hashes[q.id] = imgHash;
@@ -863,12 +893,18 @@
       function showQuestionFeedback(q, res, fbEl) {
         fbEl.style.display = 'block';
         const b = res.breakdown || {};
+        const jsonBlock = res.record
+          ? '<details style="margin-top:0.5rem;"><summary style="cursor:pointer; font-size:0.78rem; font-weight:700; color:#1F5FA8;">📋 View Structured JSON Record</summary>' +
+            '<pre style="background:#0F172A; color:#E2E8F0; padding:0.65rem; border-radius:6px; font-size:0.74rem; overflow:auto; margin:0.35rem 0 0;">' + escHtml(JSON.stringify(res.record, null, 2)) + '</pre></details>'
+          : '';
+
         if (res.aiFlagged || res.status === 'REJECT_NOT_HANDWRITTEN') {
           fbEl.className = 'tut-feedback ai-alert';
           fbEl.innerHTML =
             '<div class="tut-ai-banner">🚫 STATUS: REJECT_NOT_HANDWRITTEN &mdash; SCORE: 0.0 / 10.0 MARKS</div>' +
             '<div><strong>Gate Check Failed:</strong> ' + res.aiReasons.map(escHtml).join('; ') + '.</div>' +
-            '<div style="margin-top:0.35rem;"><strong>Action Required:</strong> Write your complete solution neatly by hand on A4/foolscap paper (blue or black pen) with circuit sketch, name/date/initials, unit conversion box, and KCL/power balance check, then re-upload a clear photo.</div>';
+            '<div style="margin-top:0.35rem;"><strong>Action Required:</strong> Write your complete solution neatly by hand on A4/foolscap paper (blue or black pen) with circuit sketch, name/date/initials, unit conversion box, and KCL/power balance check, then re-upload a clear photo.</div>' +
+            jsonBlock;
           return;
         }
         const fmtC = (val, max, lbl) => {
@@ -891,7 +927,8 @@
           '<div style="margin-top:0.35rem;">' + row1 + '</div>' +
           '<div style="margin-top:0.2rem;">' + row2 + '</div>' +
           prefixWarn + missNote +
-          '<div style="margin-top:0.4rem;"><strong>Awarded Score: ' + Number(res.finalMarks).toFixed(1) + ' / 10.0 marks</strong></div>';
+          '<div style="margin-top:0.4rem;"><strong>Awarded Score: ' + Number(res.finalMarks).toFixed(1) + ' / 10.0 marks</strong></div>' +
+          jsonBlock;
       }
 
       function lockUploadsOnExpire() {
@@ -1009,10 +1046,45 @@
         openPrintableHtml('DJJ20263_Tutorial_1_1_Report_' + activeMatric, htmlDoc);
       }
 
+      function downloadJsonRecords() {
+        const records = assignedQuestions.map((q, idx) => {
+          const a = state.answers[q.id];
+          if (a && a.record) return a.record;
+          return {
+            question_no: idx + 1,
+            handwritten_pass: false,
+            sketch_present: false,
+            conversion_box_present: false,
+            scores: { C1_RT: 0, C2_I: 0, C3_V: 0, C4_P: 0, C5_E: 0, C6_steps: 0, C7_conversion: 0, C8_prefix: 0 },
+            total_mark: 0.0,
+            flags: ['Not uploaded']
+          };
+        });
+        const sum = updateScoreSummary();
+        const payload = {
+          course: 'DJJ20263',
+          assessment: 'Tutorial 1.1',
+          student_name: String(profile.name || '').toUpperCase(),
+          matric: activeMatric,
+          student_class: String(profile.studentClass || '').toUpperCase(),
+          total_mark: sum.totalMarks,
+          max_mark: 50.0,
+          percentage: sum.pct,
+          generated_at: new Date().toISOString(),
+          questions: records
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'DJJ20263_Tutorial_1_1_' + activeMatric + '.json';
+        a.click();
+      }
+
       document.getElementById('btn-download-sheet').addEventListener('click', downloadQuestionSheet);
       document.getElementById('btn-download-sheet-pre').addEventListener('click', downloadQuestionSheet);
       document.getElementById('btn-download-report').addEventListener('click', downloadSubmissionReport);
       document.getElementById('btn-download-report-bottom').addEventListener('click', downloadSubmissionReport);
+      document.getElementById('btn-download-json').addEventListener('click', downloadJsonRecords);
       document.getElementById('btn-final-submit').addEventListener('click', () => submitFinalScore(false));
 
       document.getElementById('btn-start-tutorial').addEventListener('click', () => {

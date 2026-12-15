@@ -1,7 +1,7 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-15 13:29 (+08:00)  
-> **Latest Synced Commit:** Added universal **⛶ Fullscreen & ✕ Close Figure Lightbox** (with `➖ Zoom Out`, `100%`, `➕ Zoom In`, `ESC` key, and backdrop close) across all SVG/image figures in Topics 1–5, Reference Studio, and Tutorial 1.1 via `assets/js/app.js` & `assets/css/eet-extras.css`. Built atop `8db19b8` (Tutorial 1.1 100-Q bank & 10-mark rubric).  
+> **Last Updated:** 2026-12-15 13:34 (+08:00)  
+> **Latest Synced Commit:** Upgraded **Tutorial 1.1** (`tutorial1_1.html`) with Handwritten-Only Submission Rule, **C1–C8 (10.0-mark) Grader**, `REJECT_NOT_HANDWRITTEN` (0 marks) gate check, structured JSON output schema (`question_no`, `handwritten_pass`, `sketch_present`, `conversion_box_present`, `scores: { C1_RT..C8_prefix }`, `total_mark`, `flags`) + 1-click JSON export, and universal **⛶ Fullscreen & ✕ Close Figure Lightbox** across all pages.  
 > **Previous Sync (`721b30f` / `3e47c2e`):** PR #10 (`14d5f0d`) & PR #9 (`df663b2`) IEC 60617 circuit schematics on website & Topic 1–5 PDFs; 4-layer auto-UPPERCASE, sequential section locking, active study timer, and `student_analytics.html`.  
 > **Project Status:** ✅ Tutorial 1.1 Timed Randomized Assessment (OCR + AI Penalty + Lecturer Lock), Student Analytics Matrix, No Real or Example Credentials on Login Page (all roles), Server-Verified Staff/Admin Sessions (list & admin endpoints locked), No Auto-Login After Browser Restart, Idle Auto-Logout (30 min default, Admin-adjustable), Student Email TAC Verified Live, Admin-Only Dashboard & User CRUD, Collapsible Sidebar UX, Clean `scripts/` Structure, All Applied Extensions Integrated into Topics 1–5, 100% Aligned & Cited with Local eBook, 3-Submission OCR Policy Active, Live Admin Login Verified, IEC 60617 Circuits on Website & Slide PDFs, QA `Total failures: 0`, Live on GitHub Pages
 

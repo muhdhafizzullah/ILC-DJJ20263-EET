@@ -274,7 +274,7 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
                   <td><strong>Brushless Motor (BLDC)</strong></td>
                   <td>Permanent-magnet rotor with electronic commutation (ESC); no carbon brushes &rarr; high efficiency, long life, low noise.</td>
                   <td>Drones, cooling fans, modern cordless tools, e-bikes.</td>
-                  <td><a href="https://www.youtube.com/shorts/GYYNW2a-vLY" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                  <td><a href="https://youtu.be/VaWGJVHiJC8" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
                 </tr>
                 <tr>
                   <td>

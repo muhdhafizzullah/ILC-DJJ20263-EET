@@ -269,7 +269,12 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                   <td><strong>Electromagnetic Induction</strong></td>
                   <td>Relative motion between a magnetic field and conductor induces EMF (Faraday's Law).</td>
                   <td>Renewable: Hydro, wind, biomass turbines. Non-renewable: Coal, natural gas, diesel generators.</td>
-                  <td><a href="https://www.youtube.com/results?search_query=The+Engineering+Mindset+How+Electric+Generators+Work+Electromagnetic+Induction" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:4px 9px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
+                  <td>
+                    <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-start;">
+                      <button type="button" class="sim-btn yt-embed-btn" data-yt-id="4iOvwla3gyY" data-yt-short="1" data-yt-title="Electromagnetic Induction — How an AC Generator Works (Short)" style="background:#DC2626; color:#FFF; font-size:0.75rem; padding:4px 9px; white-space:nowrap;">▶ Play Embedded</button>
+                      <a href="https://youtube.com/shorts/4iOvwla3gyY" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:#1F5FA8; font-weight:700; text-decoration:none; white-space:nowrap;">↗ Open Short</a>
+                    </div>
+                  </td>
                 </tr>
                 <tr>
                   <td>
@@ -289,7 +294,12 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                   <td><strong>Electrochemistry</strong></td>
                   <td>Redox chemical reactions inside cells separate charge between electrodes.</td>
                   <td>Primary batteries (alkaline), secondary rechargeable cells (Li-ion, lead-acid), hydrogen fuel cells.</td>
-                  <td><a href="https://www.youtube.com/results?search_query=TED-Ed+How+Batteries+Work+Adam+Jacobson" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:4px 9px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
+                  <td>
+                    <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-start;">
+                      <button type="button" class="sim-btn yt-embed-btn" data-yt-id="9OVtk6G2TnQ" data-yt-short="0" data-yt-title="Electrochemistry — How Batteries Work (TED-Ed)" style="background:#DC2626; color:#FFF; font-size:0.75rem; padding:4px 9px; white-space:nowrap;">▶ Play Embedded</button>
+                      <a href="https://www.youtube.com/watch?v=9OVtk6G2TnQ" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:#1F5FA8; font-weight:700; text-decoration:none; white-space:nowrap;">↗ Open YouTube</a>
+                    </div>
+                  </td>
                 </tr>
                 <tr>
                   <td>
@@ -306,7 +316,12 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                   <td><strong>Photoelectric Effect</strong></td>
                   <td>Light photons excite electrons across a semiconductor junction to produce DC.</td>
                   <td>Renewable: Solar photovoltaic (PV) arrays, solar street lights.</td>
-                  <td><a href="https://www.youtube.com/watch?v=xKxrkht7CpY" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:4px 9px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
+                  <td>
+                    <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-start;">
+                      <button type="button" class="sim-btn yt-embed-btn" data-yt-id="xKxrkht7CpY" data-yt-short="0" data-yt-title="Photoelectric Effect — How Do Solar Panels Work? (TED-Ed)" style="background:#DC2626; color:#FFF; font-size:0.75rem; padding:4px 9px; white-space:nowrap;">▶ Play Embedded</button>
+                      <a href="https://www.youtube.com/watch?v=xKxrkht7CpY" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:#1F5FA8; font-weight:700; text-decoration:none; white-space:nowrap;">↗ Open YouTube</a>
+                    </div>
+                  </td>
                 </tr>
                 <tr>
                   <td>
@@ -327,7 +342,12 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                   <td><strong>Thermoelectric Effect</strong></td>
                   <td>Temperature difference across two dissimilar metals/semiconductors generates voltage (Seebeck effect).</td>
                   <td>Thermocouples (temperature sensors), waste-heat TEG harvesters.</td>
-                  <td><a href="https://www.youtube.com/results?search_query=Seebeck+Thermoelectric+Generator+Effect+Explained" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:4px 9px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
+                  <td>
+                    <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-start;">
+                      <button type="button" class="sim-btn yt-embed-btn" data-yt-id="Usu9urAoBa8" data-yt-short="0" data-yt-title="Thermoelectric Effect — How Does a Thermoelectric Generator Work?" style="background:#DC2626; color:#FFF; font-size:0.75rem; padding:4px 9px; white-space:nowrap;">▶ Play Embedded</button>
+                      <a href="https://www.youtube.com/watch?v=Usu9urAoBa8" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:#1F5FA8; font-weight:700; text-decoration:none; white-space:nowrap;">↗ Open YouTube</a>
+                    </div>
+                  </td>
                 </tr>
                 <tr>
                   <td>
@@ -347,7 +367,12 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                   <td><strong>Piezoelectricity</strong></td>
                   <td>Mechanical pressure or vibration on crystal (quartz/PZT) creates electric charge.</td>
                   <td>Gas igniters, vibration sensors, energy-harvesting floor tiles.</td>
-                  <td><a href="https://www.youtube.com/watch?v=35q9f5W8d68" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:4px 9px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
+                  <td>
+                    <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-start;">
+                      <button type="button" class="sim-btn yt-embed-btn" data-yt-id="YEJ2qryXcIQ" data-yt-short="0" data-yt-title="Piezoelectricity — How to Squeeze Electricity Out of Crystals (TED-Ed)" style="background:#DC2626; color:#FFF; font-size:0.75rem; padding:4px 9px; white-space:nowrap;">▶ Play Embedded</button>
+                      <a href="https://www.youtube.com/watch?v=YEJ2qryXcIQ" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:#1F5FA8; font-weight:700; text-decoration:none; white-space:nowrap;">↗ Open YouTube</a>
+                    </div>
+                  </td>
                 </tr>
                 <tr>
                   <td>
@@ -366,7 +391,12 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                   <td><strong>Static Electricity</strong></td>
                   <td>Triboelectric friction transfers electrons between insulating surfaces.</td>
                   <td>Van de Graaff generators, electrostatic precipitators (air pollution control).</td>
-                  <td><a href="https://www.youtube.com/watch?v=yc2-Buennec" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:4px 9px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
+                  <td>
+                    <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-start;">
+                      <button type="button" class="sim-btn yt-embed-btn" data-yt-id="yc2-363MIQs" data-yt-short="0" data-yt-title="Static Electricity — The Science of Static Electricity (TED-Ed)" style="background:#DC2626; color:#FFF; font-size:0.75rem; padding:4px 9px; white-space:nowrap;">▶ Play Embedded</button>
+                      <a href="https://www.youtube.com/watch?v=yc2-363MIQs" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:#1F5FA8; font-weight:700; text-decoration:none; white-space:nowrap;">↗ Open YouTube</a>
+                    </div>
+                  </td>
                 </tr>
                 <tr>
                   <td>
@@ -385,10 +415,31 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                   <td><strong>Nuclear ("Nucleus Transformation")</strong></td>
                   <td>Controlled nuclear fission releases thermal energy &rarr; steam &rarr; turbine &rarr; generator.</td>
                   <td>Non-renewable: Uranium-235 nuclear power plants (base-load generation).</td>
-                  <td><a href="https://www.youtube.com/watch?v=1U6bVjCEbIQ" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:4px 9px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
+                  <td>
+                    <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-start;">
+                      <button type="button" class="sim-btn yt-embed-btn" data-yt-id="rcOFV4y5z8c" data-yt-short="0" data-yt-title="Nuclear Fission — Nuclear Energy Explained (Kurzgesagt)" style="background:#DC2626; color:#FFF; font-size:0.75rem; padding:4px 9px; white-space:nowrap;">▶ Play Embedded</button>
+                      <a href="https://www.youtube.com/watch?v=rcOFV4y5z8c" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:#1F5FA8; font-weight:700; text-decoration:none; white-space:nowrap;">↗ Open YouTube</a>
+                    </div>
+                  </td>
                 </tr>
               </tbody>
             </table>
+          </div>
+
+          <div id="t1-yt-player-card" style="margin:0.85rem 0 1rem; border:1px solid #CBD5E1; border-radius:12px; background:#0F172A; color:#F8FAFC; overflow:hidden; box-shadow:0 6px 18px rgba(11,42,74,0.12);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; padding:0.6rem 0.9rem; background:#0B2A4A; border-bottom:2px solid #E0A526;">
+              <div style="font-size:0.86rem; font-weight:800; color:#FFE6A8;">🎬 <span id="t1-yt-title">Electromagnetic Induction — How an AC Generator Works (Short)</span></div>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <a id="t1-yt-ext" href="https://youtube.com/shorts/4iOvwla3gyY" target="_blank" rel="noopener noreferrer" style="font-size:0.76rem; color:#93C5FD; font-weight:700; text-decoration:none;">↗ Open on YouTube</a>
+                <button type="button" id="t1-yt-toggle" style="background:rgba(255,255,255,0.12); color:#FFF; border:1px solid rgba(255,255,255,0.28); border-radius:6px; padding:3px 9px; font-size:0.74rem; font-weight:700; cursor:pointer;">Hide Player</button>
+              </div>
+            </div>
+            <div id="t1-yt-body" style="padding:0.85rem; display:flex; flex-direction:column; align-items:center; gap:0.55rem;">
+              <div id="t1-yt-frame-wrap" style="width:100%; max-width:315px; aspect-ratio:9/16; border-radius:10px; overflow:hidden; background:#000; box-shadow:0 4px 14px rgba(0,0,0,0.35);">
+                <iframe id="t1-yt-iframe" src="https://www.youtube-nocookie.com/embed/4iOvwla3gyY?rel=0" title="Electromagnetic Induction — How an AC Generator Works (Short)" loading="lazy" style="width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              </div>
+              <div style="font-size:0.76rem; color:#CBD5E1; text-align:center;">Click <strong>▶ Play Embedded</strong> on any energy source in Table 1.2.1 above to switch videos directly inside this page.</div>
+            </div>
           </div>
 
           <h3 style="color:#0B2A4A; margin:1.1rem 0 0.5rem;">1.2.2 Transmission Factors &amp; Peninsular Malaysia National Grid <span class="auth-badge badge-updated">Updated Info</span></h3>
@@ -1417,6 +1468,41 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
       EETTracker.init('1');
       EETQuiz.init('1', topic1QuizData);
       EETCalcChecker.init(1);
+      (function initTable121VideoPlayer() {
+        const ytCard = document.getElementById('t1-yt-player-card');
+        const ytBody = document.getElementById('t1-yt-body');
+        const ytWrap = document.getElementById('t1-yt-frame-wrap');
+        const ytIframe = document.getElementById('t1-yt-iframe');
+        const ytTitle = document.getElementById('t1-yt-title');
+        const ytExt = document.getElementById('t1-yt-ext');
+        const ytToggle = document.getElementById('t1-yt-toggle');
+        if (!ytCard || !ytIframe) return;
+        if (ytToggle) {
+          ytToggle.addEventListener('click', () => {
+            const hidden = ytBody.style.display === 'none';
+            ytBody.style.display = hidden ? 'flex' : 'none';
+            ytToggle.textContent = hidden ? 'Hide Player' : 'Show Player';
+          });
+        }
+        document.querySelectorAll('.yt-embed-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const vid = btn.getAttribute('data-yt-id');
+            const isShort = btn.getAttribute('data-yt-short') === '1';
+            const title = btn.getAttribute('data-yt-title') || 'Topic 1 Video Reference';
+            ytTitle.textContent = title;
+            ytExt.href = isShort
+              ? ('https://youtube.com/shorts/' + vid)
+              : ('https://www.youtube.com/watch?v=' + vid);
+            ytWrap.style.maxWidth = isShort ? '315px' : '680px';
+            ytWrap.style.aspectRatio = isShort ? '9 / 16' : '16 / 9';
+            ytIframe.title = title;
+            ytIframe.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?rel=0&autoplay=1';
+            ytBody.style.display = 'flex';
+            if (ytToggle) ytToggle.textContent = 'Hide Player';
+            ytCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        });
+      })();
       ${topic1Script}
     });
   </script>

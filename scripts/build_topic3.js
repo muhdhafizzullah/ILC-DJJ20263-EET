@@ -288,6 +288,16 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
               </tbody>
             </table>
           </div>
+
+          <div style="border:1px solid #CBD5E1; border-radius:10px; background:#0F172A; overflow:hidden; max-width:640px; margin:0.75rem auto 0.5rem; box-shadow:0 4px 14px rgba(11,42,74,0.12);">
+            <div style="padding:0.55rem 0.85rem; background:#0B2A4A; border-bottom:2px solid #E0A526; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <span style="font-size:0.84rem; font-weight:800; color:#FFE6A8;">⚡ How 3-Phase AC Induction Motors Work (The Engineering Mindset)</span>
+              <a href="https://youtu.be/59HBoIXzX_c" target="_blank" rel="noopener noreferrer" style="font-size:0.74rem; color:#93C5FD; font-weight:700; text-decoration:none; white-space:nowrap;">↗ Open on YouTube</a>
+            </div>
+            <div style="width:100%; aspect-ratio:16/9; background:#000;">
+              <iframe src="https://www.youtube-nocookie.com/embed/59HBoIXzX_c?rel=0" title="How Electric Motors Work - 3 phase AC induction motors (The Engineering Mindset)" loading="lazy" style="width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+          </div>
         </div>
       </section>
 

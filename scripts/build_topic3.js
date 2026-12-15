@@ -252,7 +252,7 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
                   <td><strong>Stepper Motor</strong></td>
                   <td>Brushless DC-pulsed motor that rotates in exact fixed angular steps without needing an encoder.</td>
                   <td>3D printers, CNC axes, camera gimbals, plotters.</td>
-                  <td><a href="https://www.youtube.com/shorts/K-ygDD7DwAg" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                  <td><a href="https://youtu.be/eyqwLiowZiU" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
                 </tr>
                 <tr>
                   <td>

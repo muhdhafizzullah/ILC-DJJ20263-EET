@@ -265,8 +265,11 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
 
       function pickQuestionsForMatric(matricStr) {
         const clean = String(matricStr || 'STUDENT').trim().toUpperCase();
-        const topos = ['series_3par', 'two_par_blocks', 'ser_par_ser', 'ladder_2sec', 'two_par_ser'];
-        return topos.map((tp, idx) => {
+        const allTopos = ['series_3par', 'two_par_blocks', 'ser_par_ser', 'ladder_2sec', 'two_par_ser', 'five_res_split'];
+        // Deterministically choose 5 distinct topologies out of 6, then 1 question from each
+        const dropIdx = hashStr(clean + '::DJJ20263::TUT11::DROP_TOPO') % allTopos.length;
+        const chosenTopos = allTopos.filter((_, i) => i !== dropIdx);
+        return chosenTopos.map((tp, idx) => {
           const pool = TUT11_BANK.filter(q => q.topo === tp);
           const h = hashStr(clean + '::DJJ20263::TUT11::' + tp + '::' + idx);
           return pool[h % pool.length];
@@ -370,6 +373,24 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
             '<line x1="425" y1="136" x2="425" y2="184" stroke="#0B2A4A" stroke-width="2.2"/>' +
             '<line x1="48" y1="184" x2="425" y2="184" stroke="#0B2A4A" stroke-width="2.4"/>' +
             '<circle cx="230" cy="36" r="3.5" fill="#0B2A4A"/><circle cx="230" cy="184" r="3.5" fill="#0B2A4A"/>';
+        } else if (q.topo === 'five_res_split') {
+          const r5 = fmtRPlain(q.R5);
+          body =
+            '<line x1="48" y1="36" x2="96" y2="36" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            rBoxH(96, 36, 'R1', r1) +
+            '<line x1="160" y1="36" x2="415" y2="36" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="48" y1="184" x2="415" y2="184" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="255" y1="36" x2="255" y2="52" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(255, 52, 'R2', r2) +
+            '<line x1="255" y1="106" x2="255" y2="118" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(255, 118, 'R3', r3) +
+            '<line x1="255" y1="172" x2="255" y2="184" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="415" y1="36" x2="415" y2="52" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(415, 52, 'R4', r4) +
+            '<line x1="415" y1="106" x2="415" y2="118" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(415, 118, 'R5', r5) +
+            '<line x1="415" y1="172" x2="415" y2="184" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<circle cx="255" cy="36" r="3.5" fill="#0B2A4A"/><circle cx="255" cy="184" r="3.5" fill="#0B2A4A"/>';
         } else {
           // two_par_ser
           body =
@@ -532,14 +553,15 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
       function renderStaffAnswerKey(q) {
         if (!isStaff) return '';
         const s = q.sol;
+        const has5 = s.I5 !== null && typeof s.I5 !== 'undefined';
         return '<details style="margin-top:0.75rem; background:#FFFBEB; border:1px solid #FCD34D; border-radius:8px; padding:0.6rem 0.85rem; font-size:0.82rem; color:#78350F;">' +
           '<summary style="cursor:pointer; font-weight:800; color:#92400E;">🔑 Official Answer Key (Admin / Staff Only — Hidden from Students)</summary>' +
           '<div style="margin-top:0.5rem; line-height:1.6;">' +
             '<div><strong>Resistance:</strong> R<sub>T</sub> = ' + fmtR(s.RT) + '</div>' +
-            '<div><strong>Currents:</strong> I<sub>T</sub> = ' + fmtUnit(s.IT, 'A', 'mA') + ', I<sub>1</sub> = ' + fmtUnit(s.I1, 'A', 'mA') + ', I<sub>2</sub> = ' + fmtUnit(s.I2, 'A', 'mA') + ', I<sub>3</sub> = ' + fmtUnit(s.I3, 'A', 'mA') + ', I<sub>4</sub> = ' + fmtUnit(s.I4, 'A', 'mA') + '</div>' +
-            '<div><strong>Voltages:</strong> V<sub>1</sub> = ' + fmtUnit(s.V1, 'V') + ', V<sub>2</sub> = ' + fmtUnit(s.V2, 'V') + ', V<sub>3</sub> = ' + fmtUnit(s.V3, 'V') + ', V<sub>4</sub> = ' + fmtUnit(s.V4, 'V') + '</div>' +
-            '<div><strong>Power:</strong> P<sub>1</sub> = ' + fmtUnit(s.P1, 'W', 'mW') + ', P<sub>2</sub> = ' + fmtUnit(s.P2, 'W', 'mW') + ', P<sub>3</sub> = ' + fmtUnit(s.P3, 'W', 'mW') + ', P<sub>4</sub> = ' + fmtUnit(s.P4, 'W', 'mW') + ', <strong>P<sub>T</sub> = ' + fmtUnit(s.PT, 'W', 'mW') + '</strong></div>' +
-            '<div><strong>Energy (' + q.t + ' s):</strong> E<sub>1</sub> = ' + fmtUnit(s.E1, 'J') + ', E<sub>2</sub> = ' + fmtUnit(s.E2, 'J') + ', E<sub>3</sub> = ' + fmtUnit(s.E3, 'J') + ', E<sub>4</sub> = ' + fmtUnit(s.E4, 'J') + ', <strong>E<sub>T</sub> = ' + fmtUnit(s.ET, 'J') + '</strong></div>' +
+            '<div><strong>Currents:</strong> I<sub>T</sub> = ' + fmtUnit(s.IT, 'A', 'mA') + ', I<sub>1</sub> = ' + fmtUnit(s.I1, 'A', 'mA') + ', I<sub>2</sub> = ' + fmtUnit(s.I2, 'A', 'mA') + ', I<sub>3</sub> = ' + fmtUnit(s.I3, 'A', 'mA') + ', I<sub>4</sub> = ' + fmtUnit(s.I4, 'A', 'mA') + (has5 ? (', I<sub>5</sub> = ' + fmtUnit(s.I5, 'A', 'mA')) : '') + '</div>' +
+            '<div><strong>Voltages:</strong> V<sub>1</sub> = ' + fmtUnit(s.V1, 'V') + ', V<sub>2</sub> = ' + fmtUnit(s.V2, 'V') + ', V<sub>3</sub> = ' + fmtUnit(s.V3, 'V') + ', V<sub>4</sub> = ' + fmtUnit(s.V4, 'V') + (has5 ? (', V<sub>5</sub> = ' + fmtUnit(s.V5, 'V')) : '') + '</div>' +
+            '<div><strong>Power:</strong> P<sub>1</sub> = ' + fmtUnit(s.P1, 'W', 'mW') + ', P<sub>2</sub> = ' + fmtUnit(s.P2, 'W', 'mW') + ', P<sub>3</sub> = ' + fmtUnit(s.P3, 'W', 'mW') + ', P<sub>4</sub> = ' + fmtUnit(s.P4, 'W', 'mW') + (has5 ? (', P<sub>5</sub> = ' + fmtUnit(s.P5, 'W', 'mW')) : '') + ', <strong>P<sub>T</sub> = ' + fmtUnit(s.PT, 'W', 'mW') + '</strong></div>' +
+            '<div><strong>Energy (' + q.t + ' s):</strong> E<sub>1</sub> = ' + fmtUnit(s.E1, 'J') + ', E<sub>2</sub> = ' + fmtUnit(s.E2, 'J') + ', E<sub>3</sub> = ' + fmtUnit(s.E3, 'J') + ', E<sub>4</sub> = ' + fmtUnit(s.E4, 'J') + (has5 ? (', E<sub>5</sub> = ' + fmtUnit(s.E5, 'J')) : '') + ', <strong>E<sub>T</sub> = ' + fmtUnit(s.ET, 'J') + '</strong></div>' +
           '</div>' +
         '</details>';
       }

@@ -131,7 +131,7 @@ check(
 );
 const tut11Html = fs.readFileSync(path.join(__dirname, '..', 'tutorial1_1.html'), 'utf8');
 const { QUESTION_BANK, solveQuestion } = require('./build_tutorial1_1_bank');
-check(QUESTION_BANK.length === 40, 'Tutorial 1.1 bank contains all 40 randomized questions (5 topologies x 8)');
+check(QUESTION_BANK.length === 100, 'Tutorial 1.1 bank contains all 100 randomized questions (6 topologies)');
 check(
   tut11Html.includes('staff_set_tutorial_access') && tut11Html.includes('btn-download-sheet') &&
   tut11Html.includes('AI_PENALTY_RATIO') && tut11Html.includes('DURATION_SEC = 3600'),
@@ -141,6 +141,10 @@ const sA1 = solveQuestion(QUESTION_BANK[0]);
 check(Math.abs(sA1.RT - 5) < 1e-9 && Math.abs(sA1.IT - 4) < 1e-9 && Math.abs(sA1.PT - 80) < 1e-9 && Math.abs(sA1.ET - 400) < 1e-9, 'Tutorial 1.1 A1 solver: RT=5 ohm, IT=4 A, PT=80 W, ET=400 J');
 const sE1 = solveQuestion(QUESTION_BANK[32]);
 check(Math.abs(sE1.RT - 6) < 1e-9 && Math.abs(sE1.IT - 4) < 1e-9 && Math.abs(sE1.PT - 96) < 1e-9 && Math.abs(sE1.ET - 480) < 1e-9, 'Tutorial 1.1 E1 solver: RT=6 ohm, IT=4 A, PT=96 W, ET=480 J');
+const sF1 = solveQuestion(QUESTION_BANK.find(q => q.id === 'F1'));
+check(Math.abs(sF1.RT - 7) < 1e-9 && Math.abs(sF1.IT - 4) < 1e-9 && Math.abs(sF1.PT - 112) < 1e-9 && Math.abs(sF1.ET - 560) < 1e-9 && Math.abs(sF1.V5 - 14) < 1e-9, 'Tutorial 1.1 F1 (5-resistor) solver: RT=7 ohm, IT=4 A, V5=14 V, PT=112 W, ET=560 J');
+const sF10 = solveQuestion(QUESTION_BANK.find(q => q.id === 'F10'));
+check(Math.abs(sF10.RT - 10) < 1e-9 && Math.abs(sF10.IT - 4) < 1e-9 && Math.abs(sF10.PT - 160) < 1e-9 && Math.abs(sF10.ET - 1600) < 1e-9 && Math.abs(sF10.E5 - 400) < 1e-9, 'Tutorial 1.1 F10 (5-resistor) solver: RT=10 ohm, IT=4 A, E5=400 J, ET=1600 J');
 
 console.log('\n=== 5. VERIFYING ZERO PLAINTEXT PASSWORDS & ZERO NO-CORS ===');
 const trackerSrc = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'tracker.js'), 'utf8');

@@ -152,7 +152,8 @@
   padding: 0.65rem 0.85rem;
   font-size: 0.9rem;
 }
-.we-box strong { color: var(--eet-navy); display: block; margin-bottom: 0.25rem; }
+.we-box > strong:first-child { color: var(--eet-navy); display: block; margin-bottom: 0.35rem; }
+.we-box strong { color: var(--eet-navy); display: inline; }
 .we-ans {
   background: #E6F4EA;
   border: 1px solid #A8DAB5;

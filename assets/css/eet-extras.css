@@ -405,10 +405,10 @@
 }
 .sidebar-expand-bar {
   display: none;
-  position: sticky;
-  top: 76px;
-  z-index: 40;
-  margin-bottom: 0.85rem;
+  position: static;
+  margin-bottom: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid #E2E8F0;
 }
 .page-wrapper.sidebar-collapsed .sidebar-expand-bar {
   display: flex;
@@ -426,7 +426,7 @@
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(11, 42, 74, 0.22);
+  box-shadow: 0 2px 6px rgba(11, 42, 74, 0.14);
   transition: transform 0.15s ease, background 0.15s ease;
 }
 .sidebar-expand-btn:hover {

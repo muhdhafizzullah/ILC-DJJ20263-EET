@@ -587,6 +587,30 @@
         return { uploaded, totalMarks, aiFlags };
       }
 
+      function fmtUnit(val, unit, milliUnit) {
+        const num = Number(val);
+        if (milliUnit && Math.abs(num) < 1 && Math.abs(num) > 0) {
+          const mv = num * 1000;
+          return (Number.isInteger(Number(mv.toFixed(2))) ? Number(mv.toFixed(2)) : Number(mv.toFixed(2))) + ' ' + milliUnit;
+        }
+        return Number(num.toFixed(2)) + ' ' + unit;
+      }
+
+      function renderStaffAnswerKey(q) {
+        if (!isStaff) return '';
+        const s = q.sol;
+        return '<details style="margin-top:0.75rem; background:#FFFBEB; border:1px solid #FCD34D; border-radius:8px; padding:0.6rem 0.85rem; font-size:0.82rem; color:#78350F;">' +
+          '<summary style="cursor:pointer; font-weight:800; color:#92400E;">🔑 Official Answer Key (Admin / Staff Only — Hidden from Students)</summary>' +
+          '<div style="margin-top:0.5rem; line-height:1.6;">' +
+            '<div><strong>Resistance:</strong> R<sub>T</sub> = ' + fmtR(s.RT) + '</div>' +
+            '<div><strong>Currents:</strong> I<sub>T</sub> = ' + fmtUnit(s.IT, 'A', 'mA') + ', I<sub>1</sub> = ' + fmtUnit(s.I1, 'A', 'mA') + ', I<sub>2</sub> = ' + fmtUnit(s.I2, 'A', 'mA') + ', I<sub>3</sub> = ' + fmtUnit(s.I3, 'A', 'mA') + ', I<sub>4</sub> = ' + fmtUnit(s.I4, 'A', 'mA') + '</div>' +
+            '<div><strong>Voltages:</strong> V<sub>1</sub> = ' + fmtUnit(s.V1, 'V') + ', V<sub>2</sub> = ' + fmtUnit(s.V2, 'V') + ', V<sub>3</sub> = ' + fmtUnit(s.V3, 'V') + ', V<sub>4</sub> = ' + fmtUnit(s.V4, 'V') + '</div>' +
+            '<div><strong>Power:</strong> P<sub>1</sub> = ' + fmtUnit(s.P1, 'W', 'mW') + ', P<sub>2</sub> = ' + fmtUnit(s.P2, 'W', 'mW') + ', P<sub>3</sub> = ' + fmtUnit(s.P3, 'W', 'mW') + ', P<sub>4</sub> = ' + fmtUnit(s.P4, 'W', 'mW') + ', <strong>P<sub>T</sub> = ' + fmtUnit(s.PT, 'W', 'mW') + '</strong></div>' +
+            '<div><strong>Energy (' + q.t + ' s):</strong> E<sub>1</sub> = ' + fmtUnit(s.E1, 'J') + ', E<sub>2</sub> = ' + fmtUnit(s.E2, 'J') + ', E<sub>3</sub> = ' + fmtUnit(s.E3, 'J') + ', E<sub>4</sub> = ' + fmtUnit(s.E4, 'J') + ', <strong>E<sub>T</sub> = ' + fmtUnit(s.ET, 'J') + '</strong></div>' +
+          '</div>' +
+        '</details>';
+      }
+
       function renderQuestions() {
         qListEl.innerHTML = assignedQuestions.map((q, idx) => {
           const ans = state.answers[q.id];
@@ -601,6 +625,7 @@
             '</div>' +
             '<p style="font-size:0.94rem; line-height:1.65; color:#1E293B; margin:0 0 0.5rem;">' + q.prompt + '</p>' +
             '<div class="tut-svg-wrap">' + renderSchematicSvg(q) + '</div>' +
+            renderStaffAnswerKey(q) +
             '<div class="tut-upload-box">' +
               '<div style="font-size:0.83rem; font-weight:800; color:#0B2A4A; margin-bottom:0.45rem;">📸 Upload Handwritten Paper Working for Question ' + (idx + 1) + ':</div>' +
               '<div class="tut-upload-row">' +

@@ -1343,15 +1343,29 @@
         </div>
         <div class="section-body">
           <div class="sim-card">
-            <div class="sim-header"><span>Transformer Turns Ratio &amp; Load Explorer</span><span>Topic 2.4.8 Live Calculator</span></div>
+            <div class="sim-header"><span>Transformer Turns Ratio &amp; Load Explorer</span><span>Topic 2.4.8 Interactive Visual</span></div>
             <div class="sim-body">
-              <div class="sim-controls">
-                <div class="sim-field"><label for="t2-v1">Primary Voltage V<sub>1</sub> (V AC)</label><input type="number" id="t2-v1" value="230" step="10"></div>
-                <div class="sim-field"><label for="t2-n1">Primary Turns N<sub>1</sub></label><input type="number" id="t2-n1" value="800" step="50"></div>
-                <div class="sim-field"><label for="t2-n2">Secondary Turns N<sub>2</sub></label><input type="number" id="t2-n2" value="80" step="10"></div>
-                <div class="sim-field"><label for="t2-i2">Secondary Load Current I<sub>2</sub> (A)</label><input type="number" id="t2-i2" value="5" step="0.5"></div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-bottom:0.75rem; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.5rem 0.75rem;">
+                <label for="t2-solve-mode" style="font-size:0.86rem; font-weight:700; color:#0B2A4A;">Solve Mode (Auto-Compute):</label>
+                <select id="t2-solve-mode" style="padding:0.32rem 0.6rem; border:1px solid #94A3B8; border-radius:6px; font-weight:700; color:#0B2A4A; background:#FFFFFF;">
+                  <option value="v2">Set V1, N1, N2 &rarr; Solve V2</option>
+                  <option value="v1">Set V2, N1, N2 &rarr; Solve V1</option>
+                  <option value="n2">Set V1, V2, N1 &rarr; Solve N2</option>
+                  <option value="n1">Set V1, V2, N2 &rarr; Solve N1</option>
+                </select>
+                <span style="font-size:0.82rem; color:#475569;">Adjust any unlocked value below to watch the coil turns &amp; magnetic flux update live!</span>
               </div>
-              <button type="button" class="sim-btn" id="sim-t2-calc">Calculate Transformer Output</button>
+              <div class="sim-controls">
+                <div class="sim-field"><label for="t2-v1">Primary Voltage V<sub>1</sub> (V AC)</label><input type="number" id="t2-v1" value="230" min="1" step="10"></div>
+                <div class="sim-field"><label for="t2-v2">Secondary Voltage V<sub>2</sub> (V AC)</label><input type="number" id="t2-v2" value="23" min="1" step="5" readonly style="background:#EFF6FF; font-weight:700;"></div>
+                <div class="sim-field"><label for="t2-n1">Primary Turns N<sub>1</sub></label><input type="number" id="t2-n1" value="800" min="10" step="50"></div>
+                <div class="sim-field"><label for="t2-n2">Secondary Turns N<sub>2</sub></label><input type="number" id="t2-n2" value="80" min="10" step="10"></div>
+                <div class="sim-field"><label for="t2-i2">Secondary Load Current I<sub>2</sub> (A)</label><input type="number" id="t2-i2" value="5" min="0" step="0.5"></div>
+              </div>
+              <button type="button" class="sim-btn" id="sim-t2-calc" style="margin-bottom:0.75rem;">Calculate &amp; Update Transformer Visual</button>
+              <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:0.65rem; margin-bottom:0.75rem;">
+                <canvas id="t2-tf-visual" width="680" height="275" style="width:100%; max-width:680px; height:auto; display:block; margin:0 auto; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px;"></canvas>
+              </div>
               <div id="sim-t2-out" class="sim-output"></div>
             </div>
           </div>

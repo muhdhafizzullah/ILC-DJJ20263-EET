@@ -43,37 +43,239 @@ document.addEventListener('DOMContentLoaded', () => {
     runT1();
   }
 
-  // === TOPIC 2: TRANSFORMER & STORED ENERGY SIMULATOR ===
+  // === TOPIC 2: TRANSFORMER & STORED ENERGY SIMULATOR (WITH LIVE INTERACTIVE VISUAL) ===
   const t2Btn = document.getElementById('sim-t2-calc');
   if (t2Btn) {
+    const inpV1 = document.getElementById('t2-v1');
+    const inpV2 = document.getElementById('t2-v2');
+    const inpN1 = document.getElementById('t2-n1');
+    const inpN2 = document.getElementById('t2-n2');
+    const inpI2 = document.getElementById('t2-i2');
+    const solveSel = document.getElementById('t2-solve-mode');
+    const tfCvs = document.getElementById('t2-tf-visual');
+    const tfCtx = tfCvs ? tfCvs.getContext('2d') : null;
+
+    let tfState = { V1: 230, V2: 23, N1: 800, N2: 80, I1: 0.5, I2: 5, S_VA: 115, type: 'Step-Down Transformer' };
+    let tfTick = 0;
+
+    function syncSolveLocks() {
+      if (!solveSel || !inpV2) return;
+      const m = solveSel.value;
+      const map = { v1: inpV1, v2: inpV2, n1: inpN1, n2: inpN2 };
+      Object.entries(map).forEach(([k, el]) => {
+        if (!el) return;
+        const locked = k === m;
+        el.readOnly = locked;
+        el.style.background = locked ? '#EFF6FF' : '#FFFFFF';
+        el.style.fontWeight = locked ? '700' : '400';
+      });
+    }
+
     const runT2 = () => {
-      const V1 = parseFloat(document.getElementById('t2-v1').value) || 0;
-      const N1 = parseFloat(document.getElementById('t2-n1').value) || 1;
-      const N2 = parseFloat(document.getElementById('t2-n2').value) || 1;
-      const I2 = parseFloat(document.getElementById('t2-i2').value) || 0;
+      const mode = solveSel ? solveSel.value : 'v2';
+      let V1 = parseFloat(inpV1.value) || 0;
+      let V2 = inpV2 ? (parseFloat(inpV2.value) || 0) : 0;
+      let N1 = parseFloat(inpN1.value) || 0;
+      let N2 = parseFloat(inpN2.value) || 0;
+      const I2 = parseFloat(inpI2.value) || 0;
       const out = document.getElementById('sim-t2-out');
 
-      if (N1 <= 0 || N2 <= 0) {
-        out.innerHTML = '<span style="color:#991B1B;">Turns N<sub>1</sub> and N<sub>2</sub> must be greater than 0.</span>';
-        return;
+      if (mode === 'v2') {
+        if (N1 <= 0 || N2 <= 0) {
+          out.innerHTML = '<span style="color:#991B1B;">Turns N<sub>1</sub> and N<sub>2</sub> must be greater than 0.</span>';
+          return;
+        }
+        V2 = V1 * (N2 / N1);
+        if (inpV2) inpV2.value = V2.toFixed(2);
+      } else if (mode === 'v1') {
+        if (N1 <= 0 || N2 <= 0) {
+          out.innerHTML = '<span style="color:#991B1B;">Turns N<sub>1</sub> and N<sub>2</sub> must be greater than 0.</span>';
+          return;
+        }
+        V1 = V2 * (N1 / N2);
+        inpV1.value = V1.toFixed(2);
+      } else if (mode === 'n2') {
+        if (V1 <= 0 || V2 <= 0 || N1 <= 0) {
+          out.innerHTML = '<span style="color:#991B1B;">V<sub>1</sub>, V<sub>2</sub>, and N<sub>1</sub> must be greater than 0.</span>';
+          return;
+        }
+        N2 = N1 * (V2 / V1);
+        inpN2.value = Math.round(N2);
+      } else if (mode === 'n1') {
+        if (V1 <= 0 || V2 <= 0 || N2 <= 0) {
+          out.innerHTML = '<span style="color:#991B1B;">V<sub>1</sub>, V<sub>2</sub>, and N<sub>2</sub> must be greater than 0.</span>';
+          return;
+        }
+        N1 = N2 * (V1 / V2);
+        inpN1.value = Math.round(N1);
       }
+
+      if (N1 <= 0 || N2 <= 0) return;
       const ratio = N1 / N2;
-      const V2 = V1 * (N2 / N1);
       const I1 = I2 * (N2 / N1);
       const type = N2 > N1 ? 'Step-Up Transformer' : (N2 < N1 ? 'Step-Down Transformer' : 'Isolation (1:1) Transformer');
       const S_VA = V1 * I1;
 
+      tfState = { V1, V2, N1, N2, I1, I2, S_VA, type };
+
       out.innerHTML = `
-        <div style="margin-bottom:0.5rem; font-weight:700; color:#0B2A4A;">Classification: ${type} (Turns ratio N<sub>1</sub>:N<sub>2</sub> = ${ratio.toFixed(2)}:1)</div>
+        <div style="margin-bottom:0.5rem; font-weight:700; color:#0B2A4A;">Classification: ${type} (Turns ratio N<sub>1</sub>:N<sub>2</sub> = ${ratio.toFixed(2)}:1 &nbsp;|&nbsp; V<sub>1</sub>/V<sub>2</sub> = N<sub>1</sub>/N<sub>2</sub> = ${ratio.toFixed(2)})</div>
         <div class="sim-kpi-grid">
+          <div class="sim-kpi"><div class="sim-kpi-val">${V1.toFixed(2)} V</div><div class="sim-kpi-lbl">Primary Voltage (V<sub>1</sub>)</div></div>
           <div class="sim-kpi"><div class="sim-kpi-val">${V2.toFixed(2)} V</div><div class="sim-kpi-lbl">Secondary Voltage (V<sub>2</sub>)</div></div>
+          <div class="sim-kpi"><div class="sim-kpi-val">${Math.round(N1)} : ${Math.round(N2)}</div><div class="sim-kpi-lbl">Turns (N<sub>1</sub> : N<sub>2</sub>)</div></div>
           <div class="sim-kpi"><div class="sim-kpi-val">${I1.toFixed(3)} A</div><div class="sim-kpi-lbl">Primary Current (I<sub>1</sub>)</div></div>
           <div class="sim-kpi"><div class="sim-kpi-val">${S_VA.toFixed(1)} VA</div><div class="sim-kpi-lbl">Apparent Power (Ideal)</div></div>
         </div>
       `;
     };
+
+    function drawCoilTurns(x, yTop, yBot, count, side, color) {
+      const n = Math.max(3, Math.min(18, count));
+      const step = (yBot - yTop) / n;
+      tfCtx.strokeStyle = color;
+      tfCtx.lineWidth = 3;
+      for (let i = 0; i < n; i++) {
+        const y0 = yTop + i * step;
+        const y1 = y0 + step * 0.85;
+        tfCtx.beginPath();
+        if (side === 'left') {
+          tfCtx.moveTo(x - 16, y0);
+          tfCtx.bezierCurveTo(x + 28, y0 - 2, x + 28, y1 + 2, x - 16, y1);
+        } else {
+          tfCtx.moveTo(x + 16, y0);
+          tfCtx.bezierCurveTo(x - 28, y0 - 2, x - 28, y1 + 2, x + 16, y1);
+        }
+        tfCtx.stroke();
+      }
+    }
+
+    function renderTfVisual() {
+      if (!tfCtx) return;
+      tfTick += 0.05;
+      tfCtx.clearRect(0, 0, tfCvs.width, tfCvs.height);
+
+      const { V1, V2, N1, N2, I1, I2, type } = tfState;
+      const isUp = N2 > N1;
+      const isIso = Math.abs(N2 - N1) < 0.5;
+
+      // Top classification badge
+      tfCtx.fillStyle = isUp ? '#DBEAFE' : (isIso ? '#F1F5F9' : '#FEF3C7');
+      tfCtx.strokeStyle = isUp ? '#1F5FA8' : (isIso ? '#64748B' : '#D97706');
+      tfCtx.lineWidth = 1.6;
+      tfCtx.fillRect(195, 8, 290, 26);
+      tfCtx.strokeRect(195, 8, 290, 26);
+      tfCtx.fillStyle = '#0B2A4A';
+      tfCtx.font = 'bold 12px sans-serif';
+      tfCtx.textAlign = 'center';
+      tfCtx.fillText(type + '  (N1/N2 = ' + (N1 / (N2 || 1)).toFixed(2) + ')', 340, 25);
+
+      // Laminated Silicon-Steel Core (outer rect + inner hollow window)
+      tfCtx.fillStyle = '#CBD5E1';
+      tfCtx.strokeStyle = '#334155';
+      tfCtx.lineWidth = 2.4;
+      tfCtx.fillRect(210, 52, 260, 174);
+      tfCtx.strokeRect(210, 52, 260, 174);
+      // Lamination accent lines
+      tfCtx.strokeStyle = '#94A3B8';
+      tfCtx.lineWidth = 1;
+      tfCtx.strokeRect(216, 58, 248, 162);
+      tfCtx.strokeRect(222, 64, 236, 150);
+      // Inner core window
+      tfCtx.fillStyle = '#F8FAFC';
+      tfCtx.strokeStyle = '#334155';
+      tfCtx.lineWidth = 2;
+      tfCtx.fillRect(256, 92, 168, 94);
+      tfCtx.strokeRect(256, 92, 168, 94);
+
+      // Animated AC Magnetic Flux Path (oscillating clockwise <-> counter-clockwise)
+      const fluxPhase = Math.sin(tfTick);
+      const fluxAlpha = 0.25 + Math.abs(fluxPhase) * 0.75;
+      tfCtx.save();
+      tfCtx.strokeStyle = 'rgba(22, 163, 74, ' + fluxAlpha.toFixed(2) + ')';
+      tfCtx.lineWidth = 2.5;
+      tfCtx.setLineDash([8, 6]);
+      tfCtx.lineDashOffset = -fluxPhase * 28;
+      tfCtx.strokeRect(233, 72, 214, 134);
+      tfCtx.restore();
+
+      tfCtx.fillStyle = '#15803D';
+      tfCtx.font = 'bold 10.5px sans-serif';
+      tfCtx.fillText('AC Magnetic Flux Φ(t)', 340, 136);
+      tfCtx.font = 'bold 10px sans-serif';
+      tfCtx.fillStyle = '#475569';
+      tfCtx.fillText('Laminated Silicon-Steel Core', 340, 153);
+
+      // Scale visual turns proportionally between 4 and 16 coils
+      const maxN = Math.max(N1, N2, 1);
+      const visN1 = Math.max(4, Math.round((N1 / maxN) * 14));
+      const visN2 = Math.max(4, Math.round((N2 / maxN) * 14));
+
+      // Draw Primary Winding (Left Limb) & Secondary Winding (Right Limb)
+      drawCoilTurns(230, 74, 204, visN1, 'left', '#DC2626');
+      drawCoilTurns(450, 74, 204, visN2, 'right', '#2563EB');
+
+      // Primary AC Source (Left)
+      tfCtx.strokeStyle = '#DC2626'; tfCtx.lineWidth = 2.4;
+      tfCtx.beginPath();
+      tfCtx.moveTo(214, 74); tfCtx.lineTo(100, 74); tfCtx.lineTo(100, 114);
+      tfCtx.moveTo(214, 204); tfCtx.lineTo(100, 204); tfCtx.lineTo(100, 164);
+      tfCtx.stroke();
+
+      tfCtx.beginPath(); tfCtx.arc(100, 139, 25, 0, Math.PI * 2);
+      tfCtx.fillStyle = '#FEF2F2'; tfCtx.fill();
+      tfCtx.strokeStyle = '#DC2626'; tfCtx.lineWidth = 2.4; tfCtx.stroke();
+      // Sine symbol inside AC source
+      tfCtx.beginPath();
+      tfCtx.moveTo(86, 139);
+      tfCtx.bezierCurveTo(93, 124, 100, 154, 114, 139);
+      tfCtx.stroke();
+
+      tfCtx.fillStyle = '#991B1B'; tfCtx.font = 'bold 11.5px sans-serif';
+      tfCtx.fillText('V1 = ' + V1.toFixed(1) + ' V', 100, 62);
+      tfCtx.font = 'bold 10.5px sans-serif';
+      tfCtx.fillText('I1 = ' + I1.toFixed(2) + ' A →', 155, 92);
+      tfCtx.fillStyle = '#DC2626';
+      tfCtx.fillText('N1 = ' + Math.round(N1) + ' turns', 148, 224);
+
+      // Secondary Load (Right)
+      tfCtx.strokeStyle = '#2563EB'; tfCtx.lineWidth = 2.4;
+      tfCtx.beginPath();
+      tfCtx.moveTo(466, 74); tfCtx.lineTo(580, 74); tfCtx.lineTo(580, 112);
+      tfCtx.moveTo(466, 204); tfCtx.lineTo(580, 204); tfCtx.lineTo(580, 166);
+      tfCtx.stroke();
+
+      // Load Resistor / Bulb box
+      tfCtx.fillStyle = '#EFF6FF';
+      tfCtx.strokeStyle = '#2563EB'; tfCtx.lineWidth = 2.4;
+      tfCtx.fillRect(558, 112, 44, 54);
+      tfCtx.strokeRect(558, 112, 44, 54);
+      tfCtx.fillStyle = '#1E3A8A'; tfCtx.font = 'bold 10.5px sans-serif';
+      tfCtx.fillText('LOAD', 580, 143);
+
+      tfCtx.fillStyle = '#1E3A8A'; tfCtx.font = 'bold 11.5px sans-serif';
+      tfCtx.fillText('V2 = ' + V2.toFixed(1) + ' V', 580, 62);
+      tfCtx.font = 'bold 10.5px sans-serif';
+      tfCtx.fillText('→ I2 = ' + I2.toFixed(2) + ' A', 525, 92);
+      tfCtx.fillStyle = '#2563EB';
+      tfCtx.fillText('N2 = ' + Math.round(N2) + ' turns', 532, 224);
+
+      // Bottom ideal transformer equation banner
+      tfCtx.fillStyle = '#0B2A4A';
+      tfCtx.font = 'bold 11px sans-serif';
+      tfCtx.fillText('Ideal Equation:  V1 / V2  =  N1 / N2  =  I2 / I1  =  ' + (N1 / (N2 || 1)).toFixed(2), 340, 258);
+
+      requestAnimationFrame(renderTfVisual);
+    }
+
+    if (solveSel) solveSel.addEventListener('change', () => { syncSolveLocks(); runT2(); });
+    [inpV1, inpV2, inpN1, inpN2, inpI2].forEach(el => {
+      if (el) el.addEventListener('input', runT2);
+    });
     t2Btn.addEventListener('click', runT2);
+    syncSolveLocks();
     runT2();
+    renderTfVisual();
   }
 
   // === TOPIC 3: INDUCTION MOTOR SPEED, SLIP & ROTOR FREQUENCY ===

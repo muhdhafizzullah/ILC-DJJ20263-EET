@@ -183,41 +183,46 @@
       <div class="tut-rules-grid">
         <div class="tut-rule-pill"><strong>🎲 5 Unique Questions:</strong> Assigned uniquely from your Matric Number across 5 distinct DC topologies (100-question bank).</div>
         <div class="tut-rule-pill"><strong>⏱️ 60-Minute Limit:</strong> You have <strong>1 hour (60:00)</strong> once you click Start. Refreshing the page does not reset the timer.</div>
-        <div class="tut-rule-pill"><strong>📊 10 Marks / Question (50 Marks Total):</strong> 5 criteria &times; 2 marks each (R<sub>T</sub>, Currents, Voltages, Power, Energy) with ECF &amp; unit rules.</div>
-        <div class="tut-rule-pill" style="border-left-color:#DC2626;"><strong>🛡️ AI &amp; Digital Cheat Detection:</strong> Screenshots, AI-generated solutions, or duplicate images trigger an <strong>AI Integrity Flag</strong> and an automatic <strong>50% mark deduction</strong>.</div>
+        <div class="tut-rule-pill"><strong>📊 10.0 Marks / Question (50.0 Marks Total):</strong> Graded across <strong>C1–C8</strong> (R<sub>T</sub>, I, V, P, E, Working Steps, Unit Conversion Box, SI Prefix Discipline) with ECF.</div>
+        <div class="tut-rule-pill" style="border-left-color:#DC2626;"><strong>🛡️ Handwritten Gate Check:</strong> Typed, copy-pasted, AI-generated, or screenshot submissions return <strong><code>REJECT_NOT_HANDWRITTEN</code> (0 marks)</strong> and must be resubmitted by hand.</div>
       </div>
 
       <div style="background:#FEF2F2; border:1.5px solid #FCA5A5; border-left:5px solid #DC2626; border-radius:10px; padding:0.85rem 1.05rem; margin-bottom:1rem; font-size:0.86rem; color:#7F1D1D; line-height:1.55;">
-        <div style="font-weight:800; font-size:0.92rem; margin-bottom:0.35rem; color:#991B1B;">✍️ Submission Rule (Handwritten Only)</div>
-        <p style="margin:0 0 0.45rem;"><strong>Typed, copy-pasted, or digitally typeset solutions will not be graded.</strong> Write your complete solution neatly by hand on <strong>A4 / foolscap paper (blue or black pen)</strong>, then submit the physical sheet or a single clear scan/photo. For <strong>every question</strong>, you must include:</p>
+        <div style="font-weight:800; font-size:0.92rem; margin-bottom:0.35rem; color:#991B1B;">✍️ Submission Rule (Handwritten Only) &amp; Pre-Grading Gate Check</div>
+        <p style="margin:0 0 0.45rem;"><strong>Typed, copy-pasted, LaTeX-rendered, or digitally typeset solutions will be rejected (<code>REJECT_NOT_HANDWRITTEN</code>, score 0).</strong> Write your complete solution neatly by hand on <strong>A4 / foolscap paper (blue or black pen)</strong>, then submit the physical sheet or a single clear scan/photo. For <strong>every question</strong>, the grader verifies:</p>
         <ol style="margin:0 0 0 1.25rem; padding:0;">
-          <li>A quick <strong>hand-drawn circuit sketch</strong> labeling V<sub>S</sub>, every resistor value with its prefix, and arrows for branch currents (I<sub>T</sub>, I<sub>A</sub>, I<sub>B</sub>).</li>
-          <li>A short <strong>Unit Conversion box</strong> before substituting numbers (e.g., k&Omega; &rarr; &times; 10<sup>3</sup> &Omega;, 1 min = 60 s).</li>
-          <li>Step-by-step <strong>formula &rarr; numerical substitution &rarr; final answer</strong> with correct SI prefix boxed clearly.</li>
+          <li><strong>Name, Date &amp; Initials</strong> written clearly on the page.</li>
+          <li>A quick <strong>hand-drawn circuit sketch</strong> labeling V<sub>S</sub>, every resistor value with its SI prefix, and arrows for branch currents (I<sub>T</sub>, I<sub>A</sub>, I<sub>B</sub>).</li>
+          <li>A short <strong>Unit Conversion box</strong> before substituting numbers (e.g., k&Omega; &rarr; &times; 10<sup>3</sup> &Omega;, mA &rarr; &times; 10<sup>-3</sup> A, mW &rarr; &times; 10<sup>-3</sup> W, 1 min = 60 s).</li>
+          <li>Step-by-step <strong>formula &rarr; numerical substitution &rarr; final answer</strong> with correct SI prefix boxed clearly (0 marks for C6 if answer appears without working).</li>
           <li>One short handwritten line at the end verifying <strong>KCL</strong> (I<sub>T</sub> = &Sigma;I<sub>branch</sub>) or <strong>power balance</strong> (P<sub>T</sub> = &Sigma;P<sub>R</sub>).</li>
         </ol>
       </div>
 
       <details style="margin-bottom:1rem; background:#F8FAFC; border:1px solid #C9D3E0; border-radius:10px; padding:0.75rem 1rem;">
-        <summary style="cursor:pointer; font-weight:800; color:#0B2A4A; font-size:0.9rem;">📋 View Official Marking Rubric (10 Marks per Question) &amp; ECF Policy</summary>
+        <summary style="cursor:pointer; font-weight:800; color:#0B2A4A; font-size:0.9rem;">📋 View Official C1–C8 Marking Rubric (10.0 Marks per Question) &amp; ECF Policy</summary>
         <div class="eet-table-wrap" style="margin-top:0.75rem;">
           <table class="eet-table" style="font-size:0.82rem;">
             <thead>
-              <tr><th>Criterion</th><th>Excellent (2 Marks)</th><th>Partial (1 Mark)</th><th>Needs Improvement (0 Marks)</th></tr>
+              <tr><th>Criterion</th><th>Max Marks</th><th>Scoring Scale &amp; Requirements</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>1. Total Resistance (R<sub>T</sub>)</strong></td><td>Correctly reduces all series/parallel groups &amp; states R<sub>T</sub> with accurate unit (&Omega; or k&Omega;).</td><td>Correct reduction method, minor arithmetic slip or missing/wrong unit.</td><td>Incorrect formula or no valid attempt.</td></tr>
-              <tr><td><strong>2. Currents (I<sub>T</sub>, branch &amp; component)</strong></td><td>Applies Ohm&rsquo;s law (I = V<sub>S</sub>/R<sub>T</sub>) &amp; current division/KCL for every branch &amp; resistor with units (A or mA).</td><td>Finds I<sub>T</sub> or most branch currents with minor division/carry-through slip.</td><td>Fails to find I<sub>T</sub> or misapplies series/parallel current rules.</td></tr>
-              <tr><td><strong>3. Voltages (section, branch &amp; component)</strong></td><td>Applies Ohm&rsquo;s law (V = IR) &amp; KVL/voltage division for every section &amp; resistor with units (V).</td><td>Correct method across sections with one minor error or missing drop.</td><td>Confuses parallel node voltages with series drops or no attempt.</td></tr>
-              <tr><td><strong>4. Power (P<sub>T</sub> &amp; each resistor)</strong></td><td>Computes power for every resistor (P = VI, I<sup>2</sup>R, V<sup>2</sup>/R) &amp; verifies P<sub>T</sub> with units (W or mW).</td><td>Accurate formula used, omits one component or minor rounding/unit slip.</td><td>Wrong power formula or missing calculations.</td></tr>
-              <tr><td><strong>5. Energy (E<sub>T</sub> &amp; each resistor)</strong></td><td>Converts time t to seconds where needed &amp; computes E = Pt for every resistor and E<sub>T</sub> in joules (J).</td><td>Correct E = Pt formula, forgets minute-to-second conversion or omits one resistor.</td><td>Wrong energy formula or no valid attempt.</td></tr>
+              <tr><td><strong>C1. Total Resistance (R<sub>T</sub>)</strong></td><td><strong>1.5</strong></td><td><code>0 / 0.5 / 1.0 / 1.5</code> &mdash; Accurate series/parallel reduction &amp; final R<sub>T</sub> with unit (&Omega; or k&Omega;).</td></tr>
+              <tr><td><strong>C2. Currents (I<sub>T</sub>, branch, resistor)</strong></td><td><strong>1.5</strong></td><td><code>0 / 0.5 / 1.0 / 1.5</code> &mdash; Ohm&rsquo;s law (I = V<sub>S</sub>/R<sub>T</sub>) &amp; current division / KCL for every branch &amp; resistor (A or mA).</td></tr>
+              <tr><td><strong>C3. Voltages (section, branch, resistor)</strong></td><td><strong>1.5</strong></td><td><code>0 / 0.5 / 1.0 / 1.5</code> &mdash; Ohm&rsquo;s law (V = IR) &amp; KVL / voltage division for every section &amp; resistor (V).</td></tr>
+              <tr><td><strong>C4. Power (P<sub>T</sub> &amp; each resistor)</strong></td><td><strong>1.5</strong></td><td><code>0 / 0.5 / 1.0 / 1.5</code> &mdash; P = VI, I<sup>2</sup>R, or V<sup>2</sup>/R for every resistor &amp; verified P<sub>T</sub> (W or mW).</td></tr>
+              <tr><td><strong>C5. Energy (E<sub>T</sub> &amp; each resistor)</strong></td><td><strong>1.0</strong></td><td><code>0 / 0.5 / 1.0</code> &mdash; Time converted to seconds &amp; E = Pt for every resistor and E<sub>T</sub> in joules (J).</td></tr>
+              <tr><td><strong>C6. Working Steps &amp; Sketch</strong></td><td><strong>1.0</strong></td><td><code>0 / 0.5 / 1.0</code> &mdash; Formula &rarr; substitution &rarr; boxed answer + labeled sketch. <strong>0 marks</strong> if final answer appears without working.</td></tr>
+              <tr><td><strong>C7. Unit Conversion Box</strong></td><td><strong>1.0</strong></td><td><code>0 / 0.5 / 1.0</code> &mdash; Explicit conversion box (k&Omega; &rarr; &times;10<sup>3</sup> &Omega;, mA &rarr; &times;10<sup>-3</sup> A, mW &rarr; &times;10<sup>-3</sup> W, min &rarr; &times;60 s).</td></tr>
+              <tr><td><strong>C8. SI Prefix &amp; Case Discipline</strong></td><td><strong>1.0</strong></td><td><code>0 / 0.5 / 1.0</code> &mdash; Correct &Omega;/k&Omega;, A/mA, V, W/mW, J. Flags errors like V/k&Omega; written as A, V&middot;mA as W, or mW&middot;s as J without &times;10<sup>-3</sup>.</td></tr>
             </tbody>
           </table>
         </div>
         <ul style="margin:0.65rem 0 0 1.2rem; font-size:0.82rem; color:#334155; line-height:1.55;">
-          <li><strong>Error-Carried-Forward (ECF):</strong> If R<sub>T</sub> is wrong in Criterion 1, marks are deducted there only; subsequent criteria still earn credit if applied consistently.</li>
-          <li><strong>Units &amp; Rounding:</strong> Exact fractions or decimals rounded to &ge; 2 decimal places accepted (e.g., 4/3 A &approx; 1.33 A). Max <strong>-1 mark per question</strong> deducted if units are repeatedly omitted or prefixed incorrectly.</li>
-          <li><strong>Total Score:</strong> 5 questions &times; 10 marks = <strong>50 marks</strong> &rarr; Percentage = (Marks Earned / 50) &times; 100%.</li>
+          <li><strong>Error-Carried-Forward (ECF):</strong> Deduct only at the criterion where the first arithmetic error occurs; full credit downstream when formulas and conversions match the carried value.</li>
+          <li><strong>Rounding:</strong> Exact fractions or decimals rounded to &ge; 2 decimal places accepted (e.g., 4/3 A &approx; 1.33 A).</li>
+          <li><strong>Verification Line:</strong> Include 1 handwritten line verifying KCL (I<sub>T</sub> = &Sigma;I<sub>branch</sub>) or power balance (P<sub>T</sub> = &Sigma;P<sub>R</sub>).</li>
+          <li><strong>Total Score:</strong> 5 questions &times; 10.0 marks = <strong>50.0 marks</strong> &rarr; Percentage = (Marks Earned / 50) &times; 100%.</li>
         </ul>
       </details>
       <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
@@ -291,7 +296,7 @@
       EETTracker.init();
 
       const DURATION_SEC = 3600; // 60 minutes
-      const AI_PENALTY_RATIO = 0.5; // 50% mark deduction when AI/digital cheat is flagged
+      const AI_PENALTY_RATIO = 1.0; // REJECT_NOT_HANDWRITTEN -> score 0.0 (resubmission required)
       const profile = EETTracker.getProfile() || {};
       const isStaff = !!(window.EETAuth && window.EETAuth.isStaffOrAdmin());
       const acctKey = String(profile.email || profile.matric || 'guest').trim().toLowerCase();
@@ -585,78 +590,120 @@
         const nums = extractNumbersFromOcr(ocrText);
         const s = q.sol;
         const txt = String(ocrText || '');
+        const wordCount = txt.trim().split(/\s+/).filter(Boolean).length;
 
-        // Official 10-Mark Rubric: 5 criteria x 2 marks each (0 = Needs Improvement, 1 = Partial, 2 = Excellent)
-        // 1. Total Resistance (RT)
+        // === GATE CHECK 1: Handwritten-Only Verification (REJECT_NOT_HANDWRITTEN -> 0 marks) ===
+        const aiReasons = [];
+        AI_PHRASE_PATTERNS.forEach(re => {
+          if (re.test(txt)) aiReasons.push('AI/LLM boilerplate text detected');
+        });
+        if (pixelStats.whiteRatio > 0.74 && pixelStats.brightStd < 3.5) {
+          aiReasons.push('Digital screenshot / flat computer-rendered white canvas (not photographed paper)');
+        }
+        if (ocrConfidence >= 93 && wordCount >= 25 && pixelStats.brightStd < 6.5) {
+          aiReasons.push('Uniform computer-typed / LaTeX-rendered text detected instead of handwriting');
+        }
+        if (isDuplicateHash) {
+          aiReasons.push('Duplicate image reused from another question');
+        }
+        const uniqueReasons = Array.from(new Set(aiReasons));
+        const aiFlagged = uniqueReasons.length > 0;
+
+        // === GATE CHECKS 2 & 3: Sketch, Name/Date/Initials, Final KCL/Power Balance ===
+        const missingItems = [];
+        const hasSketchLabels = /\br\s*1\b/i.test(txt) && /\br\s*2\b/i.test(txt) && (/\bi\s*[tab12]\b/i.test(txt) || /\bv\s*s?\b/i.test(txt));
+        if (!hasSketchLabels) missingItems.push('Hand-drawn circuit sketch labels (V_S, R1..R4 with prefixes, branch current arrows I_T/I_A/I_B)');
+        const hasNameDate = /\b(202[4-9]|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\b/.test(txt) || (profile.matric && txt.toUpperCase().includes(String(profile.matric).toUpperCase().slice(0, 6)));
+        if (!hasNameDate) missingItems.push('Name, date, and initials on page');
+        const hasVerifyLine = /kcl|power\s*balance|check|verify|p1\s*\+|i1\s*\+|i2\s*\+|sum/i.test(txt);
+        if (!hasVerifyLine) missingItems.push('Final 1-line verification check (KCL I_T = sum I_branch or power balance P_T = sum P_R)');
+
+        if (aiFlagged) {
+          return {
+            status: 'REJECT_NOT_HANDWRITTEN',
+            rawMarks: 0,
+            finalMarks: 0,
+            deducted: 0,
+            aiFlagged: true,
+            aiReasons: uniqueReasons,
+            missingItems,
+            prefixFlags: [],
+            breakdown: { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0, c7: 0, c8: 0 },
+            ocrConfidence: Math.round(ocrConfidence || 0),
+            wordCount
+          };
+        }
+
+        // === C1-C8 SCORING PER QUESTION (Total = 10.0 marks, 0.5-mark increments) ===
+        const hasOhmUnit = /ohm|kohm|Ω|kΩ/i.test(txt);
+        const hasCurrUnit = /\b\d+(?:\.\d+)?\s*m?a\b/i.test(txt);
+        const hasVoltUnit = /\b\d+(?:\.\d+)?\s*v\b/i.test(txt);
+        const hasPowUnit = /\b\d+(?:\.\d+)?\s*m?w\b/i.test(txt);
+        const hasEngUnit = /\b\d+(?:\.\d+)?\s*j\b/i.test(txt);
+
+        // C1 Total Resistance (1.5 marks: 0 / 0.5 / 1.0 / 1.5)
         const hasRT = matchValueInNums(nums, s.RT, true);
-        const hasOhmUnit = /ohm|kohm|Ω|kΩ|\bko\b/i.test(txt);
-        const mRT = hasRT ? (hasOhmUnit ? 2 : 1) : 0;
+        const c1 = hasRT ? (hasOhmUnit ? 1.5 : 1.0) : (/r\s*[tpab]\s*=/i.test(txt) ? 0.5 : 0);
 
-        // 2. Currents (IT + branch/component currents)
+        // C2 Currents (1.5 marks: 0 / 0.5 / 1.0 / 1.5)
         const hasIT = matchValueInNums(nums, s.IT, true);
         const branchCurrents = [s.I1, s.I2, s.I3, s.I4, s.I5].filter(v => v !== null && typeof v !== 'undefined' && Math.abs(v - s.IT) > 1e-6);
         const hasBranchI = branchCurrents.some(v => matchValueInNums(nums, v, true));
-        const mI = (hasIT && hasBranchI) ? 2 : ((hasIT || hasBranchI) ? 1 : 0);
+        const c2 = (hasIT && hasBranchI) ? (hasCurrUnit ? 1.5 : 1.0) : ((hasIT || hasBranchI) ? (hasCurrUnit ? 1.0 : 0.5) : 0);
 
-        // 3. Voltages (section, branch & component voltages)
+        // C3 Voltages (1.5 marks: 0 / 0.5 / 1.0 / 1.5)
         const vVals = Array.from(new Set([s.V1, s.V2, s.V3, s.V4, s.V5].filter(v => v !== null && typeof v !== 'undefined').map(v => Number(v.toFixed(2)))));
         const vHits = vVals.filter(v => matchValueInNums(nums, v, false)).length;
-        const mV = vHits >= 2 ? 2 : (vHits === 1 ? 1 : 0);
+        const c3 = vHits >= 2 ? (hasVoltUnit ? 1.5 : 1.0) : (vHits === 1 ? (hasVoltUnit ? 1.0 : 0.5) : 0);
 
-        // 4. Power (PT & individual resistor powers)
+        // C4 Power (1.5 marks: 0 / 0.5 / 1.0 / 1.5)
         const hasPT = matchValueInNums(nums, s.PT, true);
         const compPowers = [s.P1, s.P2, s.P3, s.P4, s.P5].filter(v => v !== null && typeof v !== 'undefined');
         const hasCompP = compPowers.some(v => matchValueInNums(nums, v, true));
-        const mP = (hasPT && hasCompP) ? 2 : ((hasPT || hasCompP) ? 1 : 0);
+        const c4 = (hasPT && hasCompP) ? (hasPowUnit ? 1.5 : 1.0) : ((hasPT || hasCompP) ? (hasPowUnit ? 1.0 : 0.5) : 0);
 
-        // 5. Energy (ET & individual resistor energies)
+        // C5 Energy (1.0 mark: 0 / 0.5 / 1.0)
         const hasET = matchValueInNums(nums, s.ET, true);
         const compEnergies = [s.E1, s.E2, s.E3, s.E4, s.E5].filter(v => v !== null && typeof v !== 'undefined');
         const hasCompE = compEnergies.some(v => matchValueInNums(nums, v, true));
-        const mE = (hasET && hasCompE) ? 2 : ((hasET || hasCompE) ? 1 : 0);
+        const c5 = (hasET && hasCompE) ? (hasEngUnit ? 1.0 : 0.5) : ((hasET || hasCompE) ? 0.5 : 0);
 
-        let earnedBeforeUnit = mRT + mI + mV + mP + mE; // max 10
+        // C6 Working Steps (formula -> substitution -> boxed answer + sketch: 1.0 mark; 0 if answer without working)
+        const eqMatches = (txt.match(/=/g) || []).length;
+        const opMatches = (txt.match(/[+\-\*\/×]/g) || []).length;
+        const c6 = (eqMatches >= 3 && opMatches >= 2 && hasSketchLabels) ? 1.0 : ((eqMatches >= 2 && opMatches >= 1) ? 0.5 : 0);
+        if (c6 === 0) missingItems.push('Step-by-step formula -> substitution working (0 marks awarded for C6)');
 
-        // Units rule: deduct at most 1 mark per question if units are repeatedly omitted
-        const unitHits = [
-          /ohm|kohm|Ω/i.test(txt),
-          /\b\d+(?:\.\d+)?\s*m?a\b/i.test(txt),
-          /\b\d+(?:\.\d+)?\s*v\b/i.test(txt),
-          /\b\d+(?:\.\d+)?\s*m?w\b/i.test(txt),
-          /\b\d+(?:\.\d+)?\s*j\b/i.test(txt)
-        ].filter(Boolean).length;
-        const unitPenalty = (earnedBeforeUnit >= 4 && unitHits < 2) ? 1 : 0;
-        const rawMarks = Math.max(0, earnedBeforeUnit - unitPenalty);
+        // C7 Unit Conversion Box (1.0 mark: 0 / 0.5 / 1.0)
+        const needsConv = (q.R1 >= 1000 || q.R2 >= 1000 || q.t >= 60);
+        const hasConvBox = /10\^?3|1000|10\^?-3|0\.001|60\s*s|unit\s*conv|kohm\s*=|ma\s*=/i.test(txt);
+        const c7 = hasConvBox ? 1.0 : (!needsConv && (hasOhmUnit && hasCurrUnit) ? 1.0 : (hasOhmUnit || hasCurrUnit ? 0.5 : 0));
+        if (needsConv && !hasConvBox) missingItems.push('Unit Conversion box (e.g., kOhm -> x10^3 Ohm, mA -> x10^-3 A, min -> x60 s)');
 
-        // AI / Digital Integrity checks
-        const aiReasons = [];
-        AI_PHRASE_PATTERNS.forEach(re => {
-          if (re.test(txt)) aiReasons.push('AI/LLM boilerplate phrasing detected in uploaded working');
-        });
-        if (pixelStats.whiteRatio > 0.74 && pixelStats.brightStd < 3.5) {
-          aiReasons.push('Digital screenshot / flat computer-rendered white canvas detected (no natural paper texture)');
+        // C8 SI Unit Prefix & Case Discipline (1.0 mark: 0 / 0.5 / 1.0)
+        const prefixFlags = [];
+        const isKiloCircuit = q.R1 >= 1000 || q.R2 >= 1000;
+        if (isKiloCircuit && hasCurrUnit && !/\b\d+(?:\.\d+)?\s*ma\b/i.test(txt) && !/0\.0\d+\s*a\b/i.test(txt)) {
+          prefixFlags.push('V / kOhm current appears written in A instead of mA (or missing x10^-3)');
         }
-        const wordCount = txt.trim().split(/\s+/).filter(Boolean).length;
-        if (ocrConfidence >= 93 && wordCount >= 25 && pixelStats.brightStd < 6.5) {
-          aiReasons.push('Uniform computer-typed font detected instead of handwritten working');
+        if (isKiloCircuit && hasPowUnit && !/\b\d+(?:\.\d+)?\s*mw\b/i.test(txt) && !/0\.\d+\s*w\b/i.test(txt)) {
+          prefixFlags.push('V * mA power appears written in W instead of mW');
         }
-        if (isDuplicateHash) {
-          aiReasons.push('Duplicate image file reused from another question');
-        }
+        const unitCount = [hasOhmUnit, hasCurrUnit, hasVoltUnit, hasPowUnit, hasEngUnit].filter(Boolean).length;
+        const c8 = (prefixFlags.length === 0 && unitCount >= 4) ? 1.0 : ((prefixFlags.length <= 1 && unitCount >= 2) ? 0.5 : 0);
 
-        const uniqueReasons = Array.from(new Set(aiReasons));
-        const aiFlagged = uniqueReasons.length > 0;
-        const finalMarks = aiFlagged ? Math.round(rawMarks * (1 - AI_PENALTY_RATIO)) : rawMarks;
-        const deducted = rawMarks - finalMarks;
+        const finalMarks = +(c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8).toFixed(1);
 
         return {
-          rawMarks,
+          status: 'GRADED',
+          rawMarks: finalMarks,
           finalMarks,
-          deducted,
-          unitPenalty,
-          aiFlagged,
-          aiReasons: uniqueReasons,
-          breakdown: { mRT, mI, mV, mP, mE },
+          deducted: 0,
+          aiFlagged: false,
+          aiReasons: [],
+          missingItems,
+          prefixFlags,
+          breakdown: { c1, c2, c3, c4, c5, c6, c7, c8 },
           ocrConfidence: Math.round(ocrConfidence || 0),
           wordCount
         };
@@ -672,8 +719,9 @@
             if (ans.aiFlagged) aiFlags++;
           }
         });
+        totalMarks = +totalMarks.toFixed(1);
         const pct = Math.round((totalMarks / 50) * 100);
-        progressPill.textContent = 'Uploaded: ' + uploaded + '/5 • Score: ' + totalMarks + '/50 (' + pct + '%)' + (aiFlags > 0 ? (' • ⚠️ ' + aiFlags + ' AI Flag') : '');
+        progressPill.textContent = 'Uploaded: ' + uploaded + '/5 • Score: ' + totalMarks.toFixed(1) + '/50 (' + pct + '%)' + (aiFlags > 0 ? (' • ⚠️ ' + aiFlags + ' Rejected') : '');
         return { uploaded, totalMarks, pct, aiFlags };
       }
 
@@ -815,34 +863,35 @@
       function showQuestionFeedback(q, res, fbEl) {
         fbEl.style.display = 'block';
         const b = res.breakdown || {};
-        const tag2 = (m, lbl) => {
-          const score = typeof m === 'number' ? m : (m ? 2 : 0);
-          const icon = score === 2 ? '✅' : (score === 1 ? '🟡' : '❌');
-          return icon + ' ' + lbl + ': <strong>' + score + '/2</strong>';
-        };
-        const details = [
-          tag2(b.mRT, 'R<sub>T</sub>'),
-          tag2(b.mI, 'Currents'),
-          tag2(b.mV, 'Voltages'),
-          tag2(b.mP, 'Power'),
-          tag2(b.mE, 'Energy')
-        ].join(' &nbsp;|&nbsp; ');
-        const unitNote = res.unitPenalty ? ' <span style="color:#B45309; font-weight:700;">(-1 mark: repeated missing/wrong units)</span>' : '';
-
-        if (res.aiFlagged) {
+        if (res.aiFlagged || res.status === 'REJECT_NOT_HANDWRITTEN') {
           fbEl.className = 'tut-feedback ai-alert';
           fbEl.innerHTML =
-            '<div class="tut-ai-banner">⚠️ AI / DIGITAL CHEAT DETECTED &mdash; 50% MARK DEDUCTION APPLIED (-' + res.deducted + ' marks)</div>' +
-            '<div><strong>Detected Signals:</strong> ' + res.aiReasons.map(escHtml).join('; ') + '.</div>' +
-            '<div style="margin-top:0.35rem;"><strong>Rubric (10 Marks):</strong> ' + details + unitNote + '</div>' +
-            '<div style="margin-top:0.35rem;"><strong>Raw Marks:</strong> ' + res.rawMarks + '/10 &rarr; <strong>Final Awarded: ' + res.finalMarks + '/10</strong> (logged with Integrity Flag).</div>';
-        } else {
-          fbEl.className = res.finalMarks >= 6 ? 'tut-feedback ok' : 'tut-feedback warn';
-          fbEl.innerHTML =
-            '<div><strong>✓ Handwritten Paper Verified (Integrity Clean)</strong> &bull; OCR Confidence: ' + res.ocrConfidence + '%</div>' +
-            '<div style="margin-top:0.35rem;"><strong>Rubric (10 Marks):</strong> ' + details + unitNote + '</div>' +
-            '<div style="margin-top:0.35rem;"><strong>Awarded Score: ' + res.finalMarks + ' / 10 marks</strong></div>';
+            '<div class="tut-ai-banner">🚫 STATUS: REJECT_NOT_HANDWRITTEN &mdash; SCORE: 0.0 / 10.0 MARKS</div>' +
+            '<div><strong>Gate Check Failed:</strong> ' + res.aiReasons.map(escHtml).join('; ') + '.</div>' +
+            '<div style="margin-top:0.35rem;"><strong>Action Required:</strong> Write your complete solution neatly by hand on A4/foolscap paper (blue or black pen) with circuit sketch, name/date/initials, unit conversion box, and KCL/power balance check, then re-upload a clear photo.</div>';
+          return;
         }
+        const fmtC = (val, max, lbl) => {
+          const v = Number(val || 0);
+          const icon = v >= max ? '✅' : (v > 0 ? '🟡' : '❌');
+          return icon + ' ' + lbl + ': <strong>' + v.toFixed(1) + '/' + max.toFixed(1) + '</strong>';
+        };
+        const row1 = [fmtC(b.c1, 1.5, 'C1 R<sub>T</sub>'), fmtC(b.c2, 1.5, 'C2 I'), fmtC(b.c3, 1.5, 'C3 V'), fmtC(b.c4, 1.5, 'C4 P')].join(' &nbsp;|&nbsp; ');
+        const row2 = [fmtC(b.c5, 1.0, 'C5 E'), fmtC(b.c6, 1.0, 'C6 Working'), fmtC(b.c7, 1.0, 'C7 Conv. Box'), fmtC(b.c8, 1.0, 'C8 SI Prefix')].join(' &nbsp;|&nbsp; ');
+        const prefixWarn = (res.prefixFlags && res.prefixFlags.length)
+          ? '<div style="margin-top:0.35rem; color:#B45309;"><strong>⚠️ SI Prefix Flags:</strong> ' + res.prefixFlags.map(escHtml).join('; ') + '</div>'
+          : '';
+        const missNote = (res.missingItems && res.missingItems.length)
+          ? '<div style="margin-top:0.35rem; color:#475569;"><strong>Missing / Checklist Notes:</strong> ' + res.missingItems.map(escHtml).join(' &bull; ') + '</div>'
+          : '<div style="margin-top:0.35rem; color:#166534;"><strong>✓ All Gate &amp; Verification Items Detected</strong> (Sketch, Name/Date, KCL/Power Balance).</div>';
+
+        fbEl.className = res.finalMarks >= 6 ? 'tut-feedback ok' : 'tut-feedback warn';
+        fbEl.innerHTML =
+          '<div><strong>✓ Handwritten Paper Verified (Gate Passed)</strong> &bull; OCR Confidence: ' + res.ocrConfidence + '%</div>' +
+          '<div style="margin-top:0.35rem;">' + row1 + '</div>' +
+          '<div style="margin-top:0.2rem;">' + row2 + '</div>' +
+          prefixWarn + missNote +
+          '<div style="margin-top:0.4rem;"><strong>Awarded Score: ' + Number(res.finalMarks).toFixed(1) + ' / 10.0 marks</strong></div>';
       }
 
       function lockUploadsOnExpire() {
@@ -881,8 +930,8 @@
 
         const elapsedSec = state.startedAt ? Math.min(DURATION_SEC, Math.floor((Date.now() - state.startedAt) / 1000)) : 0;
         const timeStr = EETTracker.formatDuration ? EETTracker.formatDuration(elapsedSec) : (Math.floor(elapsedSec / 60) + 'm');
-        const flagTag = sum.aiFlags > 0 ? (' | AI_FLAGGED (' + sum.aiFlags + ' Qs - 50% Penalty)') : ' | Integrity Clean';
-        const scoreStr = 'Tutorial 1.1: ' + sum.totalMarks + '/50 (' + sum.pct + '% • ' + sum.uploaded + '/5 Qs) | Time: ' + timeStr + flagTag;
+        const flagTag = sum.aiFlags > 0 ? (' | REJECT_NOT_HANDWRITTEN (' + sum.aiFlags + ' Qs)') : ' | Integrity Clean';
+        const scoreStr = 'Tutorial 1.1: ' + sum.totalMarks.toFixed(1) + '/50 (' + sum.pct + '% • ' + sum.uploaded + '/5 Qs) | Time: ' + timeStr + flagTag;
 
         finalStatus.style.color = '#1F5FA8';
         finalStatus.textContent = '⏳ Submitting Tutorial 1.1 marks to Google Sheets...';
@@ -943,18 +992,20 @@
         const rows = assignedQuestions.map((q, idx) => {
           const a = state.answers[q.id];
           const b = (a && a.breakdown) || {};
-          const rubStr = a ? ('R_T:' + (b.mRT || 0) + '/2, I:' + (b.mI || 0) + '/2, V:' + (b.mV || 0) + '/2, P:' + (b.mP || 0) + '/2, E:' + (b.mE || 0) + '/2' + (a.unitPenalty ? ' (-1 unit)' : '')) : '-';
-          return '<tr><td>Q' + (idx + 1) + ' (' + escHtml(q.id) + ')</td><td>' + rubStr + '</td><td>' + (a ? (a.rawMarks + '/10') : 'Not uploaded') + '</td><td>' +
-            (a ? (a.aiFlagged ? ('⚠️ AI Flagged (-' + a.deducted + ')') : '✓ Clean') : '-') + '</td><td><strong>' +
-            (a ? (a.finalMarks + '/10') : '0/10') + '</strong></td></tr>';
+          const rubStr = a
+            ? (a.aiFlagged ? 'REJECT_NOT_HANDWRITTEN' : ('C1:' + (b.c1 || 0) + ' C2:' + (b.c2 || 0) + ' C3:' + (b.c3 || 0) + ' C4:' + (b.c4 || 0) + ' C5:' + (b.c5 || 0) + ' C6:' + (b.c6 || 0) + ' C7:' + (b.c7 || 0) + ' C8:' + (b.c8 || 0)))
+            : '-';
+          return '<tr><td>Q' + (idx + 1) + ' (' + escHtml(q.id) + ')</td><td>' + rubStr + '</td><td>' +
+            (a ? (a.aiFlagged ? '🚫 REJECT_NOT_HANDWRITTEN' : '✓ Handwritten OK') : 'Not uploaded') + '</td><td><strong>' +
+            (a ? (Number(a.finalMarks).toFixed(1) + '/10.0') : '0.0/10.0') + '</strong></td></tr>';
         }).join('');
         const htmlDoc =
           '<h1>DJJ20263 TUTORIAL 1.1 &mdash; SUBMISSION REPORT</h1>' +
           '<div class="meta"><strong>Name:</strong> ' + escHtml(String(profile.name || '').toUpperCase()) + ' &nbsp;|&nbsp; <strong>Matric No.:</strong> ' + escHtml(activeMatric) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(new Date().toLocaleString('en-MY')) + '</div>' +
-          '<table border="1" cellspacing="0" cellpadding="8" style="width:100%; border-collapse:collapse; font-size:12.5px;">' +
-          '<tr style="background:#0B2A4A; color:#FFF;"><th>Question</th><th>Rubric Breakdown (5 &times; 2 Marks)</th><th>Raw Marks</th><th>AI / Integrity Check</th><th>Final Marks</th></tr>' +
+          '<table border="1" cellspacing="0" cellpadding="8" style="width:100%; border-collapse:collapse; font-size:12px;">' +
+          '<tr style="background:#0B2A4A; color:#FFF;"><th>Question</th><th>C1–C8 Rubric Breakdown (10.0 Marks)</th><th>Gate Check</th><th>Final Marks</th></tr>' +
           rows +
-          '<tr style="background:#F1F5F9;"><td colspan="4"><strong>TOTAL SCORE (Percentage = Marks / 50 &times; 100%)</strong></td><td><strong>' + sum.totalMarks + ' / 50 (' + sum.pct + '%)</strong></td></tr></table>';
+          '<tr style="background:#F1F5F9;"><td colspan="3"><strong>TOTAL SCORE (Percentage = Marks / 50 &times; 100%)</strong></td><td><strong>' + sum.totalMarks.toFixed(1) + ' / 50.0 (' + sum.pct + '%)</strong></td></tr></table>';
         openPrintableHtml('DJJ20263_Tutorial_1_1_Report_' + activeMatric, htmlDoc);
       }
 

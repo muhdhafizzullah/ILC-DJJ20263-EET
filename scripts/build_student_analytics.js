@@ -330,7 +330,8 @@ const html = `${getHead('Student Progress Matrix & Class Analytics', extraCss)}
 
       function isIntegrityFlagged(rec) {
         const combined = (String(rec.topic || '') + ' ' + String(rec.score || '')).toLowerCase();
-        return /paste|flagged|suspicious|integrity|tab-switch|copy-paste/.test(combined);
+        if (combined.includes('integrity clean')) return false;
+        return /paste|flagged|suspicious|reject_not_handwritten|ai_flagged|tab-switch|copy-paste|integrity\\s*flag/.test(combined);
       }
 
       function classifyActivity(rec) {

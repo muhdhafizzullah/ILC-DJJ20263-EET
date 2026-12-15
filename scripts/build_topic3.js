@@ -294,7 +294,7 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
                   <td><strong>Servo Motor</strong></td>
                   <td>Motor integrated with a closed-loop feedback sensor (encoder/potentiometer) for high-accuracy angle, speed, and torque control.</td>
                   <td>Robotic arms, industrial CNC machines, automated valves.</td>
-                  <td><a href="https://www.youtube.com/shorts/ycYNP-5s7Uk" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                  <td><a href="https://youtu.be/hg3TIFIxWCo" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
                 </tr>
               </tbody>
             </table>

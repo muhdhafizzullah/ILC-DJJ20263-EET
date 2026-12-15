@@ -220,6 +220,10 @@ function isTutorial31Enabled_() {
   return isTutorialEnabled_('3.1');
 }
 
+function isTutorial41Enabled_() {
+  return isTutorialEnabled_('4.1');
+}
+
 function doGet(e) {
   try {
     var s = getSheets_();
@@ -236,7 +240,8 @@ function doGet(e) {
         idle_logout_min: getIdleMin_(),
         tutorial_1_1_enabled: isTutorial11Enabled_(),
         tutorial_2_1_enabled: isTutorial21Enabled_(),
-        tutorial_3_1_enabled: isTutorial31Enabled_()
+        tutorial_3_1_enabled: isTutorial31Enabled_(),
+        tutorial_4_1_enabled: isTutorial41Enabled_()
       });
     }
 
@@ -519,6 +524,7 @@ function doPost(e) {
         tutorial_1_1_enabled: isTutorial11Enabled_(),
         tutorial_2_1_enabled: isTutorial21Enabled_(),
         tutorial_3_1_enabled: isTutorial31Enabled_(),
+        tutorial_4_1_enabled: isTutorial41Enabled_(),
         updated_by: String(tutActor.row[4] || tutActor.row[0] || '')
       });
     }

@@ -10,7 +10,7 @@ function check(cond, msg) {
 
 console.log('=== 1. VERIFYING GENERATED HTML PAGES (AUTH GATE, BRANDING, ZERO RAW LATEX) ===');
 const pages = [
-  'index.html', 'topic1.html', 'tutorial1_1.html', 'topic2.html', 'tutorial2_1.html', 'topic3.html', 'tutorial3_1.html', 'topic4.html', 'topic5.html',
+  'index.html', 'topic1.html', 'tutorial1_1.html', 'topic2.html', 'tutorial2_1.html', 'topic3.html', 'tutorial3_1.html', 'topic4.html', 'tutorial4_1.html', 'topic5.html',
   'circuits_lab.html', 'glossary.html', 'login.html', 'lecturer_dashboard.html', 'student_analytics.html', 'interactive_slides.html'
 ];
 const forbiddenMalayUI = [
@@ -152,6 +152,14 @@ check(
   tut31Html.includes('staff_set_tutorial_access') && tut31Html.includes('btn-download-sheet') &&
   tut31Html.includes('REJECT_NOT_HANDWRITTEN') && tut31Html.includes('DURATION_SEC = 3600'),
   'tutorial3_1.html includes lecturer release gate, 60-min timer, download sheet, and handwritten/AI gate check'
+);
+const tut41Html = fs.readFileSync(path.join(__dirname, '..', 'tutorial4_1.html'), 'utf8');
+const { TUTORIAL_4_1_BANK } = require('./build_tutorial4_1_bank');
+check(TUTORIAL_4_1_BANK.length === 100, 'Tutorial 4.1 bank contains all 100 randomized questions (5 syllabus groups)');
+check(
+  tut41Html.includes('staff_set_tutorial_access') && tut41Html.includes('btn-download-sheet') &&
+  tut41Html.includes('REJECT_NOT_HANDWRITTEN') && tut41Html.includes('DURATION_SEC = 3600'),
+  'tutorial4_1.html includes lecturer release gate, 60-min timer, download sheet, and handwritten/AI gate check'
 );
 const sA1 = solveQuestion(QUESTION_BANK[0]);
 check(Math.abs(sA1.RT - 5) < 1e-9 && Math.abs(sA1.IT - 4) < 1e-9 && Math.abs(sA1.PT - 80) < 1e-9 && Math.abs(sA1.ET - 400) < 1e-9, 'Tutorial 1.1 A1 solver: RT=5 ohm, IT=4 A, PT=80 W, ET=400 J');

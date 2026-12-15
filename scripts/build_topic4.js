@@ -114,6 +114,7 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-4-3" class="section-chk" data-topic="4" data-section="sec-4-3"><a href="#sec-4-3" class="toc-link">4.3 Programming Control, Memory &amp; PLC/MCU/MPU</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-4-4" class="section-chk" data-topic="4" data-section="sec-4-4"><a href="#sec-4-4" class="toc-link">4.4 Digital Gate Logic Design (Max 3 Inputs)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-4-sim" class="section-chk" data-topic="4" data-section="sec-4-sim"><a href="#sec-4-sim" class="toc-link">⚡ Interactive Logic Gate Simulator</a></div></li>
+        <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-tut-4-1" class="toc-link">📋 Tutorial 4.1 (Timed Assessment)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-4-quiz" class="section-chk" data-topic="4" data-section="sec-4-quiz"><a href="#sec-4-quiz" class="toc-link">📝 Reinforcement Quiz (10 Qs)</a></div></li>
       </ul>
     </aside>
@@ -471,6 +472,22 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
           </div>
 
           <div id="calc-checker-4"></div>
+        </div>
+      </section>
+
+      <!-- TUTORIAL 4.1 LAUNCH CARD -->
+      <section id="sec-tut-4-1" class="topic-section open" style="border-left:5px solid #E0A526;">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-toggle-icon">▶</span>
+            <h2 class="section-title">📋 Tutorial 4.1: Individual Automation Control System Assessment <span class="auth-badge badge-official">Lecturer-Controlled</span></h2>
+          </div>
+        </div>
+        <div class="section-body">
+          <p style="font-size:0.93rem; color:#334155; margin-bottom:0.85rem;">
+            Complete <strong>5 unique randomized questions</strong> (assigned individually by Matric No. from a 100-question Topic 4 bank covering Sections 4.1–4.4) within <strong>60 minutes</strong>. Write full manual solutions on paper, upload 1 clear photo per question for automated OCR &amp; AI integrity verification, and download your personalized question sheet.
+          </p>
+          <a href="tutorial4_1.html" class="sim-btn" style="background:#0B2A4A; color:#FFE6A8; text-decoration:none; font-weight:800; display:inline-block;">📝 Open Tutorial 4.1 &rarr;</a>
         </div>
       </section>
 

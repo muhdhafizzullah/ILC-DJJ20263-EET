@@ -177,7 +177,7 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
                   <td><strong>DC Motor</strong></td>
                   <td>Converts DC electrical power into mechanical rotation using magnetic interaction with armature current (easy speed control).</td>
                   <td>Cordless drills, EV traction, conveyors, car starters.</td>
-                  <td><a href="https://www.youtube.com/shorts/c5nXrWttTuo" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                  <td><a href="https://youtu.be/LAtPHANEfQo" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
                 </tr>
                 <tr>
                   <td>

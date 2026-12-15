@@ -144,6 +144,94 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
                 <li><em>Closed-Loop:</em> Uses a feedback sensor to compare actual output against setpoint and automatically correct error (e.g., inverter air-conditioner, CNC servo axis, boiler temperature controller).</li>
               </ul>
             </li>
+          </ul>
+
+          <!-- Open-Loop vs Closed-Loop Control Visual Block Diagram -->
+          <div class="diagram-frame">
+            <svg viewBox="0 0 680 295" width="680" height="295" role="img" aria-label="Open-Loop vs Closed-Loop Control System Block Diagrams">
+              <defs>
+                <marker id="olcl-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0B2A4A"/>
+                </marker>
+                <marker id="olcl-arr-fb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+                </marker>
+              </defs>
+
+              <!-- TOP PANEL: OPEN-LOOP -->
+              <rect x="8" y="8" width="664" height="112" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.6"/>
+              <text x="24" y="29" font-size="12.5" font-weight="800" fill="#92400E">1. Open-Loop Control System (No Feedback)</text>
+              <text x="656" y="29" text-anchor="end" font-size="10" font-weight="600" fill="#B45309">Example: Timed Toaster / Fixed Washing Timer</text>
+
+              <!-- Input -> Controller -> Actuator/Plant -> Output -->
+              <text x="58" y="62" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0B2A4A">Reference</text>
+              <text x="58" y="75" text-anchor="middle" font-size="10" fill="#475569">Input (Timer)</text>
+              <line x1="100" y1="68" x2="148" y2="68" stroke="#0B2A4A" stroke-width="2.2" marker-end="url(#olcl-arr)"/>
+
+              <rect x="152" y="47" width="125" height="42" rx="7" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="2"/>
+              <text x="214" y="66" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B2A4A">Controller</text>
+              <text x="214" y="80" text-anchor="middle" font-size="9.5" fill="#475569">(Fixed Timing / Gain)</text>
+              <line x1="277" y1="68" x2="325" y2="68" stroke="#0B2A4A" stroke-width="2.2" marker-end="url(#olcl-arr)"/>
+
+              <rect x="329" y="47" width="155" height="42" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+              <text x="406" y="66" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400E">Actuator &amp; Plant</text>
+              <text x="406" y="80" text-anchor="middle" font-size="9.5" fill="#78350F">(Heater / Motor Process)</text>
+              <line x1="484" y1="68" x2="554" y2="68" stroke="#0B2A4A" stroke-width="2.2" marker-end="url(#olcl-arr)"/>
+
+              <text x="608" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#0B2A4A">Output</text>
+              <text x="608" y="78" text-anchor="middle" font-size="9.5" fill="#475569">(Unmeasured)</text>
+
+              <text x="340" y="108" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">No feedback path &mdash; output does NOT adjust the input if external disturbances occur.</text>
+
+              <!-- BOTTOM PANEL: CLOSED-LOOP -->
+              <rect x="8" y="132" width="664" height="155" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.6"/>
+              <text x="24" y="153" font-size="12.5" font-weight="800" fill="#1E3A8A">2. Closed-Loop Control System (With Negative Feedback)</text>
+              <text x="656" y="153" text-anchor="end" font-size="10" font-weight="600" fill="#1F5FA8">Example: Thermostat Air-Con / CNC Servo / Cruise Control</text>
+
+              <!-- Setpoint -> Summing Junction -->
+              <text x="52" y="187" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0B2A4A">Setpoint</text>
+              <text x="52" y="200" text-anchor="middle" font-size="9.5" fill="#475569">r(t)</text>
+              <line x1="84" y1="192" x2="122" y2="192" stroke="#0B2A4A" stroke-width="2.2" marker-end="url(#olcl-arr)"/>
+
+              <!-- Summing Junction (Comparator) -->
+              <circle cx="142" cy="192" r="16" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="2.2"/>
+              <text x="142" y="196" text-anchor="middle" font-size="13" font-weight="800" fill="#0B2A4A">&Sigma;</text>
+              <text x="118" y="184" font-size="11" font-weight="800" fill="#16A34A">+</text>
+              <text x="150" y="220" font-size="12" font-weight="800" fill="#DC2626">&minus;</text>
+
+              <!-- Error Signal -> Controller -->
+              <line x1="158" y1="192" x2="218" y2="192" stroke="#0B2A4A" stroke-width="2.2" marker-end="url(#olcl-arr)"/>
+              <text x="188" y="184" text-anchor="middle" font-size="9.5" font-weight="700" fill="#DC2626">Error e(t)</text>
+
+              <!-- Controller -->
+              <rect x="222" y="171" width="120" height="42" rx="7" fill="#FFFFFF" stroke="#1F5FA8" stroke-width="2"/>
+              <text x="282" y="190" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B2A4A">Controller</text>
+              <text x="282" y="204" text-anchor="middle" font-size="9.5" fill="#475569">(PLC / MCU / PID)</text>
+              <line x1="342" y1="192" x2="386" y2="192" stroke="#0B2A4A" stroke-width="2.2" marker-end="url(#olcl-arr)"/>
+
+              <!-- Actuator & Plant -->
+              <rect x="390" y="171" width="142" height="42" rx="7" fill="#DBEAFE" stroke="#1F5FA8" stroke-width="2"/>
+              <text x="461" y="190" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E3A8A">Actuator &amp; Plant</text>
+              <text x="461" y="204" text-anchor="middle" font-size="9.5" fill="#1F5FA8">(Motor / Valve / Compressor)</text>
+
+              <!-- Controlled Output -->
+              <line x1="532" y1="192" x2="604" y2="192" stroke="#0B2A4A" stroke-width="2.2" marker-end="url(#olcl-arr)"/>
+              <circle cx="566" cy="192" r="4" fill="#16A34A"/>
+              <text x="634" y="188" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">Controlled</text>
+              <text x="634" y="201" text-anchor="middle" font-size="10" fill="#475569">Output y(t)</text>
+
+              <!-- Feedback Path & Sensor -->
+              <path d="M 566 192 L 566 254 L 444 254" fill="none" stroke="#16A34A" stroke-width="2.3" marker-end="url(#olcl-arr-fb)"/>
+              <rect x="296" y="235" width="144" height="36" rx="7" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+              <text x="368" y="252" text-anchor="middle" font-size="11" font-weight="800" fill="#14532D">Feedback Sensor</text>
+              <text x="368" y="265" text-anchor="middle" font-size="9" fill="#166534">(Thermistor / Encoder / Tacho)</text>
+              <path d="M 296 254 L 142 254 L 142 212" fill="none" stroke="#16A34A" stroke-width="2.3" marker-end="url(#olcl-arr-fb)"/>
+              <text x="220" y="248" text-anchor="middle" font-size="9.5" font-weight="700" fill="#166534">Measured Signal</text>
+            </svg>
+            <div class="diagram-caption">Figure 4.0: Structural comparison between Open-Loop Control (no feedback path) and Closed-Loop Control (continuous sensor feedback comparing actual output against setpoint to eliminate error).</div>
+          </div>
+
+          <ul>
             <li><strong>4.1.2 Engineering Control Diagrams:</strong></li>
           </ul>
           <div class="eet-table-wrap" style="margin:0.5rem 0 1rem;">

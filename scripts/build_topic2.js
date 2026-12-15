@@ -112,6 +112,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-4" class="section-chk" data-topic="2" data-section="sec-2-4"><a href="#sec-2-4" class="toc-link">2.4 Inductance, Capacitors &amp; Transformers</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-inductor" class="toc-link">&rdsh; 2.4.7A Inductor (L) Circuits (4 Types)</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-capacitor" class="toc-link">&rdsh; 2.4.7B Capacitor (C) Circuits (4 Types)</a></div></li>
+        <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-ac-rlc-wave" class="toc-link">📈 AC Waveforms: R, L, C &amp; Leading/Lagging</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-dc-vs-ac" class="toc-link">2.5 DC vs AC Behaviour (R–C, R–L, R–L–C)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-rc-circuits" class="toc-link">2.7–2.9 R–C, R–L &amp; R–L–C (4 Topologies)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-live-calc" class="toc-link">2.10 🔒 Fixed-Value Reference Studio (24)</a></div></li>
@@ -994,6 +995,88 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
         </div>
       </section>
 
+      <!-- INTERACTIVE AC R / L / C / R-L / R-C / R-L-C WAVEFORM & LEADING/LAGGING PHASOR LAB -->
+      <section id="sec-ac-rlc-wave" class="topic-section open">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-toggle-icon">▶</span>
+            <h2 class="section-title">📈 Interactive AC Waveforms &amp; Phasors: R, L, C &amp; Load Output (Leading vs. Lagging) <span class="auth-badge badge-supp">Interactive Lab</span></h2>
+          </div>
+        </div>
+        <div class="section-body">
+          <p style="font-size:0.93rem; color:#334155; margin-bottom:0.75rem;">
+            Explore how individual <strong>Resistor (R)</strong>, <strong>Inductor (L)</strong>, and <strong>Capacitor (C)</strong> components shift AC voltage and current waveforms, and observe the combined <strong>output load waveform</strong> and <strong>Leading / Lagging phase angle (&phi;)</strong> in <strong>R–L</strong>, <strong>R–C</strong>, and <strong>R–L–C</strong> circuits.
+          </p>
+
+          <div class="eet-table-wrap">
+            <table class="eet-table">
+              <thead><tr><th>Load Type</th><th>Phase Relationship (Current <em>I</em> vs Voltage <em>V</em>)</th><th>Phase Angle (&phi;)</th><th>Mnemonic / Key Rule</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Pure Resistor (R)</strong></td><td><em>I</em> and <em>V<sub>R</sub></em> are <strong>IN PHASE</strong> (peaks align together)</td><td><strong>0&deg;</strong> (PF = 1.00 Unity)</td><td>No phase shift; dissipates real power <em>P</em> (W).</td></tr>
+                <tr><td><strong>Pure Inductor (L)</strong></td><td><em>I</em> <strong>LAGS</strong> <em>V<sub>L</sub></em> by 90&deg; (<em>V<sub>L</sub></em> leads <em>I</em> by +90&deg;)</td><td><strong>+90&deg; Lagging</strong></td><td><strong>ELI</strong>: Voltage (<strong>E</strong>) leads Current (<strong>I</strong>) in <strong>L</strong>.</td></tr>
+                <tr><td><strong>Pure Capacitor (C)</strong></td><td><em>I</em> <strong>LEADS</strong> <em>V<sub>C</sub></em> by 90&deg; (<em>V<sub>C</sub></em> lags <em>I</em> by &minus;90&deg;)</td><td><strong>&minus;90&deg; Leading</strong></td><td><strong>ICE</strong>: Current (<strong>I</strong>) leads Voltage (<strong>E</strong>) in <strong>C</strong>.</td></tr>
+                <tr><td><strong>Series R–L / R–C / R–L–C</strong></td><td><strong>Lagging</strong> if <em>X<sub>L</sub> &gt; X<sub>C</sub></em> | <strong>Leading</strong> if <em>X<sub>C</sub> &gt; X<sub>L</sub></em> | <strong>Resonance</strong> if <em>X<sub>L</sub> = X<sub>C</sub></em></td><td><strong>&phi; = tan<sup>&minus;1</sup>((X<sub>L</sub> &minus; X<sub>C</sub>)/R)</strong></td><td>Vector sum: <em>V<sub>S</sub> = &radic;(V<sub>R</sub><sup>2</sup> + (V<sub>L</sub> &minus; V<sub>C</sub>)<sup>2</sup>)</em></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sim-card" style="margin-top:0.85rem;">
+            <div class="sim-header"><span>🎛️ AC Oscilloscope &amp; Phasor Visualizer (R, L, C, R–L, R–C, R–L–C)</span><span>Live Leading / Lagging Lab</span></div>
+            <div class="sim-body">
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+                <button type="button" class="sim-btn acw-mode-btn" data-mode="R" style="background:#E2E8F0; color:#0B2A4A; font-weight:700;">Pure R</button>
+                <button type="button" class="sim-btn acw-mode-btn" data-mode="L" style="background:#E2E8F0; color:#0B2A4A; font-weight:700;">Pure L (Lag 90&deg;)</button>
+                <button type="button" class="sim-btn acw-mode-btn" data-mode="C" style="background:#E2E8F0; color:#0B2A4A; font-weight:700;">Pure C (Lead 90&deg;)</button>
+                <button type="button" class="sim-btn acw-mode-btn" data-mode="RL" style="background:#E2E8F0; color:#0B2A4A; font-weight:700;">Series R–L (Lagging)</button>
+                <button type="button" class="sim-btn acw-mode-btn" data-mode="RC" style="background:#E2E8F0; color:#0B2A4A; font-weight:700;">Series R–C (Leading)</button>
+                <button type="button" class="sim-btn acw-mode-btn" data-mode="RLC" style="background:#0B2A4A; color:#FFE6A8; font-weight:800;">Series R–L–C (Full)</button>
+                <button type="button" class="sim-btn" id="acw-pause" style="background:#475569; color:#FFF; margin-left:auto;">⏸ Pause</button>
+              </div>
+
+              <div class="sim-controls" style="margin-bottom:0.7rem;">
+                <div class="sim-field"><label for="acw-r">Resistance R: <strong id="acw-r-val">40 &Omega;</strong></label><input type="range" id="acw-r" min="10" max="200" value="40" step="5"></div>
+                <div class="sim-field"><label for="acw-l">Inductance L: <strong id="acw-l-val">200 mH</strong></label><input type="range" id="acw-l" min="20" max="500" value="200" step="10"></div>
+                <div class="sim-field"><label for="acw-c">Capacitance C: <strong id="acw-c-val">100 &mu;F</strong></label><input type="range" id="acw-c" min="10" max="400" value="100" step="10"></div>
+                <div class="sim-field"><label for="acw-f">AC Frequency f: <strong id="acw-f-val">50 Hz</strong></label><input type="range" id="acw-f" min="10" max="150" value="50" step="5"></div>
+                <div class="sim-field">
+                  <label for="acw-probe">Output Load Probe (V<sub>out</sub>)</label>
+                  <select id="acw-probe">
+                    <option value="VR" selected>Load across R (V_R — Real Output)</option>
+                    <option value="VL">Load across L (V_L — Inductive Output)</option>
+                    <option value="VC">Load across C (V_C — Capacitive Output)</option>
+                    <option value="VS">Total Circuit Voltage (V_S — Supply)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:0.85rem; flex-wrap:wrap; align-items:center; font-size:0.82rem; color:#334155; margin-bottom:0.65rem; background:#F8FAFC; padding:0.45rem 0.75rem; border-radius:8px; border:1px solid #CBD5E1;">
+                <strong style="color:#0B2A4A;">Show Traces:</strong>
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="acw-chk-vs" checked><span style="color:#E0A526; font-weight:800;">● V<sub>S</sub> (Supply)</span></label>
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="acw-chk-i" checked><span style="color:#16A34A; font-weight:800;">● I (Current)</span></label>
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="acw-chk-vr" checked><span style="color:#0284C7; font-weight:800;">● V<sub>R</sub> (Resistor)</span></label>
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="acw-chk-vl" checked><span style="color:#EA580C; font-weight:800;">● V<sub>L</sub> (Inductor)</span></label>
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="acw-chk-vc" checked><span style="color:#9333EA; font-weight:800;">● V<sub>C</sub> (Capacitor)</span></label>
+              </div>
+
+              <div style="border-radius:8px; overflow:hidden; border:1px solid #334155; background:#0F172A;">
+                <canvas id="lab-acw-canvas" width="760" height="360" style="width:100%; height:auto; display:block;"></canvas>
+              </div>
+              <div id="lab-acw-info" class="sim-output" style="margin-top:0.65rem;"></div>
+            </div>
+          </div>
+
+          <div style="border:1px solid #CBD5E1; border-radius:10px; background:#0F172A; overflow:hidden; max-width:640px; margin:0.95rem auto 0.4rem; box-shadow:0 4px 14px rgba(11,42,74,0.12);">
+            <div style="padding:0.55rem 0.85rem; background:#0B2A4A; border-bottom:2px solid #E0A526; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <span style="font-size:0.84rem; font-weight:800; color:#FFE6A8;">🎬 Resistor vs. Capacitor vs. Inductor — Why They Behave Differently (Prof MAD)</span>
+              <a href="https://youtu.be/5KQBgmvRHnA" target="_blank" rel="noopener noreferrer" style="font-size:0.74rem; color:#93C5FD; font-weight:700; text-decoration:none; white-space:nowrap;">↗ Open on YouTube</a>
+            </div>
+            <div style="width:100%; aspect-ratio:16/9; background:#000;">
+              <iframe src="https://www.youtube-nocookie.com/embed/5KQBgmvRHnA?rel=0" title="Resistor vs Capacitor vs Inductor — Why They Behave So Differently? (Prof MAD)" loading="lazy" style="width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
       ${topic2Html}
 
       <!-- QUIZ -->
@@ -1369,6 +1452,328 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
         }
 
         updateControls();
+        requestAnimationFrame(render);
+      })();
+
+      // Interactive AC R / L / C / R-L / R-C / R-L-C Waveform & Leading/Lagging Phasor Lab
+      (function initACWaveformLab() {
+        const canvas = document.getElementById('lab-acw-canvas');
+        const infoEl = document.getElementById('lab-acw-info');
+        const rSlider = document.getElementById('acw-r');
+        const lSlider = document.getElementById('acw-l');
+        const cSlider = document.getElementById('acw-c');
+        const fSlider = document.getElementById('acw-f');
+        const probeSel = document.getElementById('acw-probe');
+        const pauseBtn = document.getElementById('acw-pause');
+        const chkVs = document.getElementById('acw-chk-vs');
+        const chkI = document.getElementById('acw-chk-i');
+        const chkVr = document.getElementById('acw-chk-vr');
+        const chkVl = document.getElementById('acw-chk-vl');
+        const chkVc = document.getElementById('acw-chk-vc');
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext('2d');
+
+        let mode = 'RLC';
+        let paused = false;
+        let tPhase = 0;
+
+        document.querySelectorAll('.acw-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            mode = btn.getAttribute('data-mode');
+            document.querySelectorAll('.acw-mode-btn').forEach((b) => {
+              b.style.background = '#E2E8F0';
+              b.style.color = '#0B2A4A';
+            });
+            btn.style.background = '#0B2A4A';
+            btn.style.color = '#FFE6A8';
+            if (mode === 'R') probeSel.value = 'VR';
+            else if (mode === 'L') probeSel.value = 'VL';
+            else if (mode === 'C') probeSel.value = 'VC';
+            else probeSel.value = 'VR';
+            updateReadout();
+          });
+        });
+
+        pauseBtn.addEventListener('click', () => {
+          paused = !paused;
+          pauseBtn.textContent = paused ? '▶ Play' : '⏸ Pause';
+        });
+
+        function getParams() {
+          const Rraw = parseFloat(rSlider.value);
+          const Lraw = parseFloat(lSlider.value); // mH
+          const Craw = parseFloat(cSlider.value); // uF
+          const f = parseFloat(fSlider.value);
+          document.getElementById('acw-r-val').textContent = Rraw + ' Ω';
+          document.getElementById('acw-l-val').textContent = Lraw + ' mH';
+          document.getElementById('acw-c-val').textContent = Craw + ' µF';
+          document.getElementById('acw-f-val').textContent = f + ' Hz';
+
+          const Vs = 100; // 100 V RMS supply
+          const hasR = (mode === 'R' || mode === 'RL' || mode === 'RC' || mode === 'RLC');
+          const hasL = (mode === 'L' || mode === 'RL' || mode === 'RLC');
+          const hasC = (mode === 'C' || mode === 'RC' || mode === 'RLC');
+
+          const R = hasR ? Rraw : 0;
+          const XL = hasL ? (2 * Math.PI * f * (Lraw * 1e-3)) : 0;
+          const XC = hasC ? (1 / (2 * Math.PI * f * (Craw * 1e-6))) : 0;
+          const Xnet = XL - XC;
+          const Z = Math.max(0.001, Math.hypot(R, Xnet));
+          const I = Vs / Z;
+          const phiRad = Math.atan2(Xnet, R); // >0: V leads I (Lagging I), <0: I leads V (Leading I)
+          const phiDeg = phiRad * (180 / Math.PI);
+          const pf = Math.cos(phiRad);
+          const VR = I * R;
+          const VL = I * XL;
+          const VC = I * XC;
+          return { Vs, R, XL, XC, Xnet, Z, I, phiRad, phiDeg, pf, VR, VL, VC, f, hasR, hasL, hasC };
+        }
+
+        function updateReadout() {
+          const p = getParams();
+          let stateBadge = '<strong style="color:#16A34A;">IN PHASE / RESONANCE (Unity PF)</strong>';
+          if (p.phiDeg > 1.0) {
+            stateBadge = '<strong style="color:#EA580C;">LAGGING (Current lags Voltage by ' + p.phiDeg.toFixed(1) + '&deg; — Inductive)</strong>';
+          } else if (p.phiDeg < -1.0) {
+            stateBadge = '<strong style="color:#0284C7;">LEADING (Current leads Voltage by ' + Math.abs(p.phiDeg).toFixed(1) + '&deg; — Capacitive)</strong>';
+          }
+          const probe = probeSel.value;
+          let vOutLabel = 'V_R = ' + p.VR.toFixed(1) + ' V';
+          if (probe === 'VL') vOutLabel = 'V_L = ' + p.VL.toFixed(1) + ' V';
+          else if (probe === 'VC') vOutLabel = 'V_C = ' + p.VC.toFixed(1) + ' V';
+          else if (probe === 'VS') vOutLabel = 'V_S = ' + p.Vs.toFixed(1) + ' V';
+
+          infoEl.innerHTML =
+            '<strong>Mode: ' + mode + ' (V<sub>S</sub> = 100 V, f = ' + p.f + ' Hz)</strong> &nbsp;|&nbsp; ' + stateBadge + '<br>' +
+            'X<sub>L</sub> = <strong>' + p.XL.toFixed(1) + ' &Omega;</strong> &nbsp;|&nbsp; ' +
+            'X<sub>C</sub> = <strong>' + p.XC.toFixed(1) + ' &Omega;</strong> &nbsp;|&nbsp; ' +
+            'Z = <strong>' + p.Z.toFixed(1) + ' &Omega;</strong> &nbsp;|&nbsp; ' +
+            'I = <strong>' + p.I.toFixed(2) + ' A</strong> &nbsp;|&nbsp; ' +
+            'PF (cos &phi;) = <strong>' + p.pf.toFixed(3) + '</strong><br>' +
+            'Component Voltages: V<sub>R</sub> = <strong>' + p.VR.toFixed(1) + ' V</strong> · ' +
+            'V<sub>L</sub> = <strong>' + p.VL.toFixed(1) + ' V</strong> · ' +
+            'V<sub>C</sub> = <strong>' + p.VC.toFixed(1) + ' V</strong> &nbsp;|&nbsp; ' +
+            '<span style="color:#0B2A4A; font-weight:800;">Selected Output Load: ' + vOutLabel + '</span>';
+        }
+
+        [rSlider, lSlider, cSlider, fSlider, probeSel, chkVs, chkI, chkVr, chkVl, chkVc].forEach((el) => {
+          el.addEventListener('input', updateReadout);
+          el.addEventListener('change', updateReadout);
+        });
+
+        function drawArrow(x1, y1, x2, y2, color, lw, head) {
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
+          ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function render() {
+          if (!paused) tPhase += 0.032;
+          const p = getParams();
+          const W = canvas.width;
+          const H = canvas.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(0, 0, W, H);
+
+          // Left Oscilloscope Area: x = 44..486, y = 44..316
+          const gx0 = 44, gx1 = 486, gy0 = 46, gy1 = 314;
+          const gW = gx1 - gx0;
+          const gMid = (gy0 + gy1) / 2;
+          const gAmp = (gy1 - gy0) / 2 - 14;
+
+          // Title bar
+          ctx.fillStyle = '#1E293B';
+          ctx.fillRect(0, 0, W, 32);
+          ctx.fillStyle = '#FFE6A8';
+          ctx.font = 'bold 12.5px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('1. LIVE AC WAVEFORMS (Component Voltages, Current & Load Output)', 14, 21);
+          ctx.fillText('2. PHASOR DIAGRAM (Leading / Lagging)', 512, 21);
+
+          // Grid lines
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+          ctx.lineWidth = 1;
+          for (let deg = 0; deg <= 360; deg += 90) {
+            const x = gx0 + (deg / 360) * gW;
+            ctx.beginPath(); ctx.moveTo(x, gy0); ctx.lineTo(x, gy1); ctx.stroke();
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '10.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(deg + '°', x, gy1 + 16);
+          }
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.beginPath(); ctx.moveTo(gx0, gMid); ctx.lineTo(gx1, gMid); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1); ctx.stroke();
+
+          // Normalize voltage scale to max voltage among Vs, VR, VL, VC so resonant peaks fit cleanly
+          const maxV = Math.max(p.Vs, p.VR, p.VL, p.VC, 10);
+          const probe = probeSel.value;
+
+          function plotWave(ampNorm, phaseOffsetRad, color, lw, glow) {
+            if (ampNorm < 0.005) return;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lw;
+            if (glow) {
+              ctx.shadowColor = color;
+              ctx.shadowBlur = 10;
+            }
+            ctx.beginPath();
+            for (let i = 0; i <= 180; i++) {
+              const theta = (i / 180) * Math.PI * 2;
+              const x = gx0 + (i / 180) * gW;
+              const y = gMid - Math.sin(theta - tPhase + phaseOffsetRad) * ampNorm * gAmp;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Reference: Current I is at phase 0, so:
+          // V_R is at 0 rad (in phase with I)
+          // V_L is at +pi/2 rad (leads I by 90 deg)
+          // V_C is at -pi/2 rad (lags I by 90 deg)
+          // V_S is at +phiRad (leads I by phi when inductive, lags I when capacitive)
+          if (chkVr.checked && p.hasR) {
+            plotWave(p.VR / maxV, 0, '#38BDF8', probe === 'VR' ? 3.8 : 2.0, probe === 'VR');
+          }
+          if (chkVl.checked && p.hasL) {
+            plotWave(p.VL / maxV, Math.PI / 2, '#FB923C', probe === 'VL' ? 3.8 : 2.0, probe === 'VL');
+          }
+          if (chkVc.checked && p.hasC) {
+            plotWave(p.VC / maxV, -Math.PI / 2, '#C084FC', probe === 'VC' ? 3.8 : 2.0, probe === 'VC');
+          }
+          if (chkVs.checked) {
+            plotWave(p.Vs / maxV, p.phiRad, '#FBBF24', probe === 'VS' ? 3.8 : 2.5, probe === 'VS');
+          }
+          if (chkI.checked) {
+            plotWave(0.68, 0, '#22C55E', 2.8, false);
+          }
+
+          // Phase shift indicator banner inside oscilloscope
+          const statusText = p.phiDeg > 1.0
+            ? ('I LAGS V_S by ' + p.phiDeg.toFixed(1) + '° (Inductive)')
+            : (p.phiDeg < -1.0
+              ? ('I LEADS V_S by ' + Math.abs(p.phiDeg).toFixed(1) + '° (Capacitive)')
+              : 'I & V_S IN PHASE (0° — Unity PF)');
+          const statusColor = p.phiDeg > 1.0 ? '#FB923C' : (p.phiDeg < -1.0 ? '#38BDF8' : '#22C55E');
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+          ctx.fillRect(gx0 + 8, gy0 + 4, 245, 22);
+          ctx.strokeStyle = statusColor;
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(gx0 + 8, gy0 + 4, 245, 22);
+          ctx.fillStyle = statusColor;
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(statusText, gx0 + 16, gy0 + 19);
+
+          // Output Load Probe Tag
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText('Glowing trace = Output Load (' + probe + ')', gx1 - 6, gy0 + 18);
+
+          // RIGHT PANEL: Phasor Vector Diagram (x: 500..750)
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(498, 42); ctx.lineTo(498, H - 14); ctx.stroke();
+
+          const px = 616;
+          const py = 186;
+          const pRadius = 96;
+
+          // Reference axes
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(px - 88, py); ctx.lineTo(px + 108, py);
+          ctx.moveTo(px, py - 108); ctx.lineTo(px, py + 108);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Current I reference phasor along 0 deg (Green)
+          drawArrow(px, py, px + 62, py, '#22C55E', 3.2, 9);
+          ctx.fillStyle = '#4ADE80';
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('I (0°)', px + 66, py + 14);
+
+          // V_R phasor (0 deg, Cyan)
+          if (p.hasR && p.VR > 0.5) {
+            const lenR = Math.max(18, (p.VR / maxV) * pRadius);
+            drawArrow(px, py, px + lenR, py, '#38BDF8', 2.6, 8);
+            ctx.fillStyle = '#7DD3FC';
+            ctx.fillText('V_R', px + lenR + 4, py - 5);
+          }
+
+          // V_L phasor (+90 deg UP, Orange)
+          if (p.hasL && p.VL > 0.5) {
+            const lenL = Math.max(18, (p.VL / maxV) * pRadius);
+            drawArrow(px, py, px, py - lenL, '#FB923C', 2.6, 8);
+            ctx.fillStyle = '#FDBA74';
+            ctx.textAlign = 'center';
+            ctx.fillText('V_L (+90°)', px, py - lenL - 8);
+          }
+
+          // V_C phasor (-90 deg DOWN, Purple)
+          if (p.hasC && p.VC > 0.5) {
+            const lenC = Math.max(18, (p.VC / maxV) * pRadius);
+            drawArrow(px, py, px, py + lenC, '#C084FC', 2.6, 8);
+            ctx.fillStyle = '#D8B4FE';
+            ctx.textAlign = 'center';
+            ctx.fillText('V_C (-90°)', px, py + lenC + 15);
+          }
+
+          // Resultant Supply Voltage Phasor V_S at angle phiRad (Gold)
+          const lenS = Math.max(24, (p.Vs / maxV) * pRadius);
+          const sx = px + Math.cos(p.phiRad) * lenS;
+          const sy = py - Math.sin(p.phiRad) * lenS;
+          drawArrow(px, py, sx, sy, '#FBBF24', 3.4, 10);
+          ctx.fillStyle = '#FDE68A';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('V_S', sx + 6, sy + (p.phiRad >= 0 ? -4 : 12));
+
+          // Phase angle arc
+          if (Math.abs(p.phiDeg) > 2) {
+            ctx.strokeStyle = statusColor;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px, py, 32, 0, -p.phiRad, p.phiRad > 0);
+            ctx.stroke();
+            ctx.fillStyle = statusColor;
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.fillText('φ=' + p.phiDeg.toFixed(0) + '°', px + 36, py + (p.phiRad > 0 ? -16 : 24));
+          }
+
+          // Bottom badge on phasor panel
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+          ctx.fillRect(512, H - 38, 232, 24);
+          ctx.strokeStyle = statusColor;
+          ctx.strokeRect(512, H - 38, 232, 24);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('PF = cos φ = ' + p.pf.toFixed(2) + (p.phiDeg > 1 ? ' Lag' : (p.phiDeg < -1 ? ' Lead' : ' Unity')), 628, H - 22);
+
+          requestAnimationFrame(render);
+        }
+
+        updateReadout();
         requestAnimationFrame(render);
       })();
     });

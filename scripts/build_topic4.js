@@ -415,49 +415,243 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
               </tbody>
             </table>
           </div>
-          <ul>
-            <li><strong>4.2.3 Interfacing Input-Output Modules:</strong>
-              <ul>
-                <li><strong>(a) Transistor as Digital Switch:</strong> A microcontroller pin (~20 mA max) cannot drive a 12 V relay/motor directly. A small base current drives an NPN transistor into <em>saturation</em> (closed switch) or <em>cut-off</em> (open switch) to safely control the higher-current load, protected by a reverse flyback diode.</li>
-                <li><strong>(b) Active-High vs Active-Low Circuit:</strong> Active-High uses a pull-down resistor (pin reads 0 normally, 1 when pressed). Active-Low uses a pull-up resistor (pin reads 1 normally, 0 when pressed—common in industrial fail-safe wiring).</li>
-                <li><strong>(c) H-Bridge Forward–Reverse Motor Interface:</strong> Four electronic switches (Q1–Q4) arranged in an "H" around a DC motor allow bidirectional current flow without physically swapping battery wires.</li>
-              </ul>
-            </li>
-          </ul>
+          <h3 style="color:#0B2A4A; margin:1.25rem 0 0.6rem; border-bottom:2px solid #E2E8F0; padding-bottom:0.35rem;">4.2.3 Interfacing Input-Output Modules</h3>
 
-          <!-- H-Bridge SVG Diagram -->
-          <div class="diagram-frame">
-            <svg viewBox="0 0 540 215" width="540" height="215" role="img" aria-label="H-Bridge Forward Reverse DC Motor Interface">
-              <!-- Rails -->
-              <line x1="90" y1="25" x2="450" y2="25" stroke="#C92A2A" stroke-width="3"/>
-              <text x="270" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#C92A2A">+V_cc (e.g., 12 V DC Supply)</text>
-              <line x1="90" y1="190" x2="450" y2="190" stroke="#0B2A4A" stroke-width="3"/>
-              <text x="270" y="207" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2A4A">GND (0 V)</text>
-              <!-- Left and Right Legs: rail -> high-side Q -> motor node -> low-side Q -> GND -->
-              <line x1="150" y1="25" x2="150" y2="50" stroke="#0B2A4A" stroke-width="2"/>
-              <line x1="150" y1="82" x2="150" y2="133" stroke="#0B2A4A" stroke-width="2"/>
-              <line x1="150" y1="165" x2="150" y2="190" stroke="#0B2A4A" stroke-width="2"/>
-              <line x1="390" y1="25" x2="390" y2="50" stroke="#0B2A4A" stroke-width="2"/>
-              <line x1="390" y1="82" x2="390" y2="133" stroke="#0B2A4A" stroke-width="2"/>
-              <line x1="390" y1="165" x2="390" y2="190" stroke="#0B2A4A" stroke-width="2"/>
-              <!-- Q1..Q4 as IEC NPN transistor symbols (collector up, emitter arrow down) -->
-              ${hbQ(150, 66, true, 'Q1', 'left')}
-              ${hbQ(390, 66, false, 'Q2', 'right')}
-              ${hbQ(150, 149, false, 'Q3', 'left')}
-              ${hbQ(390, 149, true, 'Q4', 'right')}
-              <!-- Center Motor Branch -->
-              <line x1="150" y1="108" x2="232" y2="108" stroke="#0B2A4A" stroke-width="2.5"/>
-              <line x1="308" y1="108" x2="390" y2="108" stroke="#0B2A4A" stroke-width="2.5"/>
-              <circle cx="150" cy="108" r="4" fill="#0B2A4A"/>
-              <circle cx="390" cy="108" r="4" fill="#0B2A4A"/>
-              <circle cx="270" cy="108" r="36" fill="#FFF4D6" stroke="#0B2A4A" stroke-width="2.5"/>
-              <text x="270" y="106" text-anchor="middle" font-size="15" font-weight="800" fill="#0B2A4A">M</text>
-              <text x="270" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="#7A5308">DC Motor</text>
-              <!-- Forward current arrow -->
-              <text x="200" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#C92A2A">I &rarr;</text>
-              <text x="340" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#C92A2A">I &rarr;</text>
-            </svg>
-            <div class="diagram-caption">Figure 4.1: H-Bridge interface driving DC motor FORWARD (Q1 + Q4 ON). For REVERSE, turn Q2 + Q3 ON. NEVER turn on Q1+Q3 or Q2+Q4 together!</div>
+          <!-- 4.2.3(a) TRANSISTOR AS DIGITAL SWITCH -->
+          <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-left:5px solid #1F5FA8; border-radius:10px; padding:1rem 1.15rem; margin-bottom:1.2rem;">
+            <h4 style="color:#0B2A4A; margin:0 0 0.5rem;">(a) Transistor (NPN BJT) &amp; How It Works as a Digital Switch</h4>
+            <p style="font-size:0.93rem; color:#334155; margin-bottom:0.65rem;">
+              A microcontroller output pin (such as Arduino or PLC logic output) can typically supply only <strong>5 V / 20 mA</strong>, which is far too weak to drive a <strong>12 V / 24 V industrial relay coil, solenoid, or DC motor</strong> directly. A <strong>Bipolar Junction Transistor (BJT)</strong> solves this by acting as an electrically controlled digital switch: a tiny <em>Base current (I<sub>B</sub>)</em> controls a much larger <em>Collector-to-Emitter load current (I<sub>C</sub>)</em>.
+            </p>
+            <ul style="font-size:0.91rem; color:#334155; margin-bottom:0.75rem;">
+              <li><strong>Three Terminals (NPN BJT):</strong> <strong>Base (B)</strong> is the control input; <strong>Collector (C)</strong> connects to the load; <strong>Emitter (E)</strong> connects to Ground (0 V). The arrow on the emitter points <em>outward</em> (<strong>N</strong>ot <strong>P</strong>ointing i<strong>N</strong>).</li>
+              <li><strong>Cut-Off Region (Switch OFF):</strong> When MCU output is <strong>LOW (0 V)</strong>, <em>V<sub>BE</sub> &lt; 0.7 V</em> &rarr; <em>I<sub>B</sub> = 0</em> &rarr; <em>I<sub>C</sub> = 0</em>. The transistor acts like an <strong>open switch</strong>; the relay/load stays OFF.</li>
+              <li><strong>Saturation Region (Switch ON):</strong> When MCU output is <strong>HIGH (5 V)</strong>, <em>V<sub>BE</sub> &approx; 0.7 V</em> and sufficient base current (<em>I<sub>B</sub> &ge; I<sub>C</sub> / &beta;<sub>DC</sub></em>) drives the transistor into full saturation (<em>V<sub>CE(sat)</sub> &approx; 0.2 V</em>). It acts like a <strong>closed switch</strong>, energizing the load with minimal heat dissipation.</li>
+              <li><strong>Base Resistor (R<sub>B</sub>):</strong> Limits base current so the microcontroller GPIO pin and the base-emitter junction are not burned out: <code>R<sub>B</sub> = (V<sub>in</sub> &minus; 0.7 V) / I<sub>B</sub></code>.</li>
+              <li><strong>Flyback (Freewheeling) Diode (D1):</strong> Wired in reverse-bias across an inductive load (relay coil/motor). When the transistor switches OFF suddenly, the collapsing magnetic field generates a high-voltage inductive kickback (<em>V = L &middot; di/dt</em>); D1 safely recirculates this spike so the transistor is not destroyed.</li>
+            </ul>
+
+            <div class="lab-card" style="margin:0.8rem 0; background:#FFFFFF;">
+              <div class="lab-header" style="background:#0B2A4A; color:#FFFFFF;">
+                <span class="lab-title">⚡ Interactive Animation: NPN Transistor Digital Switch &amp; Flyback Protection</span>
+              </div>
+              <div class="lab-body" style="padding:0.85rem;">
+                <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:0.7rem;">
+                  <button type="button" id="btn-bjt-toggle" class="sim-btn" style="background:#16A34A; color:#FFFFFF; font-weight:700;">MCU Input: LOW (0 V) &mdash; Click to Turn ON</button>
+                  <span id="bjt-state-badge" style="font-size:0.85rem; font-weight:700; padding:0.3rem 0.65rem; border-radius:999px; background:#E2E8F0; color:#334155;">Region: CUT-OFF (Switch OPEN)</span>
+                </div>
+                <canvas id="lab-bjt-canvas" width="660" height="230" style="width:100%; max-width:660px; height:auto; display:block; margin:0 auto; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px;"></canvas>
+                <div id="bjt-readout" style="margin-top:0.6rem; font-size:0.86rem; color:#1E293B; background:#EFF6FF; border-left:4px solid #1F5FA8; padding:0.5rem 0.75rem; border-radius:6px;">
+                  <strong>CUT-OFF:</strong> V<sub>in</sub> = 0 V &rarr; I<sub>B</sub> = 0 mA &rarr; I<sub>C</sub> = 0 mA. Relay coil is de-energized; 24 V load is OFF.
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:0.85rem; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:0.75rem;">
+              <div style="font-size:0.88rem; font-weight:700; color:#0B2A4A; margin-bottom:0.45rem;">🎬 Video Reference: Transistors Explained &mdash; How Transistors Work as a Switch (The Engineering Mindset)</div>
+              <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:8px; background:#0F172A;">
+                <iframe src="https://www.youtube.com/embed/J4oO7PT_nzQ" title="Transistors Explained - How transistors work" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4.2.3(b) ACTIVE-HIGH vs ACTIVE-LOW -->
+          <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-left:5px solid #D97706; border-radius:10px; padding:1rem 1.15rem; margin-bottom:1.2rem;">
+            <h4 style="color:#0B2A4A; margin:0 0 0.5rem;">(b) Active-High (Pull-Down) vs. Active-Low (Pull-Up) Input Circuits</h4>
+            <p style="font-size:0.93rem; color:#334155; margin-bottom:0.65rem;">
+              A digital input pin must <strong>never be left floating</strong> (disconnected) when a mechanical switch is open, because stray electrical noise will make the pin randomly flicker between Logic <code>0</code> and <code>1</code>. A <strong>10 k&Omega; pull-down</strong> or <strong>pull-up resistor</strong> locks the pin to a known default voltage until the switch is actuated.
+            </p>
+
+            <!-- Side-by-Side SVG Schematic Comparison -->
+            <div class="diagram-frame">
+              <svg viewBox="0 0 640 235" width="640" height="235" role="img" aria-label="Active-High Pull-Down vs Active-Low Pull-Up Schematic Comparison">
+                <!-- Left Panel: Active-High -->
+                <rect x="8" y="8" width="302" height="219" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.6"/>
+                <text x="159" y="28" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3A8A">Active-High Input (Pull-Down)</text>
+                <text x="159" y="43" text-anchor="middle" font-size="10" font-weight="600" fill="#1F5FA8">Idle = 0 V (LOW) | Pressed = +5 V (HIGH)</text>
+                <!-- +5V rail -->
+                <line x1="85" y1="60" x2="135" y2="60" stroke="#DC2626" stroke-width="2.5"/>
+                <text x="110" y="55" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">+5 V (V_CC)</text>
+                <!-- Switch (NO) -->
+                <line x1="110" y1="60" x2="110" y2="80" stroke="#0B2A4A" stroke-width="2"/>
+                <circle cx="110" cy="82" r="3" fill="#0B2A4A"/>
+                <line x1="110" y1="82" x2="128" y2="104" stroke="#D97706" stroke-width="2.5"/>
+                <circle cx="110" cy="108" r="3" fill="#0B2A4A"/>
+                <text x="72" y="98" text-anchor="end" font-size="10" font-weight="700" fill="#0B2A4A">SW1 (NO)</text>
+                <!-- Tap to MCU Pin -->
+                <line x1="110" y1="108" x2="110" y2="138" stroke="#0B2A4A" stroke-width="2"/>
+                <circle cx="110" cy="122" r="4" fill="#1F5FA8"/>
+                <line x1="110" y1="122" x2="188" y2="122" stroke="#1F5FA8" stroke-width="2.2"/>
+                <rect x="188" y="106" width="106" height="32" rx="5" fill="#0B2A4A"/>
+                <text x="241" y="121" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">MCU / PLC</text>
+                <text x="241" y="133" text-anchor="middle" font-size="9" font-weight="700" fill="#FFE6A8">Input Pin</text>
+                <!-- Pull-down resistor R_pd -->
+                <rect x="102" y="138" width="16" height="44" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="2"/>
+                <text x="125" y="158" font-size="10" font-weight="700" fill="#0B2A4A">R_pd</text>
+                <text x="125" y="171" font-size="9.5" fill="#475569">10 k&Omega;</text>
+                <!-- GND -->
+                <line x1="110" y1="182" x2="110" y2="198" stroke="#0B2A4A" stroke-width="2"/>
+                <line x1="94" y1="198" x2="126" y2="198" stroke="#0B2A4A" stroke-width="2.5"/>
+                <line x1="100" y1="204" x2="120" y2="204" stroke="#0B2A4A" stroke-width="2"/>
+                <line x1="106" y1="210" x2="114" y2="210" stroke="#0B2A4A" stroke-width="1.8"/>
+                <text x="134" y="206" font-size="9.5" font-weight="700" fill="#0B2A4A">GND (0 V)</text>
+
+                <!-- Right Panel: Active-Low -->
+                <rect x="330" y="8" width="302" height="219" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.6"/>
+                <text x="481" y="28" text-anchor="middle" font-size="12.5" font-weight="800" fill="#92400E">Active-Low Input (Pull-Up)</text>
+                <text x="481" y="43" text-anchor="middle" font-size="10" font-weight="600" fill="#B45309">Idle = +5 V (HIGH) | Pressed = 0 V (LOW)</text>
+                <!-- +5V rail -->
+                <line x1="407" y1="60" x2="457" y2="60" stroke="#DC2626" stroke-width="2.5"/>
+                <text x="432" y="55" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">+5 V (V_CC)</text>
+                <!-- Pull-up resistor R_pu -->
+                <line x1="432" y1="60" x2="432" y2="72" stroke="#0B2A4A" stroke-width="2"/>
+                <rect x="424" y="72" width="16" height="42" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="2"/>
+                <text x="447" y="90" font-size="10" font-weight="700" fill="#0B2A4A">R_pu</text>
+                <text x="447" y="103" font-size="9.5" fill="#475569">10 k&Omega;</text>
+                <!-- Tap to MCU Pin -->
+                <line x1="432" y1="114" x2="432" y2="146" stroke="#0B2A4A" stroke-width="2"/>
+                <circle cx="432" cy="128" r="4" fill="#B45309"/>
+                <line x1="432" y1="128" x2="510" y2="128" stroke="#B45309" stroke-width="2.2"/>
+                <rect x="510" y="112" width="106" height="32" rx="5" fill="#0B2A4A"/>
+                <text x="563" y="127" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">MCU / PLC</text>
+                <text x="563" y="139" text-anchor="middle" font-size="9" font-weight="700" fill="#FFE6A8">Input Pin</text>
+                <!-- Switch to GND -->
+                <circle cx="432" cy="148" r="3" fill="#0B2A4A"/>
+                <line x1="432" y1="148" x2="450" y2="170" stroke="#D97706" stroke-width="2.5"/>
+                <circle cx="432" cy="174" r="3" fill="#0B2A4A"/>
+                <text x="394" y="164" text-anchor="end" font-size="10" font-weight="700" fill="#0B2A4A">SW2 (NO)</text>
+                <!-- GND -->
+                <line x1="432" y1="174" x2="432" y2="198" stroke="#0B2A4A" stroke-width="2"/>
+                <line x1="416" y1="198" x2="448" y2="198" stroke="#0B2A4A" stroke-width="2.5"/>
+                <line x1="422" y1="204" x2="442" y2="204" stroke="#0B2A4A" stroke-width="2"/>
+                <line x1="428" y1="210" x2="436" y2="210" stroke="#0B2A4A" stroke-width="1.8"/>
+                <text x="456" y="206" font-size="9.5" font-weight="700" fill="#0B2A4A">GND (0 V)</text>
+              </svg>
+              <div class="diagram-caption">Figure 4.1A: Side-by-side comparison of Active-High (pull-down resistor to GND) and Active-Low (pull-up resistor to +V<sub>CC</sub>) switch interface circuits.</div>
+            </div>
+
+            <div class="eet-table-wrap" style="margin-top:0.75rem;">
+              <table class="eet-table">
+                <thead>
+                  <tr><th>Feature</th><th>Active-High (Pull-Down)</th><th>Active-Low (Pull-Up)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Resistor Placement</strong></td><td>Between Input Pin and <strong>GND</strong> (pulls pin LOW when open).</td><td>Between Input Pin and <strong>+V<sub>CC</sub></strong> (pulls pin HIGH when open).</td></tr>
+                  <tr><td><strong>Idle (Unpressed)</strong></td><td>Pin reads <strong>0 V (Logic 0)</strong>.</td><td>Pin reads <strong>+5 V (Logic 1)</strong>.</td></tr>
+                  <tr><td><strong>Activated (Pressed)</strong></td><td>Switch connects pin to +5 V &rarr; <strong>Logic 1 (Active)</strong>.</td><td>Switch connects pin to GND &rarr; <strong>Logic 0 (Active)</strong>.</td></tr>
+                  <tr><td><strong>Key Engineering Benefit</strong></td><td>Intuitive logic (1 = ON, 0 = OFF) for beginners and simple indicator circuits.</td><td><strong>Superior noise immunity &amp; fail-safe safety</strong>; uses built-in MCU internal pull-ups (<code>INPUT_PULLUP</code>) and avoids routing live +V<sub>CC</sub> wires across factory floors.</td></tr>
+                  <tr><td><strong>Where Used &amp; Applied</strong></td><td>Green <strong>START</strong> push-buttons, keypad/HMI status indicators, PNP sourcing PLC sensors, simple LED test circuits.</td><td>Red <strong>Emergency Stop (E-Stop)</strong> NC safety loops, MCU <code>/RESET</code> &amp; SPI <code>/CS</code> pins, NPN sinking industrial proximity sensors, I<sup>2</sup>C open-drain communication buses.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="lab-card" style="margin:0.85rem 0; background:#FFFFFF;">
+              <div class="lab-header" style="background:#92400E; color:#FFFFFF;">
+                <span class="lab-title">🔌 Interactive Animation: Active-High vs. Active-Low &amp; Broken-Wire Fail-Safe Demo</span>
+              </div>
+              <div class="lab-body" style="padding:0.85rem;">
+                <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:0.7rem;">
+                  <button type="button" id="btn-ah-sw" class="sim-btn" style="background:#1F5FA8; color:#FFFFFF; font-weight:700;">Press Active-High SW1</button>
+                  <button type="button" id="btn-al-sw" class="sim-btn" style="background:#D97706; color:#FFFFFF; font-weight:700;">Press Active-Low SW2</button>
+                  <button type="button" id="btn-wire-fault" class="sim-btn" style="background:#DC2626; color:#FFFFFF; font-weight:700;">✂️ Simulate Broken Field Wire</button>
+                </div>
+                <canvas id="lab-acthl-canvas" width="660" height="235" style="width:100%; max-width:660px; height:auto; display:block; margin:0 auto; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px;"></canvas>
+                <div id="acthl-readout" style="margin-top:0.6rem; font-size:0.86rem; color:#1E293B; background:#FFFBEB; border-left:4px solid #D97706; padding:0.5rem 0.75rem; border-radius:6px;">
+                  <strong>Normal Idle State:</strong> Active-High Pin = <strong>0 V (Logic 0)</strong> | Active-Low Pin = <strong>5 V (Logic 1)</strong>. Try pressing each switch or simulating a broken wire!
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:0.85rem; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:0.75rem;">
+              <div style="font-size:0.88rem; font-weight:700; color:#0B2A4A; margin-bottom:0.45rem;">🎬 Video Reference: Pull-Up &amp; Pull-Down Resistors Explained (ALL ABOUT ELECTRONICS)</div>
+              <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:8px; background:#0F172A;">
+                <iframe src="https://www.youtube.com/embed/V0GeJPqzqsI" title="What is Pull up Resistor and Pull Down Resistor?" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4.2.3(c) H-BRIDGE FORWARD-REVERSE MOTOR INTERFACE -->
+          <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-left:5px solid #16A34A; border-radius:10px; padding:1rem 1.15rem; margin-bottom:1.1rem;">
+            <h4 style="color:#0B2A4A; margin:0 0 0.5rem;">(c) H-Bridge Forward&ndash;Reverse DC Motor Interface (Q1&ndash;Q4)</h4>
+            <p style="font-size:0.93rem; color:#334155; margin-bottom:0.65rem;">
+              A single transistor can only spin a DC motor in <strong>one direction</strong>. To reverse rotation electronically without manually swapping battery wires, four transistor switches (<strong>Q1, Q2, Q3, Q4</strong>) are arranged in an <strong>"H"</strong> shape around the motor. By closing opposite diagonal pairs, current flows either Left &rarr; Right (Forward) or Right &rarr; Left (Reverse). Common industrial ICs include the <strong>L298N</strong>, <strong>L293D</strong>, and <strong>DRV8833</strong> (used in mobile robots, automated sliding gates, motorized valves, and CNC actuators).
+            </p>
+
+            <!-- H-Bridge SVG Diagram (Preserved Figure 4.1) -->
+            <div class="diagram-frame">
+              <svg viewBox="0 0 540 215" width="540" height="215" role="img" aria-label="H-Bridge Forward Reverse DC Motor Interface">
+                <!-- Rails -->
+                <line x1="90" y1="25" x2="450" y2="25" stroke="#C92A2A" stroke-width="3"/>
+                <text x="270" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#C92A2A">+V_cc (e.g., 12 V DC Supply)</text>
+                <line x1="90" y1="190" x2="450" y2="190" stroke="#0B2A4A" stroke-width="3"/>
+                <text x="270" y="207" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2A4A">GND (0 V)</text>
+                <!-- Left and Right Legs: rail -> high-side Q -> motor node -> low-side Q -> GND -->
+                <line x1="150" y1="25" x2="150" y2="50" stroke="#0B2A4A" stroke-width="2"/>
+                <line x1="150" y1="82" x2="150" y2="133" stroke="#0B2A4A" stroke-width="2"/>
+                <line x1="150" y1="165" x2="150" y2="190" stroke="#0B2A4A" stroke-width="2"/>
+                <line x1="390" y1="25" x2="390" y2="50" stroke="#0B2A4A" stroke-width="2"/>
+                <line x1="390" y1="82" x2="390" y2="133" stroke="#0B2A4A" stroke-width="2"/>
+                <line x1="390" y1="165" x2="390" y2="190" stroke="#0B2A4A" stroke-width="2"/>
+                <!-- Q1..Q4 as IEC NPN transistor symbols (collector up, emitter arrow down) -->
+                ${hbQ(150, 66, true, 'Q1', 'left')}
+                ${hbQ(390, 66, false, 'Q2', 'right')}
+                ${hbQ(150, 149, false, 'Q3', 'left')}
+                ${hbQ(390, 149, true, 'Q4', 'right')}
+                <!-- Center Motor Branch -->
+                <line x1="150" y1="108" x2="232" y2="108" stroke="#0B2A4A" stroke-width="2.5"/>
+                <line x1="308" y1="108" x2="390" y2="108" stroke="#0B2A4A" stroke-width="2.5"/>
+                <circle cx="150" cy="108" r="4" fill="#0B2A4A"/>
+                <circle cx="390" cy="108" r="4" fill="#0B2A4A"/>
+                <circle cx="270" cy="108" r="36" fill="#FFF4D6" stroke="#0B2A4A" stroke-width="2.5"/>
+                <text x="270" y="106" text-anchor="middle" font-size="15" font-weight="800" fill="#0B2A4A">M</text>
+                <text x="270" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="#7A5308">DC Motor</text>
+                <!-- Forward current arrow -->
+                <text x="200" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#C92A2A">I &rarr;</text>
+                <text x="340" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#C92A2A">I &rarr;</text>
+              </svg>
+              <div class="diagram-caption">Figure 4.1: H-Bridge interface driving DC motor FORWARD (Q1 + Q4 ON). For REVERSE, turn Q2 + Q3 ON. NEVER turn on Q1+Q3 or Q2+Q4 together!</div>
+            </div>
+
+            <div class="eet-table-wrap" style="margin-top:0.75rem;">
+              <table class="eet-table">
+                <thead>
+                  <tr><th>Operating Mode</th><th>Q1 (Top-L)</th><th>Q2 (Top-R)</th><th>Q3 (Bot-L)</th><th>Q4 (Bot-R)</th><th>Motor Action &amp; Current Path</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Forward (CW)</strong></td><td><strong>ON</strong></td><td>OFF</td><td>OFF</td><td><strong>ON</strong></td><td>Current flows <strong>Left &rarr; Right</strong> through motor (+V<sub>CC</sub> &rarr; Q1 &rarr; M &rarr; Q4 &rarr; GND).</td></tr>
+                  <tr><td><strong>Reverse (CCW)</strong></td><td>OFF</td><td><strong>ON</strong></td><td><strong>ON</strong></td><td>OFF</td><td>Current flows <strong>Right &rarr; Left</strong> through motor (+V<sub>CC</sub> &rarr; Q2 &rarr; M &rarr; Q3 &rarr; GND).</td></tr>
+                  <tr><td><strong>Dynamic Brake</strong></td><td>OFF</td><td>OFF</td><td><strong>ON</strong></td><td><strong>ON</strong></td><td>Both motor terminals shorted to GND; spinning back-EMF dissipates energy rapidly for a <strong>fast stop</strong>.</td></tr>
+                  <tr><td><strong>Coast Stop</strong></td><td>OFF</td><td>OFF</td><td>OFF</td><td>OFF</td><td>Motor disconnected from supply; glides slowly to a stop by friction.</td></tr>
+                  <tr style="background:#FEF2F2;"><td><strong style="color:#DC2626;">⚠️ Shoot-Through (FORBIDDEN)</strong></td><td><strong>ON</strong></td><td>OFF</td><td><strong>ON</strong></td><td>OFF</td><td><strong style="color:#DC2626;">Dead short (+V<sub>CC</sub> directly to GND)</strong> through Q1+Q3 (or Q2+Q4)! Destroys transistors &amp; blows fuses.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="lab-card" style="margin:0.85rem 0; background:#FFFFFF;">
+              <div class="lab-header" style="background:#14532D; color:#FFFFFF;">
+                <span class="lab-title">🔄 Interactive Animation: H-Bridge Motor Driver (Live Current &amp; Rotor Visualizer)</span>
+              </div>
+              <div class="lab-body" style="padding:0.85rem;">
+                <div style="display:flex; flex-wrap:wrap; gap:0.45rem; align-items:center; margin-bottom:0.7rem;">
+                  <button type="button" class="sim-btn hb-anim-btn" data-mode="fwd" style="background:#16A34A; color:#FFFFFF; font-weight:700;">⏩ Forward (Q1+Q4)</button>
+                  <button type="button" class="sim-btn hb-anim-btn" data-mode="rev" style="background:#2563EB; color:#FFFFFF; font-weight:700;">⏪ Reverse (Q2+Q3)</button>
+                  <button type="button" class="sim-btn hb-anim-btn" data-mode="brake" style="background:#D97706; color:#FFFFFF; font-weight:700;">🛑 Dynamic Brake (Q3+Q4)</button>
+                  <button type="button" class="sim-btn hb-anim-btn" data-mode="coast" style="background:#475569; color:#FFFFFF; font-weight:700;">⏹ Coast Stop</button>
+                  <button type="button" class="sim-btn hb-anim-btn" data-mode="short" style="background:#DC2626; color:#FFFFFF; font-weight:700;">⚠️ Shoot-Through (Q1+Q3)</button>
+                </div>
+                <canvas id="lab-hbridge-canvas" width="660" height="245" style="width:100%; max-width:660px; height:auto; display:block; margin:0 auto; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px;"></canvas>
+                <div id="hbridge-anim-readout" style="margin-top:0.6rem; font-size:0.86rem; color:#1E293B; background:#F0FDF4; border-left:4px solid #16A34A; padding:0.5rem 0.75rem; border-radius:6px;">
+                  <strong>FORWARD (CW):</strong> Q1 &amp; Q4 are saturated (ON). Current flows from +12 V &rarr; Q1 &rarr; Motor (L&rarr;R) &rarr; Q4 &rarr; GND.
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:0.85rem; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:0.75rem;">
+              <div style="font-size:0.88rem; font-weight:700; color:#0B2A4A; margin-bottom:0.45rem;">🎬 Video Reference: H-Bridge Motor Control Basics Explained (The Engineering Mindset)</div>
+              <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:8px; background:#0F172A;">
+                <iframe src="https://www.youtube.com/embed/YYMsS50x1UY" title="H Bridge Motor Control Basics Explained" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -690,6 +884,639 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
       EETTracker.init('4');
       EETQuiz.init('4', topic4QuizData);
       EETCalcChecker.init(4);
+
+      /* ===== 4.2.3(a) NPN TRANSISTOR DIGITAL SWITCH ANIMATION ===== */
+      (function initBjtLab() {
+        const cvs = document.getElementById('lab-bjt-canvas');
+        if (!cvs) return;
+        const ctx = cvs.getContext('2d');
+        const btn = document.getElementById('btn-bjt-toggle');
+        const badge = document.getElementById('bjt-state-badge');
+        const readout = document.getElementById('bjt-readout');
+        let isOn = false;
+        let flybackFlash = 0;
+        let tick = 0;
+
+        function updateUi() {
+          if (isOn) {
+            btn.textContent = 'MCU Input: HIGH (5 V) — Click to Turn OFF';
+            btn.style.background = '#DC2626';
+            badge.textContent = 'Region: SATURATION (Switch CLOSED)';
+            badge.style.background = '#DCFCE7';
+            badge.style.color = '#166534';
+            readout.innerHTML = '<strong>SATURATION (ON):</strong> V<sub>in</sub> = 5 V &rarr; V<sub>BE</sub> = 0.7 V &rarr; I<sub>B</sub> &approx; 2 mA drives Q1 into saturation (V<sub>CE</sub> &approx; 0.2 V). I<sub>C</sub> = 50 mA energizes the 12 V relay coil and turns the high-power load ON!';
+          } else {
+            btn.textContent = 'MCU Input: LOW (0 V) — Click to Turn ON';
+            btn.style.background = '#16A34A';
+            badge.textContent = 'Region: CUT-OFF (Switch OPEN)';
+            badge.style.background = '#E2E8F0';
+            badge.style.color = '#334155';
+            readout.innerHTML = '<strong>CUT-OFF (OFF):</strong> V<sub>in</sub> = 0 V &rarr; I<sub>B</sub> = 0 mA &rarr; I<sub>C</sub> = 0 mA. Transistor blocks current (open switch); flyback diode D1 safely clamps any inductive turn-off spike.';
+          }
+        }
+
+        btn.addEventListener('click', () => {
+          if (isOn) flybackFlash = 36;
+          isOn = !isOn;
+          updateUi();
+        });
+
+        function drawDotAlong(pts, progress, color, r) {
+          let total = 0;
+          const segs = [];
+          for (let i = 0; i < pts.length - 1; i++) {
+            const dx = pts[i + 1][0] - pts[i][0];
+            const dy = pts[i + 1][1] - pts[i][1];
+            const len = Math.hypot(dx, dy);
+            segs.push({ x1: pts[i][0], y1: pts[i][1], x2: pts[i + 1][0], y2: pts[i + 1][1], len });
+            total += len;
+          }
+          let d = ((progress % 1) + 1) % 1 * total;
+          for (const s of segs) {
+            if (d <= s.len) {
+              const t = s.len ? d / s.len : 0;
+              ctx.beginPath();
+              ctx.arc(s.x1 + (s.x2 - s.x1) * t, s.y1 + (s.y2 - s.y1) * t, r, 0, Math.PI * 2);
+              ctx.fillStyle = color;
+              ctx.fill();
+              return;
+            }
+            d -= s.len;
+          }
+        }
+
+        function render() {
+          tick += 0.015;
+          if (flybackFlash > 0) flybackFlash--;
+          ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+          // MCU Box
+          ctx.fillStyle = '#0B2A4A';
+          ctx.fillRect(24, 95, 92, 54);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('MCU GPIO', 70, 118);
+          ctx.fillStyle = isOn ? '#4ADE80' : '#94A3B8';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText(isOn ? 'HIGH (5 V)' : 'LOW (0 V)', 70, 136);
+
+          // Base wire & R_B
+          ctx.strokeStyle = isOn ? '#16A34A' : '#64748B';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(116, 122);
+          ctx.lineTo(155, 122);
+          ctx.moveTo(210, 122);
+          ctx.lineTo(270, 122);
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#0B2A4A';
+          ctx.lineWidth = 2;
+          ctx.fillRect(155, 112, 55, 20);
+          ctx.strokeRect(155, 112, 55, 20);
+          ctx.fillStyle = '#0B2A4A';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillText('R_B 2.2k', 182, 126);
+
+          // +12V Supply rail
+          ctx.strokeStyle = '#DC2626';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(260, 24);
+          ctx.lineTo(440, 24);
+          ctx.stroke();
+          ctx.fillStyle = '#DC2626';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillText('+12 V DC Load Supply', 350, 17);
+
+          // Collector vertical wire + Relay Coil
+          ctx.strokeStyle = isOn ? '#DC2626' : '#475569';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(310, 24);
+          ctx.lineTo(310, 42);
+          ctx.moveTo(310, 88);
+          ctx.lineTo(310, 108);
+          ctx.stroke();
+
+          // Relay coil box
+          ctx.fillStyle = isOn ? '#FEF3C7' : '#F1F5F9';
+          ctx.strokeStyle = isOn ? '#D97706' : '#0B2A4A';
+          ctx.lineWidth = 2;
+          ctx.fillRect(286, 42, 48, 46);
+          ctx.strokeRect(286, 42, 48, 46);
+          ctx.fillStyle = '#0B2A4A';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillText('Relay', 310, 62);
+          ctx.fillText('Coil', 310, 75);
+
+          // Flyback Diode D1 in parallel with coil
+          const fbActive = flybackFlash > 0;
+          ctx.strokeStyle = fbActive ? '#F59E0B' : '#64748B';
+          ctx.lineWidth = fbActive ? 3 : 1.8;
+          ctx.beginPath();
+          ctx.moveTo(310, 34);
+          ctx.lineTo(378, 34);
+          ctx.lineTo(378, 96);
+          ctx.lineTo(310, 96);
+          ctx.stroke();
+          // Diode triangle pointing UP (reverse biased normally)
+          ctx.fillStyle = fbActive ? '#F59E0B' : '#94A3B8';
+          ctx.beginPath();
+          ctx.moveTo(368, 72);
+          ctx.lineTo(388, 72);
+          ctx.lineTo(378, 56);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = fbActive ? '#B45309' : '#0B2A4A';
+          ctx.beginPath();
+          ctx.moveTo(368, 56);
+          ctx.lineTo(388, 56);
+          ctx.stroke();
+          ctx.fillStyle = fbActive ? '#B45309' : '#475569';
+          ctx.font = 'bold 9.5px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(fbActive ? 'D1 CLAMPING!' : 'D1 Flyback', 392, 68);
+          ctx.textAlign = 'center';
+
+          // NPN Transistor Symbol around (295, 122)
+          ctx.beginPath();
+          ctx.arc(295, 122, 24, 0, Math.PI * 2);
+          ctx.fillStyle = isOn ? '#DCFCE7' : '#FFFFFF';
+          ctx.fill();
+          ctx.strokeStyle = isOn ? '#16A34A' : '#0B2A4A';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          // Base bar
+          ctx.strokeStyle = '#0B2A4A';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(286, 108);
+          ctx.lineTo(286, 136);
+          ctx.stroke();
+          // Base lead
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(270, 122);
+          ctx.lineTo(286, 122);
+          // Collector leg
+          ctx.moveTo(286, 115);
+          ctx.lineTo(310, 106);
+          // Emitter leg
+          ctx.moveTo(286, 129);
+          ctx.lineTo(310, 140);
+          ctx.stroke();
+          // Emitter arrow outward
+          ctx.fillStyle = '#0B2A4A';
+          ctx.beginPath();
+          ctx.moveTo(310, 140);
+          ctx.lineTo(298, 138);
+          ctx.lineTo(303, 131);
+          ctx.closePath();
+          ctx.fill();
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillText('B', 266, 114);
+          ctx.fillText('C', 322, 109);
+          ctx.fillText('E', 322, 145);
+
+          // Emitter to GND
+          ctx.strokeStyle = isOn ? '#DC2626' : '#475569';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(310, 140);
+          ctx.lineTo(310, 195);
+          ctx.stroke();
+          ctx.strokeStyle = '#0B2A4A';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(292, 195);
+          ctx.lineTo(328, 195);
+          ctx.moveTo(299, 202);
+          ctx.lineTo(321, 202);
+          ctx.moveTo(306, 209);
+          ctx.lineTo(314, 209);
+          ctx.stroke();
+          ctx.fillStyle = '#0B2A4A';
+          ctx.fillText('GND (0 V)', 356, 204);
+
+          // High-power 24V Lamp controlled by Relay Contact (Right side)
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(485, 36, 152, 160);
+          ctx.strokeRect(485, 36, 152, 160);
+          ctx.fillStyle = '#0B2A4A';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText('24 V Industrial Load', 561, 54);
+
+          // Relay contact
+          ctx.strokeStyle = '#0B2A4A';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(510, 82);
+          ctx.lineTo(542, 82);
+          ctx.moveTo(576, 82);
+          ctx.lineTo(610, 82);
+          ctx.stroke();
+          ctx.strokeStyle = isOn ? '#16A34A' : '#DC2626';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(542, 82);
+          ctx.lineTo(576, isOn ? 82 : 66);
+          ctx.stroke();
+
+          // Lamp bulb
+          ctx.beginPath();
+          ctx.arc(561, 138, 28, 0, Math.PI * 2);
+          ctx.fillStyle = isOn ? '#FACC15' : '#E2E8F0';
+          ctx.fill();
+          ctx.strokeStyle = isOn ? '#CA8A04' : '#64748B';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = '#0B2A4A';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillText(isOn ? 'LAMP ON' : 'LAMP OFF', 561, 142);
+
+          // Animated current dots
+          if (isOn) {
+            const basePath = [[116, 122], [286, 122], [310, 140], [310, 195]];
+            const loadPath = [[310, 24], [310, 108], [310, 140], [310, 195]];
+            for (let k = 0; k < 3; k++) {
+              drawDotAlong(basePath, tick + k / 3, '#16A34A', 4);
+              drawDotAlong(loadPath, tick * 1.3 + k / 3, '#DC2626', 5.5);
+            }
+          } else if (fbActive) {
+            const fbLoop = [[310, 96], [378, 96], [378, 34], [310, 34], [310, 96]];
+            for (let k = 0; k < 3; k++) {
+              drawDotAlong(fbLoop, tick * 2.5 + k / 3, '#F59E0B', 4.5);
+            }
+          }
+
+          requestAnimationFrame(render);
+        }
+        render();
+      })();
+
+      /* ===== 4.2.3(b) ACTIVE-HIGH vs ACTIVE-LOW ANIMATION ===== */
+      (function initActHLLab() {
+        const cvs = document.getElementById('lab-acthl-canvas');
+        if (!cvs) return;
+        const ctx = cvs.getContext('2d');
+        const btnAH = document.getElementById('btn-ah-sw');
+        const btnAL = document.getElementById('btn-al-sw');
+        const btnFault = document.getElementById('btn-wire-fault');
+        const readout = document.getElementById('acthl-readout');
+
+        let ahPressed = false;
+        let alPressed = false;
+        let wireBroken = false;
+        let tick = 0;
+
+        function updateUi() {
+          btnAH.textContent = ahPressed ? 'Release Active-High SW1' : 'Press Active-High SW1';
+          btnAL.textContent = alPressed ? 'Release Active-Low SW2' : 'Press Active-Low SW2';
+          btnFault.textContent = wireBroken ? '🔧 Repair Field Wire' : '✂️ Simulate Broken Field Wire';
+          btnFault.style.background = wireBroken ? '#16A34A' : '#DC2626';
+
+          const ahLogic = (!wireBroken && ahPressed) ? 1 : 0;
+          const alLogic = (!wireBroken && alPressed) ? 0 : 1;
+          if (wireBroken) {
+            readout.innerHTML = '<strong style="color:#DC2626;">BROKEN FIELD WIRE FAULT:</strong> Active-High stays stuck at <strong>0 (Machine cannot detect wire break!)</strong>. In an NC Active-Low / Fail-Safe E-Stop loop, breaking the wire immediately pulls the pin HIGH to trigger an automatic <strong>SAFE STOP</strong>!';
+          } else {
+            readout.innerHTML = '<strong>Live Pin Readout:</strong> Active-High Pin = <strong>' + (ahLogic ? '+5 V (Logic 1 — ACTIVE)' : '0 V (Logic 0 — Idle)') + '</strong> &nbsp;|&nbsp; Active-Low Pin = <strong>' + (alLogic ? '+5 V (Logic 1 — Idle)' : '0 V (Logic 0 — ACTIVE)') + '</strong>';
+          }
+        }
+
+        btnAH.addEventListener('click', () => { ahPressed = !ahPressed; updateUi(); });
+        btnAL.addEventListener('click', () => { alPressed = !alPressed; updateUi(); });
+        btnFault.addEventListener('click', () => { wireBroken = !wireBroken; updateUi(); });
+
+        function render() {
+          tick += 0.02;
+          ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+          const ahHigh = !wireBroken && ahPressed;
+          const alLow = !wireBroken && alPressed;
+
+          // --- LEFT PANEL: ACTIVE-HIGH ---
+          ctx.fillStyle = '#EFF6FF';
+          ctx.strokeStyle = '#93C5FD';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(10, 10, 312, 215);
+          ctx.strokeRect(10, 10, 312, 215);
+          ctx.fillStyle = '#1E3A8A';
+          ctx.font = 'bold 12.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Active-High (Pull-Down)', 166, 30);
+
+          // +5V
+          ctx.strokeStyle = '#DC2626';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(68, 48); ctx.lineTo(118, 48); ctx.stroke();
+          ctx.fillStyle = '#DC2626'; ctx.font = 'bold 10.5px sans-serif';
+          ctx.fillText('+5 V', 93, 43);
+
+          // Wire + SW1
+          ctx.strokeStyle = ahHigh ? '#DC2626' : '#475569';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(93, 48); ctx.lineTo(93, 70);
+          ctx.moveTo(93, 102); ctx.lineTo(93, 134);
+          ctx.stroke();
+
+          // Switch blade
+          ctx.strokeStyle = '#D97706'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(93, 70);
+          ctx.lineTo(ahPressed ? 93 : 112, ahPressed ? 102 : 96);
+          ctx.stroke();
+          ctx.fillStyle = '#0B2A4A'; ctx.font = 'bold 10px sans-serif';
+          ctx.fillText('SW1', 64, 90);
+
+          // Broken wire gap indicator on SW1 top wire
+          if (wireBroken) {
+            ctx.fillStyle = '#EFF6FF';
+            ctx.fillRect(85, 55, 16, 10);
+            ctx.fillStyle = '#DC2626';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText('✂ OPEN', 135, 64);
+          }
+
+          // Tap to Pin
+          ctx.strokeStyle = ahHigh ? '#16A34A' : '#64748B';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(93, 118); ctx.lineTo(188, 118); ctx.stroke();
+          ctx.fillStyle = ahHigh ? '#16A34A' : '#334155';
+          ctx.fillRect(188, 96, 118, 44);
+          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 11px sans-serif';
+          ctx.fillText('PIN: ' + (ahHigh ? 'HIGH (1)' : 'LOW (0)'), 247, 115);
+          ctx.font = '10px sans-serif';
+          ctx.fillText(ahHigh ? '+5.0 V (ACTIVE)' : '0.0 V (Idle)', 247, 131);
+
+          // R_pd
+          ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#0B2A4A'; ctx.lineWidth = 2;
+          ctx.fillRect(85, 134, 16, 42); ctx.strokeRect(85, 134, 16, 42);
+          ctx.fillStyle = '#0B2A4A'; ctx.font = 'bold 9.5px sans-serif';
+          ctx.fillText('R_pd 10k', 132, 158);
+          ctx.beginPath();
+          ctx.moveTo(93, 176); ctx.lineTo(93, 196);
+          ctx.moveTo(78, 196); ctx.lineTo(108, 196);
+          ctx.moveTo(84, 202); ctx.lineTo(102, 202);
+          ctx.stroke();
+
+          if (ahHigh) {
+            const y = 48 + ((tick * 120) % 148);
+            ctx.beginPath(); ctx.arc(93, y, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#DC2626'; ctx.fill();
+          }
+
+          // --- RIGHT PANEL: ACTIVE-LOW ---
+          ctx.fillStyle = '#FFFBEB';
+          ctx.strokeStyle = '#FCD34D';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(338, 10, 312, 215);
+          ctx.strokeRect(338, 10, 312, 215);
+          ctx.fillStyle = '#92400E';
+          ctx.font = 'bold 12.5px sans-serif';
+          ctx.fillText('Active-Low (Pull-Up)', 494, 30);
+
+          // +5V
+          ctx.strokeStyle = '#DC2626';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(396, 48); ctx.lineTo(446, 48); ctx.stroke();
+          ctx.fillStyle = '#DC2626'; ctx.font = 'bold 10.5px sans-serif';
+          ctx.fillText('+5 V', 421, 43);
+
+          // R_pu
+          ctx.strokeStyle = '#0B2A4A'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(421, 48); ctx.lineTo(421, 62); ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(413, 62, 16, 40); ctx.strokeRect(413, 62, 16, 40);
+          ctx.fillStyle = '#0B2A4A'; ctx.font = 'bold 9.5px sans-serif';
+          ctx.fillText('R_pu 10k', 460, 86);
+
+          // Tap to Pin
+          ctx.strokeStyle = alLow ? '#2563EB' : '#DC2626';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(421, 102); ctx.lineTo(421, 138);
+          ctx.moveTo(421, 118); ctx.lineTo(516, 118);
+          ctx.stroke();
+
+          ctx.fillStyle = alLow ? '#2563EB' : (wireBroken ? '#DC2626' : '#334155');
+          ctx.fillRect(516, 96, 118, 44);
+          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 11px sans-serif';
+          ctx.fillText('PIN: ' + (alLow ? 'LOW (0)' : 'HIGH (1)'), 575, 115);
+          ctx.font = '10px sans-serif';
+          ctx.fillText(alLow ? '0.0 V (ACTIVE)' : (wireBroken ? 'FAULT DETECTED!' : '+5.0 V (Idle)'), 575, 131);
+
+          // SW2 to GND
+          ctx.strokeStyle = '#D97706'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(421, 138);
+          ctx.lineTo(alPressed ? 421 : 440, alPressed ? 170 : 164);
+          ctx.stroke();
+          ctx.fillStyle = '#0B2A4A'; ctx.font = 'bold 10px sans-serif';
+          ctx.fillText('SW2', 392, 158);
+
+          if (wireBroken) {
+            ctx.fillStyle = '#FFFBEB';
+            ctx.fillRect(413, 174, 16, 10);
+            ctx.fillStyle = '#DC2626';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText('✂ OPEN', 464, 183);
+          }
+
+          ctx.strokeStyle = '#0B2A4A'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(421, 170); ctx.lineTo(421, 196);
+          ctx.moveTo(406, 196); ctx.lineTo(436, 196);
+          ctx.moveTo(412, 202); ctx.lineTo(430, 202);
+          ctx.stroke();
+
+          if (alLow) {
+            const y = 48 + ((tick * 120) % 148);
+            ctx.beginPath(); ctx.arc(421, y, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#2563EB'; ctx.fill();
+          }
+
+          requestAnimationFrame(render);
+        }
+        render();
+      })();
+
+      /* ===== 4.2.3(c) H-BRIDGE INTERACTIVE MOTOR ANIMATION ===== */
+      (function initHBridgeAnim() {
+        const cvs = document.getElementById('lab-hbridge-canvas');
+        if (!cvs) return;
+        const ctx = cvs.getContext('2d');
+        const readout = document.getElementById('hbridge-anim-readout');
+        const btns = document.querySelectorAll('.hb-anim-btn');
+
+        let mode = 'fwd';
+        let rotorAngle = 0;
+        let omega = 0.08;
+        let tick = 0;
+
+        const info = {
+          fwd: { html: '<strong>FORWARD (CW):</strong> Q1 &amp; Q4 are ON. Current flows +12 V &rarr; Q1 &rarr; Motor (Left &rarr; Right) &rarr; Q4 &rarr; GND.', bg: '#F0FDF4', border: '#16A34A' },
+          rev: { html: '<strong>REVERSE (CCW):</strong> Q2 &amp; Q3 are ON. Current flows +12 V &rarr; Q2 &rarr; Motor (Right &rarr; Left) &rarr; Q3 &rarr; GND.', bg: '#EFF6FF', border: '#2563EB' },
+          brake: { html: '<strong>DYNAMIC BRAKE:</strong> Q3 &amp; Q4 are ON. Both motor terminals are shorted to GND; back-EMF generates opposing torque for rapid braking!', bg: '#FFFBEB', border: '#D97706' },
+          coast: { html: '<strong>COAST STOP:</strong> All switches (Q1&ndash;Q4) are OFF. Supply is disconnected and rotor slows down gradually by friction.', bg: '#F1F5F9', border: '#475569' },
+          short: { html: '<strong style="color:#DC2626;">⚠️ SHOOT-THROUGH SHORT CIRCUIT (FORBIDDEN!):</strong> Q1 + Q3 are BOTH ON simultaneously, shorting +12 V directly to GND! Huge fault current bypasses the motor and destroys Q1 &amp; Q3.', bg: '#FEF2F2', border: '#DC2626' }
+        };
+
+        btns.forEach(b => {
+          b.addEventListener('click', () => {
+            mode = b.dataset.mode;
+            readout.innerHTML = info[mode].html;
+            readout.style.background = info[mode].bg;
+            readout.style.borderLeftColor = info[mode].border;
+          });
+        });
+
+        function drawSwitchBox(x, y, label, on, fault) {
+          ctx.fillStyle = fault ? '#FEE2E2' : (on ? '#DCFCE7' : '#F1F5F9');
+          ctx.strokeStyle = fault ? '#DC2626' : (on ? '#16A34A' : '#64748B');
+          ctx.lineWidth = on ? 2.8 : 1.8;
+          ctx.fillRect(x - 32, y - 18, 64, 36);
+          ctx.strokeRect(x - 32, y - 18, 64, 36);
+          ctx.fillStyle = fault ? '#991B1B' : (on ? '#14532D' : '#475569');
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(label + ': ' + (on ? 'ON' : 'OFF'), x, y + 4);
+        }
+
+        function drawDotAlong(pts, progress, color, r) {
+          let total = 0;
+          const segs = [];
+          for (let i = 0; i < pts.length - 1; i++) {
+            const len = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+            segs.push({ x1: pts[i][0], y1: pts[i][1], x2: pts[i + 1][0], y2: pts[i + 1][1], len });
+            total += len;
+          }
+          let d = ((progress % 1) + 1) % 1 * total;
+          for (const s of segs) {
+            if (d <= s.len) {
+              const t = s.len ? d / s.len : 0;
+              ctx.beginPath();
+              ctx.arc(s.x1 + (s.x2 - s.x1) * t, s.y1 + (s.y2 - s.y1) * t, r, 0, Math.PI * 2);
+              ctx.fillStyle = color;
+              ctx.fill();
+              return;
+            }
+            d -= s.len;
+          }
+        }
+
+        function render() {
+          tick += 0.015;
+          if (mode === 'fwd') omega += (0.09 - omega) * 0.08;
+          else if (mode === 'rev') omega += (-0.09 - omega) * 0.08;
+          else if (mode === 'brake') omega *= 0.82;
+          else if (mode === 'coast') omega *= 0.985;
+          else omega *= 0.9;
+          rotorAngle += omega;
+
+          ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+          const q1 = mode === 'fwd' || mode === 'short';
+          const q2 = mode === 'rev';
+          const q3 = mode === 'rev' || mode === 'brake' || mode === 'short';
+          const q4 = mode === 'fwd' || mode === 'brake';
+
+          // Rails
+          ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(110, 26); ctx.lineTo(550, 26); ctx.stroke();
+          ctx.fillStyle = '#DC2626'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('+12 V DC Supply Rail', 330, 18);
+
+          ctx.strokeStyle = '#0B2A4A'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(110, 220); ctx.lineTo(550, 220); ctx.stroke();
+          ctx.fillStyle = '#0B2A4A';
+          ctx.fillText('GND (0 V) Return Rail', 330, 237);
+
+          // Vertical legs & motor bridge
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(180, 26); ctx.lineTo(180, 220);
+          ctx.moveTo(480, 26); ctx.lineTo(480, 220);
+          ctx.moveTo(180, 123); ctx.lineTo(480, 123);
+          ctx.stroke();
+
+          // Highlight active path
+          if (mode === 'fwd') {
+            ctx.strokeStyle = '#16A34A'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(180, 26); ctx.lineTo(180, 123); ctx.lineTo(480, 123); ctx.lineTo(480, 220); ctx.stroke();
+          } else if (mode === 'rev') {
+            ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(480, 26); ctx.lineTo(480, 123); ctx.lineTo(180, 123); ctx.lineTo(180, 220); ctx.stroke();
+          } else if (mode === 'brake') {
+            ctx.strokeStyle = '#D97706'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(180, 123); ctx.lineTo(180, 220); ctx.lineTo(480, 220); ctx.lineTo(480, 123); ctx.stroke();
+          } else if (mode === 'short') {
+            ctx.strokeStyle = Math.floor(tick * 25) % 2 === 0 ? '#DC2626' : '#F59E0B';
+            ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.moveTo(180, 26); ctx.lineTo(180, 220); ctx.stroke();
+          }
+
+          // Switches Q1..Q4
+          drawSwitchBox(180, 72, 'Q1', q1, mode === 'short');
+          drawSwitchBox(480, 72, 'Q2', q2, false);
+          drawSwitchBox(180, 174, 'Q3', q3, mode === 'short');
+          drawSwitchBox(480, 174, 'Q4', q4, false);
+
+          // Rotating DC Motor in center
+          ctx.save();
+          ctx.translate(330, 123);
+          ctx.beginPath();
+          ctx.arc(0, 0, 38, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFBEB';
+          ctx.fill();
+          ctx.strokeStyle = '#0B2A4A';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.rotate(rotorAngle);
+          ctx.strokeStyle = '#1F5FA8';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-26, 0); ctx.lineTo(26, 0);
+          ctx.moveTo(0, -26); ctx.lineTo(0, 26);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, -22, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#DC2626';
+          ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = '#0B2A4A';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          const dirTxt = mode === 'fwd' ? 'CW ↻' : (mode === 'rev' ? 'CCW ↺' : (mode === 'brake' ? 'BRAKED' : (mode === 'short' ? 'SHORT!' : 'COAST')));
+          ctx.fillText(dirTxt, 330, 176);
+
+          // Animated current particles
+          if (mode === 'fwd') {
+            const p = [[180, 26], [180, 123], [480, 123], [480, 220]];
+            for (let k = 0; k < 5; k++) drawDotAlong(p, tick + k / 5, '#16A34A', 5);
+          } else if (mode === 'rev') {
+            const p = [[480, 26], [480, 123], [180, 123], [180, 220]];
+            for (let k = 0; k < 5; k++) drawDotAlong(p, tick + k / 5, '#2563EB', 5);
+          } else if (mode === 'short') {
+            const p = [[180, 26], [180, 220]];
+            for (let k = 0; k < 4; k++) drawDotAlong(p, tick * 2.8 + k / 4, '#DC2626', 6);
+            ctx.fillStyle = '#DC2626';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillText('⚡ SHORT CIRCUIT!', 88, 126);
+          }
+
+          requestAnimationFrame(render);
+        }
+        render();
+      })();
     });
   </script>
 </body>

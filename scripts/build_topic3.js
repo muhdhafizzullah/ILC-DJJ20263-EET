@@ -135,7 +135,7 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
         <div class="section-body">
           <div class="eet-table-wrap">
             <table class="eet-table">
-              <thead><tr><th>Visual Illustration</th><th>Machine Type</th><th>Definition &amp; Core Operating Characteristic</th><th>Common Engineering Applications</th><th>YouTube Short</th></tr></thead>
+              <thead><tr><th>Visual Illustration</th><th>Machine Type</th><th>Definition &amp; Core Operating Characteristic</th><th>Common Engineering Applications</th><th>YouTube Video</th></tr></thead>
               <tbody>
                 <tr>
                   <td>
@@ -155,7 +155,7 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
                   <td><strong>Generator</strong></td>
                   <td>Electromechanical machine converting <em>mechanical</em> energy into <em>electrical</em> energy via electromagnetic induction.</td>
                   <td>Power stations, backup diesel gensets, car alternators.</td>
-                  <td><a href="https://www.youtube.com/shorts/4iOvwla3gyY" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                  <td><a href="https://youtu.be/AWpOdWROBuI" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
                 </tr>
                 <tr>
                   <td>

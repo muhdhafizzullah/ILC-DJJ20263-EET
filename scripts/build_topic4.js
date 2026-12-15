@@ -623,25 +623,35 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
               A microcontroller output pin (such as Arduino or PLC logic output) can typically supply only <strong>5 V / 20 mA</strong>, which is far too weak to drive a <strong>12 V / 24 V industrial relay coil, solenoid, or DC motor</strong> directly. A <strong>Bipolar Junction Transistor (BJT)</strong> solves this by acting as an electrically controlled digital switch: a tiny <em>Base current (I<sub>B</sub>)</em> controls a much larger <em>Collector-to-Emitter load current (I<sub>C</sub>)</em>.
             </p>
             <ul style="font-size:0.91rem; color:#334155; margin-bottom:0.75rem;">
-              <li><strong>Three Terminals (NPN BJT):</strong> <strong>Base (B)</strong> is the control input; <strong>Collector (C)</strong> connects to the load; <strong>Emitter (E)</strong> connects to Ground (0 V). The arrow on the emitter points <em>outward</em> (<strong>N</strong>ot <strong>P</strong>ointing i<strong>N</strong>).</li>
-              <li><strong>Cut-Off Region (Switch OFF):</strong> When MCU output is <strong>LOW (0 V)</strong>, <em>V<sub>BE</sub> &lt; 0.7 V</em> &rarr; <em>I<sub>B</sub> = 0</em> &rarr; <em>I<sub>C</sub> = 0</em>. The transistor acts like an <strong>open switch</strong>; the relay/load stays OFF.</li>
-              <li><strong>Saturation Region (Switch ON):</strong> When MCU output is <strong>HIGH (5 V)</strong>, <em>V<sub>BE</sub> &approx; 0.7 V</em> and sufficient base current (<em>I<sub>B</sub> &ge; I<sub>C</sub> / &beta;<sub>DC</sub></em>) drives the transistor into full saturation (<em>V<sub>CE(sat)</sub> &approx; 0.2 V</em>). It acts like a <strong>closed switch</strong>, energizing the load with minimal heat dissipation.</li>
-              <li><strong>Base Resistor (R<sub>B</sub>):</strong> Limits base current so the microcontroller GPIO pin and the base-emitter junction are not burned out: <code>R<sub>B</sub> = (V<sub>in</sub> &minus; 0.7 V) / I<sub>B</sub></code>.</li>
-              <li><strong>Flyback (Freewheeling) Diode (D1):</strong> Wired in reverse-bias across an inductive load (relay coil/motor). When the transistor switches OFF suddenly, the collapsing magnetic field generates a high-voltage inductive kickback (<em>V = L &middot; di/dt</em>); D1 safely recirculates this spike so the transistor is not destroyed.</li>
+              <li><strong>NPN vs. PNP Transistors:</strong> In an <strong>NPN</strong> (low-side) switch, the emitter connects to <strong>GND</strong> (arrow points <em>outward</em>) and turns ON with a <strong>HIGH</strong> base signal (<em>I<sub>B</sub></em> flows <em>into</em> Base). In a <strong>PNP</strong> (high-side) switch, the emitter connects to <strong>+V<sub>CC</sub></strong> (arrow points <em>inward</em>) and turns ON with a <strong>LOW</strong> base signal (<em>I<sub>B</sub></em> flows <em>out of</em> Base to GND).</li>
+              <li><strong>Digital vs. Analog Control:</strong> A <strong>Digital Switch</strong> snaps between <strong>Cut-Off</strong> (0% OFF, <em>V<sub>BE</sub> &lt; 0.7 V</em>) and <strong>Saturation</strong> (100% ON, <em>I<sub>B</sub> &ge; I<sub>C</sub> / &beta;<sub>DC</sub></em>). An <strong>Analog Variable Resistor (Potentiometer)</strong> smoothly varies <em>I<sub>B</sub></em> through the <strong>Active (Linear) Region</strong> (<em>I<sub>C</sub> = &beta;<sub>DC</sub> &middot; I<sub>B</sub></em>) for proportional dimming or speed control.</li>
+              <li><strong>Base Resistor (R<sub>B</sub>) &amp; Flyback Diode (D1):</strong> <em>R<sub>B</sub></em> limits base current (<code>R<sub>B</sub> = (V<sub>in</sub> &minus; 0.7 V) / I<sub>B</sub></code>), while reverse-biased <strong>D1</strong> across an inductive coil safely clamps turn-off voltage spikes (<em>V = L &middot; di/dt</em>).</li>
             </ul>
 
             <div class="lab-card" style="margin:0.8rem 0; background:#FFFFFF;">
               <div class="lab-header" style="background:#0B2A4A; color:#FFFFFF;">
-                <span class="lab-title">⚡ Interactive Animation: NPN Transistor Digital Switch &amp; Flyback Protection</span>
+                <span class="lab-title">⚡ Interactive Animation: NPN &amp; PNP Transistor (Digital Switch vs. Analog Variable Resistor)</span>
               </div>
               <div class="lab-body" style="padding:0.85rem;">
-                <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:0.7rem;">
-                  <button type="button" id="btn-bjt-toggle" class="sim-btn" style="background:#16A34A; color:#FFFFFF; font-weight:700;">MCU Input: LOW (0 V) &mdash; Click to Turn ON</button>
-                  <span id="bjt-state-badge" style="font-size:0.85rem; font-weight:700; padding:0.3rem 0.65rem; border-radius:999px; background:#E2E8F0; color:#334155;">Region: CUT-OFF (Switch OPEN)</span>
+                <div style="display:flex; flex-wrap:wrap; gap:0.45rem; align-items:center; margin-bottom:0.6rem;">
+                  <button type="button" id="btn-bjt-npn" class="sim-btn" style="background:#0B2A4A; color:#FFE6A8; font-weight:700; font-size:0.82rem; padding:0.32rem 0.7rem;">NPN (Active-HIGH)</button>
+                  <button type="button" id="btn-bjt-pnp" class="sim-btn" style="background:#E2E8F0; color:#334155; font-weight:700; font-size:0.82rem; padding:0.32rem 0.7rem;">PNP (Active-LOW)</button>
+                  <span style="color:#CBD5E1; font-weight:700;">|</span>
+                  <button type="button" id="btn-bjt-digital" class="sim-btn" style="background:#1F5FA8; color:#FFFFFF; font-weight:700; font-size:0.82rem; padding:0.32rem 0.7rem;">🔘 Digital (Switch)</button>
+                  <button type="button" id="btn-bjt-analog" class="sim-btn" style="background:#E2E8F0; color:#334155; font-weight:700; font-size:0.82rem; padding:0.32rem 0.7rem;">🎚️ Analog (Variable Resistor)</button>
+                  <span id="bjt-state-badge" style="font-size:0.82rem; font-weight:700; padding:0.28rem 0.65rem; border-radius:999px; background:#E2E8F0; color:#334155;">Region: CUT-OFF (0%)</span>
                 </div>
-                <canvas id="lab-bjt-canvas" width="660" height="230" style="width:100%; max-width:660px; height:auto; display:block; margin:0 auto; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px;"></canvas>
+                <div id="bjt-ctrl-digital" style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:0.65rem;">
+                  <button type="button" id="btn-bjt-toggle" class="sim-btn" style="background:#16A34A; color:#FFFFFF; font-weight:700;">SW1: OPEN (OFF) &mdash; Click to Close Switch</button>
+                </div>
+                <div id="bjt-ctrl-analog" style="display:none; flex-wrap:wrap; gap:0.6rem; align-items:center; margin-bottom:0.65rem; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.45rem 0.75rem;">
+                  <label for="bjt-pot-slider" style="font-size:0.84rem; font-weight:700; color:#0B2A4A;">Variable Resistor RV1 (Drive Level):</label>
+                  <input type="range" id="bjt-pot-slider" min="0" max="100" value="0" style="flex:1; min-width:160px; accent-color:#1F5FA8;">
+                  <span id="bjt-pot-val" style="font-size:0.84rem; font-weight:800; color:#1F5FA8; min-width:44px;">0%</span>
+                </div>
+                <canvas id="lab-bjt-canvas" width="660" height="245" style="width:100%; max-width:660px; height:auto; display:block; margin:0 auto; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; cursor:pointer;"></canvas>
                 <div id="bjt-readout" style="margin-top:0.6rem; font-size:0.86rem; color:#1E293B; background:#EFF6FF; border-left:4px solid #1F5FA8; padding:0.5rem 0.75rem; border-radius:6px;">
-                  <strong>CUT-OFF:</strong> V<sub>in</sub> = 0 V &rarr; I<sub>B</sub> = 0 mA &rarr; I<sub>C</sub> = 0 mA. Relay coil is de-energized; 24 V load is OFF.
+                  <strong>NPN CUT-OFF (Digital):</strong> SW1 is OPEN &rarr; I<sub>B</sub> = 0 mA &rarr; I<sub>C</sub> = 0 mA. Relay/Load is OFF (0%).
                 </div>
               </div>
             </div>
@@ -1098,40 +1108,127 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
       EETQuiz.init('4', topic4QuizData);
       EETCalcChecker.init(4);
 
-      /* ===== 4.2.3(a) NPN TRANSISTOR DIGITAL SWITCH ANIMATION ===== */
+      /* ===== 4.2.3(a) NPN & PNP TRANSISTOR (DIGITAL SWITCH vs ANALOG VARIABLE RESISTOR) ===== */
       (function initBjtLab() {
         const cvs = document.getElementById('lab-bjt-canvas');
         if (!cvs) return;
         const ctx = cvs.getContext('2d');
-        const btn = document.getElementById('btn-bjt-toggle');
+        const btnNpn = document.getElementById('btn-bjt-npn');
+        const btnPnp = document.getElementById('btn-bjt-pnp');
+        const btnDig = document.getElementById('btn-bjt-digital');
+        const btnAna = document.getElementById('btn-bjt-analog');
+        const ctrlDig = document.getElementById('bjt-ctrl-digital');
+        const ctrlAna = document.getElementById('bjt-ctrl-analog');
+        const btnSw = document.getElementById('btn-bjt-toggle');
+        const potSlider = document.getElementById('bjt-pot-slider');
+        const potVal = document.getElementById('bjt-pot-val');
         const badge = document.getElementById('bjt-state-badge');
         const readout = document.getElementById('bjt-readout');
-        let isOn = false;
+
+        let bjtType = 'NPN'; // 'NPN' or 'PNP'
+        let ctrlMode = 'digital'; // 'digital' or 'analog'
+        let swClosed = false;
+        let potPct = 0; // 0..100
         let flybackFlash = 0;
         let tick = 0;
 
-        function updateUi() {
-          if (isOn) {
-            btn.textContent = 'MCU Input: HIGH (5 V) — Click to Turn OFF';
-            btn.style.background = '#DC2626';
-            badge.textContent = 'Region: SATURATION (Switch CLOSED)';
-            badge.style.background = '#DCFCE7';
-            badge.style.color = '#166534';
-            readout.innerHTML = '<strong>SATURATION (ON):</strong> V<sub>in</sub> = 5 V &rarr; V<sub>BE</sub> = 0.7 V &rarr; I<sub>B</sub> &approx; 2 mA drives Q1 into saturation (V<sub>CE</sub> &approx; 0.2 V). I<sub>C</sub> = 50 mA energizes the 12 V relay coil and turns the high-power load ON!';
+        function computeState() {
+          const drive = ctrlMode === 'digital' ? (swClosed ? 100 : 0) : potPct;
+          let region = 'CUT-OFF';
+          let cond = 0; // 0..1 load conduction
+          let ibMa = 0;
+          let icMa = 0;
+          if (drive < 15) {
+            region = 'CUT-OFF';
+            cond = 0;
+            ibMa = 0;
+            icMa = 0;
+          } else if (drive < 80) {
+            region = 'ACTIVE';
+            cond = (drive - 15) / 65;
+            ibMa = +(cond * 0.5).toFixed(2);
+            icMa = +(cond * 50).toFixed(1);
           } else {
-            btn.textContent = 'MCU Input: LOW (0 V) — Click to Turn ON';
-            btn.style.background = '#16A34A';
-            badge.textContent = 'Region: CUT-OFF (Switch OPEN)';
+            region = 'SATURATION';
+            cond = 1;
+            ibMa = +(0.5 + ((drive - 80) / 20) * 1.5).toFixed(2);
+            icMa = 50.0;
+          }
+          return { drive, region, cond, ibMa, icMa };
+        }
+
+        function updateUi() {
+          const st = computeState();
+          btnNpn.style.background = bjtType === 'NPN' ? '#0B2A4A' : '#E2E8F0';
+          btnNpn.style.color = bjtType === 'NPN' ? '#FFE6A8' : '#334155';
+          btnPnp.style.background = bjtType === 'PNP' ? '#0B2A4A' : '#E2E8F0';
+          btnPnp.style.color = bjtType === 'PNP' ? '#FFE6A8' : '#334155';
+
+          btnDig.style.background = ctrlMode === 'digital' ? '#1F5FA8' : '#E2E8F0';
+          btnDig.style.color = ctrlMode === 'digital' ? '#FFFFFF' : '#334155';
+          btnAna.style.background = ctrlMode === 'analog' ? '#D97706' : '#E2E8F0';
+          btnAna.style.color = ctrlMode === 'analog' ? '#FFFFFF' : '#334155';
+
+          ctrlDig.style.display = ctrlMode === 'digital' ? 'flex' : 'none';
+          ctrlAna.style.display = ctrlMode === 'analog' ? 'flex' : 'none';
+          potVal.textContent = potPct + '%';
+
+          if (swClosed) {
+            btnSw.textContent = bjtType === 'NPN' ? 'SW1: CLOSED (+5 V HIGH) — Click to Open' : 'SW1: CLOSED (0 V LOW) — Click to Open';
+            btnSw.style.background = '#DC2626';
+          } else {
+            btnSw.textContent = bjtType === 'NPN' ? 'SW1: OPEN (0 V LOW) — Click to Close Switch' : 'SW1: OPEN (+12 V HIGH) — Click to Close Switch';
+            btnSw.style.background = '#16A34A';
+          }
+
+          const pctOut = Math.round(st.cond * 100);
+          if (st.region === 'CUT-OFF') {
+            badge.textContent = 'Region: CUT-OFF (0% OFF)';
             badge.style.background = '#E2E8F0';
             badge.style.color = '#334155';
-            readout.innerHTML = '<strong>CUT-OFF (OFF):</strong> V<sub>in</sub> = 0 V &rarr; I<sub>B</sub> = 0 mA &rarr; I<sub>C</sub> = 0 mA. Transistor blocks current (open switch); flyback diode D1 safely clamps any inductive turn-off spike.';
+          } else if (st.region === 'ACTIVE') {
+            badge.textContent = 'Region: ACTIVE / ANALOG (' + pctOut + '%)';
+            badge.style.background = '#FEF3C7';
+            badge.style.color = '#92400E';
+          } else {
+            badge.textContent = 'Region: SATURATION (100% FULL ON)';
+            badge.style.background = '#DCFCE7';
+            badge.style.color = '#166534';
+          }
+
+          const dirDesc = bjtType === 'NPN'
+            ? 'NPN (Low-Side): I<sub>B</sub> flows INTO Base (V<sub>BE</sub> &ge; 0.7 V); I<sub>C</sub> sinks load to GND.'
+            : 'PNP (High-Side): I<sub>B</sub> flows OUT of Base to GND (V<sub>EB</sub> &ge; 0.7 V); I<sub>C</sub> sources +12 V to load.';
+          if (st.region === 'CUT-OFF') {
+            readout.innerHTML = '<strong>' + bjtType + ' CUT-OFF (' + ctrlMode.toUpperCase() + '):</strong> I<sub>B</sub> = 0 mA &rarr; I<sub>C</sub> = 0 mA. ' + dirDesc + ' Load is OFF (0%).';
+          } else if (st.region === 'ACTIVE') {
+            readout.innerHTML = '<strong>' + bjtType + ' ACTIVE REGION (Analog Proportional Control):</strong> Variable resistor RV1 sets I<sub>B</sub> = ' + st.ibMa + ' mA &rarr; I<sub>C</sub> = &beta;&middot;I<sub>B</sub> = ' + st.icMa + ' mA (<strong>' + pctOut + '%</strong> load brightness).';
+          } else {
+            readout.innerHTML = '<strong>' + bjtType + ' SATURATION (Full Switch ON):</strong> I<sub>B</sub> = ' + st.ibMa + ' mA drives transistor fully ON &rarr; I<sub>C</sub> = ' + st.icMa + ' mA (<strong>100%</strong>). ' + dirDesc;
           }
         }
 
-        btn.addEventListener('click', () => {
-          if (isOn) flybackFlash = 36;
-          isOn = !isOn;
+        btnNpn.addEventListener('click', () => { bjtType = 'NPN'; updateUi(); });
+        btnPnp.addEventListener('click', () => { bjtType = 'PNP'; updateUi(); });
+        btnDig.addEventListener('click', () => { ctrlMode = 'digital'; updateUi(); });
+        btnAna.addEventListener('click', () => { ctrlMode = 'analog'; updateUi(); });
+        btnSw.addEventListener('click', () => {
+          if (swClosed) flybackFlash = 36;
+          swClosed = !swClosed;
           updateUi();
+        });
+        potSlider.addEventListener('input', () => {
+          const prev = computeState().cond;
+          potPct = parseInt(potSlider.value, 10) || 0;
+          if (prev > 0.3 && computeState().cond === 0) flybackFlash = 30;
+          updateUi();
+        });
+        cvs.addEventListener('click', () => {
+          if (ctrlMode === 'digital') {
+            if (swClosed) flybackFlash = 36;
+            swClosed = !swClosed;
+            updateUi();
+          }
         });
 
         function drawDotAlong(pts, progress, color, r) {
@@ -1159,209 +1256,238 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
         }
 
         function render() {
-          tick += 0.015;
+          const st = computeState();
+          const isPnp = bjtType === 'PNP';
+          const active = st.cond > 0;
+          tick += 0.008 + st.cond * 0.014;
           if (flybackFlash > 0) flybackFlash--;
           ctx.clearRect(0, 0, cvs.width, cvs.height);
 
-          // MCU Box
-          ctx.fillStyle = '#0B2A4A';
-          ctx.fillRect(24, 95, 92, 54);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = 'bold 12px sans-serif';
+          // Left Control Source: Switch (Digital) OR Variable Resistor RV1 (Analog)
           ctx.textAlign = 'center';
-          ctx.fillText('MCU GPIO', 70, 118);
-          ctx.fillStyle = isOn ? '#4ADE80' : '#94A3B8';
-          ctx.font = 'bold 11px sans-serif';
-          ctx.fillText(isOn ? 'HIGH (5 V)' : 'LOW (0 V)', 70, 136);
+          if (ctrlMode === 'digital') {
+            ctx.fillStyle = '#0B2A4A';
+            ctx.fillRect(18, 92, 92, 60);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText('DIGITAL SW1', 64, 112);
+            ctx.fillStyle = swClosed ? '#4ADE80' : '#94A3B8';
+            ctx.font = 'bold 10.5px sans-serif';
+            ctx.fillText(isPnp ? (swClosed ? 'LOW (0 V)' : 'HIGH (+12 V)') : (swClosed ? 'HIGH (+5 V)' : 'LOW (0 V)'), 64, 129);
+            ctx.fillStyle = '#FFE6A8';
+            ctx.font = '9.5px sans-serif';
+            ctx.fillText('Click to toggle', 64, 144);
+
+            // Mechanical switch symbol between x=110 and x=165
+            ctx.strokeStyle = '#0B2A4A'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(110, 122); ctx.lineTo(122, 122); ctx.moveTo(156, 122); ctx.lineTo(170, 122); ctx.stroke();
+            ctx.strokeStyle = swClosed ? '#16A34A' : '#D97706'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(122, 122); ctx.lineTo(156, swClosed ? 122 : 104); ctx.stroke();
+            ctx.fillStyle = '#0B2A4A';
+            ctx.beginPath(); ctx.arc(122, 122, 3, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(156, 122, 3, 0, Math.PI * 2); ctx.fill();
+          } else {
+            // Analog Variable Resistor (Potentiometer RV1)
+            ctx.fillStyle = '#FEF3C7';
+            ctx.strokeStyle = '#D97706';
+            ctx.lineWidth = 1.8;
+            ctx.fillRect(18, 76, 146, 92);
+            ctx.strokeRect(18, 76, 146, 92);
+            ctx.fillStyle = '#92400E';
+            ctx.font = 'bold 10.5px sans-serif';
+            ctx.fillText('ANALOG POT RV1', 91, 93);
+            // Potentiometer track
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#0B2A4A';
+            ctx.lineWidth = 2;
+            ctx.fillRect(36, 108, 110, 18);
+            ctx.strokeRect(36, 108, 110, 18);
+            // Wiper arrow moving with potPct
+            const wx = 40 + (potPct / 100) * 102;
+            ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(wx, 144); ctx.lineTo(wx, 126); ctx.stroke();
+            ctx.fillStyle = '#DC2626';
+            ctx.beginPath(); ctx.moveTo(wx, 126); ctx.lineTo(wx - 5, 134); ctx.lineTo(wx + 5, 134); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#0B2A4A'; ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('Drive: ' + potPct + '% (10 kΩ)', 91, 160);
+          }
 
           // Base wire & R_B
-          ctx.strokeStyle = isOn ? '#16A34A' : '#64748B';
+          ctx.strokeStyle = active ? '#16A34A' : '#64748B';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.moveTo(116, 122);
-          ctx.lineTo(155, 122);
-          ctx.moveTo(210, 122);
-          ctx.lineTo(270, 122);
+          ctx.moveTo(164, 122);
+          ctx.lineTo(182, 122);
+          ctx.moveTo(234, 122);
+          ctx.lineTo(276, 122);
           ctx.stroke();
 
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#0B2A4A';
           ctx.lineWidth = 2;
-          ctx.fillRect(155, 112, 55, 20);
-          ctx.strokeRect(155, 112, 55, 20);
+          ctx.fillRect(182, 112, 52, 20);
+          ctx.strokeRect(182, 112, 52, 20);
           ctx.fillStyle = '#0B2A4A';
-          ctx.font = 'bold 10px sans-serif';
-          ctx.fillText('R_B 2.2k', 182, 126);
+          ctx.font = 'bold 9.5px sans-serif';
+          ctx.fillText('R_B 2.2k', 208, 126);
 
-          // +12V Supply rail
-          ctx.strokeStyle = '#DC2626';
-          ctx.lineWidth = 3;
+          // +12V Supply rail & GND rail
+          ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(260, 22); ctx.lineTo(445, 22); ctx.stroke();
+          ctx.fillStyle = '#DC2626'; ctx.font = 'bold 11.5px sans-serif';
+          ctx.fillText('+12 V DC Supply', 352, 15);
+
+          ctx.strokeStyle = '#0B2A4A'; ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.moveTo(260, 24);
-          ctx.lineTo(440, 24);
+          ctx.moveTo(298, 220); ctx.lineTo(334, 220);
+          ctx.moveTo(305, 226); ctx.lineTo(327, 226);
+          ctx.moveTo(312, 232); ctx.lineTo(320, 232);
           ctx.stroke();
-          ctx.fillStyle = '#DC2626';
-          ctx.font = 'bold 12px sans-serif';
-          ctx.fillText('+12 V DC Load Supply', 350, 17);
+          ctx.fillStyle = '#0B2A4A'; ctx.font = 'bold 10px sans-serif';
+          ctx.fillText('GND (0 V)', 366, 226);
 
-          // Collector vertical wire + Relay Coil
-          ctx.strokeStyle = isOn ? '#DC2626' : '#475569';
-          ctx.lineWidth = 2.5;
+          // Vertical placement depends on NPN (Coil TOP, BJT BOTTOM) vs PNP (BJT TOP, Coil BOTTOM)
+          const bjtY = isPnp ? 86 : 146;
+          const coilTopY = isPnp ? 142 : 40;
+          const coilBotY = coilTopY + 46;
+
+          // Base lead angled to bjtY
+          ctx.strokeStyle = active ? '#16A34A' : '#64748B';
+          ctx.lineWidth = 2.4;
           ctx.beginPath();
-          ctx.moveTo(310, 24);
-          ctx.lineTo(310, 42);
-          ctx.moveTo(310, 88);
-          ctx.lineTo(310, 108);
+          ctx.moveTo(276, 122);
+          ctx.lineTo(276, bjtY);
+          ctx.lineTo(292, bjtY);
           ctx.stroke();
 
-          // Relay coil box
-          ctx.fillStyle = isOn ? '#FEF3C7' : '#F1F5F9';
-          ctx.strokeStyle = isOn ? '#D97706' : '#0B2A4A';
+          // Vertical main current leg at x=316
+          ctx.strokeStyle = active ? '#DC2626' : '#475569';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(316, 22);
+          ctx.lineTo(316, isPnp ? bjtY - 16 : coilTopY);
+          ctx.moveTo(316, isPnp ? bjtY + 18 : coilBotY);
+          ctx.lineTo(316, isPnp ? coilTopY : bjtY - 16);
+          ctx.moveTo(316, isPnp ? coilBotY : bjtY + 18);
+          ctx.lineTo(316, 220);
+          ctx.stroke();
+
+          // Relay/Inductive Load Coil
+          ctx.fillStyle = active ? 'rgba(254, 243, 199, ' + (0.35 + st.cond * 0.65) + ')' : '#F1F5F9';
+          ctx.strokeStyle = active ? '#D97706' : '#0B2A4A';
           ctx.lineWidth = 2;
-          ctx.fillRect(286, 42, 48, 46);
-          ctx.strokeRect(286, 42, 48, 46);
-          ctx.fillStyle = '#0B2A4A';
-          ctx.font = 'bold 10px sans-serif';
-          ctx.fillText('Relay', 310, 62);
-          ctx.fillText('Coil', 310, 75);
+          ctx.fillRect(292, coilTopY, 48, 46);
+          ctx.strokeRect(292, coilTopY, 48, 46);
+          ctx.fillStyle = '#0B2A4A'; ctx.font = 'bold 9.5px sans-serif';
+          ctx.fillText('Relay/', 316, coilTopY + 20);
+          ctx.fillText('Load', 316, coilTopY + 33);
 
-          // Flyback Diode D1 in parallel with coil
+          // Flyback Diode D1 across Coil
           const fbActive = flybackFlash > 0;
           ctx.strokeStyle = fbActive ? '#F59E0B' : '#64748B';
-          ctx.lineWidth = fbActive ? 3 : 1.8;
+          ctx.lineWidth = fbActive ? 3 : 1.7;
           ctx.beginPath();
-          ctx.moveTo(310, 34);
-          ctx.lineTo(378, 34);
-          ctx.lineTo(378, 96);
-          ctx.lineTo(310, 96);
+          ctx.moveTo(316, coilTopY - 8);
+          ctx.lineTo(384, coilTopY - 8);
+          ctx.lineTo(384, coilBotY + 8);
+          ctx.lineTo(316, coilBotY + 8);
           ctx.stroke();
-          // Diode triangle pointing UP (reverse biased normally)
+          const midD = (coilTopY + coilBotY) / 2;
           ctx.fillStyle = fbActive ? '#F59E0B' : '#94A3B8';
           ctx.beginPath();
-          ctx.moveTo(368, 72);
-          ctx.lineTo(388, 72);
-          ctx.lineTo(378, 56);
-          ctx.closePath();
-          ctx.fill();
+          ctx.moveTo(374, midD + 8); ctx.lineTo(394, midD + 8); ctx.lineTo(384, midD - 8); ctx.closePath(); ctx.fill();
           ctx.strokeStyle = fbActive ? '#B45309' : '#0B2A4A';
-          ctx.beginPath();
-          ctx.moveTo(368, 56);
-          ctx.lineTo(388, 56);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(374, midD - 8); ctx.lineTo(394, midD - 8); ctx.stroke();
           ctx.fillStyle = fbActive ? '#B45309' : '#475569';
-          ctx.font = 'bold 9.5px sans-serif';
-          ctx.textAlign = 'left';
-          ctx.fillText(fbActive ? 'D1 CLAMPING!' : 'D1 Flyback', 392, 68);
+          ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText(fbActive ? 'D1 CLAMP!' : 'D1 Flyback', 398, midD + 3);
           ctx.textAlign = 'center';
 
-          // NPN Transistor Symbol around (295, 122)
+          // BJT Transistor Circle at (301, bjtY)
           ctx.beginPath();
-          ctx.arc(295, 122, 24, 0, Math.PI * 2);
-          ctx.fillStyle = isOn ? '#DCFCE7' : '#FFFFFF';
+          ctx.arc(301, bjtY, 23, 0, Math.PI * 2);
+          ctx.fillStyle = st.region === 'SATURATION' ? '#DCFCE7' : (st.region === 'ACTIVE' ? '#FEF3C7' : '#FFFFFF');
           ctx.fill();
-          ctx.strokeStyle = isOn ? '#16A34A' : '#0B2A4A';
+          ctx.strokeStyle = active ? '#16A34A' : '#0B2A4A';
           ctx.lineWidth = 2.2;
           ctx.stroke();
           // Base bar
-          ctx.strokeStyle = '#0B2A4A';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(286, 108);
-          ctx.lineTo(286, 136);
-          ctx.stroke();
-          // Base lead
+          ctx.strokeStyle = '#0B2A4A'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(292, bjtY - 13); ctx.lineTo(292, bjtY + 13); ctx.stroke();
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.moveTo(270, 122);
-          ctx.lineTo(286, 122);
-          // Collector leg
-          ctx.moveTo(286, 115);
-          ctx.lineTo(310, 106);
-          // Emitter leg
-          ctx.moveTo(286, 129);
-          ctx.lineTo(310, 140);
+          ctx.moveTo(292, bjtY - 7); ctx.lineTo(316, bjtY - 16);
+          ctx.moveTo(292, bjtY + 7); ctx.lineTo(316, bjtY + 18);
           ctx.stroke();
-          // Emitter arrow outward
+          // Emitter Arrow (NPN: bottom leg pointing OUT; PNP: top leg pointing IN toward base)
           ctx.fillStyle = '#0B2A4A';
           ctx.beginPath();
-          ctx.moveTo(310, 140);
-          ctx.lineTo(298, 138);
-          ctx.lineTo(303, 131);
-          ctx.closePath();
-          ctx.fill();
-          ctx.font = 'bold 10px sans-serif';
-          ctx.fillText('B', 266, 114);
-          ctx.fillText('C', 322, 109);
-          ctx.fillText('E', 322, 145);
+          if (!isPnp) {
+            ctx.moveTo(316, bjtY + 18); ctx.lineTo(304, bjtY + 16); ctx.lineTo(309, bjtY + 9);
+          } else {
+            ctx.moveTo(292, bjtY - 7); ctx.lineTo(304, bjtY - 15); ctx.lineTo(307, bjtY - 7);
+          }
+          ctx.closePath(); ctx.fill();
+          ctx.font = 'bold 9.5px sans-serif';
+          ctx.fillText('B', 268, bjtY - 6);
+          ctx.fillText(isPnp ? 'E' : 'C', 328, bjtY - 14);
+          ctx.fillText(isPnp ? 'C' : 'E', 328, bjtY + 21);
+          ctx.fillStyle = '#1F5FA8';
+          ctx.fillText(bjtType, 268, bjtY + 16);
 
-          // Emitter to GND
-          ctx.strokeStyle = isOn ? '#DC2626' : '#475569';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(310, 140);
-          ctx.lineTo(310, 195);
-          ctx.stroke();
-          ctx.strokeStyle = '#0B2A4A';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(292, 195);
-          ctx.lineTo(328, 195);
-          ctx.moveTo(299, 202);
-          ctx.lineTo(321, 202);
-          ctx.moveTo(306, 209);
-          ctx.lineTo(314, 209);
-          ctx.stroke();
-          ctx.fillStyle = '#0B2A4A';
-          ctx.fillText('GND (0 V)', 356, 204);
-
-          // High-power 24V Lamp controlled by Relay Contact (Right side)
+          // Right Side: Output Brightness / Load Gauge Panel
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#CBD5E1';
           ctx.lineWidth = 1.5;
-          ctx.fillRect(485, 36, 152, 160);
-          ctx.strokeRect(485, 36, 152, 160);
-          ctx.fillStyle = '#0B2A4A';
-          ctx.font = 'bold 11px sans-serif';
-          ctx.fillText('24 V Industrial Load', 561, 54);
+          ctx.fillRect(486, 30, 156, 185);
+          ctx.strokeRect(486, 30, 156, 185);
+          ctx.fillStyle = '#0B2A4A'; ctx.font = 'bold 11px sans-serif';
+          ctx.fillText('Output Load & Meters', 564, 48);
 
-          // Relay contact
-          ctx.strokeStyle = '#0B2A4A';
-          ctx.lineWidth = 2.5;
+          // Dimming Lamp Bulb proportional to st.cond!
           ctx.beginPath();
-          ctx.moveTo(510, 82);
-          ctx.lineTo(542, 82);
-          ctx.moveTo(576, 82);
-          ctx.lineTo(610, 82);
-          ctx.stroke();
-          ctx.strokeStyle = isOn ? '#16A34A' : '#DC2626';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(542, 82);
-          ctx.lineTo(576, isOn ? 82 : 66);
-          ctx.stroke();
-
-          // Lamp bulb
-          ctx.beginPath();
-          ctx.arc(561, 138, 28, 0, Math.PI * 2);
-          ctx.fillStyle = isOn ? '#FACC15' : '#E2E8F0';
+          ctx.arc(564, 102, 30, 0, Math.PI * 2);
+          if (st.cond > 0) {
+            ctx.fillStyle = 'rgba(250, 204, 21, ' + (0.2 + st.cond * 0.8) + ')';
+          } else {
+            ctx.fillStyle = '#E2E8F0';
+          }
           ctx.fill();
-          ctx.strokeStyle = isOn ? '#CA8A04' : '#64748B';
+          ctx.strokeStyle = st.cond > 0 ? '#CA8A04' : '#64748B';
           ctx.lineWidth = 2.5;
           ctx.stroke();
-          ctx.fillStyle = '#0B2A4A';
-          ctx.font = 'bold 12px sans-serif';
-          ctx.fillText(isOn ? 'LAMP ON' : 'LAMP OFF', 561, 142);
+          if (st.cond > 0.15) {
+            ctx.beginPath();
+            ctx.arc(564, 102, 36 + st.cond * 4, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(250, 204, 21, ' + (st.cond * 0.45) + ')';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#0B2A4A'; ctx.font = 'bold 12px sans-serif';
+          ctx.fillText(Math.round(st.cond * 100) + '%', 564, 106);
 
-          // Animated current dots
-          if (isOn) {
-            const basePath = [[116, 122], [286, 122], [310, 140], [310, 195]];
-            const loadPath = [[310, 24], [310, 108], [310, 140], [310, 195]];
+          // Live I_B and I_C Readouts inside panel
+          ctx.font = 'bold 10.5px sans-serif';
+          ctx.fillStyle = '#166534';
+          ctx.fillText('I_B = ' + st.ibMa.toFixed(2) + ' mA', 564, 156);
+          ctx.fillStyle = '#DC2626';
+          ctx.fillText('I_C = ' + st.icMa.toFixed(1) + ' mA', 564, 174);
+          ctx.fillStyle = '#1F5FA8';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillText(st.region, 564, 196);
+
+          // Animated current particles
+          if (active) {
+            const basePath = isPnp
+              ? [[316, 22], [316, bjtY - 16], [292, bjtY], [276, bjtY], [276, 122], [164, 122]]
+              : [[164, 122], [276, 122], [276, bjtY], [292, bjtY], [316, bjtY + 18], [316, 220]];
+            const loadPath = [[316, 22], [316, 220]];
             for (let k = 0; k < 3; k++) {
-              drawDotAlong(basePath, tick + k / 3, '#16A34A', 4);
-              drawDotAlong(loadPath, tick * 1.3 + k / 3, '#DC2626', 5.5);
+              drawDotAlong(basePath, tick + k / 3, '#16A34A', 3.8);
+              drawDotAlong(loadPath, tick * 1.25 + k / 3, '#DC2626', 3.5 + st.cond * 2.5);
             }
           } else if (fbActive) {
-            const fbLoop = [[310, 96], [378, 96], [378, 34], [310, 34], [310, 96]];
+            const fbLoop = [[316, coilBotY + 8], [384, coilBotY + 8], [384, coilTopY - 8], [316, coilTopY - 8], [316, coilBotY + 8]];
             for (let k = 0; k < 3; k++) {
               drawDotAlong(fbLoop, tick * 2.5 + k / 3, '#F59E0B', 4.5);
             }
@@ -1369,6 +1495,7 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
 
           requestAnimationFrame(render);
         }
+        updateUi();
         render();
       })();
 

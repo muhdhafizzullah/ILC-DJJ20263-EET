@@ -106,6 +106,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
       </div>
       <ul class="toc-list">
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-1" class="section-chk" data-topic="2" data-section="sec-2-1"><a href="#sec-2-1" class="toc-link">2.1 Magnets &amp; Electrostatic Charges</a></div></li>
+        <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-1-fleming" class="toc-link">&rdsh; 2.1.4 Fleming's Left vs. Right-Hand Rule</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-2" class="section-chk" data-topic="2" data-section="sec-2-2"><a href="#sec-2-2" class="toc-link">2.2 Magnetic Quantities, Faraday's &amp; Lenz's Law</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-3" class="section-chk" data-topic="2" data-section="sec-2-3"><a href="#sec-2-3" class="toc-link">2.3 Magnetic Flux from Current</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-4" class="section-chk" data-topic="2" data-section="sec-2-4"><a href="#sec-2-4" class="toc-link">2.4 Inductance, Capacitors &amp; Transformers</a></div></li>
@@ -148,6 +149,61 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             </li>
             <li><strong>2.1.3 Electrostatic Charges:</strong> Stationary electric charges produce an electric field (triboelectric charging when two insulating surfaces rub or separate). <strong>Like charges repel</strong> (+/+ or &minus;/&minus;); <strong>unlike charges attract</strong> (+/&minus;). Electrostatic discharge can attract dust/damage electronics or ignite flammable vapours; <em>neutralization</em> occurs when excess charge is safely discharged to ground. Force follows Coulomb's Law: <em>F = k q<sub>1</sub>q<sub>2</sub> / r<sup>2</sup></em>.</li>
           </ul>
+
+          <h3 id="sec-2-1-fleming" style="color:#0B2A4A; margin:1.35rem 0 0.5rem;">2.1.4 Essential Prerequisite: Fleming's Left-Hand Rule vs. Right-Hand Rule <span class="auth-badge badge-supp">Interactive Animation</span></h3>
+          <p style="font-size:0.93rem; color:#334155; margin-bottom:0.75rem;">
+            Before moving on to Faraday's Law, motors, and generators, master how <strong>Magnetic Field (<em>B</em>)</strong>, <strong>Current (<em>I</em>)</strong>, and <strong>Force / Motion (<em>F</em> or <em>v</em>)</strong> always act at <strong>90&deg; (mutually perpendicular)</strong> to each other. Hold your thumb, first finger, and second finger at right angles:
+          </p>
+          <div class="eet-table-wrap">
+            <table class="eet-table">
+              <thead><tr><th>Feature</th><th>✋ Fleming's Left-Hand Rule (MOTOR)</th><th>🤚 Fleming's Right-Hand Rule (GENERATOR)</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Device / Energy Conversion</strong></td><td><strong>Electric Motor</strong> (Electrical &rarr; Mechanical Motion)</td><td><strong>Electric Generator / Dynamo</strong> (Mechanical Motion &rarr; Electrical)</td></tr>
+                <tr><td><strong>Thumb (90&deg;)</strong></td><td><strong>OUTPUT: Force / Thrust (<em>F</em>)</strong></td><td><strong>INPUT: Conductor Motion (<em>v</em>)</strong></td></tr>
+                <tr><td><strong>First Finger (Forefinger)</strong></td><td><strong>INPUT: Magnetic Field (<em>B</em>, N &rarr; S)</strong></td><td><strong>INPUT: Magnetic Field (<em>B</em>, N &rarr; S)</strong></td></tr>
+                <tr><td><strong>Second Finger (Middle)</strong></td><td><strong>INPUT: Electric Current (<em>I</em>)</strong></td><td><strong>OUTPUT: Induced Current / EMF (<em>I</em>)</strong></td></tr>
+                <tr><td><strong>Governing Formula</strong></td><td><strong><em>F = B I L sin &theta;</em></strong> (N)</td><td><strong><em>e = B L v sin &theta;</em></strong> (V)</td></tr>
+                <tr><td><strong>Quick Memory Trick</strong></td><td><strong>L</strong>eft Hand = e<strong>L</strong>ectric <strong>M</strong>otor (<strong>FBI</strong>)</td><td><strong>R</strong>ight Hand = gene<strong>R</strong>ato<strong>R</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1rem; align-items:start; margin:0.9rem 0 1rem;">
+            <!-- INTERACTIVE FLEMING LEFT vs RIGHT HAND RULE CANVAS ANIMATION -->
+            <div class="sim-card" style="margin:0;">
+              <div class="sim-header"><span>✋🤚 Interactive Animation: Fleming's Left-Hand vs. Right-Hand Rule</span><span>Live 3D Vector Lab</span></div>
+              <div class="sim-body">
+                <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+                  <button type="button" class="sim-btn" id="fl-mode-left" style="background:#0B2A4A; color:#FFE6A8; font-weight:800;">✋ Left-Hand (Motor)</button>
+                  <button type="button" class="sim-btn" id="fl-mode-right" style="background:#E2E8F0; color:#0B2A4A; font-weight:700;">🤚 Right-Hand (Generator)</button>
+                  <button type="button" class="sim-btn" id="fl-flip-b" style="background:#1F5FA8; color:#FFF;">🔄 Flip Field: N &rarr; S</button>
+                  <button type="button" class="sim-btn" id="fl-flip-in" style="background:#DC2626; color:#FFF;">⚡ Reverse Current: OUT (&odot;)</button>
+                  <button type="button" class="sim-btn" id="fl-pause" style="background:#475569; color:#FFF;">⏸ Pause</button>
+                </div>
+                <div style="border-radius:8px; overflow:hidden; border:1px solid #334155; background:#0F172A;">
+                  <canvas id="lab-fleming-canvas" width="700" height="310" style="width:100%; height:auto; display:block;"></canvas>
+                </div>
+                <div id="lab-fleming-info" class="sim-output" style="margin-top:0.65rem;"></div>
+              </div>
+            </div>
+
+            <!-- EMBEDDED YOUTUBE SHORT CARD -->
+            <div style="border:1px solid #CBD5E1; border-radius:12px; background:#0F172A; color:#F8FAFC; overflow:hidden; box-shadow:0 6px 18px rgba(11,42,74,0.12);">
+              <div style="padding:0.6rem 0.85rem; background:#0B2A4A; border-bottom:2px solid #E0A526; display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                <span style="font-size:0.84rem; font-weight:800; color:#FFE6A8;">🎬 YouTube Short Reference</span>
+                <a id="fl-yt-ext" href="https://www.youtube.com/shorts/YcabkDjp1n4" target="_blank" rel="noopener noreferrer" style="font-size:0.74rem; color:#93C5FD; font-weight:700; text-decoration:none;">↗ Open Short</a>
+              </div>
+              <div style="padding:0.7rem; display:flex; flex-direction:column; align-items:center; gap:0.55rem;">
+                <div style="width:100%; max-width:255px; aspect-ratio:9/16; border-radius:10px; overflow:hidden; background:#000; box-shadow:0 4px 14px rgba(0,0,0,0.35);">
+                  <iframe id="fl-yt-iframe" src="https://www.youtube-nocookie.com/embed/YcabkDjp1n4?rel=0" title="Fleming's Left Hand Rule vs Right Hand Rule | Motor vs Generator Explained Clearly" loading="lazy" style="width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap; justify-content:center;">
+                  <button type="button" class="sim-btn fl-short-btn" data-vid="YcabkDjp1n4" style="background:#E0A526; color:#0B2A4A; font-size:0.74rem; padding:4px 9px; font-weight:800;">Short 1: ConceptCrux</button>
+                  <button type="button" class="sim-btn fl-short-btn" data-vid="KmGTS1XLm08" style="background:#334155; color:#F8FAFC; font-size:0.74rem; padding:4px 9px; font-weight:700;">Short 2: SkillLab</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1018,6 +1074,298 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
         elRefTopo.addEventListener('change', renderRefStudio);
         renderRefStudio();
       }
+
+      // Interactive Fleming Left-Hand vs Right-Hand Rule Canvas Animation
+      (function initFlemingLab() {
+        const canvas = document.getElementById('lab-fleming-canvas');
+        const infoEl = document.getElementById('lab-fleming-info');
+        const btnLeft = document.getElementById('fl-mode-left');
+        const btnRight = document.getElementById('fl-mode-right');
+        const btnFlipB = document.getElementById('fl-flip-b');
+        const btnFlipIn = document.getElementById('fl-flip-in');
+        const btnPause = document.getElementById('fl-pause');
+        const ytIframe = document.getElementById('fl-yt-iframe');
+        const ytExt = document.getElementById('fl-yt-ext');
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext('2d');
+
+        let mode = 'left'; // 'left' = Motor (F = I x B), 'right' = Generator (I = v x B)
+        let bDir = 1;      // +1: N left -> S right, -1: S left <- N right
+        let inDir = 1;     // Motor: +1 = Current OUT, -1 = Current INTO; Generator: +1 = Motion UP, -1 = Motion DOWN
+        let paused = false;
+        let phase = 0;
+
+        document.querySelectorAll('.fl-short-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            const vid = b.getAttribute('data-vid');
+            if (ytIframe) ytIframe.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?rel=0&autoplay=1';
+            if (ytExt) ytExt.href = 'https://www.youtube.com/shorts/' + vid;
+            document.querySelectorAll('.fl-short-btn').forEach((x) => {
+              x.style.background = '#334155';
+              x.style.color = '#F8FAFC';
+            });
+            b.style.background = '#E0A526';
+            b.style.color = '#0B2A4A';
+          });
+        });
+
+        function updateControls() {
+          if (mode === 'left') {
+            btnLeft.style.background = '#0B2A4A'; btnLeft.style.color = '#FFE6A8';
+            btnRight.style.background = '#E2E8F0'; btnRight.style.color = '#0B2A4A';
+            btnFlipIn.textContent = inDir > 0 ? '⚡ Reverse Current: OUT (⊙)' : '⚡ Reverse Current: INTO (⊗)';
+          } else {
+            btnRight.style.background = '#0B2A4A'; btnRight.style.color = '#FFE6A8';
+            btnLeft.style.background = '#E2E8F0'; btnLeft.style.color = '#0B2A4A';
+            btnFlipIn.textContent = inDir > 0 ? '⬆️ Reverse Motion: UP' : '⬇️ Reverse Motion: DOWN';
+          }
+          btnFlipB.textContent = bDir > 0 ? '🔄 Flip Field: N → S' : '🔄 Flip Field: S ← N';
+          btnPause.textContent = paused ? '▶ Play' : '⏸ Pause';
+
+          const bTxt = bDir > 0 ? 'Left → Right (N → S)' : 'Right → Left (N → S)';
+          if (mode === 'left') {
+            const fDir = inDir * bDir; // +1 UP, -1 DOWN
+            const iTxt = inDir > 0 ? 'OUT of screen (⊙)' : 'INTO screen (⊗)';
+            const fTxt = fDir > 0 ? 'UPWARD (↑)' : 'DOWNWARD (↓)';
+            infoEl.innerHTML = '<strong>✋ Fleming Left-Hand Rule (MOTOR — F = B·I·L·sin θ):</strong> Field <em>B</em> (Forefinger) = <strong>' + bTxt + '</strong> | Input Current <em>I</em> (Middle Finger) = <strong>' + iTxt + '</strong> &rArr; Resulting Force / Motion <em>F</em> (Thumb) = <strong style="color:#E0A526;">' + fTxt + '</strong>.';
+          } else {
+            const vTxt = inDir > 0 ? 'UPWARD (↑)' : 'DOWNWARD (↓)';
+            const iIndDir = -(inDir * bDir); // +1 OUT, -1 INTO
+            const iTxt = iIndDir > 0 ? 'OUT of screen (⊙)' : 'INTO screen (⊗)';
+            infoEl.innerHTML = '<strong>🤚 Fleming Right-Hand Rule (GENERATOR — e = B·L·v·sin θ):</strong> Field <em>B</em> (Forefinger) = <strong>' + bTxt + '</strong> | Input Motion <em>v</em> (Thumb) = <strong>' + vTxt + '</strong> &rArr; Induced Current <em>I</em> (Middle Finger) = <strong style="color:#F87171;">' + iTxt + '</strong>.';
+          }
+        }
+
+        btnLeft.addEventListener('click', () => { mode = 'left'; updateControls(); });
+        btnRight.addEventListener('click', () => { mode = 'right'; updateControls(); });
+        btnFlipB.addEventListener('click', () => { bDir = -bDir; updateControls(); });
+        btnFlipIn.addEventListener('click', () => { inDir = -inDir; updateControls(); });
+        btnPause.addEventListener('click', () => { paused = !paused; updateControls(); });
+
+        function drawArrow(x1, y1, x2, y2, color, width, head) {
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = width;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
+          ctx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function render() {
+          if (!paused) phase += 0.045;
+          const W = canvas.width;
+          const H = canvas.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(0, 0, W, H);
+
+          // Determine physical directions
+          let motionDir, currentDir;
+          if (mode === 'left') {
+            currentDir = inDir;
+            motionDir = inDir * bDir; // +1 UP, -1 DOWN
+          } else {
+            motionDir = inDir;        // +1 UP, -1 DOWN
+            currentDir = -(inDir * bDir); // +1 OUT, -1 INTO
+          }
+
+          // Top banner inside canvas
+          ctx.fillStyle = '#1E293B';
+          ctx.fillRect(0, 0, W, 34);
+          ctx.fillStyle = '#FFE6A8';
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(
+            mode === 'left'
+              ? 'LEFT-HAND RULE (MOTOR): Current + Field  →  Motion / Force'
+              : 'RIGHT-HAND RULE (GENERATOR): Motion + Field  →  Induced Current',
+            14, 22
+          );
+
+          // LEFT PANEL (x: 16..420): Animated Magnet Poles + Flux Lines + Moving Conductor
+          const leftPoleX = 24;
+          const rightPoleX = 342;
+          const poleY = 74;
+          const poleW = 54;
+          const poleH = 186;
+
+          // Left pole
+          ctx.fillStyle = bDir > 0 ? '#DC2626' : '#1D4ED8';
+          ctx.fillRect(leftPoleX, poleY, poleW, poleH);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 24px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(bDir > 0 ? 'N' : 'S', leftPoleX + poleW / 2, poleY + poleH / 2 + 8);
+
+          // Right pole
+          ctx.fillStyle = bDir > 0 ? '#1D4ED8' : '#DC2626';
+          ctx.fillRect(rightPoleX, poleY, poleW, poleH);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(bDir > 0 ? 'S' : 'N', rightPoleX + poleW / 2, poleY + poleH / 2 + 8);
+
+          // Animated Magnetic Flux Lines (B: N -> S)
+          const drift = ((phase * 28) % 36);
+          for (let row = 0; row < 5; row++) {
+            const fy = poleY + 24 + row * 34;
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(leftPoleX + poleW + 4, fy);
+            ctx.lineTo(rightPoleX - 4, fy);
+            ctx.stroke();
+
+            // Moving chevrons along flux line
+            for (let k = 0; k < 5; k++) {
+              const offset = bDir > 0 ? (k * 52 + drift) % 245 : 245 - ((k * 52 + drift) % 245);
+              const ax = leftPoleX + poleW + 12 + offset;
+              if (ax > leftPoleX + poleW + 10 && ax < rightPoleX - 10) {
+                ctx.fillStyle = '#38BDF8';
+                ctx.beginPath();
+                if (bDir > 0) {
+                  ctx.moveTo(ax + 6, fy); ctx.lineTo(ax - 3, fy - 4); ctx.lineTo(ax - 3, fy + 4);
+                } else {
+                  ctx.moveTo(ax - 6, fy); ctx.lineTo(ax + 3, fy - 4); ctx.lineTo(ax + 3, fy + 4);
+                }
+                ctx.closePath();
+                ctx.fill();
+              }
+            }
+          }
+
+          // Animated Conductor Position (oscillates smoothly in direction of motionDir)
+          const cx = (leftPoleX + poleW + rightPoleX) / 2;
+          const cyBase = poleY + poleH / 2;
+          const cyOffset = -motionDir * (Math.sin(phase) * 24 + 12);
+          const cy = cyBase + cyOffset;
+
+          // Motion / Force Arrow on Conductor (Gold)
+          const arrowLen = 54;
+          const fyEnd = cy - motionDir * arrowLen;
+          const isForceOutput = (mode === 'left');
+          drawArrow(cx, cy, cx, fyEnd, '#FBBF24', isForceOutput ? 5 : 3.5, 11);
+          ctx.fillStyle = '#FDE68A';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            (mode === 'left' ? 'FORCE F (OUTPUT)' : 'MOTION v (INPUT)'),
+            cx, motionDir > 0 ? fyEnd - 8 : fyEnd + 16
+          );
+
+          // Copper Conductor Cross-Section Circle
+          ctx.save();
+          if (mode === 'right') {
+            ctx.shadowColor = '#EF4444';
+            ctx.shadowBlur = 12 + 6 * Math.sin(phase * 2);
+          }
+          ctx.fillStyle = '#D97706';
+          ctx.strokeStyle = '#FEF3C7';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Current Symbol inside Conductor: Dot (OUT) or Cross (INTO)
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.lineWidth = 3;
+          if (currentDir > 0) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(cx - 8, cy - 8); ctx.lineTo(cx + 8, cy + 8);
+            ctx.moveTo(cx + 8, cy - 8); ctx.lineTo(cx - 8, cy + 8);
+            ctx.stroke();
+          }
+
+          // Label below conductor panel
+          ctx.fillStyle = '#CBD5E1';
+          ctx.font = '11.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            (currentDir > 0 ? '⊙ Current OUT toward you' : '⊗ Current INTO screen') +
+            '  |  B: ' + (bDir > 0 ? 'N → S' : 'S ← N'),
+            cx, H - 14
+          );
+
+          // RIGHT PANEL (x: 432..684): 3D Orthogonal 90-deg Finger Triad
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(426, 46);
+          ctx.lineTo(426, H - 14);
+          ctx.stroke();
+
+          const ox = 548;
+          const oy = 178;
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = 'bold 12.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(mode === 'left' ? '✋ LEFT HAND (90° Axes)' : '🤚 RIGHT HAND (90° Axes)', 558, 62);
+
+          // 1. Thumb axis (Vertical: Force / Motion)
+          const ty = oy - motionDir * 74;
+          drawArrow(ox, oy, ox, ty, '#FBBF24', mode === 'left' ? 5 : 3.5, 11);
+          ctx.fillStyle = '#FDE68A';
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Thumb: ' + (mode === 'left' ? 'Force (F)' : 'Motion (v)'), ox, motionDir > 0 ? ty - 10 : ty + 16);
+
+          // 2. First Finger axis (Horizontal: Magnetic Field B)
+          const bx = ox + bDir * 82;
+          drawArrow(ox, oy, bx, oy, '#38BDF8', 3.5, 10);
+          ctx.fillStyle = '#7DD3FC';
+          ctx.textAlign = bDir > 0 ? 'right' : 'left';
+          ctx.fillText('1st Finger: Field (B)', bDir > 0 ? 684 : 436, oy - 10);
+
+          // 3. Second Finger axis (3D Diagonal Z: Current I)
+          const ix = ox + (currentDir > 0 ? -56 : 56);
+          const iy = oy + (currentDir > 0 ? 50 : -46);
+          drawArrow(ox, oy, ix, iy, '#F87171', mode === 'right' ? 5 : 3.5, 11);
+          ctx.fillStyle = '#FCA5A5';
+          ctx.textAlign = 'center';
+          ctx.fillText('2nd Finger: Current (I)', ix, iy + (currentDir > 0 ? 16 : -10));
+
+          // Origin joint dot
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(ox, oy, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Output Badge at bottom right
+          ctx.fillStyle = mode === 'left' ? 'rgba(251,191,36,0.16)' : 'rgba(248,113,113,0.18)';
+          ctx.strokeStyle = mode === 'left' ? '#FBBF24' : '#F87171';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(442, H - 44, 236, 28);
+          ctx.strokeRect(442, H - 44, 236, 28);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            mode === 'left' ? 'OUTPUT = Force (F = B·I·L·sin θ)' : 'OUTPUT = Induced I (e = B·L·v·sin θ)',
+            560, H - 26
+          );
+
+          requestAnimationFrame(render);
+        }
+
+        updateControls();
+        requestAnimationFrame(render);
+      })();
     });
   </script>
 </body>

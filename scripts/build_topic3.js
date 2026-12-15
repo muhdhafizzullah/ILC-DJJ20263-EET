@@ -419,13 +419,24 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
             <div class="diagram-caption">Figure 3.2: Exam distinction — Split-Ring Commutator (DC machines) vs. Continuous Slip Rings (AC generators &amp; wound-rotor AC motors).</div>
           </div>
 
-          <div style="border:1px solid #CBD5E1; border-radius:10px; background:#0F172A; overflow:hidden; max-width:640px; margin:0.9rem auto 0.4rem; box-shadow:0 4px 14px rgba(11,42,74,0.12);">
-            <div style="padding:0.55rem 0.85rem; background:#0B2A4A; border-bottom:2px solid #E0A526; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-              <span style="font-size:0.84rem; font-weight:800; color:#FFE6A8;">🔧 Motor | Introduction to Electrical Components (Oridemy)</span>
-              <a href="https://youtu.be/rRDGs-AA_LA" target="_blank" rel="noopener noreferrer" style="font-size:0.74rem; color:#93C5FD; font-weight:700; text-decoration:none; white-space:nowrap;">↗ Open on YouTube</a>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:0.9rem; margin:0.9rem 0 0.4rem;">
+            <div style="border:1px solid #CBD5E1; border-radius:10px; background:#0F172A; overflow:hidden; box-shadow:0 4px 14px rgba(11,42,74,0.12);">
+              <div style="padding:0.55rem 0.85rem; background:#0B2A4A; border-bottom:2px solid #E0A526; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <span style="font-size:0.82rem; font-weight:800; color:#FFE6A8;">🔧 Motor | Electrical Components (Oridemy)</span>
+                <a href="https://youtu.be/rRDGs-AA_LA" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:#93C5FD; font-weight:700; text-decoration:none; white-space:nowrap;">↗ YouTube</a>
+              </div>
+              <div style="width:100%; aspect-ratio:16/9; background:#000;">
+                <iframe src="https://www.youtube-nocookie.com/embed/rRDGs-AA_LA?rel=0" title="Motor | Introduction to an electrical component (Oridemy)" loading="lazy" style="width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              </div>
             </div>
-            <div style="width:100%; aspect-ratio:16/9; background:#000;">
-              <iframe src="https://www.youtube-nocookie.com/embed/rRDGs-AA_LA?rel=0" title="Motor | Introduction to an electrical component (Oridemy)" loading="lazy" style="width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            <div style="border:1px solid #CBD5E1; border-radius:10px; background:#0F172A; overflow:hidden; box-shadow:0 4px 14px rgba(11,42,74,0.12);">
+              <div style="padding:0.55rem 0.85rem; background:#0B2A4A; border-bottom:2px solid #E0A526; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <span style="font-size:0.82rem; font-weight:800; color:#FFE6A8;">🌀 Understanding Electric Motor Windings</span>
+                <a href="https://youtu.be/YYQayMrK4Fo" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:#93C5FD; font-weight:700; text-decoration:none; white-space:nowrap;">↗ YouTube</a>
+              </div>
+              <div style="width:100%; aspect-ratio:16/9; background:#000;">
+                <iframe src="https://www.youtube-nocookie.com/embed/YYQayMrK4Fo?rel=0" title="Understanding electric motor Windings!" loading="lazy" style="width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              </div>
             </div>
           </div>
         </div>

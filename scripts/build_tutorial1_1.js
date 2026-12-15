@@ -146,6 +146,17 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
         <div class="tut-rule-pill" style="border-left-color:#DC2626;"><strong>🛡️ AI &amp; Digital Cheat Detection:</strong> Screenshots, AI-generated solutions, or duplicate images trigger an <strong>AI Integrity Flag</strong> and an automatic <strong>50% mark deduction</strong>.</div>
       </div>
 
+      <div style="background:#FEF2F2; border:1.5px solid #FCA5A5; border-left:5px solid #DC2626; border-radius:10px; padding:0.85rem 1.05rem; margin-bottom:1rem; font-size:0.86rem; color:#7F1D1D; line-height:1.55;">
+        <div style="font-weight:800; font-size:0.92rem; margin-bottom:0.35rem; color:#991B1B;">✍️ Submission Rule (Handwritten Only)</div>
+        <p style="margin:0 0 0.45rem;"><strong>Typed, copy-pasted, or digitally typeset solutions will not be graded.</strong> Write your complete solution neatly by hand on <strong>A4 / foolscap paper (blue or black pen)</strong>, then submit the physical sheet or a single clear scan/photo. For <strong>every question</strong>, you must include:</p>
+        <ol style="margin:0 0 0 1.25rem; padding:0;">
+          <li>A quick <strong>hand-drawn circuit sketch</strong> labeling V<sub>S</sub>, every resistor value with its prefix, and arrows for branch currents (I<sub>T</sub>, I<sub>A</sub>, I<sub>B</sub>).</li>
+          <li>A short <strong>Unit Conversion box</strong> before substituting numbers (e.g., k&Omega; &rarr; &times; 10<sup>3</sup> &Omega;, 1 min = 60 s).</li>
+          <li>Step-by-step <strong>formula &rarr; numerical substitution &rarr; final answer</strong> with correct SI prefix boxed clearly.</li>
+          <li>One short handwritten line at the end verifying <strong>KCL</strong> (I<sub>T</sub> = &Sigma;I<sub>branch</sub>) or <strong>power balance</strong> (P<sub>T</sub> = &Sigma;P<sub>R</sub>).</li>
+        </ol>
+      </div>
+
       <details style="margin-bottom:1rem; background:#F8FAFC; border:1px solid #C9D3E0; border-radius:10px; padding:0.75rem 1rem;">
         <summary style="cursor:pointer; font-weight:800; color:#0B2A4A; font-size:0.9rem;">📋 View Official Marking Rubric (10 Marks per Question) &amp; ECF Policy</summary>
         <div class="eet-table-wrap" style="margin-top:0.75rem;">
@@ -640,7 +651,8 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
             '<div class="tut-svg-wrap">' + renderSchematicSvg(q) + '</div>' +
             renderStaffAnswerKey(q) +
             '<div class="tut-upload-box">' +
-              '<div style="font-size:0.83rem; font-weight:800; color:#0B2A4A; margin-bottom:0.45rem;">📸 Upload Handwritten Paper Working for Question ' + (idx + 1) + ':</div>' +
+              '<div style="font-size:0.83rem; font-weight:800; color:#0B2A4A; margin-bottom:0.25rem;">📸 Upload Handwritten Paper Working for Question ' + (idx + 1) + ' (A4/Foolscap, Blue/Black Pen Only):</div>' +
+              '<div style="font-size:0.76rem; color:#475569; margin-bottom:0.45rem;">Must include: (1) Hand-drawn circuit sketch + current arrows &bull; (2) Unit Conversion box &bull; (3) Formula &rarr; Substitution &rarr; Boxed SI answer &bull; (4) KCL or Power balance check.</div>' +
               '<div class="tut-upload-row">' +
                 '<input type="file" accept="image/*" id="file-' + q.id + '" class="tut-file-input" data-qid="' + q.id + '">' +
                 '<button type="button" class="sim-btn btn-scan-q" data-qid="' + q.id + '" style="background:#1F5FA8; color:#FFF;">🔍 Scan &amp; Check Q' + (idx + 1) + '</button>' +
@@ -848,7 +860,13 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
         const htmlDoc =
           '<h1>POLITEKNIK MERLIMAU MELAKA &mdash; DJJ20263 TUTORIAL 1.1</h1>' +
           '<div class="meta"><strong>Name:</strong> ' + escHtml(stuName) + ' &nbsp;|&nbsp; <strong>Matric No.:</strong> ' + escHtml(activeMatric) + ' &nbsp;|&nbsp; <strong>Class:</strong> ' + escHtml(stuCls) + ' &nbsp;|&nbsp; <strong>Time Limit:</strong> 60 Minutes &nbsp;|&nbsp; <strong>Total:</strong> 50 Marks (10 Marks/Q) &nbsp;|&nbsp; <strong>Set:</strong> ' + assignedQuestions.map(q => q.id).join('-') + '</div>' +
-          '<p style="font-size:12px; color:#7F1D1D;"><strong>Instructions:</strong> Solve all 5 questions manually on paper showing full working (R<sub>T</sub>, currents, voltages, powers, and energies with units), then upload 1 clear photo per question in the ILC portal. AI-generated or screenshot submissions incur a 50% mark deduction.</p>' +
+          '<div style="background:#FEF2F2; border:1px solid #FCA5A5; border-left:4px solid #DC2626; padding:8px 10px; margin-bottom:12px; font-size:11.5px; color:#7F1D1D;">' +
+            '<strong>Submission Rule (Handwritten Only):</strong> Typed, copy-pasted, or digitally typeset solutions will not be graded. Write neatly by hand on A4/foolscap paper (blue or black pen) and upload 1 clear scan/photo per question. For every question include: ' +
+            '(1) hand-drawn circuit sketch labeling V<sub>S</sub>, resistor values with prefixes &amp; current arrows (I<sub>T</sub>, I<sub>A</sub>, I<sub>B</sub>); ' +
+            '(2) short Unit Conversion box (e.g., k&Omega; &rarr; &times;10<sup>3</sup> &Omega;, 1 min = 60 s); ' +
+            '(3) step-by-step formula &rarr; substitution &rarr; boxed final answer with SI prefix; and ' +
+            '(4) one verification line for KCL (I<sub>T</sub> = &Sigma;I<sub>branch</sub>) or power balance (P<sub>T</sub> = &Sigma;P<sub>R</sub>). AI/screenshot submissions incur a 50% deduction.' +
+          '</div>' +
           qBlocks;
         openPrintableHtml('DJJ20263_Tutorial_1_1_' + activeMatric, htmlDoc);
       }

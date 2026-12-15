@@ -215,7 +215,7 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
                   <td><strong>Induction Motor</strong></td>
                   <td>Asynchronous AC motor where rotor current is induced magnetically by the stator's rotating field (no rotor brushes needed in squirrel-cage type).</td>
                   <td>90%+ of industrial drives, escalators, workshop machinery.</td>
-                  <td><a href="https://youtube.com/shorts/p7wIT3YEeXc" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                  <td><a href="https://youtu.be/AQqyGNOP_3o" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
                 </tr>
                 <tr>
                   <td>

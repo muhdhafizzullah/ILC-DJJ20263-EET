@@ -189,4 +189,131 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     resultsContainer.innerHTML = html;
   }
+
+  // 7. Universal Figure Fullscreen & Close Lightbox (all SVG/Image figures across Topics 1-5 & Tutorials)
+  (function initFigureFullscreen() {
+    let lb = document.getElementById('eet-fig-lightbox');
+    if (!lb) {
+      lb = document.createElement('div');
+      lb.id = 'eet-fig-lightbox';
+      lb.className = 'fig-lightbox';
+      lb.setAttribute('role', 'dialog');
+      lb.setAttribute('aria-modal', 'true');
+      lb.setAttribute('aria-label', 'Fullscreen Figure Viewer');
+      lb.innerHTML = `
+        <div class="fig-lightbox-bar">
+          <div class="fig-lightbox-title" id="fig-lb-title">Figure Viewer</div>
+          <div class="fig-lightbox-actions">
+            <button type="button" class="fig-lb-btn" id="fig-lb-zoom-out" title="Zoom Out">➖ Zoom Out</button>
+            <button type="button" class="fig-lb-btn" id="fig-lb-zoom-reset" title="Reset Zoom">100%</button>
+            <button type="button" class="fig-lb-btn" id="fig-lb-zoom-in" title="Zoom In">➕ Zoom In</button>
+            <button type="button" class="fig-lb-close" id="fig-lb-close" title="Close and return to page">✕ Close</button>
+          </div>
+        </div>
+        <div class="fig-lightbox-viewport" id="fig-lb-viewport">
+          <div class="fig-lightbox-stage" id="fig-lb-stage"></div>
+        </div>
+      `;
+      document.body.appendChild(lb);
+    }
+
+    const titleEl = document.getElementById('fig-lb-title');
+    const stageEl = document.getElementById('fig-lb-stage');
+    const zoomResetBtn = document.getElementById('fig-lb-zoom-reset');
+    let zoomLevel = 1;
+
+    function applyZoom() {
+      stageEl.style.transform = zoomLevel === 1 ? 'none' : `scale(${zoomLevel})`;
+      if (zoomResetBtn) zoomResetBtn.textContent = Math.round(zoomLevel * 100) + '%';
+    }
+
+    function closeLightbox() {
+      lb.classList.remove('open');
+      stageEl.innerHTML = '';
+      document.body.style.overflow = '';
+    }
+
+    function openLightbox(container) {
+      const media = container.querySelector('svg, img');
+      if (!media) return;
+      const capEl = container.querySelector('.diagram-caption, figcaption');
+      const ariaTitle = media.getAttribute('aria-label') || media.getAttribute('alt') || 'Technical Figure';
+      const capText = capEl ? capEl.textContent.trim() : '';
+
+      titleEl.textContent = capText || ariaTitle;
+      stageEl.innerHTML = '';
+
+      const cloned = media.cloneNode(true);
+      if (cloned.tagName && cloned.tagName.toLowerCase() === 'svg') {
+        cloned.removeAttribute('width');
+        cloned.removeAttribute('height');
+        cloned.style.maxWidth = '100%';
+      }
+      stageEl.appendChild(cloned);
+
+      if (capText) {
+        const capDiv = document.createElement('div');
+        capDiv.className = 'fig-lightbox-caption';
+        capDiv.textContent = capText;
+        stageEl.appendChild(capDiv);
+      }
+
+      zoomLevel = 1;
+      applyZoom();
+      lb.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    document.getElementById('fig-lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('fig-lb-zoom-in').addEventListener('click', () => {
+      zoomLevel = Math.min(3, +(zoomLevel + 0.25).toFixed(2));
+      applyZoom();
+    });
+    document.getElementById('fig-lb-zoom-out').addEventListener('click', () => {
+      zoomLevel = Math.max(0.5, +(zoomLevel - 0.25).toFixed(2));
+      applyZoom();
+    });
+    zoomResetBtn.addEventListener('click', () => {
+      zoomLevel = 1;
+      applyZoom();
+    });
+    lb.addEventListener('click', (e) => {
+      if (e.target === lb) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lb.classList.contains('open')) closeLightbox();
+    });
+
+    function attachButtons() {
+      const candidates = document.querySelectorAll('.diagram-frame, figure, .tut-svg-wrap, #ref-studio-svg');
+      candidates.forEach(el => {
+        if (el.closest('#eet-fig-lightbox')) return;
+        const hasGraphic = !!el.querySelector('svg, img');
+        if (!hasGraphic) return;
+        if (el.querySelector(':scope > .fig-fs-btn')) return;
+        el.classList.add('fig-fs-host');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fig-fs-btn';
+        btn.setAttribute('aria-label', 'View figure in fullscreen');
+        btn.title = 'Open figure in fullscreen';
+        btn.textContent = '⛶ Fullscreen';
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          openLightbox(el);
+        });
+        el.insertBefore(btn, el.firstChild);
+      });
+    }
+
+    attachButtons();
+    if (typeof MutationObserver !== 'undefined') {
+      let timer = null;
+      const obs = new MutationObserver(() => {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(attachButtons, 150);
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  })();
 });

@@ -831,6 +831,20 @@
                 </div>
               </div>
               <div id="t4-gate-expr" style="margin-bottom:0.75rem; color:#0B2A4A;"></div>
+
+              <!-- Interactive Live Circuit Canvas for All 7 Logic Gates -->
+              <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:0.75rem; margin-bottom:0.9rem;">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem;">
+                  <span style="font-size:0.88rem; font-weight:700; color:#0B2A4A;">🔌 Interactive Gate Circuit <span style="font-weight:500; color:#64748B;">(Click switches on canvas or buttons above)</span></span>
+                  <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                    <button type="button" class="sim-btn" id="t4-view-ic" style="background:#0B2A4A; color:#FFE6A8; font-size:0.8rem; padding:0.3rem 0.65rem;">Gate IC Circuit (74xx)</button>
+                    <button type="button" class="sim-btn" id="t4-view-sw" style="background:#E2E8F0; color:#334155; font-size:0.8rem; padding:0.3rem 0.65rem;">Switch Equivalent Circuit</button>
+                  </div>
+                </div>
+                <canvas id="t4-gate-canvas" width="640" height="245" style="width:100%; max-width:640px; height:auto; display:block; margin:0 auto; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; cursor:pointer;"></canvas>
+                <div id="t4-circuit-note" style="margin-top:0.55rem; font-size:0.84rem; color:#1E293B; background:#EFF6FF; border-left:4px solid #1F5FA8; padding:0.45rem 0.7rem; border-radius:6px;"></div>
+              </div>
+
               <div class="eet-table-wrap" style="max-width:340px; margin:0;">
                 <table class="eet-table">
                   <thead><tr><th>Input A</th><th>Input B</th><th>Output Y</th></tr></thead>

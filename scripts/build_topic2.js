@@ -1049,7 +1049,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
               </div>
 
               <div class="sim-controls" style="margin-bottom:0.7rem;">
-                <div class="sim-field"><label for="acw-vs">Supply Voltage V<sub>S</sub>: <strong id="acw-vs-val">100 V</strong></label><input type="range" id="acw-vs" min="1" max="240" value="100" step="1"></div>
+                <div class="sim-field"><label for="acw-vs">Supply Voltage V<sub>S</sub>: <strong id="acw-vs-val">230 V</strong></label><input type="range" id="acw-vs" min="1" max="240" value="230" step="1"></div>
                 <div class="sim-field"><label for="acw-r">Resistance R: <strong id="acw-r-val">40 &Omega;</strong></label><input type="range" id="acw-r" min="10" max="200" value="40" step="5"></div>
                 <div class="sim-field"><label for="acw-l">Inductance L: <strong id="acw-l-val">200 mH</strong></label><input type="range" id="acw-l" min="20" max="500" value="200" step="10"></div>
                 <div class="sim-field"><label for="acw-c">Capacitance C: <strong id="acw-c-val">100 &mu;F</strong></label><input type="range" id="acw-c" min="10" max="400" value="100" step="10"></div>
@@ -1533,7 +1533,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
         });
 
         function getParams() {
-          const Vs = vsSlider ? parseFloat(vsSlider.value) : 100;
+          const Vs = vsSlider ? parseFloat(vsSlider.value) : 230;
           const Rraw = parseFloat(rSlider.value);
           const Lraw = parseFloat(lSlider.value); // mH
           const Craw = parseFloat(cSlider.value); // uF

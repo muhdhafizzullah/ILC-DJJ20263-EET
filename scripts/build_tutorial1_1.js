@@ -187,22 +187,23 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
           <a href="assets/data/rubric-dc-series-parallel-8c-v1.json" download="rubric-dc-series-parallel-8c-v1.json" class="sim-btn" style="background:#0B2A4A; color:#FFE6A8; text-decoration:none; font-size:0.78rem; padding:4px 10px; display:inline-block;">📥 Download Official Rubric Schema (<code>ilc-dc-series-parallel-8c-v1.json</code>)</a>
         </div>
       </details>
-      <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
-        <button type="button" id="btn-start-tutorial" class="sim-btn" style="background:#16A34A; color:#FFF; font-size:0.98rem; padding:0.7rem 1.35rem;">▶ Start Tutorial 1.1 (Begin 60-Minute Timer)</button>
-        <button type="button" id="btn-download-sheet-pre" class="sim-btn" style="background:#1F5FA8; color:#FFF; display:none;">📥 Download Question Sheet (PDF / Print)</button>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="btn-start-tutorial" class="sim-btn" style="background:#16A34A; color:#FFF; font-size:0.98rem; padding:0.65rem 1.35rem; font-weight:800;">▶️ Start 60-Minute Tutorial 1.1</button>
+        <button type="button" id="btn-download-sheet-pre" class="sim-btn" style="background:#0B2A4A; color:#FFE6A8; font-weight:700;">📥 Download My Question Sheet (Printable)</button>
       </div>
     </section>
 
     <!-- ACTIVE TUTORIAL WORKSPACE -->
     <div id="tutorial-workspace" style="display:none;">
       <div class="tut-timer-bar">
-        <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
-          <span>⏱️ Time Remaining: <span id="tut-clock" class="tut-timer-clock">60:00</span></span>
-          <span id="tut-progress-pill" style="background:rgba(255,255,255,0.16); padding:3px 10px; border-radius:999px; font-size:0.82rem; font-weight:700;">Uploaded: 0/5 &bull; Score: 0/50 (0%)</span>
+        <div>
+          <div style="font-size:0.76rem; color:#CBD5E1; font-weight:700;">TIME REMAINING (1 HOUR LIMIT)</div>
+          <div id="tut-clock" class="tut-timer-clock">60:00</div>
         </div>
+        <div id="tut-progress-pill" style="font-size:0.92rem; font-weight:800; color:#FFFFFF;">Uploaded: 0 / 5 &bull; Score: 0.0 / 50.0 (0%)</div>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button type="button" id="btn-download-sheet" class="sim-btn" style="background:#E0A526; color:#0B2A4A; font-weight:800; padding:0.45rem 0.9rem; font-size:0.84rem;">📥 Download Question Sheet</button>
-          <button type="button" id="btn-download-report" class="sim-btn" style="background:#1F5FA8; color:#FFF; padding:0.45rem 0.9rem; font-size:0.84rem;">📄 Download Report</button>
+          <button type="button" id="btn-download-sheet" class="sim-btn" style="background:#E0A526; color:#0B2A4A; font-weight:800;">📥 Download Question Sheet</button>
+          <button type="button" id="btn-download-report" class="sim-btn" style="background:#1F5FA8; color:#FFF; font-weight:700;">📄 Download Report</button>
         </div>
       </div>
 

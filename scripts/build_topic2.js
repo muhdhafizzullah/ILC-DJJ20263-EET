@@ -201,6 +201,11 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
                   <button type="button" class="sim-btn fl-short-btn" data-vid="YcabkDjp1n4" style="background:#E0A526; color:#0B2A4A; font-size:0.74rem; padding:4px 9px; font-weight:800;">Short 1: ConceptCrux</button>
                   <button type="button" class="sim-btn fl-short-btn" data-vid="KmGTS1XLm08" style="background:#334155; color:#F8FAFC; font-size:0.74rem; padding:4px 9px; font-weight:700;">Short 2: SkillLab</button>
                 </div>
+                <div style="width:100%; border-top:1px solid #334155; padding-top:0.5rem; margin-top:0.15rem; display:flex; flex-direction:column; gap:0.35rem; font-size:0.75rem;">
+                  <div style="color:#94A3B8; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; font-size:0.68rem;">Optional Full-Length Deep Dives:</div>
+                  <a href="https://youtu.be/GMjx4raYA5E" target="_blank" rel="noopener noreferrer" style="color:#93C5FD; text-decoration:none; font-weight:700;">📺 Fleming's Right-Hand Rule Explained (Quizlet) &nearr;</a>
+                  <a href="https://youtu.be/CWulQ1ZSE3c" target="_blank" rel="noopener noreferrer" style="color:#FDE68A; text-decoration:none; font-weight:700;">⚙️ How Does a DC Electric Motor Work? (Jared Owen 3D) &nearr;</a>
+                </div>
               </div>
             </div>
           </div>

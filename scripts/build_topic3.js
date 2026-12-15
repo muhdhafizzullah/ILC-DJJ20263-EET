@@ -236,6 +236,30 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
               </tbody>
             </table>
           </div>
+          <p style="font-size:0.86rem; color:#475569; margin:-0.5rem 0 0.85rem;">
+            Need a quick visual refresher? Try the <a href="topic2.html#sec-2-1-fleming" style="color:#1F5FA8; font-weight:700;">Interactive Fleming's Left vs. Right-Hand Rule 3D Animation in Topic 2 &rarr;</a>
+          </p>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:0.9rem; margin:0.6rem 0 1.1rem;">
+            <div style="border:1px solid #CBD5E1; border-radius:10px; background:#0F172A; overflow:hidden; box-shadow:0 4px 12px rgba(11,42,74,0.1);">
+              <div style="padding:0.5rem 0.8rem; background:#0B2A4A; border-bottom:2px solid #E0A526; display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                <span style="font-size:0.82rem; font-weight:800; color:#FFE6A8;">⚙️ How a DC Electric Motor Works (3D)</span>
+                <a href="https://youtu.be/CWulQ1ZSE3c" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:#93C5FD; font-weight:700; text-decoration:none; white-space:nowrap;">↗ YouTube</a>
+              </div>
+              <div style="width:100%; aspect-ratio:16/9; background:#000;">
+                <iframe src="https://www.youtube-nocookie.com/embed/CWulQ1ZSE3c?rel=0" title="How does an Electric Motor work? (DC Motor) - Jared Owen" loading="lazy" style="width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              </div>
+            </div>
+            <div style="border:1px solid #CBD5E1; border-radius:10px; background:#0F172A; overflow:hidden; box-shadow:0 4px 12px rgba(11,42,74,0.1);">
+              <div style="padding:0.5rem 0.8rem; background:#0B2A4A; border-bottom:2px solid #E0A526; display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                <span style="font-size:0.82rem; font-weight:800; color:#FFE6A8;">🤚 Fleming's Right-Hand Rule (Full Lesson)</span>
+                <a href="https://youtu.be/GMjx4raYA5E" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:#93C5FD; font-weight:700; text-decoration:none; white-space:nowrap;">↗ YouTube</a>
+              </div>
+              <div style="width:100%; aspect-ratio:16/9; background:#000;">
+                <iframe src="https://www.youtube-nocookie.com/embed/GMjx4raYA5E?rel=0" title="Fleming's Right Hand Rule Explained | Direction of Induced Current | Physics" loading="lazy" style="width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              </div>
+            </div>
+          </div>
 
           <h3 style="color:#0B2A4A; margin:1rem 0 0.5rem;">3.3.2 Voltage, Torque, Speed &amp; Motor Efficiency</h3>
           <div class="formula-grid">

@@ -316,4 +316,126 @@ document.addEventListener('DOMContentLoaded', () => {
       obs.observe(document.body, { childList: true, subtree: true });
     }
   })();
+
+  // ------------------------------------------------------------------
+  // 5. AUTOMATIC SYMBOL READING GUIDE (GREEK / ELECTRICAL SYMBOLS)
+  // ------------------------------------------------------------------
+  (function initSymbolReferenceGuide() {
+    const SYM_DICT = {
+      '\u03C6': { name: 'phi', desc: 'phase angle / magnetic flux' },
+      '\u03D5': { name: 'phi', desc: 'phase angle / magnetic flux' },
+      '\u03A6': { name: 'capital phi', desc: 'magnetic flux (Wb)' },
+      '\u03C9': { name: 'omega', desc: 'angular frequency (rad/s)' },
+      '\u03A9': { name: 'omega (ohm)', desc: 'unit of resistance / impedance' },
+      '\u03C1': { name: 'rho', desc: 'electrical resistivity' },
+      '\u03BC': { name: 'mu', desc: 'micro (10^-6) / permeability' },
+      '\u03B5': { name: 'epsilon', desc: 'permittivity (F/m)' },
+      '\u03B8': { name: 'theta', desc: 'phase / mechanical angle' },
+      '\u03C4': { name: 'tau', desc: 'time constant (s)' },
+      '\u03B7': { name: 'eta', desc: 'efficiency (%)' },
+      '\u0394': { name: 'delta', desc: 'change / difference' },
+      '\u03C0': { name: 'pi', desc: 'constant (~3.1416)' },
+      '\u03A3': { name: 'sigma', desc: 'sum of (summation)' },
+      '\u03BB': { name: 'lambda', desc: 'wavelength / flux linkage' },
+      '\u03B1': { name: 'alpha', desc: 'temperature coeff. / firing angle' },
+      '\u03B2': { name: 'beta', desc: 'transistor current gain' },
+      '\u2220': { name: 'angle', desc: 'phasor phase angle (deg)' }
+    };
+    const symChars = Object.keys(SYM_DICT);
+    const symRegex = new RegExp('([' + symChars.join('') + '])', 'g');
+
+    function collectSymbols(text) {
+      const found = [];
+      const seen = new Set();
+      for (const ch of text) {
+        if (SYM_DICT[ch] && !seen.has(ch)) {
+          seen.add(ch);
+          found.push(ch);
+        }
+      }
+      return found;
+    }
+
+    function appendSymbolNote(container) {
+      if (!container || container.querySelector(':scope > .sym-note')) return;
+      const found = collectSymbols(container.textContent || '');
+      if (found.length === 0) return;
+      const note = document.createElement('div');
+      note.className = 'sym-note';
+      const label = document.createElement('span');
+      label.className = 'sym-note-label';
+      label.textContent = 'Symbol Note:';
+      note.appendChild(label);
+      found.forEach((ch, idx) => {
+        const info = SYM_DICT[ch];
+        const item = document.createElement('span');
+        item.className = 'sym-note-item';
+        const glyph = document.createElement('span');
+        glyph.className = 'sym-note-glyph';
+        glyph.textContent = ch;
+        item.appendChild(glyph);
+        item.appendChild(document.createTextNode(' = ' + info.name + ' (' + info.desc + ')' + (idx < found.length - 1 ? ' ·' : '')));
+        note.appendChild(item);
+      });
+      container.appendChild(note);
+    }
+
+    function wrapInlineSymbols(root) {
+      if (!root) return;
+      const skipTags = new Set(['SCRIPT', 'STYLE', 'SVG', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'BUTTON', 'CODE', 'PRE']);
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !symRegex.test(node.nodeValue)) {
+            symRegex.lastIndex = 0;
+            return NodeFilter.FILTER_REJECT;
+          }
+          symRegex.lastIndex = 0;
+          let p = node.parentElement;
+          if (p && p.closest && p.closest('svg')) return NodeFilter.FILTER_REJECT;
+          while (p && p !== root) {
+            if (skipTags.has(p.tagName.toUpperCase()) || p.classList.contains('sym-ref') || p.classList.contains('sym-note')) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            p = p.parentElement;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const textNodes = [];
+      let curr;
+      while ((curr = walker.nextNode())) textNodes.push(curr);
+
+      textNodes.forEach((tNode) => {
+        const val = tNode.nodeValue;
+        symRegex.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+        let lastIdx = 0;
+        let m;
+        while ((m = symRegex.exec(val)) !== null) {
+          if (m.index > lastIdx) {
+            frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+          }
+          const ch = m[1];
+          const info = SYM_DICT[ch];
+          const span = document.createElement('span');
+          span.className = 'sym-ref';
+          span.tabIndex = 0;
+          span.setAttribute('data-sym-tip', ch + ' ("' + info.name + '") — ' + info.desc);
+          span.textContent = ch;
+          frag.appendChild(span);
+          lastIdx = m.index + ch.length;
+        }
+        if (lastIdx < val.length) {
+          frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+        }
+        if (tNode.parentNode) tNode.parentNode.replaceChild(frag, tNode);
+      });
+    }
+
+    // 1. Add visible small reference notes inside formula cards and worked examples
+    document.querySelectorAll('.formula-card, .we-box').forEach(appendSymbolNote);
+
+    // 2. Add interactive hover/tap symbol tooltips throughout lesson content
+    document.querySelectorAll('.section-body, .glossary-card, .tut-card').forEach(wrapInlineSymbols);
+  })();
 });

@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutorial 1.1 — Individual DC Network Assessment (Topic 1) | DJJ20263 – Electrical &amp; Electronic Technology</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/eet-extras.css">
+  <script src="assets/js/auth-config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <style>
+  .tut-wrap { max-width: 1120px; width: 100%; margin: 1.5rem auto; padding: 0 1.25rem; flex: 1; }
+  .tut-card {
+    background: #FFFFFF; border: 1px solid #C9D3E0; border-radius: 12px;
+    padding: 1.3rem 1.45rem; margin-bottom: 1.35rem; box-shadow: var(--shadow-sm);
+  }
+  .tut-card h2 {
+    color: #0B2A4A; font-size: 1.15rem; margin: 0 0 0.75rem;
+    border-bottom: 2px solid #E0A526; padding-bottom: 0.35rem;
+  }
+  .tut-staff-bar {
+    background: linear-gradient(135deg, #0B2A4A, #163C6B); color: #FFFFFF;
+    border-radius: 12px; padding: 1.1rem 1.35rem; margin-bottom: 1.35rem;
+    border-left: 5px solid #E0A526; display: none;
+  }
+  .tut-staff-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+  .tut-lock-box {
+    background: #FFFBEB; border: 2px dashed #D97706; border-radius: 14px;
+    padding: 2.2rem 1.5rem; text-align: center; margin: 1.5rem 0;
+  }
+  .tut-timer-bar {
+    position: sticky; top: 68px; z-index: 95;
+    background: #0B2A4A; color: #FFFFFF; border-radius: 10px;
+    padding: 0.75rem 1.15rem; margin-bottom: 1.25rem;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+    box-shadow: 0 6px 18px rgba(11,42,74,0.22); border-bottom: 3px solid #E0A526;
+  }
+  .tut-timer-clock {
+    font-size: 1.35rem; font-weight: 800; color: #FFE6A8; font-variant-numeric: tabular-nums;
+  }
+  .tut-timer-clock.urgent { color: #FCA5A5; animation: tutPulse 1s infinite; }
+  @keyframes tutPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+  .tut-q-card {
+    background: #FFFFFF; border: 1.5px solid #C9D3E0; border-radius: 12px;
+    padding: 1.25rem 1.4rem; margin-bottom: 1.4rem; box-shadow: var(--shadow-sm);
+  }
+  .tut-q-head {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    border-bottom: 1.5px solid #E2E8F0; padding-bottom: 0.55rem; margin-bottom: 0.85rem;
+  }
+  .tut-q-badge {
+    background: #0B2A4A; color: #FFE6A8; font-weight: 800; font-size: 0.82rem;
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .tut-q-status {
+    font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    background: #F1F5F9; color: #475569;
+  }
+  .tut-q-status.graded { background: #DCFCE7; color: #166534; }
+  .tut-q-status.flagged { background: #FEE2E2; color: #991B1B; }
+  .tut-svg-wrap {
+    background: #F8FAFC; border: 1px solid #D8E2EE; border-radius: 10px;
+    padding: 0.75rem; margin: 0.85rem 0; text-align: center; overflow-x: auto;
+  }
+  .tut-upload-box {
+    background: #F8FAFC; border: 1.5px dashed #94A3B8; border-radius: 10px;
+    padding: 0.9rem 1rem; margin-top: 0.85rem;
+  }
+  .tut-upload-row { display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center; }
+  .tut-preview-img {
+    max-width: 240px; max-height: 180px; border-radius: 8px; border: 1px solid #CBD5E1;
+    margin-top: 0.65rem; display: none; object-fit: contain; background: #FFF;
+  }
+  .tut-feedback {
+    margin-top: 0.75rem; padding: 0.85rem 1rem; border-radius: 8px;
+    font-size: 0.86rem; line-height: 1.55; display: none;
+  }
+  .tut-feedback.ok { background: #ECFDF5; border: 1px solid #86EFAC; color: #14532D; }
+  .tut-feedback.warn { background: #FFFBEB; border: 1px solid #FCD34D; color: #78350F; }
+  .tut-feedback.ai-alert { background: #FEF2F2; border: 2px solid #DC2626; color: #7F1D1D; }
+  .tut-ai-banner {
+    background: #DC2626; color: #FFFFFF; padding: 0.5rem 0.75rem; border-radius: 6px;
+    font-weight: 800; font-size: 0.84rem; margin-bottom: 0.5rem;
+  }
+  .tut-rules-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem; margin: 0.85rem 0 1rem;
+  }
+  .tut-rule-pill {
+    background: #F8FAFC; border: 1px solid #D8E2EE; border-left: 4px solid #1F5FA8;
+    border-radius: 8px; padding: 0.65rem 0.85rem; font-size: 0.84rem; color: #1E293B;
+  }
+</style>
+</head>
+<body>
+  
+  <a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:0;background:#14304E;color:#FFF;padding:8px 14px;z-index:9999;" onfocus="this.style.left='8px'" onblur="this.style.left='-9999px'">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="header-brand">
+        <div class="header-title-box">
+          <h1>DJJ20263 – Electrical &amp; Electronic Technology</h1>
+          <div class="header-subtitle">Interactive Learning Course • Department of Mechanical Engineering • Politeknik Merlimau Melaka</div>
+        </div>
+      </a>
+      <div class="header-right">
+        <div class="header-search">
+          <input type="text" id="global-search-input" class="search-input" placeholder="Search notes (Press /)..." aria-label="Search notes">
+          <span class="search-icon">🔍</span>
+        </div>
+        <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="header-logo">
+      </div>
+    </div>
+  </header>
+  <nav class="nav-bar">
+    <div class="nav-container">
+      <ul class="nav-links">
+        <li><a href="index.html" class="">Overview</a></li>
+        <li><a href="topic1.html" class="active">Topic 1: Intro E&amp;E</a></li>
+        <li><a href="topic2.html" class="">Topic 2: Electromagnetism</a></li>
+        <li><a href="topic3.html" class="">Topic 3: Motor &amp; Gen</a></li>
+        <li><a href="topic4.html" class="">Topic 4: Automation</a></li>
+        <li><a href="topic5.html" class="">Topic 5: Practical</a></li>
+        <li><a href="interactive_slides.html" style="color:#E1AB37; font-weight:700;">📡 Live Slides</a></li>
+        <li><a href="glossary.html" class="">Glossary</a></li>
+        <li><a href="login.html" style="color:#93C5FD; font-weight:700;">🔐 Login Portal</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- User Session Status Bar -->
+  <div class="student-bar-wrapper">
+    <div class="student-bar-container" id="student-status-bar">
+      <div class="student-info">
+        <span>👤 Checking user session...</span>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content" class="tut-wrap">
+    <div style="margin-bottom:0.85rem;">
+      <a href="topic1.html" style="font-size:0.88rem; font-weight:700; color:#1F5FA8; text-decoration:none;">&larr; Back to Topic 1: Basic Electrical Principles</a>
+    </div>
+
+    <div class="topic-header">
+      <span class="topic-badge">📝 TOPIC 1 ASSESSMENT &bull; DJJ20263</span>
+      <h1 class="topic-title">Tutorial 1.1: Individual DC Resistor Network Assessment</h1>
+      <p class="topic-meta">5 unique randomized DC circuit problems per student (1 per topology) &bull; 60-minute timed assessment &bull; Manual paper working upload &amp; automated OCR + AI integrity verification.</p>
+    </div>
+
+    <!-- ADMIN / STAFF RELEASE CONTROL PANEL -->
+    <section id="staff-release-panel" class="tut-staff-bar" aria-label="Lecturer release control">
+      <div class="tut-staff-row">
+        <div>
+          <div style="font-size:0.8rem; font-weight:800; color:#FFE6A8; letter-spacing:0.04em;">🛡️ LECTURER / ADMIN RELEASE CONTROL (ADMIN &amp; STAFF ONLY)</div>
+          <div id="staff-release-status" style="font-size:1rem; font-weight:700; margin-top:0.2rem;">⏳ Checking Tutorial 1.1 release status...</div>
+        </div>
+        <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+          <button type="button" id="btn-toggle-release" class="sim-btn" style="background:#E0A526; color:#0B2A4A; font-weight:800;">🔓 Unlock for Students</button>
+          <input type="text" id="staff-preview-matric" placeholder="Preview Matric (optional)" style="padding:0.45rem 0.7rem; border-radius:6px; border:none; font-size:0.84rem; text-transform:uppercase; width:180px;">
+          <button type="button" id="btn-staff-preview" class="sim-btn" style="background:#1F5FA8; color:#FFF;">👁️ Preview Set</button>
+        </div>
+      </div>
+      <div id="staff-release-msg" style="margin-top:0.55rem; font-size:0.84rem; font-weight:700; color:#FFE6A8;"></div>
+    </section>
+
+    <!-- LOCKED STATE FOR STUDENTS -->
+    <section id="student-locked-view" class="tut-lock-box" style="display:none;">
+      <div style="font-size:2.6rem; margin-bottom:0.5rem;">🔒</div>
+      <h2 style="color:#92400E; margin:0 0 0.5rem; font-size:1.3rem;">Tutorial 1.1 Is Currently Locked</h2>
+      <p style="color:#78350F; max-width:560px; margin:0 auto 1rem; font-size:0.93rem;">
+        Your lecturer (Admin / Staff) has not released <strong>Tutorial 1.1</strong> yet. Please wait for your lecturer&rsquo;s instruction during the tutorial session, then click refresh below.
+      </p>
+      <button type="button" id="btn-recheck-lock" class="sim-btn" style="background:#0B2A4A; color:#FFF;">🔄 Check Release Status</button>
+    </section>
+
+    <!-- PRE-START BRIEFING CARD (ONCE UNLOCKED) -->
+    <section id="tutorial-briefing" class="tut-card" style="display:none;">
+      <h2>📋 Assessment Instructions &amp; Integrity Policy</h2>
+      <div id="student-id-banner" style="font-size:0.9rem; color:#0B2A4A; font-weight:700; margin-bottom:0.65rem;"></div>
+      <div class="tut-rules-grid">
+        <div class="tut-rule-pill"><strong>🎲 5 Unique Questions:</strong> Assigned uniquely from your Matric Number across all 5 DC network topologies. No two peers share the same set.</div>
+        <div class="tut-rule-pill"><strong>⏱️ 60-Minute Limit:</strong> You have <strong>1 hour (60:00)</strong> once you click Start. Refreshing the page does not reset the timer.</div>
+        <div class="tut-rule-pill"><strong>✍️ Manual Paper Working:</strong> Solve each circuit step by step on paper, take a clear photo, and upload <strong>1 photo per question</strong>.</div>
+        <div class="tut-rule-pill" style="border-left-color:#DC2626;"><strong>🛡️ AI &amp; Digital Cheat Detection:</strong> Screenshots, AI-generated solutions, or duplicate images trigger an <strong>AI Integrity Flag</strong> and an automatic <strong>50% mark deduction</strong>.</div>
+      </div>
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="btn-start-tutorial" class="sim-btn" style="background:#16A34A; color:#FFF; font-size:0.98rem; padding:0.7rem 1.35rem;">▶ Start Tutorial 1.1 (Begin 60-Minute Timer)</button>
+        <button type="button" id="btn-download-sheet-pre" class="sim-btn" style="background:#1F5FA8; color:#FFF; display:none;">📥 Download Question Sheet (PDF / Print)</button>
+      </div>
+    </section>
+
+    <!-- ACTIVE TUTORIAL WORKSPACE -->
+    <div id="tutorial-workspace" style="display:none;">
+      <div class="tut-timer-bar">
+        <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+          <span>⏱️ Time Remaining: <span id="tut-clock" class="tut-timer-clock">60:00</span></span>
+          <span id="tut-progress-pill" style="background:rgba(255,255,255,0.16); padding:3px 10px; border-radius:999px; font-size:0.82rem; font-weight:700;">Uploaded: 0/5 &bull; Score: 0/100</span>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" id="btn-download-sheet" class="sim-btn" style="background:#E0A526; color:#0B2A4A; font-weight:800; padding:0.45rem 0.9rem; font-size:0.84rem;">📥 Download Question Sheet</button>
+          <button type="button" id="btn-download-report" class="sim-btn" style="background:#1F5FA8; color:#FFF; padding:0.45rem 0.9rem; font-size:0.84rem;">📄 Download Report</button>
+        </div>
+      </div>
+
+      <div id="tut-questions-list"></div>
+
+      <section class="tut-card" style="border-left:5px solid #16A34A;">
+        <h2>📤 Finalize &amp; Submit Tutorial 1.1</h2>
+        <p style="font-size:0.9rem; color:#475569; margin-bottom:0.85rem;">
+          Upload and scan your handwritten working for all <strong>5 questions</strong> before the 60-minute timer expires, then click below to record your official score and integrity report to Google Sheets.
+        </p>
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
+          <button type="button" id="btn-final-submit" class="sim-btn" style="background:#16A34A; color:#FFF; font-size:0.95rem;">✅ Submit Final Tutorial 1.1 Score</button>
+          <button type="button" id="btn-download-report-bottom" class="sim-btn" style="background:#0B2A4A; color:#FFF;">📥 Download Submission Receipt</button>
+        </div>
+        <div id="tut-final-status" style="margin-top:0.75rem; font-size:0.9rem; font-weight:700;"></div>
+      </section>
+    </div>
+  </main>
+
+  
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-code">DJJ20263 – Electrical and Electronic Technology | Politeknik Merlimau Melaka</div>
+      <div>Department of Mechanical Engineering (JKM) • Signed Course Outline Dated 04.08.2025 • Credit Value: 3</div>
+      <div class="footer-sub">Interactive Learning Course • Mobile-First • Google Sites Embed Ready</div>
+    </div>
+  </footer>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="search-modal">
+    <div class="search-modal-box">
+      <div class="search-modal-header">
+        <span>🔍</span>
+        <input type="text" id="modal-search-input" class="search-modal-input" placeholder="Type keyword to search topics, formulas, symbols, and glossary...">
+        <button id="modal-search-close" class="search-modal-close" aria-label="Close search">&times;</button>
+      </div>
+      <ul id="modal-search-results" class="search-results-list"></ul>
+    </div>
+  </div>
+  
+  <script src="assets/js/search-data.js"></script>
+  <script src="assets/js/tracker.js"></script>
+  <script src="assets/js/quiz.js"></script>
+  <script src="assets/js/simulators.js"></script>
+  <script src="assets/js/labs-canvas.js"></script>
+  <script src="assets/js/calc-checker.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script>
+    const TUT11_BANK = [{"id":"A1","topo":"series_3par","Vs":20,"R1":2,"R2":9,"R3":9,"R4":9,"t":5,"prompt":"A regulated 20 V DC bench supply powers a four-resistor network where a series limiting resistor R<sub>1</sub> = 2 &Omega; feeds three identical parallel load branches containing R<sub>2</sub> = 9 &Omega;, R<sub>3</sub> = 9 &Omega;, and R<sub>4</sub> = 9 &Omega;. The circuit runs continuously for t = 5 s. Calculate the total resistance (R<sub>T</sub>), the current through each component and parallel branch, the voltage drop across each component and section, the power dissipated by each resistor and the whole circuit (P<sub>T</sub>), and the energy consumed by each resistor and in total (E<sub>T</sub>).","sol":{"RT":5,"IT":4,"I1":4,"I2":1.3333333333333333,"I3":1.3333333333333333,"I4":1.3333333333333333,"V1":8,"V2":12,"V3":12,"V4":12,"PT":80,"P1":32,"P2":16,"P3":16,"P4":16,"ET":400,"E1":160,"E2":80,"E3":80,"E4":80}},{"id":"A2","topo":"series_3par","Vs":36,"R1":3,"R2":6,"R3":12,"R4":12,"t":4,"prompt":"In a laboratory test rig powered by a 36 V DC source, resistor R<sub>1</sub> = 3 &Omega; is wired in series with a three-branch parallel bank consisting of R<sub>2</sub> = 6 &Omega;, R<sub>3</sub> = 12 &Omega;, and R<sub>4</sub> = 12 &Omega;. The supply remains switched on for t = 4 s. Determine R<sub>T</sub>, the current through every resistor and branch, the voltage across every resistor and section, the power dissipated by each component and P<sub>T</sub>, and the energy transferred to each component and E<sub>T</sub>.","sol":{"RT":6,"IT":6,"I1":6,"I2":3,"I3":1.5,"I4":1.5,"V1":18,"V2":18,"V3":18,"V4":18,"PT":216,"P1":108,"P2":54,"P3":27,"P4":27,"ET":864,"E1":432,"E2":216,"E3":108,"E4":108}},{"id":"A3","topo":"series_3par","Vs":24,"R1":5,"R2":12,"R3":12,"R4":6,"t":6,"prompt":"A 24 V DC battery module supplies current through a feeder resistor R<sub>1</sub> = 5 &Omega; into a parallel array made up of R<sub>2</sub> = 12 &Omega;, R<sub>3</sub> = 12 &Omega;, and R<sub>4</sub> = 6 &Omega; over a duration of t = 6 s. Find R<sub>T</sub>, the current in each component and branch, the voltage across each component and section, the power dissipated in each resistor and P<sub>T</sub>, and the electrical energy absorbed by each resistor and E<sub>T</sub>.","sol":{"RT":8,"IT":3,"I1":3,"I2":0.75,"I3":0.75,"I4":1.5,"V1":15,"V2":9,"V3":9,"V4":9,"PT":72,"P1":45,"P2":6.75,"P3":6.75,"P4":13.5,"ET":432,"E1":270,"E2":40.5,"E3":40.5,"E4":81}},{"id":"A4","topo":"series_3par","Vs":45,"R1":1000,"R2":6000,"R3":6000,"R4":6000,"t":40,"prompt":"A low-current sensor distribution board is driven by a 45 V DC supply connected to a series resistor R<sub>1</sub> = 1 k&Omega;, followed by three identical parallel sensor loads R<sub>2</sub> = 6 k&Omega;, R<sub>3</sub> = 6 k&Omega;, and R<sub>4</sub> = 6 k&Omega;. Assuming steady operation for t = 40 s, calculate R<sub>T</sub>, the current through each resistor and branch, the voltage across each resistor and section, the power dissipated by each resistor and P<sub>T</sub>, and the energy used by each resistor and E<sub>T</sub>.","sol":{"RT":3000,"IT":0.015,"I1":0.015,"I2":0.005,"I3":0.005,"I4":0.005,"V1":15,"V2":30,"V3":30,"V4":30,"PT":0.6749999999999999,"P1":0.22499999999999998,"P2":0.15,"P3":0.15,"P4":0.15,"ET":26.999999999999996,"E1":9,"E2":6,"E3":6,"E4":6}},{"id":"A5","topo":"series_3par","Vs":18,"R1":1.5,"R2":6,"R3":6,"R4":3,"t":10,"prompt":"An 18 V DC power unit feeds a decimal-valued series resistor R<sub>1</sub> = 1.5 &Omega; connected ahead of a three-branch parallel load bank formed by R<sub>2</sub> = 6 &Omega;, R<sub>3</sub> = 6 &Omega;, and R<sub>4</sub> = 3 &Omega;. If the circuit is energized for t = 10 s, compute R<sub>T</sub>, the current through each resistor and branch, the voltage across each resistor and section, the power dissipated by each component and P<sub>T</sub>, and the energy consumed by each component and E<sub>T</sub>.","sol":{"RT":3,"IT":6,"I1":6,"I2":1.5,"I3":1.5,"I4":3,"V1":9,"V2":9,"V3":9,"V4":9,"PT":108,"P1":54,"P2":13.5,"P3":13.5,"P4":27,"ET":1080,"E1":540,"E2":135,"E3":135,"E4":270}},{"id":"A6","topo":"series_3par","Vs":30,"R1":2000,"R2":6000,"R3":12000,"R4":12000,"t":60,"prompt":"A 30 V DC control rail delivers power through a series resistor R<sub>1</sub> = 2 k&Omega; to three parallel indicator branches with resistances R<sub>2</sub> = 6 k&Omega;, R<sub>3</sub> = 12 k&Omega;, and R<sub>4</sub> = 12 k&Omega;. The circuit operates for t = 1 min (60 s). Calculate R<sub>T</sub>, the current in each resistor and branch, the voltage across each resistor and section, the power dissipated by each component and P<sub>T</sub>, and the total and individual energy values (E<sub>T</sub>).","sol":{"RT":5000,"IT":0.006,"I1":0.006,"I2":0.003,"I3":0.0015,"I4":0.0015,"V1":12,"V2":18,"V3":18,"V4":18,"PT":0.18,"P1":0.07200000000000001,"P2":0.054,"P3":0.027,"P4":0.027,"ET":10.799999999999999,"E1":4.32,"E2":3.2399999999999998,"E3":1.6199999999999999,"E4":1.6199999999999999}},{"id":"A7","topo":"series_3par","Vs":50,"R1":10,"R2":45,"R3":45,"R4":45,"t":8,"prompt":"A 50 V DC heating prototype places resistor R<sub>1</sub> = 10 &Omega; in series with three equal parallel heater elements rated at R<sub>2</sub> = 45 &Omega;, R<sub>3</sub> = 45 &Omega;, and R<sub>4</sub> = 45 &Omega;. During an 8 s heating pulse (t = 8 s), determine R<sub>T</sub>, the current through every component and branch, the voltage across every component and section, the power dissipated by each element and P<sub>T</sub>, and the energy converted to heat by each element and E<sub>T</sub>.","sol":{"RT":25,"IT":2,"I1":2,"I2":0.6666666666666666,"I3":0.6666666666666666,"I4":0.6666666666666666,"V1":20,"V2":30,"V3":30,"V4":30,"PT":100,"P1":40,"P2":20,"P3":20,"P4":20,"ET":800,"E1":320,"E2":160,"E3":160,"E4":160}},{"id":"A8","topo":"series_3par","Vs":16,"R1":500,"R2":3000,"R3":6000,"R4":6000,"t":100,"prompt":"A 16 V DC bias circuit connects a series resistor R<sub>1</sub> = 500 &Omega; to a parallel network containing R<sub>2</sub> = 3 k&Omega;, R<sub>3</sub> = 6 k&Omega;, and R<sub>4</sub> = 6 k&Omega; for an interval of t = 100 s. Find R<sub>T</sub>, the current in each resistor and branch, the voltage drop across each resistor and section, the power dissipated by each component and P<sub>T</sub>, and the energy consumed by each component and E<sub>T</sub>.","sol":{"RT":2000,"IT":0.008,"I1":0.008,"I2":0.004,"I3":0.002,"I4":0.002,"V1":4,"V2":12,"V3":12,"V4":12,"PT":0.128,"P1":0.032,"P2":0.048,"P3":0.024,"P4":0.024,"ET":12.8,"E1":3.2,"E2":4.8,"E3":2.4,"E4":2.4}},{"id":"B1","topo":"two_par_blocks","Vs":28,"R1":6,"R2":6,"R3":8,"R4":8,"t":5,"prompt":"Two parallel resistor banks are wired in series across a 28 V DC supply: Block 1 pairs R<sub>1</sub> = 6 &Omega; in parallel with R<sub>2</sub> = 6 &Omega;, while Block 2 pairs R<sub>3</sub> = 8 &Omega; in parallel with R<sub>4</sub> = 8 &Omega;. The circuit runs for t = 5 s. Calculate R<sub>T</sub>, the current through each resistor and block, the voltage across each resistor and block, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":7,"IT":4,"I1":2,"I2":2,"I3":2,"I4":2,"V1":12,"V2":12,"V3":16,"V4":16,"PT":112,"P1":24,"P2":24,"P3":32,"P4":32,"ET":560,"E1":120,"E2":120,"E3":160,"E4":160}},{"id":"B2","topo":"two_par_blocks","Vs":40,"R1":8,"R2":8,"R3":12,"R4":12,"t":10,"prompt":"A 40 V DC test bench feeds two cascaded parallel blocks: Block 1 consists of R<sub>1</sub> = 8 &Omega; in parallel with R<sub>2</sub> = 8 &Omega;, connected in series with Block 2 made of R<sub>3</sub> = 12 &Omega; in parallel with R<sub>4</sub> = 12 &Omega;. Over a run time of t = 10 s, determine R<sub>T</sub>, the current in every resistor and block, the voltage across every resistor and block, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":10,"IT":4,"I1":2,"I2":2,"I3":2,"I4":2,"V1":16,"V2":16,"V3":24,"V4":24,"PT":160,"P1":32,"P2":32,"P3":48,"P4":48,"ET":1600,"E1":320,"E2":320,"E3":480,"E4":480}},{"id":"B3","topo":"two_par_blocks","Vs":24,"R1":12,"R2":4,"R3":10,"R4":10,"t":8,"prompt":"A 24 V DC supply energizes two unequal parallel sections in series: Block 1 combines R<sub>1</sub> = 12 &Omega; in parallel with R<sub>2</sub> = 4 &Omega;, and Block 2 combines R<sub>3</sub> = 10 &Omega; in parallel with R<sub>4</sub> = 10 &Omega;. The circuit operates for t = 8 s. Find R<sub>T</sub>, the current through each component and block, the voltage across each component and block, the power dissipated by each resistor and P<sub>T</sub>, and the energy used by each resistor and E<sub>T</sub>.","sol":{"RT":8,"IT":3,"I1":0.75,"I2":2.25,"I3":1.5,"I4":1.5,"V1":9,"V2":9,"V3":15,"V4":15,"PT":72,"P1":6.75,"P2":20.25,"P3":22.5,"P4":22.5,"ET":576,"E1":54,"E2":162,"E3":180,"E4":180}},{"id":"B4","topo":"two_par_blocks","Vs":18,"R1":6,"R2":3,"R3":8,"R4":8,"t":15,"prompt":"An 18 V DC auxiliary circuit places Block 1 (R<sub>1</sub> = 6 &Omega; in parallel with R<sub>2</sub> = 3 &Omega;) in series with Block 2 (R<sub>3</sub> = 8 &Omega; in parallel with R<sub>4</sub> = 8 &Omega;). After running for t = 15 s, calculate R<sub>T</sub>, the current in each resistor and block, the voltage across each resistor and block, the power dissipated by each component and P<sub>T</sub>, and the energy absorbed by each component and E<sub>T</sub>.","sol":{"RT":6,"IT":3,"I1":1,"I2":2,"I3":1.5,"I4":1.5,"V1":6,"V2":6,"V3":12,"V4":12,"PT":54,"P1":6,"P2":12,"P3":18,"P4":18,"ET":810,"E1":90,"E2":180,"E3":270,"E4":270}},{"id":"B5","topo":"two_par_blocks","Vs":30,"R1":4000,"R2":4000,"R3":6000,"R4":3000,"t":100,"prompt":"A 30 V DC signal attenuator uses two kilo-ohm parallel stages in series: Block 1 connects R<sub>1</sub> = 4 k&Omega; in parallel with R<sub>2</sub> = 4 k&Omega;, and Block 2 connects R<sub>3</sub> = 6 k&Omega; in parallel with R<sub>4</sub> = 3 k&Omega;. If powered for t = 100 s, compute R<sub>T</sub>, the current through each resistor and block, the voltage across each resistor and block, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":4000,"IT":0.0075,"I1":0.00375,"I2":0.00375,"I3":0.0025,"I4":0.005,"V1":15,"V2":15,"V3":15,"V4":15,"PT":0.22499999999999998,"P1":0.056249999999999994,"P2":0.056249999999999994,"P3":0.0375,"P4":0.075,"ET":22.499999999999996,"E1":5.624999999999999,"E2":5.624999999999999,"E3":3.75,"E4":7.5}},{"id":"B6","topo":"two_par_blocks","Vs":32,"R1":10,"R2":15,"R3":20,"R4":20,"t":4,"prompt":"A 32 V DC dummy load is built from two series-connected parallel banks: Block 1 places R<sub>1</sub> = 10 &Omega; in parallel with R<sub>2</sub> = 15 &Omega;, while Block 2 places R<sub>3</sub> = 20 &Omega; in parallel with R<sub>4</sub> = 20 &Omega;. During a 4 s load test (t = 4 s), determine R<sub>T</sub>, the current through each resistor and block, the voltage across each resistor and block, the power dissipated by each resistor and P<sub>T</sub>, and the energy dissipated by each resistor and E<sub>T</sub>.","sol":{"RT":16,"IT":2,"I1":1.2,"I2":0.8,"I3":1,"I4":1,"V1":12,"V2":12,"V3":20,"V4":20,"PT":64,"P1":14.399999999999999,"P2":9.600000000000001,"P3":20,"P4":20,"ET":256,"E1":57.599999999999994,"E2":38.400000000000006,"E3":80,"E4":80}},{"id":"B7","topo":"two_par_blocks","Vs":15,"R1":3,"R2":3,"R3":6,"R4":2,"t":12,"prompt":"A 15 V DC prototype circuit links Block 1 (R<sub>1</sub> = 3 &Omega; in parallel with R<sub>2</sub> = 3 &Omega;) directly in series with Block 2 (R<sub>3</sub> = 6 &Omega; in parallel with R<sub>4</sub> = 2 &Omega;) for t = 12 s. Calculate R<sub>T</sub>, the current through every component and block, the voltage across every component and block, the power dissipated by each resistor and P<sub>T</sub>, and the energy used by each resistor and E<sub>T</sub>.","sol":{"RT":3,"IT":5,"I1":2.5,"I2":2.5,"I3":1.25,"I4":3.75,"V1":7.5,"V2":7.5,"V3":7.5,"V4":7.5,"PT":75,"P1":18.75,"P2":18.75,"P3":9.375,"P4":28.125,"ET":900,"E1":225,"E2":225,"E3":112.5,"E4":337.5}},{"id":"B8","topo":"two_par_blocks","Vs":48,"R1":12000,"R2":4000,"R3":10000,"R4":10000,"t":50,"prompt":"A 48 V DC telemetry rail drives two parallel stages wired in series: Block 1 consists of R<sub>1</sub> = 12 k&Omega; in parallel with R<sub>2</sub> = 4 k&Omega;, followed by Block 2 consisting of R<sub>3</sub> = 10 k&Omega; in parallel with R<sub>4</sub> = 10 k&Omega;. Over an operating period of t = 50 s, find R<sub>T</sub>, the current in each resistor and block, the voltage across each resistor and block, the power dissipated by each component and P<sub>T</sub>, and the energy consumed by each component and E<sub>T</sub>.","sol":{"RT":8000,"IT":0.006,"I1":0.0015,"I2":0.0045,"I3":0.003,"I4":0.003,"V1":18,"V2":18,"V3":30,"V4":30,"PT":0.28800000000000003,"P1":0.027,"P2":0.08099999999999999,"P3":0.09,"P4":0.09,"ET":14.400000000000002,"E1":1.35,"E2":4.05,"E3":4.5,"E4":4.5}},{"id":"C1","topo":"ser_par_ser","Vs":24,"R1":2,"R2":8,"R3":8,"R4":2,"t":5,"prompt":"A symmetrical series&ndash;parallel&ndash;series circuit powered by a 24 V DC supply places an input resistor R<sub>1</sub> = 2 &Omega; in series with a center parallel pair (R<sub>2</sub> = 8 &Omega; in parallel with R<sub>3</sub> = 8 &Omega;), followed by a return resistor R<sub>4</sub> = 2 &Omega;. The circuit runs for t = 5 s. Calculate R<sub>T</sub>, the current through each component and branch, the voltage across each component and section, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":8,"IT":3,"I1":3,"I2":1.5,"I3":1.5,"I4":3,"V1":6,"V2":12,"V3":12,"V4":6,"PT":72,"P1":18,"P2":18,"P3":18,"P4":18,"ET":360,"E1":90,"E2":90,"E3":90,"E4":90}},{"id":"C2","topo":"ser_par_ser","Vs":30,"R1":3,"R2":12,"R3":12,"R4":6,"t":10,"prompt":"A 30 V DC supply feeds a series&ndash;parallel&ndash;series path comprising R<sub>1</sub> = 3 &Omega; at the positive terminal, a middle parallel block of R<sub>2</sub> = 12 &Omega; and R<sub>3</sub> = 12 &Omega;, and a low-side resistor R<sub>4</sub> = 6 &Omega; returning to the negative terminal for t = 10 s. Determine R<sub>T</sub>, the current in every resistor and branch, the voltage across every resistor and section, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":15,"IT":2,"I1":2,"I2":1,"I3":1,"I4":2,"V1":6,"V2":12,"V3":12,"V4":12,"PT":60,"P1":12,"P2":12,"P3":12,"P4":24,"ET":600,"E1":120,"E2":120,"E3":120,"E4":240}},{"id":"C3","topo":"ser_par_ser","Vs":20,"R1":1.5,"R2":6,"R3":6,"R4":0.5,"t":4,"prompt":"In a 20 V DC test circuit with decimal series resistors, R<sub>1</sub> = 1.5 &Omega; is wired in series with a parallel pair formed by R<sub>2</sub> = 6 &Omega; and R<sub>3</sub> = 6 &Omega;, and then in series with R<sub>4</sub> = 0.5 &Omega;. The supply is active for t = 4 s. Find R<sub>T</sub>, the current through each component and branch, the voltage drop across each component and section, the power dissipated by each resistor and P<sub>T</sub>, and the energy used by each resistor and E<sub>T</sub>.","sol":{"RT":5,"IT":4,"I1":4,"I2":2,"I3":2,"I4":4,"V1":6,"V2":12,"V3":12,"V4":2,"PT":80,"P1":24,"P2":24,"P3":24,"P4":8,"ET":320,"E1":96,"E2":96,"E3":96,"E4":32}},{"id":"C4","topo":"ser_par_ser","Vs":50,"R1":5,"R2":30,"R3":15,"R4":10,"t":6,"prompt":"A 50 V DC industrial resistor string places R<sub>1</sub> = 5 &Omega; ahead of an asymmetric parallel section (R<sub>2</sub> = 30 &Omega; in parallel with R<sub>3</sub> = 15 &Omega;), followed by R<sub>4</sub> = 10 &Omega; in series for t = 6 s. Compute R<sub>T</sub>, the current through each resistor and branch, the voltage across each resistor and section, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":25,"IT":2,"I1":2,"I2":0.6666666666666666,"I3":1.3333333333333333,"I4":2,"V1":10,"V2":20,"V3":20,"V4":20,"PT":100,"P1":20,"P2":13.333333333333332,"P3":26.666666666666664,"P4":40,"ET":600,"E1":120,"E2":80,"E3":160,"E4":240}},{"id":"C5","topo":"ser_par_ser","Vs":16,"R1":1000,"R2":4000,"R3":4000,"R4":1000,"t":50,"prompt":"A 16 V DC precision divider network puts R<sub>1</sub> = 1 k&Omega; in series with a center parallel block (R<sub>2</sub> = 4 k&Omega; in parallel with R<sub>3</sub> = 4 k&Omega;) and a tail resistor R<sub>4</sub> = 1 k&Omega;. If energized for t = 50 s, calculate R<sub>T</sub>, the current in each resistor and branch, the voltage across each resistor and section, the power dissipated by each component and P<sub>T</sub>, and the energy absorbed by each component and E<sub>T</sub>.","sol":{"RT":4000,"IT":0.004,"I1":0.004,"I2":0.002,"I3":0.002,"I4":0.004,"V1":4,"V2":8,"V3":8,"V4":4,"PT":0.064,"P1":0.016,"P2":0.016,"P3":0.016,"P4":0.016,"ET":3.2,"E1":0.8,"E2":0.8,"E3":0.8,"E4":0.8}},{"id":"C6","topo":"ser_par_ser","Vs":36,"R1":4,"R2":12,"R3":4,"R4":5,"t":3,"prompt":"A 36 V DC power stage connects R<sub>1</sub> = 4 &Omega; in series with a parallel pair of R<sub>2</sub> = 12 &Omega; and R<sub>3</sub> = 4 &Omega;, terminating through a series resistor R<sub>4</sub> = 5 &Omega;. Over a 3 s pulse (t = 3 s), determine R<sub>T</sub>, the current through every resistor and branch, the voltage across every resistor and section, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":12,"IT":3,"I1":3,"I2":0.75,"I3":2.25,"I4":3,"V1":12,"V2":9,"V3":9,"V4":15,"PT":108,"P1":36,"P2":6.75,"P3":20.25,"P4":45,"ET":324,"E1":108,"E2":20.25,"E3":60.75,"E4":135}},{"id":"C7","topo":"ser_par_ser","Vs":24,"R1":1000,"R2":6000,"R3":3000,"R4":3000,"t":120,"prompt":"A 24 V DC monitoring loop connects R<sub>1</sub> = 1 k&Omega; in series with a parallel pair (R<sub>2</sub> = 6 k&Omega; in parallel with R<sub>3</sub> = 3 k&Omega;) and a series shunt resistor R<sub>4</sub> = 3 k&Omega;. The loop stays active for t = 2 min (120 s). Find R<sub>T</sub>, the current in each resistor and branch, the voltage across each resistor and section, the power dissipated by each component and P<sub>T</sub>, and the energy consumed by each component and E<sub>T</sub>.","sol":{"RT":6000,"IT":0.004,"I1":0.004,"I2":0.0013333333333333333,"I3":0.0026666666666666666,"I4":0.004,"V1":4,"V2":8,"V3":8,"V4":12,"PT":0.096,"P1":0.016,"P2":0.010666666666666666,"P3":0.021333333333333333,"P4":0.048,"ET":11.52,"E1":1.92,"E2":1.28,"E3":2.56,"E4":5.76}},{"id":"C8","topo":"ser_par_ser","Vs":14,"R1":0.5,"R2":6,"R3":2,"R4":1.5,"t":10,"prompt":"A 14 V DC low-voltage module places R<sub>1</sub> = 0.5 &Omega; in series with a parallel section (R<sub>2</sub> = 6 &Omega; in parallel with R<sub>3</sub> = 2 &Omega;), followed in series by R<sub>4</sub> = 1.5 &Omega; for t = 10 s. Calculate R<sub>T</sub>, the current through each resistor and branch, the voltage across each resistor and section, the power dissipated by each resistor and P<sub>T</sub>, and the energy transferred to each resistor and E<sub>T</sub>.","sol":{"RT":3.5,"IT":4,"I1":4,"I2":1,"I3":3,"I4":4,"V1":2,"V2":6,"V3":6,"V4":6,"PT":56,"P1":8,"P2":6,"P3":18,"P4":24,"ET":560,"E1":80,"E2":60,"E3":180,"E4":240}},{"id":"D1","topo":"ladder_2sec","Vs":20,"R1":6,"R2":8,"R3":4,"R4":4,"t":10,"prompt":"A two-section DC ladder network powered by a 20 V supply has a source resistor R<sub>1</sub> = 6 &Omega; feeding two parallel paths: Branch A contains a single resistor R<sub>2</sub> = 8 &Omega;, while Branch B connects R<sub>3</sub> = 4 &Omega; in series with R<sub>4</sub> = 4 &Omega;. Operating for t = 10 s, calculate R<sub>T</sub>, the current through each resistor and branch, the voltage across each resistor and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":10,"IT":2,"I1":2,"I2":1,"I3":1,"I4":1,"V1":12,"V2":8,"V3":4,"V4":4,"PT":40,"P1":24,"P2":8,"P3":4,"P4":4,"ET":400,"E1":240,"E2":80,"E3":40,"E4":40}},{"id":"D2","topo":"ladder_2sec","Vs":30,"R1":4,"R2":12,"R3":5,"R4":7,"t":5,"prompt":"A 30 V DC ladder circuit places R<sub>1</sub> = 4 &Omega; in series with the parallel junction of Branch A (R<sub>2</sub> = 12 &Omega;) and Branch B (R<sub>3</sub> = 5 &Omega; in series with R<sub>4</sub> = 7 &Omega;). During a 5 s test (t = 5 s), determine R<sub>T</sub>, the current in every resistor and branch, the voltage across every resistor and branch, the power dissipated by each component and P<sub>T</sub>, and the energy consumed by each component and E<sub>T</sub>.","sol":{"RT":10,"IT":3,"I1":3,"I2":1.5,"I3":1.5,"I4":1.5,"V1":12,"V2":18,"V3":7.5,"V4":10.5,"PT":90,"P1":36,"P2":27,"P3":11.25,"P4":15.75,"ET":450,"E1":180,"E2":135,"E3":56.25,"E4":78.75}},{"id":"D3","topo":"ladder_2sec","Vs":24,"R1":2,"R2":4,"R3":1.5,"R4":2.5,"t":3,"prompt":"Powered by a 24 V DC supply, a ladder network wires R<sub>1</sub> = 2 &Omega; in series with Branch A (R<sub>2</sub> = 4 &Omega;) in parallel with Branch B (R<sub>3</sub> = 1.5 &Omega; in series with R<sub>4</sub> = 2.5 &Omega;) for t = 3 s. Find R<sub>T</sub>, the current through each component and branch, the voltage across each component and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":4,"IT":6,"I1":6,"I2":3,"I3":3,"I4":3,"V1":12,"V2":12,"V3":4.5,"V4":7.5,"PT":144,"P1":72,"P2":36,"P3":13.5,"P4":22.5,"ET":432,"E1":216,"E2":108,"E3":40.5,"E4":67.5}},{"id":"D4","topo":"ladder_2sec","Vs":48,"R1":6,"R2":20,"R3":8,"R4":12,"t":4,"prompt":"A 48 V DC distribution ladder feeds R<sub>1</sub> = 6 &Omega; into a parallel split between Branch A (R<sub>2</sub> = 20 &Omega;) and Branch B (R<sub>3</sub> = 8 &Omega; in series with R<sub>4</sub> = 12 &Omega;). Running for t = 4 s, compute R<sub>T</sub>, the current in each resistor and branch, the voltage across each resistor and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy used by each resistor and E<sub>T</sub>.","sol":{"RT":16,"IT":3,"I1":3,"I2":1.5,"I3":1.5,"I4":1.5,"V1":18,"V2":30,"V3":12,"V4":18,"PT":144,"P1":54,"P2":45,"P3":18,"P4":27,"ET":576,"E1":216,"E2":180,"E3":72,"E4":108}},{"id":"D5","topo":"ladder_2sec","Vs":18,"R1":2000,"R2":8000,"R3":3000,"R4":5000,"t":100,"prompt":"An 18 V DC kilo-ohm ladder circuit connects R<sub>1</sub> = 2 k&Omega; in series with the parallel combination of Branch A (R<sub>2</sub> = 8 k&Omega;) and Branch B (R<sub>3</sub> = 3 k&Omega; in series with R<sub>4</sub> = 5 k&Omega;). Over t = 100 s, calculate R<sub>T</sub>, the current through each component and branch, the voltage across each component and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":6000,"IT":0.003,"I1":0.003,"I2":0.0015,"I3":0.0015,"I4":0.0015,"V1":6,"V2":12,"V3":4.5,"V4":7.5,"PT":0.054,"P1":0.018000000000000002,"P2":0.018000000000000002,"P3":0.00675,"P4":0.01125,"ET":5.4,"E1":1.8000000000000003,"E2":1.8000000000000003,"E3":0.675,"E4":1.125}},{"id":"D6","topo":"ladder_2sec","Vs":21,"R1":4,"R2":12,"R3":2,"R4":2,"t":8,"prompt":"A 21 V DC ladder network has R<sub>1</sub> = 4 &Omega; in series with a parallel combination of Branch A (R<sub>2</sub> = 12 &Omega;) and Branch B (R<sub>3</sub> = 2 &Omega; in series with R<sub>4</sub> = 2 &Omega;), operating for t = 8 s. Determine R<sub>T</sub>, the current in every resistor and branch, the voltage across every resistor and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":7,"IT":3,"I1":3,"I2":0.75,"I3":2.25,"I4":2.25,"V1":12,"V2":9,"V3":4.5,"V4":4.5,"PT":63,"P1":36,"P2":6.75,"P3":10.125,"P4":10.125,"ET":504,"E1":288,"E2":54,"E3":81,"E4":81}},{"id":"D7","topo":"ladder_2sec","Vs":40,"R1":2,"R2":10,"R3":6,"R4":9,"t":2,"prompt":"A 40 V DC power ladder connects R<sub>1</sub> = 2 &Omega; in series with a parallel split consisting of Branch A (R<sub>2</sub> = 10 &Omega;) and Branch B (R<sub>3</sub> = 6 &Omega; in series with R<sub>4</sub> = 9 &Omega;) for t = 2 s. Find R<sub>T</sub>, the current through each resistor and branch, the voltage across each resistor and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy used by each resistor and E<sub>T</sub>.","sol":{"RT":8,"IT":5,"I1":5,"I2":3,"I3":2,"I4":2,"V1":10,"V2":30,"V3":12,"V4":18,"PT":200,"P1":50,"P2":90,"P3":24,"P4":36,"ET":400,"E1":100,"E2":180,"E3":48,"E4":72}},{"id":"D8","topo":"ladder_2sec","Vs":24,"R1":3000,"R2":6000,"R3":2000,"R4":4000,"t":50,"prompt":"A 24 V DC instrumentation ladder places R<sub>1</sub> = 3 k&Omega; ahead of a parallel junction formed by Branch A (R<sub>2</sub> = 6 k&Omega;) and Branch B (R<sub>3</sub> = 2 k&Omega; in series with R<sub>4</sub> = 4 k&Omega;). Assuming continuous operation for t = 50 s, calculate R<sub>T</sub>, the current in each resistor and branch, the voltage across each resistor and branch, the power dissipated by each component and P<sub>T</sub>, and the energy consumed by each component and E<sub>T</sub>.","sol":{"RT":6000,"IT":0.004,"I1":0.004,"I2":0.002,"I3":0.002,"I4":0.002,"V1":12,"V2":12,"V3":4,"V4":8,"PT":0.096,"P1":0.048,"P2":0.024,"P3":0.008,"P4":0.016,"ET":4.8,"E1":2.4,"E2":1.2,"E3":0.4,"E4":0.8}},{"id":"E1","topo":"two_par_ser","Vs":24,"R1":4,"R2":8,"R3":5,"R4":7,"t":5,"prompt":"A 24 V DC supply is wired directly across two parallel branches, each containing two resistors in series: Branch A has R<sub>1</sub> = 4 &Omega; in series with R<sub>2</sub> = 8 &Omega;, and Branch B has R<sub>3</sub> = 5 &Omega; in series with R<sub>4</sub> = 7 &Omega;. Operating for t = 5 s, calculate R<sub>T</sub>, the current through each resistor and branch, the voltage across each resistor and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":6,"IT":4,"I1":2,"I2":2,"I3":2,"I4":2,"V1":8,"V2":16,"V3":10,"V4":14,"PT":96,"P1":16,"P2":32,"P3":20,"P4":28,"ET":480,"E1":80,"E2":160,"E3":100,"E4":140}},{"id":"E2","topo":"two_par_ser","Vs":12,"R1":2,"R2":4,"R3":1,"R4":2,"t":10,"prompt":"Across a 12 V DC battery, Branch A connects R<sub>1</sub> = 2 &Omega; in series with R<sub>2</sub> = 4 &Omega;, in parallel with Branch B which connects R<sub>3</sub> = 1 &Omega; in series with R<sub>4</sub> = 2 &Omega;. Over a 10 s period (t = 10 s), determine R<sub>T</sub>, the current in every resistor and branch, the voltage across every resistor and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":2,"IT":6,"I1":2,"I2":2,"I3":4,"I4":4,"V1":4,"V2":8,"V3":4,"V4":8,"PT":72,"P1":8,"P2":16,"P3":16,"P4":32,"ET":720,"E1":80,"E2":160,"E3":160,"E4":320}},{"id":"E3","topo":"two_par_ser","Vs":36,"R1":3,"R2":6,"R3":6,"R4":12,"t":4,"prompt":"A 36 V DC bus powers two parallel series strings: Branch A links R<sub>1</sub> = 3 &Omega; in series with R<sub>2</sub> = 6 &Omega;, while Branch B links R<sub>3</sub> = 6 &Omega; in series with R<sub>4</sub> = 12 &Omega;. During a 4 s run (t = 4 s), find R<sub>T</sub>, the current through each component and branch, the voltage across each component and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":6,"IT":6,"I1":4,"I2":4,"I3":2,"I4":2,"V1":12,"V2":24,"V3":12,"V4":24,"PT":216,"P1":48,"P2":96,"P3":24,"P4":48,"ET":864,"E1":192,"E2":384,"E3":96,"E4":192}},{"id":"E4","topo":"two_par_ser","Vs":20,"R1":1000,"R2":3000,"R3":1500,"R4":2500,"t":100,"prompt":"A 20 V DC dual-branch divider connects Branch A (R<sub>1</sub> = 1 k&Omega; in series with R<sub>2</sub> = 3 k&Omega;) in parallel with Branch B (R<sub>3</sub> = 1.5 k&Omega; in series with R<sub>4</sub> = 2.5 k&Omega;). Energized for t = 100 s, compute R<sub>T</sub>, the current in each resistor and branch, the voltage across each resistor and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy used by each resistor and E<sub>T</sub>.","sol":{"RT":2000,"IT":0.01,"I1":0.005,"I2":0.005,"I3":0.005,"I4":0.005,"V1":5,"V2":15,"V3":7.5,"V4":12.5,"PT":0.2,"P1":0.025,"P2":0.075,"P3":0.0375,"P4":0.0625,"ET":20,"E1":2.5,"E2":7.5,"E3":3.75,"E4":6.25}},{"id":"E5","topo":"two_par_ser","Vs":30,"R1":4,"R2":6,"R3":6,"R4":9,"t":6,"prompt":"A 30 V DC supply feeds two parallel branches: Branch A consists of R<sub>1</sub> = 4 &Omega; in series with R<sub>2</sub> = 6 &Omega;, and Branch B consists of R<sub>3</sub> = 6 &Omega; in series with R<sub>4</sub> = 9 &Omega;. Over an operating window of t = 6 s, calculate R<sub>T</sub>, the current through each resistor and branch, the voltage across each resistor and branch, the power dissipated by each component and P<sub>T</sub>, and the energy consumed by each component and E<sub>T</sub>.","sol":{"RT":6,"IT":5,"I1":3,"I2":3,"I3":2,"I4":2,"V1":12,"V2":18,"V3":12,"V4":18,"PT":150,"P1":36,"P2":54,"P3":24,"P4":36,"ET":900,"E1":216,"E2":324,"E3":144,"E4":216}},{"id":"E6","topo":"two_par_ser","Vs":16,"R1":1.5,"R2":2.5,"R3":3,"R4":5,"t":3,"prompt":"A 16 V DC bench supply drives Branch A (R<sub>1</sub> = 1.5 &Omega; in series with R<sub>2</sub> = 2.5 &Omega;) in parallel with Branch B (R<sub>3</sub> = 3 &Omega; in series with R<sub>4</sub> = 5 &Omega;) for t = 3 s. Determine R<sub>T</sub>, the current in every resistor and branch, the voltage across every resistor and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":2.6666666666666665,"IT":6,"I1":4,"I2":4,"I3":2,"I4":2,"V1":6,"V2":10,"V3":6,"V4":10,"PT":96,"P1":24,"P2":40,"P3":12,"P4":20,"ET":288,"E1":72,"E2":120,"E3":36,"E4":60}},{"id":"E7","topo":"two_par_ser","Vs":40,"R1":2000,"R2":8000,"R3":4000,"R4":6000,"t":60,"prompt":"A 40 V DC control supply feeds two balanced kilo-ohm branches in parallel: Branch A has R<sub>1</sub> = 2 k&Omega; in series with R<sub>2</sub> = 8 k&Omega;, and Branch B has R<sub>3</sub> = 4 k&Omega; in series with R<sub>4</sub> = 6 k&Omega;. If operated for t = 1 min (60 s), find R<sub>T</sub>, the current through each component and branch, the voltage across each component and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy absorbed by each resistor and E<sub>T</sub>.","sol":{"RT":5000,"IT":0.008,"I1":0.004,"I2":0.004,"I3":0.004,"I4":0.004,"V1":8,"V2":32,"V3":16,"V4":24,"PT":0.32,"P1":0.032,"P2":0.128,"P3":0.064,"P4":0.096,"ET":19.2,"E1":1.92,"E2":7.68,"E3":3.84,"E4":5.76}},{"id":"E8","topo":"two_par_ser","Vs":18,"R1":0.5,"R2":2.5,"R3":2,"R4":4,"t":8,"prompt":"An 18 V DC prototype module powers Branch A (R<sub>1</sub> = 0.5 &Omega; in series with R<sub>2</sub> = 2.5 &Omega;) in parallel with Branch B (R<sub>3</sub> = 2 &Omega; in series with R<sub>4</sub> = 4 &Omega;) over t = 8 s. Calculate R<sub>T</sub>, the current through each resistor and branch, the voltage across each resistor and branch, the power dissipated by each resistor and P<sub>T</sub>, and the energy consumed by each resistor and E<sub>T</sub>.","sol":{"RT":2,"IT":9,"I1":6,"I2":6,"I3":3,"I4":3,"V1":3,"V2":15,"V3":6,"V4":12,"PT":162,"P1":18,"P2":90,"P3":18,"P4":36,"ET":1296,"E1":144,"E2":720,"E3":144,"E4":288}}];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      EETTracker.init();
+
+      const DURATION_SEC = 3600; // 60 minutes
+      const AI_PENALTY_RATIO = 0.5; // 50% mark deduction when AI/digital cheat is flagged
+      const profile = EETTracker.getProfile() || {};
+      const isStaff = !!(window.EETAuth && window.EETAuth.isStaffOrAdmin());
+      const acctKey = String(profile.email || profile.matric || 'guest').trim().toLowerCase();
+      const STATE_KEY = 'djj20263_tut1_1::' + acctKey;
+
+      const staffPanel = document.getElementById('staff-release-panel');
+      const staffStatus = document.getElementById('staff-release-status');
+      const btnToggleRelease = document.getElementById('btn-toggle-release');
+      const staffMsg = document.getElementById('staff-release-msg');
+      const previewMatricInput = document.getElementById('staff-preview-matric');
+      const btnStaffPreview = document.getElementById('btn-staff-preview');
+
+      const lockedView = document.getElementById('student-locked-view');
+      const briefingCard = document.getElementById('tutorial-briefing');
+      const workspace = document.getElementById('tutorial-workspace');
+      const qListEl = document.getElementById('tut-questions-list');
+      const clockEl = document.getElementById('tut-clock');
+      const progressPill = document.getElementById('tut-progress-pill');
+      const finalStatus = document.getElementById('tut-final-status');
+
+      let isUnlocked = false;
+      let activeMatric = String(profile.matric || 'STUDENT').trim().toUpperCase();
+      let assignedQuestions = [];
+      let timerInterval = null;
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STATE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { startedAt: null, submitted: false, answers: {}, hashes: {} };
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function escHtml(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fmtR(val) {
+        if (val >= 1000) {
+          const k = val / 1000;
+          return (Number.isInteger(k) ? k : Number(k.toFixed(2))) + ' k&Omega;';
+        }
+        return (Number.isInteger(val) ? val : Number(val.toFixed(2))) + ' &Omega;';
+      }
+
+      function fmtRPlain(val) {
+        if (val >= 1000) {
+          const k = val / 1000;
+          return (Number.isInteger(k) ? k : Number(k.toFixed(2))) + ' kΩ';
+        }
+        return (Number.isInteger(val) ? val : Number(val.toFixed(2))) + ' Ω';
+      }
+
+      // Deterministic FNV-1a hash from Matric No. -> 5 unique questions (1 from each topology A-E)
+      function hashStr(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function pickQuestionsForMatric(matricStr) {
+        const clean = String(matricStr || 'STUDENT').trim().toUpperCase();
+        const topos = ['series_3par', 'two_par_blocks', 'ser_par_ser', 'ladder_2sec', 'two_par_ser'];
+        return topos.map((tp, idx) => {
+          const pool = TUT11_BANK.filter(q => q.topo === tp);
+          const h = hashStr(clean + '::DJJ20263::TUT11::' + tp + '::' + idx);
+          return pool[h % pool.length];
+        });
+      }
+
+      // 90-degree orthogonal closed-loop SVG schematics (zero wires shorting across DC battery plates)
+      function renderSchematicSvg(q) {
+        const vLbl = q.Vs + ' V DC';
+        const r1 = fmtRPlain(q.R1), r2 = fmtRPlain(q.R2), r3 = fmtRPlain(q.R3), r4 = fmtRPlain(q.R4);
+        const bat =
+          '<line x1="48" y1="36" x2="48" y2="96" stroke="#0B2A4A" stroke-width="2.4"/>' +
+          '<line x1="34" y1="96" x2="62" y2="96" stroke="#0B2A4A" stroke-width="3.2"/>' +
+          '<line x1="40" y1="112" x2="56" y2="112" stroke="#0B2A4A" stroke-width="2.4"/>' +
+          '<line x1="48" y1="112" x2="48" y2="184" stroke="#0B2A4A" stroke-width="2.4"/>' +
+          '<text x="20" y="92" font-size="11" font-weight="700" fill="#16A34A">+</text>' +
+          '<text x="22" y="122" font-size="12" font-weight="700" fill="#DC2626">-</text>' +
+          '<text x="48" y="204" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B2A4A">' + vLbl + '</text>';
+
+        function rBoxH(x, y, name, val) {
+          return '<rect x="' + x + '" y="' + (y - 11) + '" width="64" height="22" rx="4" fill="#EFF6FF" stroke="#1F5FA8" stroke-width="2"/>' +
+            '<text x="' + (x + 32) + '" y="' + (y + 4) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">' + name + '</text>' +
+            '<text x="' + (x + 32) + '" y="' + (y - 16) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#1E3A5F">' + val + '</text>';
+        }
+
+        function rBoxV(x, y, name, val) {
+          return '<rect x="' + (x - 16) + '" y="' + y + '" width="32" height="54" rx="4" fill="#EFF6FF" stroke="#1F5FA8" stroke-width="2"/>' +
+            '<text x="' + x + '" y="' + (y + 31) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">' + name + '</text>' +
+            '<text x="' + (x + 22) + '" y="' + (y + 31) + '" text-anchor="start" font-size="10" font-weight="700" fill="#1E3A5F">' + val + '</text>';
+        }
+
+        let body = '';
+        if (q.topo === 'series_3par') {
+          body =
+            '<line x1="48" y1="36" x2="108" y2="36" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            rBoxH(108, 36, 'R1', r1) +
+            '<line x1="172" y1="36" x2="430" y2="36" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="48" y1="184" x2="430" y2="184" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="230" y1="36" x2="230" y2="82" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(230, 82, 'R2', r2) +
+            '<line x1="230" y1="136" x2="230" y2="184" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="330" y1="36" x2="330" y2="82" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(330, 82, 'R3', r3) +
+            '<line x1="330" y1="136" x2="330" y2="184" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="430" y1="36" x2="430" y2="82" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(430, 82, 'R4', r4) +
+            '<line x1="430" y1="136" x2="430" y2="184" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<circle cx="230" cy="36" r="3.5" fill="#0B2A4A"/><circle cx="330" cy="36" r="3.5" fill="#0B2A4A"/>' +
+            '<circle cx="230" cy="184" r="3.5" fill="#0B2A4A"/><circle cx="330" cy="184" r="3.5" fill="#0B2A4A"/>';
+        } else if (q.topo === 'two_par_blocks') {
+          body =
+            '<line x1="48" y1="36" x2="110" y2="36" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="110" y1="36" x2="110" y2="90" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="110" y1="36" x2="145" y2="36" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxH(145, 36, 'R1', r1) +
+            '<line x1="209" y1="36" x2="245" y2="36" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="110" y1="90" x2="145" y2="90" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxH(145, 90, 'R2', r2) +
+            '<line x1="209" y1="90" x2="245" y2="90" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="245" y1="36" x2="245" y2="90" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="245" y1="62" x2="295" y2="62" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="295" y1="36" x2="295" y2="90" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="295" y1="36" x2="330" y2="36" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxH(330, 36, 'R3', r3) +
+            '<line x1="394" y1="36" x2="430" y2="36" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="295" y1="90" x2="330" y2="90" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxH(330, 90, 'R4', r4) +
+            '<line x1="394" y1="90" x2="430" y2="90" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="430" y1="36" x2="430" y2="184" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="48" y1="184" x2="430" y2="184" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<circle cx="110" cy="36" r="3.5" fill="#0B2A4A"/><circle cx="245" cy="62" r="3.5" fill="#0B2A4A"/>' +
+            '<circle cx="295" cy="62" r="3.5" fill="#0B2A4A"/><circle cx="430" cy="90" r="3.5" fill="#0B2A4A"/>';
+        } else if (q.topo === 'ser_par_ser') {
+          body =
+            '<line x1="48" y1="36" x2="108" y2="36" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            rBoxH(108, 36, 'R1', r1) +
+            '<line x1="172" y1="36" x2="390" y2="36" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="265" y1="36" x2="265" y2="82" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(265, 82, 'R2', r2) +
+            '<line x1="265" y1="136" x2="265" y2="184" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="390" y1="36" x2="390" y2="82" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(390, 82, 'R3', r3) +
+            '<line x1="390" y1="136" x2="390" y2="184" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="265" y1="184" x2="390" y2="184" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="172" y1="184" x2="265" y2="184" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            rBoxH(108, 184, 'R4', r4) +
+            '<line x1="48" y1="184" x2="108" y2="184" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<circle cx="265" cy="36" r="3.5" fill="#0B2A4A"/><circle cx="265" cy="184" r="3.5" fill="#0B2A4A"/>';
+        } else if (q.topo === 'ladder_2sec') {
+          body =
+            '<line x1="48" y1="36" x2="108" y2="36" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            rBoxH(108, 36, 'R1', r1) +
+            '<line x1="172" y1="36" x2="305" y2="36" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="230" y1="36" x2="230" y2="82" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(230, 82, 'R2', r2) +
+            '<line x1="230" y1="136" x2="230" y2="184" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxH(305, 36, 'R3', r3) +
+            '<line x1="369" y1="36" x2="425" y2="36" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="425" y1="36" x2="425" y2="82" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(425, 82, 'R4', r4) +
+            '<line x1="425" y1="136" x2="425" y2="184" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="48" y1="184" x2="425" y2="184" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<circle cx="230" cy="36" r="3.5" fill="#0B2A4A"/><circle cx="230" cy="184" r="3.5" fill="#0B2A4A"/>';
+        } else {
+          // two_par_ser
+          body =
+            '<line x1="48" y1="36" x2="415" y2="36" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="48" y1="184" x2="415" y2="184" stroke="#0B2A4A" stroke-width="2.4"/>' +
+            '<line x1="215" y1="36" x2="215" y2="52" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(215, 52, 'R1', r1) +
+            '<line x1="215" y1="106" x2="215" y2="118" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(215, 118, 'R2', r2) +
+            '<line x1="215" y1="172" x2="215" y2="184" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<line x1="415" y1="36" x2="415" y2="52" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(415, 52, 'R3', r3) +
+            '<line x1="415" y1="106" x2="415" y2="118" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            rBoxV(415, 118, 'R4', r4) +
+            '<line x1="415" y1="172" x2="415" y2="184" stroke="#0B2A4A" stroke-width="2.2"/>' +
+            '<circle cx="215" cy="36" r="3.5" fill="#0B2A4A"/><circle cx="215" cy="184" r="3.5" fill="#0B2A4A"/>';
+        }
+
+        return '<svg viewBox="0 0 520 218" width="100%" style="max-width:520px; height:auto;" role="img" aria-label="DC Circuit Diagram ' + q.id + '">' +
+          bat + body +
+          '<text x="508" y="206" text-anchor="end" font-size="10.5" font-weight="700" fill="#475569">Duration: t = ' + q.t + ' s</text>' +
+        '</svg>';
+      }
+
+      // === AI / DIGITAL SCREENSHOT INTEGRITY DETECTOR ===
+      const AI_PHRASE_PATTERNS = [
+        /\bcertainly\b/i,
+        /here is the step[- ]by[- ]step/i,
+        /step\s*1\s*:\s*identify/i,
+        /let'?s calculate/i,
+        /chatgpt|openai|gemini|claude|deepseek|copilot|photomath|symbolab|wolfram|mathway/i,
+        /to find the total resistance,? we/i,
+        /as shown in the circuit above/i
+      ];
+
+      function analyzeImagePixels(dataUrl) {
+        return new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            const w = Math.min(320, img.width || 320);
+            const h = Math.max(1, Math.round((img.height || 240) * (w / (img.width || 320))));
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const d = ctx.getImageData(0, 0, w, h).data;
+            let pureWhite = 0, pureBlack = 0, brightSum = 0, brightSq = 0, brightCnt = 0;
+            const total = w * h;
+            for (let i = 0; i < d.length; i += 4) {
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              if (r >= 252 && g >= 252 && b >= 252) pureWhite++;
+              if (r <= 12 && g <= 12 && b <= 12) pureBlack++;
+              if (lum >= 220) { brightSum += lum; brightSq += lum * lum; brightCnt++; }
+            }
+            const whiteRatio = pureWhite / total;
+            const meanBright = brightCnt ? (brightSum / brightCnt) : 0;
+            const brightVar = brightCnt ? Math.max(0, (brightSq / brightCnt) - meanBright * meanBright) : 99;
+            const brightStd = Math.sqrt(brightVar);
+            resolve({ width: img.width, height: img.height, whiteRatio, blackRatio: pureBlack / total, brightStd });
+          };
+          img.onerror = () => resolve({ width: 0, height: 0, whiteRatio: 0, blackRatio: 0, brightStd: 10 });
+          img.src = dataUrl;
+        });
+      }
+
+      async function sha256DataUrl(str) {
+        if (window.EETAuth && window.EETAuth.sha256Hex) return window.EETAuth.sha256Hex(str.slice(0, 60000));
+        return String(hashStr(str.slice(0, 60000)));
+      }
+
+      function extractNumbersFromOcr(text) {
+        const cleaned = String(text || '').replace(/,/g, '.');
+        const matches = cleaned.match(/\d+(?:\.\d+)?/g) || [];
+        return matches.map(Number).filter(n => !isNaN(n));
+      }
+
+      function matchValueInNums(nums, targetVal, allowMilliKilo) {
+        const candidates = [targetVal];
+        if (allowMilliKilo) {
+          if (targetVal >= 1000) candidates.push(targetVal / 1000); // kOhm
+          if (targetVal < 1 && targetVal > 0) candidates.push(targetVal * 1000); // mA, mW, mJ
+        }
+        return candidates.some(t => {
+          const tol = Math.max(0.08, Math.abs(t) * 0.045);
+          return nums.some(n => Math.abs(n - t) <= tol);
+        });
+      }
+
+      function gradeQuestionFromOcr(q, ocrText, ocrConfidence, pixelStats, isDuplicateHash) {
+        const nums = extractNumbersFromOcr(ocrText);
+        const s = q.sol;
+
+        // 5 grading criteria x 4 marks = 20 marks
+        const cRT = matchValueInNums(nums, s.RT, true);
+        const cI = matchValueInNums(nums, s.IT, true) || matchValueInNums(nums, s.I2, true);
+        const cV = matchValueInNums(nums, s.V1, false) || matchValueInNums(nums, s.V2, false) || matchValueInNums(nums, s.V4, false);
+        const cP = matchValueInNums(nums, s.PT, true) || matchValueInNums(nums, s.P1, true);
+        const cE = matchValueInNums(nums, s.ET, true) || matchValueInNums(nums, s.E1, true);
+
+        const hits = [cRT, cI, cV, cP, cE].filter(Boolean).length;
+        const rawMarks = hits * 4;
+
+        // AI / Digital Integrity checks
+        const aiReasons = [];
+        AI_PHRASE_PATTERNS.forEach(re => {
+          if (re.test(ocrText)) aiReasons.push('AI/LLM boilerplate phrasing detected in uploaded working');
+        });
+        if (pixelStats.whiteRatio > 0.74 && pixelStats.brightStd < 3.5) {
+          aiReasons.push('Digital screenshot / flat computer-rendered white canvas detected (no natural paper texture)');
+        }
+        const wordCount = String(ocrText || '').trim().split(/\s+/).filter(Boolean).length;
+        if (ocrConfidence >= 93 && wordCount >= 25 && pixelStats.brightStd < 6.5) {
+          aiReasons.push('Uniform computer-typed font detected instead of handwritten working');
+        }
+        if (isDuplicateHash) {
+          aiReasons.push('Duplicate image file reused from another question');
+        }
+
+        const uniqueReasons = Array.from(new Set(aiReasons));
+        const aiFlagged = uniqueReasons.length > 0;
+        const finalMarks = aiFlagged ? Math.round(rawMarks * (1 - AI_PENALTY_RATIO)) : rawMarks;
+        const deducted = rawMarks - finalMarks;
+
+        return {
+          rawMarks,
+          finalMarks,
+          deducted,
+          aiFlagged,
+          aiReasons: uniqueReasons,
+          breakdown: { cRT, cI, cV, cP, cE },
+          ocrConfidence: Math.round(ocrConfidence || 0),
+          wordCount
+        };
+      }
+
+      function updateScoreSummary() {
+        let uploaded = 0, totalMarks = 0, aiFlags = 0;
+        assignedQuestions.forEach((q, idx) => {
+          const ans = state.answers[q.id];
+          if (ans) {
+            uploaded++;
+            totalMarks += Number(ans.finalMarks || 0);
+            if (ans.aiFlagged) aiFlags++;
+          }
+        });
+        progressPill.textContent = 'Uploaded: ' + uploaded + '/5 • Score: ' + totalMarks + '/100' + (aiFlags > 0 ? (' • ⚠️ ' + aiFlags + ' AI Flag') : '');
+        return { uploaded, totalMarks, aiFlags };
+      }
+
+      function renderQuestions() {
+        qListEl.innerHTML = assignedQuestions.map((q, idx) => {
+          const ans = state.answers[q.id];
+          const statusCls = ans ? (ans.aiFlagged ? 'flagged' : 'graded') : '';
+          const statusTxt = ans
+            ? (ans.aiFlagged ? ('⚠️ AI Flagged • ' + ans.finalMarks + '/20') : ('✓ Graded • ' + ans.finalMarks + '/20'))
+            : 'Pending Paper Upload';
+          return '<article class="tut-q-card" id="tut-q-' + q.id + '">' +
+            '<div class="tut-q-head">' +
+              '<span class="tut-q-badge">Question ' + (idx + 1) + ' of 5 &bull; Code ' + escHtml(q.id) + ' (20 Marks)</span>' +
+              '<span class="tut-q-status ' + statusCls + '" id="status-' + q.id + '">' + statusTxt + '</span>' +
+            '</div>' +
+            '<p style="font-size:0.94rem; line-height:1.65; color:#1E293B; margin:0 0 0.5rem;">' + q.prompt + '</p>' +
+            '<div class="tut-svg-wrap">' + renderSchematicSvg(q) + '</div>' +
+            '<div class="tut-upload-box">' +
+              '<div style="font-size:0.83rem; font-weight:800; color:#0B2A4A; margin-bottom:0.45rem;">📸 Upload Handwritten Paper Working for Question ' + (idx + 1) + ':</div>' +
+              '<div class="tut-upload-row">' +
+                '<input type="file" accept="image/*" id="file-' + q.id + '" class="tut-file-input" data-qid="' + q.id + '">' +
+                '<button type="button" class="sim-btn btn-scan-q" data-qid="' + q.id + '" style="background:#1F5FA8; color:#FFF;">🔍 Scan &amp; Check Q' + (idx + 1) + '</button>' +
+              '</div>' +
+              '<img id="prev-' + q.id + '" class="tut-preview-img" alt="Uploaded working preview for Question ' + (idx + 1) + '">' +
+              '<div id="fb-' + q.id + '" class="tut-feedback"></div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+
+        // Restore saved feedback & bind upload/scan handlers
+        assignedQuestions.forEach((q, idx) => {
+          const fileInput = document.getElementById('file-' + q.id);
+          const prevImg = document.getElementById('prev-' + q.id);
+          const scanBtn = qListEl.querySelector('.btn-scan-q[data-qid="' + q.id + '"]');
+          const fbEl = document.getElementById('fb-' + q.id);
+          let currentDataUrl = '';
+
+          if (state.answers[q.id]) {
+            showQuestionFeedback(q, state.answers[q.id], fbEl);
+          }
+
+          fileInput.addEventListener('change', () => {
+            const f = fileInput.files && fileInput.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              currentDataUrl = ev.target.result;
+              prevImg.src = currentDataUrl;
+              prevImg.style.display = 'block';
+            };
+            reader.readAsDataURL(f);
+          });
+
+          scanBtn.addEventListener('click', async () => {
+            if (state.submitted && !isStaff) {
+              alert('Tutorial 1.1 has already been submitted or time has expired.');
+              return;
+            }
+            if (!currentDataUrl) {
+              alert('Please choose or capture a photo of your handwritten working for Question ' + (idx + 1) + ' first.');
+              return;
+            }
+            scanBtn.disabled = true;
+            scanBtn.textContent = '⏳ Scanning OCR & AI Integrity...';
+            fbEl.style.display = 'block';
+            fbEl.className = 'tut-feedback warn';
+            fbEl.innerHTML = '⏳ Running handwritten OCR scan and AI/digital integrity analysis...';
+
+            try {
+              const [pixelStats, imgHash] = await Promise.all([
+                analyzeImagePixels(currentDataUrl),
+                sha256DataUrl(currentDataUrl)
+              ]);
+              const isDup = Object.keys(state.hashes || {}).some(k => k !== q.id && state.hashes[k] === imgHash);
+
+              let ocrText = '';
+              let ocrConf = 0;
+              if (typeof Tesseract !== 'undefined' && Tesseract.recognize) {
+                const res = await Tesseract.recognize(currentDataUrl, 'eng');
+                ocrText = (res && res.data && res.data.text) || '';
+                ocrConf = (res && res.data && res.data.confidence) || 0;
+              }
+
+              const result = gradeQuestionFromOcr(q, ocrText, ocrConf, pixelStats, isDup);
+              state.answers[q.id] = { ...result, timestamp: new Date().toLocaleTimeString('en-MY') };
+              if (!state.hashes) state.hashes = {};
+              state.hashes[q.id] = imgHash;
+              saveState();
+
+              showQuestionFeedback(q, state.answers[q.id], fbEl);
+              const stEl = document.getElementById('status-' + q.id);
+              if (stEl) {
+                stEl.className = 'tut-q-status ' + (result.aiFlagged ? 'flagged' : 'graded');
+                stEl.textContent = result.aiFlagged
+                  ? ('⚠️ AI Flagged • ' + result.finalMarks + '/20')
+                  : ('✓ Graded • ' + result.finalMarks + '/20');
+              }
+              updateScoreSummary();
+            } catch (err) {
+              fbEl.className = 'tut-feedback warn';
+              fbEl.innerHTML = '✗ Scan error: ' + escHtml(err.message || err);
+            } finally {
+              scanBtn.disabled = false;
+              scanBtn.textContent = '🔍 Re-Scan Q' + (idx + 1);
+            }
+          });
+        });
+
+        updateScoreSummary();
+      }
+
+      function showQuestionFeedback(q, res, fbEl) {
+        fbEl.style.display = 'block';
+        const b = res.breakdown || {};
+        const checkTag = (ok, lbl) => (ok ? '✅ ' : '❌ ') + lbl;
+        const details = [
+          checkTag(b.cRT, 'R_T'),
+          checkTag(b.cI, 'Currents'),
+          checkTag(b.cV, 'Voltages'),
+          checkTag(b.cP, 'Power'),
+          checkTag(b.cE, 'Energy')
+        ].join(' &nbsp;|&nbsp; ');
+
+        if (res.aiFlagged) {
+          fbEl.className = 'tut-feedback ai-alert';
+          fbEl.innerHTML =
+            '<div class="tut-ai-banner">⚠️ AI / DIGITAL CHEAT DETECTED &mdash; 50% MARK DEDUCTION APPLIED (-' + res.deducted + ' marks)</div>' +
+            '<div><strong>Detected Signals:</strong> ' + res.aiReasons.map(escHtml).join('; ') + '.</div>' +
+            '<div style="margin-top:0.35rem;"><strong>Checklist:</strong> ' + details + '</div>' +
+            '<div style="margin-top:0.35rem;"><strong>Raw Marks:</strong> ' + res.rawMarks + '/20 &rarr; <strong>Final Awarded: ' + res.finalMarks + '/20</strong> (logged with Integrity Flag).</div>';
+        } else {
+          fbEl.className = res.finalMarks >= 12 ? 'tut-feedback ok' : 'tut-feedback warn';
+          fbEl.innerHTML =
+            '<div><strong>✓ Handwritten Paper Verified (Integrity Clean)</strong> &bull; OCR Confidence: ' + res.ocrConfidence + '%</div>' +
+            '<div style="margin-top:0.35rem;"><strong>Checklist:</strong> ' + details + '</div>' +
+            '<div style="margin-top:0.35rem;"><strong>Awarded Score: ' + res.finalMarks + ' / 20 marks</strong></div>';
+        }
+      }
+
+      function lockUploadsOnExpire() {
+        document.querySelectorAll('.tut-file-input, .btn-scan-q').forEach(el => { el.disabled = true; });
+      }
+
+      function startClock() {
+        if (timerInterval) clearInterval(timerInterval);
+        function tick() {
+          if (!state.startedAt) return;
+          const elapsed = Math.floor((Date.now() - state.startedAt) / 1000);
+          const left = Math.max(0, DURATION_SEC - elapsed);
+          const m = Math.floor(left / 60);
+          const s = left % 60;
+          clockEl.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+          if (left <= 300) clockEl.classList.add('urgent');
+          else clockEl.classList.remove('urgent');
+          if (left === 0 && !state.submitted) {
+            clearInterval(timerInterval);
+            lockUploadsOnExpire();
+            submitFinalScore(true);
+          }
+        }
+        tick();
+        timerInterval = setInterval(tick, 1000);
+      }
+
+      function submitFinalScore(autoExpired) {
+        const sum = updateScoreSummary();
+        if (!autoExpired && sum.uploaded < 5 && !isStaff) {
+          if (!confirm('You have only uploaded ' + sum.uploaded + ' of 5 questions. Submit anyway?')) return;
+        }
+        state.submitted = true;
+        saveState();
+        if (!isStaff) lockUploadsOnExpire();
+
+        const elapsedSec = state.startedAt ? Math.min(DURATION_SEC, Math.floor((Date.now() - state.startedAt) / 1000)) : 0;
+        const timeStr = EETTracker.formatDuration ? EETTracker.formatDuration(elapsedSec) : (Math.floor(elapsedSec / 60) + 'm');
+        const flagTag = sum.aiFlags > 0 ? (' | AI_FLAGGED (' + sum.aiFlags + ' Qs - 50% Penalty)') : ' | Integrity Clean';
+        const scoreStr = 'Tutorial 1.1: ' + sum.totalMarks + '/100 (' + sum.uploaded + '/5 Qs) | Time: ' + timeStr + flagTag;
+
+        finalStatus.style.color = '#1F5FA8';
+        finalStatus.textContent = '⏳ Submitting Tutorial 1.1 marks to Google Sheets...';
+
+        EETTracker.sendProgressToCloud('1', scoreStr, {
+          activity: 'Tutorial 1.1',
+          detail: 'Set [' + assignedQuestions.map(q => q.id).join(',') + ']' + (autoExpired ? ' (Auto-submitted at 60:00)' : '')
+        }).then(res => {
+          if (res && res.ok) {
+            finalStatus.style.color = sum.aiFlags > 0 ? '#B91C1C' : '#166534';
+            finalStatus.textContent = '✓ Tutorial 1.1 submitted! Final Score: ' + sum.totalMarks + '/100' + (sum.aiFlags > 0 ? ' (⚠️ AI Integrity Flag recorded)' : '');
+          } else {
+            finalStatus.style.color = '#B45309';
+            finalStatus.textContent = '⚠️ Saved locally (' + sum.totalMarks + '/100). Ensure internet connection and retry if needed.';
+          }
+        });
+      }
+
+      // === DOWNLOAD PRINTABLE QUESTION SHEET & SUBMISSION REPORT ===
+      function openPrintableHtml(title, bodyHtml) {
+        const w = window.open('', '_blank', 'width=920,height=780');
+        if (!w) { alert('Please allow pop-ups to download/print the PDF sheet.'); return; }
+        w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + escHtml(title) + '</title>' +
+          '<style>body{font-family:Arial,sans-serif;color:#0F172A;margin:24px;line-height:1.5;}' +
+          'h1{color:#0B2A4A;font-size:18px;margin:0 0 4px;} .meta{font-size:12px;color:#334155;border-bottom:2px solid #0B2A4A;padding-bottom:8px;margin-bottom:14px;}' +
+          '.qblk{border:1px solid #CBD5E1;border-radius:8px;padding:12px;margin-bottom:14px;page-break-inside:avoid;}' +
+          '.qh{font-weight:700;color:#0B2A4A;margin-bottom:6px;} .svgc{text-align:center;margin:8px 0;}' +
+          '@media print{.noprint{display:none;}}</style></head><body>' +
+          '<div class="noprint" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0B2A4A;color:#FFF;border:none;border-radius:6px;font-weight:700;cursor:pointer;">🖨️ Print / Save as PDF</button></div>' +
+          bodyHtml + '</body></html>');
+        w.document.close();
+      }
+
+      function downloadQuestionSheet() {
+        const stuName = String(profile.name || 'STUDENT').toUpperCase();
+        const stuCls = String(profile.studentClass || '-').toUpperCase();
+        const qBlocks = assignedQuestions.map((q, idx) =>
+          '<div class="qblk"><div class="qh">Question ' + (idx + 1) + ' (Code: ' + escHtml(q.id) + ' &bull; 20 Marks)</div>' +
+          '<p style="margin:0 0 8px; font-size:13px;">' + q.prompt + '</p>' +
+          '<div class="svgc">' + renderSchematicSvg(q) + '</div></div>'
+        ).join('');
+        const htmlDoc =
+          '<h1>POLITEKNIK MERLIMAU MELAKA &mdash; DJJ20263 TUTORIAL 1.1</h1>' +
+          '<div class="meta"><strong>Name:</strong> ' + escHtml(stuName) + ' &nbsp;|&nbsp; <strong>Matric No.:</strong> ' + escHtml(activeMatric) + ' &nbsp;|&nbsp; <strong>Class:</strong> ' + escHtml(stuCls) + ' &nbsp;|&nbsp; <strong>Time Limit:</strong> 60 Minutes &nbsp;|&nbsp; <strong>Set:</strong> ' + assignedQuestions.map(q => q.id).join('-') + '</div>' +
+          '<p style="font-size:12px; color:#7F1D1D;"><strong>Instructions:</strong> Solve all 5 questions manually on paper showing full working (R<sub>T</sub>, currents, voltages, powers, and energies), then upload a clear photo of each question in the ILC portal. AI-generated or screenshot submissions incur a 50% mark deduction.</p>' +
+          qBlocks;
+        openPrintableHtml('DJJ20263_Tutorial_1_1_' + activeMatric, htmlDoc);
+      }
+
+      function downloadSubmissionReport() {
+        const sum = updateScoreSummary();
+        const rows = assignedQuestions.map((q, idx) => {
+          const a = state.answers[q.id];
+          return '<tr><td>Q' + (idx + 1) + ' (' + escHtml(q.id) + ')</td><td>' + (a ? (a.rawMarks + '/20') : 'Not uploaded') + '</td><td>' +
+            (a ? (a.aiFlagged ? ('⚠️ AI Flagged (-' + a.deducted + ')') : '✓ Clean') : '-') + '</td><td><strong>' +
+            (a ? (a.finalMarks + '/20') : '0/20') + '</strong></td></tr>';
+        }).join('');
+        const htmlDoc =
+          '<h1>DJJ20263 TUTORIAL 1.1 &mdash; SUBMISSION REPORT</h1>' +
+          '<div class="meta"><strong>Name:</strong> ' + escHtml(String(profile.name || '').toUpperCase()) + ' &nbsp;|&nbsp; <strong>Matric No.:</strong> ' + escHtml(activeMatric) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(new Date().toLocaleString('en-MY')) + '</div>' +
+          '<table border="1" cellspacing="0" cellpadding="8" style="width:100%; border-collapse:collapse; font-size:13px;">' +
+          '<tr style="background:#0B2A4A; color:#FFF;"><th>Question</th><th>Raw Marks</th><th>AI / Integrity Check</th><th>Final Marks</th></tr>' +
+          rows +
+          '<tr style="background:#F1F5F9;"><td colspan="3"><strong>TOTAL SCORE</strong></td><td><strong>' + sum.totalMarks + ' / 100</strong></td></tr></table>';
+        openPrintableHtml('DJJ20263_Tutorial_1_1_Report_' + activeMatric, htmlDoc);
+      }
+
+      document.getElementById('btn-download-sheet').addEventListener('click', downloadQuestionSheet);
+      document.getElementById('btn-download-sheet-pre').addEventListener('click', downloadQuestionSheet);
+      document.getElementById('btn-download-report').addEventListener('click', downloadSubmissionReport);
+      document.getElementById('btn-download-report-bottom').addEventListener('click', downloadSubmissionReport);
+      document.getElementById('btn-final-submit').addEventListener('click', () => submitFinalScore(false));
+
+      document.getElementById('btn-start-tutorial').addEventListener('click', () => {
+        if (!state.startedAt) {
+          state.startedAt = Date.now();
+          saveState();
+        }
+        briefingCard.style.display = 'none';
+        workspace.style.display = 'block';
+        renderQuestions();
+        startClock();
+      });
+
+      function refreshViewForRole() {
+        assignedQuestions = pickQuestionsForMatric(activeMatric);
+        const banner = document.getElementById('student-id-banner');
+        if (banner) {
+          banner.textContent = 'Assigned Set for ' + String(profile.name || 'User').toUpperCase() + ' (' + activeMatric + '): [' + assignedQuestions.map(q => q.id).join(', ') + ']';
+        }
+
+        if (isStaff) {
+          staffPanel.style.display = 'block';
+          staffStatus.textContent = isUnlocked
+            ? '🔓 UNLOCKED — Students can currently view and attempt Tutorial 1.1'
+            : '🔒 LOCKED — Hidden from students until you click Unlock';
+          btnToggleRelease.textContent = isUnlocked ? '🔒 Lock Tutorial 1.1' : '🔓 Unlock for Students';
+          btnToggleRelease.style.background = isUnlocked ? '#DC2626' : '#16A34A';
+          btnToggleRelease.style.color = '#FFFFFF';
+          lockedView.style.display = 'none';
+          briefingCard.style.display = 'none';
+          workspace.style.display = 'block';
+          clockEl.textContent = 'PREVIEW';
+          renderQuestions();
+          return;
+        }
+
+        if (!isUnlocked) {
+          lockedView.style.display = 'block';
+          briefingCard.style.display = 'none';
+          workspace.style.display = 'none';
+          return;
+        }
+
+        lockedView.style.display = 'none';
+        if (state.startedAt) {
+          briefingCard.style.display = 'none';
+          workspace.style.display = 'block';
+          renderQuestions();
+          startClock();
+          if (state.submitted) lockUploadsOnExpire();
+        } else {
+          briefingCard.style.display = 'block';
+          workspace.style.display = 'none';
+        }
+      }
+
+      function fetchReleaseStatus() {
+        const url = EETTracker.getScriptUrl();
+        if (!url) {
+          isUnlocked = false;
+          refreshViewForRole();
+          return;
+        }
+        fetch(url + '?action=get_settings')
+          .then(r => r.json())
+          .then(d => {
+            isUnlocked = !!(d && d.tutorial_1_1_enabled === true);
+            refreshViewForRole();
+          })
+          .catch(() => {
+            isUnlocked = false;
+            refreshViewForRole();
+          });
+      }
+
+      if (btnToggleRelease) {
+        btnToggleRelease.addEventListener('click', () => {
+          const url = EETTracker.getScriptUrl();
+          if (!url) return;
+          const nextState = !isUnlocked;
+          staffMsg.textContent = '⏳ Updating Tutorial 1.1 release status on Google Apps Script...';
+          fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            body: JSON.stringify({
+              action: 'staff_set_tutorial_access',
+              token: profile.token || '',
+              tutorial_id: '1.1',
+              enabled: nextState
+            })
+          })
+            .then(r => r.json())
+            .then(res => {
+              if (!res || !res.ok) {
+                staffMsg.textContent = '✗ ' + ((res && res.error) || 'Failed — ensure the latest Code.gs is deployed as a New version.');
+                return;
+              }
+              isUnlocked = !!res.tutorial_1_1_enabled;
+              staffMsg.textContent = isUnlocked
+                ? '✓ Tutorial 1.1 is now UNLOCKED for students!'
+                : '✓ Tutorial 1.1 is now LOCKED for students.';
+              refreshViewForRole();
+            })
+            .catch(() => {
+              staffMsg.textContent = '✗ Connection error updating release status.';
+            });
+        });
+      }
+
+      if (btnStaffPreview) {
+        btnStaffPreview.addEventListener('click', () => {
+          const custom = previewMatricInput.value.trim().toUpperCase();
+          activeMatric = custom || String(profile.matric || 'JMHZ').toUpperCase();
+          refreshViewForRole();
+        });
+      }
+
+      document.getElementById('btn-recheck-lock').addEventListener('click', fetchReleaseStatus);
+      fetchReleaseStatus();
+    });
+  </script>
+</body>
+</html>

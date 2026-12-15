@@ -3,6 +3,7 @@ const { execSync } = require('child_process');
 const scripts = [
   'build_index_page.js',
   'build_topic1.js',
+  'build_tutorial1_1.js',
   'build_topic2.js',
   'build_topic3.js',
   'build_topic4.js',

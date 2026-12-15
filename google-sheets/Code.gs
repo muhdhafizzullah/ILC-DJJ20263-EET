@@ -203,6 +203,10 @@ function getIdleMin_() {
   return v;
 }
 
+function isTutorial11Enabled_() {
+  return String(PropertiesService.getScriptProperties().getProperty('TUTORIAL_1_1_ENABLED') || 'false').toLowerCase() === 'true';
+}
+
 function doGet(e) {
   try {
     var s = getSheets_();
@@ -214,7 +218,11 @@ function doGet(e) {
     }
 
     if (action === 'get_settings') {
-      return out_({ ok: true, idle_logout_min: getIdleMin_() });
+      return out_({
+        ok: true,
+        idle_logout_min: getIdleMin_(),
+        tutorial_1_1_enabled: isTutorial11Enabled_()
+      });
     }
 
     if (action === 'list') {
@@ -480,6 +488,19 @@ function doPost(e) {
         });
       }
       return out_({ ok: true, codes: codesA });
+    }
+
+    if (act === 'staff_set_tutorial_access') {
+      var tutActor = sessionUser_(s.u, b.token, ['staff', 'admin']);
+      if (!tutActor) return denied_('Staff or Admin');
+      var enabledVal = !!b.enabled;
+      PropertiesService.getScriptProperties().setProperty('TUTORIAL_1_1_ENABLED', enabledVal ? 'true' : 'false');
+      return out_({
+        ok: true,
+        tutorial_id: String(b.tutorial_id || '1.1'),
+        tutorial_1_1_enabled: enabledVal,
+        updated_by: String(tutActor.row[4] || tutActor.row[0] || '')
+      });
     }
 
     if (act === 'admin_reset_password') {

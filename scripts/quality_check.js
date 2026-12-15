@@ -10,7 +10,7 @@ function check(cond, msg) {
 
 console.log('=== 1. VERIFYING GENERATED HTML PAGES (AUTH GATE, BRANDING, ZERO RAW LATEX) ===');
 const pages = [
-  'index.html', 'topic1.html', 'topic2.html', 'topic3.html', 'topic4.html', 'topic5.html',
+  'index.html', 'topic1.html', 'tutorial1_1.html', 'topic2.html', 'topic3.html', 'topic4.html', 'topic5.html',
   'circuits_lab.html', 'glossary.html', 'login.html', 'lecturer_dashboard.html', 'student_analytics.html', 'interactive_slides.html'
 ];
 const forbiddenMalayUI = [
@@ -129,6 +129,18 @@ check(
   analyticsHtml.includes('id="matrixTbody"') && analyticsHtml.includes('id="student-detail-modal"'),
   'student_analytics.html includes class filter, sort dropdown, progress matrix, and student detail modal'
 );
+const tut11Html = fs.readFileSync(path.join(__dirname, '..', 'tutorial1_1.html'), 'utf8');
+const { QUESTION_BANK, solveQuestion } = require('./build_tutorial1_1_bank');
+check(QUESTION_BANK.length === 40, 'Tutorial 1.1 bank contains all 40 randomized questions (5 topologies x 8)');
+check(
+  tut11Html.includes('staff_set_tutorial_access') && tut11Html.includes('btn-download-sheet') &&
+  tut11Html.includes('AI_PENALTY_RATIO') && tut11Html.includes('DURATION_SEC = 3600'),
+  'tutorial1_1.html includes lecturer release gate, 60-min timer, download sheet, and AI penalty check'
+);
+const sA1 = solveQuestion(QUESTION_BANK[0]);
+check(Math.abs(sA1.RT - 5) < 1e-9 && Math.abs(sA1.IT - 4) < 1e-9 && Math.abs(sA1.PT - 80) < 1e-9 && Math.abs(sA1.ET - 400) < 1e-9, 'Tutorial 1.1 A1 solver: RT=5 ohm, IT=4 A, PT=80 W, ET=400 J');
+const sE1 = solveQuestion(QUESTION_BANK[32]);
+check(Math.abs(sE1.RT - 6) < 1e-9 && Math.abs(sE1.IT - 4) < 1e-9 && Math.abs(sE1.PT - 96) < 1e-9 && Math.abs(sE1.ET - 480) < 1e-9, 'Tutorial 1.1 E1 solver: RT=6 ohm, IT=4 A, PT=96 W, ET=480 J');
 
 console.log('\n=== 5. VERIFYING ZERO PLAINTEXT PASSWORDS & ZERO NO-CORS ===');
 const trackerSrc = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'tracker.js'), 'utf8');

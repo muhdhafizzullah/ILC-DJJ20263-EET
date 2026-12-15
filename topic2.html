@@ -1433,6 +1433,7 @@
               </div>
 
               <div class="sim-controls" style="margin-bottom:0.7rem;">
+                <div class="sim-field"><label for="acw-vs">Supply Voltage V<sub>S</sub>: <strong id="acw-vs-val">100 V</strong></label><input type="range" id="acw-vs" min="1" max="240" value="100" step="1"></div>
                 <div class="sim-field"><label for="acw-r">Resistance R: <strong id="acw-r-val">40 &Omega;</strong></label><input type="range" id="acw-r" min="10" max="200" value="40" step="5"></div>
                 <div class="sim-field"><label for="acw-l">Inductance L: <strong id="acw-l-val">200 mH</strong></label><input type="range" id="acw-l" min="20" max="500" value="200" step="10"></div>
                 <div class="sim-field"><label for="acw-c">Capacitance C: <strong id="acw-c-val">100 &mu;F</strong></label><input type="range" id="acw-c" min="10" max="400" value="100" step="10"></div>
@@ -3435,6 +3436,7 @@
       (function initACWaveformLab() {
         const canvas = document.getElementById('lab-acw-canvas');
         const infoEl = document.getElementById('lab-acw-info');
+        const vsSlider = document.getElementById('acw-vs');
         const rSlider = document.getElementById('acw-r');
         const lSlider = document.getElementById('acw-l');
         const cSlider = document.getElementById('acw-c');
@@ -3476,16 +3478,17 @@
         });
 
         function getParams() {
+          const Vs = vsSlider ? parseFloat(vsSlider.value) : 100;
           const Rraw = parseFloat(rSlider.value);
           const Lraw = parseFloat(lSlider.value); // mH
           const Craw = parseFloat(cSlider.value); // uF
           const f = parseFloat(fSlider.value);
+          const vsLbl = document.getElementById('acw-vs-val');
+          if (vsLbl) vsLbl.textContent = Vs + ' V';
           document.getElementById('acw-r-val').textContent = Rraw + ' Ω';
           document.getElementById('acw-l-val').textContent = Lraw + ' mH';
           document.getElementById('acw-c-val').textContent = Craw + ' µF';
           document.getElementById('acw-f-val').textContent = f + ' Hz';
-
-          const Vs = 100; // 100 V RMS supply
           const hasR = (mode === 'R' || mode === 'RL' || mode === 'RC' || mode === 'RLC');
           const hasL = (mode === 'L' || mode === 'RL' || mode === 'RLC');
           const hasC = (mode === 'C' || mode === 'RC' || mode === 'RLC');
@@ -3520,7 +3523,7 @@
           else if (probe === 'VS') vOutLabel = 'V_S = ' + p.Vs.toFixed(1) + ' V';
 
           infoEl.innerHTML =
-            '<strong>Mode: ' + mode + ' (V<sub>S</sub> = 100 V, f = ' + p.f + ' Hz)</strong> &nbsp;|&nbsp; ' + stateBadge + '<br>' +
+            '<strong>Mode: ' + mode + ' (V<sub>S</sub> = ' + p.Vs.toFixed(0) + ' V, f = ' + p.f + ' Hz)</strong> &nbsp;|&nbsp; ' + stateBadge + '<br>' +
             'X<sub>L</sub> = <strong>' + p.XL.toFixed(1) + ' &Omega;</strong> &nbsp;|&nbsp; ' +
             'X<sub>C</sub> = <strong>' + p.XC.toFixed(1) + ' &Omega;</strong> &nbsp;|&nbsp; ' +
             'Z = <strong>' + p.Z.toFixed(1) + ' &Omega;</strong> &nbsp;|&nbsp; ' +
@@ -3532,7 +3535,8 @@
             '<span style="color:#0B2A4A; font-weight:800;">Selected Output Load: ' + vOutLabel + '</span>';
         }
 
-        [rSlider, lSlider, cSlider, fSlider, probeSel, chkVs, chkI, chkVr, chkVl, chkVc].forEach((el) => {
+        [vsSlider, rSlider, lSlider, cSlider, fSlider, probeSel, chkVs, chkI, chkVr, chkVl, chkVc].forEach((el) => {
+          if (!el) return;
           el.addEventListener('input', updateReadout);
           el.addEventListener('change', updateReadout);
         });
@@ -3595,8 +3599,8 @@
           ctx.beginPath(); ctx.moveTo(gx0, gMid); ctx.lineTo(gx1, gMid); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1); ctx.stroke();
 
-          // Normalize voltage scale to max voltage among Vs, VR, VL, VC so resonant peaks fit cleanly
-          const maxV = Math.max(p.Vs, p.VR, p.VL, p.VC, 10);
+          // Scale against 240 V reference (or higher resonant peak) so changing Vs visibly scales waveform amplitude
+          const maxV = Math.max(240, p.VR, p.VL, p.VC);
           const probe = probeSel.value;
 
           function plotWave(ampNorm, phaseOffsetRad, color, lw, glow) {

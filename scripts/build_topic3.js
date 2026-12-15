@@ -154,8 +154,32 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
                   </td>
                   <td><strong>Generator</strong></td>
                   <td>Electromechanical machine converting <em>mechanical</em> energy into <em>electrical</em> energy via electromagnetic induction.</td>
-                  <td>Power stations, backup diesel gensets, car alternators.</td>
+                  <td>Power stations, backup diesel gensets, industrial standby power.</td>
                   <td><a href="https://youtu.be/AWpOdWROBuI" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.35rem; min-width:142px;">
+                      <svg viewBox="0 0 140 86" width="136" height="84" role="img" aria-label="Automotive Alternator AC Generator and Rectifier Visual">
+                        <circle cx="34" cy="42" r="19" fill="#E2E8F0" stroke="#0B2A4A" stroke-width="2.2"/>
+                        <circle cx="34" cy="42" r="8" fill="#1F5FA8"/>
+                        <text x="34" y="45" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFF">3&phi;</text>
+                        <path d="M54 42 L70 42" stroke="#D97706" stroke-width="2.2"/>
+                        <rect x="70" y="28" width="28" height="28" rx="4" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8"/>
+                        <text x="84" y="40" text-anchor="middle" font-size="7.5" font-weight="800" fill="#92400E">Diode</text>
+                        <text x="84" y="50" text-anchor="middle" font-size="7.2" font-weight="800" fill="#92400E">Bridge</text>
+                        <path d="M98 42 L108 42" stroke="#16A34A" stroke-width="2.2"/>
+                        <rect x="108" y="29" width="24" height="26" rx="3" fill="#DCFCE7" stroke="#166534" stroke-width="1.8"/>
+                        <text x="120" y="45" text-anchor="middle" font-size="8" font-weight="800" fill="#166534">12V</text>
+                        <text x="70" y="13" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0B2A4A">Belt &rarr; AC &rarr; DC</text>
+                        <text x="70" y="79" text-anchor="middle" font-size="8.2" font-weight="700" fill="#1F5FA8">Vehicle Charging</text>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>Alternator</strong> <span class="auth-badge badge-supp">Automotive</span></td>
+                  <td>Synchronous AC generator driven by an engine belt; generates 3-phase AC in stationary stator coils, then converts it to DC via an internal diode rectifier &amp; voltage regulator.</td>
+                  <td>Cars, motorcycles, trucks &amp; heavy machinery (charges 12 V / 24 V battery &amp; powers vehicle electronics).</td>
+                  <td><a href="https://youtu.be/tiKH48EMgKE" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Video</a></td>
                 </tr>
                 <tr>
                   <td>

@@ -1,0 +1,156 @@
+{
+  "rubric_id": "ilc-dc-series-parallel-8c-v1",
+  "title": "DC Series-Parallel Resistor Circuit Marking Rubric (8 Criteria)",
+  "version": "1.0",
+  "language": "ms-MY / en",
+  "total_marks_per_question": 10,
+  "set_totals": {
+    "set_40_questions": 400,
+    "set_60_questions": 600
+  },
+  "submission_policy": {
+    "handwritten_only": true,
+    "allowed_file_extensions": [
+      ".pdf",
+      ".jpg",
+      ".jpeg",
+      ".png"
+    ],
+    "max_files_per_set": 1,
+    "online_text_enabled": false,
+    "gate_checks": [
+      {
+        "check_id": "G1_HANDWRITTEN",
+        "description": "Hantaran mestilah tulisan tangan asli di atas kertas A4/foolscap (pen biru atau hitam), bukan teks ditaip, LaTeX, atau tangkapan skrin.",
+        "fail_error_code": "REJECT_NOT_HANDWRITTEN"
+      },
+      {
+        "check_id": "G2_CIRCUIT_SKETCH",
+        "description": "Lakaran litar tangan yang melabelkan V_S, setiap perintang dengan awalan SI, dan anak panah arus cabang (I_T, I_A, I_B).",
+        "fail_error_code": "FLAG_MISSING_SKETCH"
+      },
+      {
+        "check_id": "G3_IDENTITY_HEADER",
+        "description": "Nama penuh, tarikh, dan tandatangan ringkas pada penjuru atas setiap helaian.",
+        "fail_error_code": "FLAG_MISSING_IDENTITY"
+      }
+    ]
+  },
+  "criteria": [
+    {
+      "code": "C1_RT",
+      "name": "Jumlah Rintangan (Total Resistance, R_T)",
+      "max_marks": 1.5,
+      "allowed_scores": [0, 0.5, 1, 1.5],
+      "levels": [
+        { "score": 1.5, "label": "Cemerlang", "descriptor": "Semua peringkat pengurangan siri–selari betul dan nilai akhir R_T tepat." },
+        { "score": 1, "label": "Baik", "descriptor": "Kaedah pengurangan blok siri–selari betul tetapi terdapat satu kesilapan aritmetik kecil." },
+        { "score": 0.5, "label": "Separa", "descriptor": "Sebahagian blok selari atau siri digabungkan dengan betul tetapi pengurangan akhir tidak lengkap." },
+        { "score": 0, "label": "Lemah", "descriptor": "Salah rumus siri/selari atau tiada percubaan yang sah." }
+      ]
+    },
+    {
+      "code": "C2_I",
+      "name": "Arus (I_T, cabang & setiap komponen)",
+      "max_marks": 1.5,
+      "allowed_scores": [0, 0.5, 1, 1.5],
+      "levels": [
+        { "score": 1.5, "label": "Cemerlang", "descriptor": "Hukum Ohm (I = V_S / R_T) dan pembahagi arus/KCL tepat bagi setiap cabang dan perintang." },
+        { "score": 1, "label": "Baik", "descriptor": "I_T dan kebanyakan arus cabang tepat, dengan satu kesilapan pembahagian kecil." },
+        { "score": 0.5, "label": "Separa", "descriptor": "Hanya I_T atau satu cabang sahaja diperoleh dengan betul." },
+        { "score": 0, "label": "Lemah", "descriptor": "Gagal mencari I_T atau salah konsep arus siri/selari." }
+      ]
+    },
+    {
+      "code": "C3_V",
+      "name": "Voltan (bahagian, cabang & setiap komponen)",
+      "max_marks": 1.5,
+      "allowed_scores": [0, 0.5, 1, 1.5],
+      "levels": [
+        { "score": 1.5, "label": "Cemerlang", "descriptor": "Susutan voltan siri (V = IR) dan voltan nod selari/KVL tepat bagi semua bahagian dan perintang." },
+        { "score": 1, "label": "Baik", "descriptor": "Kaedah betul merentas bahagian tetapi tertinggal satu komponen atau ada silap kira kecil." },
+        { "score": 0.5, "label": "Separa", "descriptor": "Hanya sebahagian susutan voltan siri atau voltan cabang selari tepat." },
+        { "score": 0, "label": "Lemah", "descriptor": "Menyamakan voltan siri dengan voltan selari atau tiada jawapan sah." }
+      ]
+    },
+    {
+      "code": "C4_P",
+      "name": "Kuasa (P_T & setiap perintang)",
+      "max_marks": 1.5,
+      "allowed_scores": [0, 0.5, 1, 1.5],
+      "levels": [
+        { "score": 1.5, "label": "Cemerlang", "descriptor": "Nilai kuasa setiap perintang dan jumlah kuasa P_T tepat (P = VI, I^2 R, atau V^2 / R)." },
+        { "score": 1, "label": "Baik", "descriptor": "Rumus tepat tetapi tertinggal satu perintang atau salah jumlah P_T." },
+        { "score": 0.5, "label": "Separa", "descriptor": "Hanya P_T atau sebahagian kecil komponen dikira dengan betul." },
+        { "score": 0, "label": "Lemah", "descriptor": "Salah rumus kuasa atau tiada pengiraan." }
+      ]
+    },
+    {
+      "code": "C5_E",
+      "name": "Tenaga (E_T & setiap perintang)",
+      "max_marks": 1,
+      "allowed_scores": [0, 0.5, 1],
+      "levels": [
+        { "score": 1, "label": "Cemerlang", "descriptor": "Nilai tenaga setiap perintang dan jumlah E_T tepat menggunakan E = Pt." },
+        { "score": 0.5, "label": "Separa", "descriptor": "Sebahagian komponen tepat atau tertinggal jumlah E_T." },
+        { "score": 0, "label": "Lemah", "descriptor": "Salah rumus tenaga atau tiada pengiraan." }
+      ]
+    },
+    {
+      "code": "C6_steps",
+      "name": "Langkah Pengiraan (Working Steps)",
+      "max_marks": 1,
+      "allowed_scores": [0, 0.5, 1],
+      "levels": [
+        { "score": 1, "label": "Cemerlang", "descriptor": "Lakaran litar lengkap, rumus ditulis, gantian nilai berangka jelas, jawapan akhir dikotakkan, dan ada 1 baris semakan KCL atau keseimbangan kuasa." },
+        { "score": 0.5, "label": "Separa", "descriptor": "Ada langkah kerja tetapi melangkau gantian nilai, tiada lakaran berlabel, atau tiada semakan akhir." },
+        { "score": 0, "label": "Lemah", "descriptor": "Menulis jawapan akhir sahaja tanpa jalan kerja." }
+      ]
+    },
+    {
+      "code": "C7_conversion",
+      "name": "Pertukaran Unit (Unit Conversion)",
+      "max_marks": 1,
+      "allowed_scores": [0, 0.5, 1],
+      "levels": [
+        { "score": 1, "label": "Cemerlang", "descriptor": "Kotak pertukaran unit lengkap dan tepat sebelum gantian (1 min = 60 s, kOhm -> x10^3 Ohm, mA -> x10^-3 A, mW -> x10^-3 W)." },
+        { "score": 0.5, "label": "Separa", "descriptor": "Satu pertukaran betul tetapi terlepas satu skala (contohnya lupa menukar mW ke W semasa mengira J)." },
+        { "score": 0, "label": "Lemah", "descriptor": "Tiada pertukaran unit atau faktor kuasa 10 salah." }
+      ]
+    },
+    {
+      "code": "C8_prefix",
+      "name": "Awalan Unit & Notasi SI (Unit Prefix & Case)",
+      "max_marks": 1,
+      "allowed_scores": [0, 0.5, 1],
+      "levels": [
+        { "score": 1, "label": "Cemerlang", "descriptor": "Setiap nilai disertakan unit dan awalan SI tepat serta konsisten termasuk huruf besar/kecil (Ohm/kOhm, A/mA, V, W/mW, J)." },
+        { "score": 0.5, "label": "Separa", "descriptor": "1 hingga 2 kesilapan kecil seperti tertinggal unit atau tersilap huruf besar/kecil (KOhm, Ma, w, j)." },
+        { "score": 0, "label": "Lemah", "descriptor": "Banyak jawapan tanpa unit atau awalan bercampur-aduk (contohnya V/kOhm ditulis sebagai A)." }
+      ]
+    }
+  ],
+  "error_codes": [
+    { "code": "REJECT_NOT_HANDWRITTEN", "severity": "gate_reject", "affected_criteria": ["ALL"], "description": "Hantaran ditaip, dijana LaTeX, atau tangkapan skrin salin-tampal; skor 0 dan perlu hantar semula secara tulisan tangan." },
+    { "code": "FLAG_MISSING_SKETCH", "severity": "deduction", "affected_criteria": ["C6_steps"], "description": "Tiada lakaran litar tangan atau arah arus cabang (I_T, I_A, I_B) tidak dilabelkan." },
+    { "code": "FLAG_MISSING_IDENTITY", "severity": "warning", "affected_criteria": [], "description": "Nama penuh, tarikh, atau tandatangan ringkas tiada di penjuru atas helaian." },
+    { "code": "ERR_NO_WORKING_STEPS", "severity": "deduction", "affected_criteria": ["C6_steps"], "description": "Jawapan akhir diberikan tanpa rumus dan gantian nilai (C6 = 0.0)." },
+    { "code": "ERR_MISSING_CHECK_LINE", "severity": "deduction", "affected_criteria": ["C6_steps"], "description": "Tiada 1 baris semakan KCL (I_T = jumlah arus cabang) atau keseimbangan kuasa (P_T = jumlah P_R)." },
+    { "code": "ERR_TIME_NOT_SECONDS", "severity": "deduction", "affected_criteria": ["C5_E", "C7_conversion"], "description": "Masa dalam minit tidak ditukar kepada saat (1 min = 60 s) sebelum mengira tenaga E = Pt." },
+    { "code": "ERR_V_OVER_KOHM_AS_A", "severity": "deduction", "affected_criteria": ["C7_conversion", "C8_prefix"], "description": "Hasil bahagi V / kOhm ditulis sebagai A bukannya mA." },
+    { "code": "ERR_V_TIMES_MA_AS_W", "severity": "deduction", "affected_criteria": ["C7_conversion", "C8_prefix"], "description": "Hasil darab V x mA ditulis sebagai W bukannya mW." },
+    { "code": "ERR_MW_TIMES_S_AS_J", "severity": "deduction", "affected_criteria": ["C5_E", "C7_conversion", "C8_prefix"], "description": "Hasil darab mW x s terus ditulis sebagai J tanpa faktor x10^-3 (sepatutnya mJ atau tukar ke W dahulu)." },
+    { "code": "ERR_SI_CASE_OR_MISSING_UNIT", "severity": "deduction", "affected_criteria": ["C8_prefix"], "description": "Unit tertinggal atau huruf besar/kecil awalan SI tidak tepat (contohnya KOhm, Ma, w, j)." },
+    { "code": "INFO_ECF_APPLIED", "severity": "info", "affected_criteria": ["C2_I", "C3_V", "C4_P", "C5_E", "C6_steps"], "description": "Error-Carried-Forward (ECF) digunakan: potongan hanya dikenakan pada punca ralat pertama." }
+  ],
+  "grading_rules": {
+    "error_carried_forward": true,
+    "rounding_min_decimal_places": 2,
+    "accept_exact_fractions": true,
+    "verification_checks": [
+      "I_T == sum(I_branch)",
+      "P_T == sum(P_resistor)",
+      "E_T == sum(E_resistor)"
+    ]
+  }
+}

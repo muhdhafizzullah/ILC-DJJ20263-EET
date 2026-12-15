@@ -183,6 +183,9 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
           <li><strong>Verification Line:</strong> Include 1 handwritten line verifying KCL (I<sub>T</sub> = &Sigma;I<sub>branch</sub>) or power balance (P<sub>T</sub> = &Sigma;P<sub>R</sub>).</li>
           <li><strong>Total Score:</strong> 5 questions &times; 10.0 marks = <strong>50.0 marks</strong> &rarr; Percentage = (Marks Earned / 50) &times; 100%.</li>
         </ul>
+        <div style="margin-top:0.65rem;">
+          <a href="assets/data/rubric-dc-series-parallel-8c-v1.json" download="rubric-dc-series-parallel-8c-v1.json" class="sim-btn" style="background:#0B2A4A; color:#FFE6A8; text-decoration:none; font-size:0.78rem; padding:4px 10px; display:inline-block;">📥 Download Official Rubric Schema (<code>ilc-dc-series-parallel-8c-v1.json</code>)</a>
+        </div>
       </details>
       <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
         <button type="button" id="btn-start-tutorial" class="sim-btn" style="background:#16A34A; color:#FFF; font-size:0.98rem; padding:0.7rem 1.35rem;">▶ Start Tutorial 1.1 (Begin 60-Minute Timer)</button>
@@ -545,15 +548,26 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
 
         // === GATE CHECKS 2 & 3: Sketch, Name/Date/Initials, Final KCL/Power Balance ===
         const missingItems = [];
+        const errorCodes = [];
         const hasSketchLabels = /\\br\\s*1\\b/i.test(txt) && /\\br\\s*2\\b/i.test(txt) && (/\\bi\\s*[tab12]\\b/i.test(txt) || /\\bv\\s*s?\\b/i.test(txt));
-        if (!hasSketchLabels) missingItems.push('Hand-drawn circuit sketch labels (V_S, R1..R4 with prefixes, branch current arrows I_T/I_A/I_B)');
+        if (!hasSketchLabels) {
+          errorCodes.push('FLAG_MISSING_SKETCH');
+          missingItems.push('Hand-drawn circuit sketch labels (V_S, R1..R4 with prefixes, branch current arrows I_T/I_A/I_B)');
+        }
         const hasNameDate = /\\b(202[4-9]|\\d{1,2}[\\/\\-]\\d{1,2}[\\/\\-]\\d{2,4})\\b/.test(txt) || (profile.matric && txt.toUpperCase().includes(String(profile.matric).toUpperCase().slice(0, 6)));
-        if (!hasNameDate) missingItems.push('Name, date, and initials on page');
+        if (!hasNameDate) {
+          errorCodes.push('FLAG_MISSING_IDENTITY');
+          missingItems.push('Name, date, and initials on page');
+        }
         const hasVerifyLine = /kcl|power\\s*balance|check|verify|p1\\s*\\+|i1\\s*\\+|i2\\s*\\+|sum/i.test(txt);
-        if (!hasVerifyLine) missingItems.push('Final 1-line verification check (KCL I_T = sum I_branch or power balance P_T = sum P_R)');
+        if (!hasVerifyLine) {
+          errorCodes.push('ERR_MISSING_CHECK_LINE');
+          missingItems.push('Final 1-line verification check (KCL I_T = sum I_branch or power balance P_T = sum P_R)');
+        }
 
         if (aiFlagged) {
           const rejRecord = {
+            rubric_id: 'ilc-dc-series-parallel-8c-v1',
             question_no: qNo,
             handwritten_pass: false,
             sketch_present: hasSketchLabels,
@@ -563,6 +577,7 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
               C5_E: 0, C6_steps: 0, C7_conversion: 0, C8_prefix: 0
             },
             total_mark: 0.0,
+            error_codes: ['REJECT_NOT_HANDWRITTEN'],
             flags: ['REJECT_NOT_HANDWRITTEN'].concat(uniqueReasons)
           };
           return {
@@ -612,32 +627,46 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
 
         const eqMatches = (txt.match(/=/g) || []).length;
         const opMatches = (txt.match(/[+\\-\\*\\/×]/g) || []).length;
-        const c6 = (eqMatches >= 3 && opMatches >= 2 && hasSketchLabels) ? 1.0 : ((eqMatches >= 2 && opMatches >= 1) ? 0.5 : 0);
-        if (c6 === 0) missingItems.push('Step-by-step formula -> substitution working (0 marks awarded for C6)');
+        const c6 = (eqMatches >= 3 && opMatches >= 2 && hasSketchLabels && hasVerifyLine) ? 1.0 : ((eqMatches >= 2 && opMatches >= 1) ? 0.5 : 0);
+        if (c6 === 0) {
+          errorCodes.push('ERR_NO_WORKING_STEPS');
+          missingItems.push('Step-by-step formula -> substitution working (0 marks awarded for C6)');
+        }
 
         const needsConv = (q.R1 >= 1000 || q.R2 >= 1000 || q.t >= 60);
         const hasConvBox = /10\\^?3|1000|10\\^?-3|0\\.001|60\\s*s|unit\\s*conv|kohm\\s*=|ma\\s*=/i.test(txt);
         const c7 = hasConvBox ? 1.0 : (!needsConv && (hasOhmUnit && hasCurrUnit) ? 1.0 : (hasOhmUnit || hasCurrUnit ? 0.5 : 0));
+        if (q.t >= 60 && !/60|120/.test(txt)) {
+          errorCodes.push('ERR_TIME_NOT_SECONDS');
+          missingItems.push('Time in minutes was not converted to seconds (1 min = 60 s)');
+        }
         if (needsConv && !hasConvBox) missingItems.push('Unit Conversion box (e.g., kOhm -> x10^3 Ohm, mA -> x10^-3 A, min -> x60 s)');
 
         const prefixFlags = [];
         const isKiloCircuit = q.R1 >= 1000 || q.R2 >= 1000;
         if (isKiloCircuit && hasCurrUnit && !/\\b\\d+(?:\\.\\d+)?\\s*ma\\b/i.test(txt) && !/0\\.0\\d+\\s*a\\b/i.test(txt)) {
+          errorCodes.push('ERR_V_OVER_KOHM_AS_A');
           prefixFlags.push('V / kOhm current was written as A instead of mA (missing x10^-3 factor)');
         }
         if (isKiloCircuit && hasPowUnit && !/\\b\\d+(?:\\.\\d+)?\\s*mw\\b/i.test(txt) && !/0\\.\\d+\\s*w\\b/i.test(txt)) {
+          errorCodes.push('ERR_V_TIMES_MA_AS_W');
           prefixFlags.push('V * mA power was written as W instead of mW');
         }
         if (isKiloCircuit && hasEngUnit && matchValueInNums(nums, s.ET * 1000, false) && !matchValueInNums(nums, s.ET, false)) {
+          errorCodes.push('ERR_MW_TIMES_S_AS_J');
           prefixFlags.push('mW multiplied by seconds was written directly as J without x10^-3 factor');
         }
         const unitCount = [hasOhmUnit, hasCurrUnit, hasVoltUnit, hasPowUnit, hasEngUnit].filter(Boolean).length;
         const c8 = (prefixFlags.length === 0 && unitCount >= 4) ? 1.0 : ((prefixFlags.length <= 1 && unitCount >= 2) ? 0.5 : 0);
+        if (c8 < 1.0 && !errorCodes.includes('ERR_SI_CASE_OR_MISSING_UNIT')) {
+          errorCodes.push('ERR_SI_CASE_OR_MISSING_UNIT');
+        }
 
         const finalMarks = +(c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8).toFixed(1);
         const allFlags = prefixFlags.concat(missingItems);
 
         const structuredRecord = {
+          rubric_id: 'ilc-dc-series-parallel-8c-v1',
           question_no: qNo,
           handwritten_pass: true,
           sketch_present: hasSketchLabels,
@@ -653,6 +682,7 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
             C8_prefix: c8
           },
           total_mark: finalMarks,
+          error_codes: Array.from(new Set(errorCodes)),
           flags: allFlags
         };
 

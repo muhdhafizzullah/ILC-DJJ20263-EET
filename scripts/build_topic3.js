@@ -135,16 +135,167 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
         <div class="section-body">
           <div class="eet-table-wrap">
             <table class="eet-table">
-              <thead><tr><th>Machine Type</th><th>Definition &amp; Core Operating Characteristic</th><th>Common Engineering Applications</th></tr></thead>
+              <thead><tr><th>Visual Illustration</th><th>Machine Type</th><th>Definition &amp; Core Operating Characteristic</th><th>Common Engineering Applications</th><th>YouTube Short</th></tr></thead>
               <tbody>
-                <tr><td><strong>Generator</strong></td><td>Electromechanical machine converting <em>mechanical</em> energy into <em>electrical</em> energy via electromagnetic induction.</td><td>Power stations, backup diesel gensets, car alternators.</td></tr>
-                <tr><td><strong>DC Motor</strong></td><td>Converts DC electrical power into mechanical rotation using magnetic interaction with armature current (easy speed control).</td><td>Cordless drills, EV traction, conveyors, car starters.</td></tr>
-                <tr><td><strong>AC Motor</strong></td><td>Driven by alternating current (single-phase or three-phase); rugged, low-maintenance industrial workhorse.</td><td>Pumps, HVAC fans, factory compressors, lathes.</td></tr>
-                <tr><td><strong>Induction Motor</strong></td><td>Asynchronous AC motor where rotor current is induced magnetically by the stator's rotating field (no rotor brushes needed in squirrel-cage type).</td><td>90%+ of industrial drives, escalators, workshop machinery.</td></tr>
-                <tr><td><strong>Synchronous Motor</strong></td><td>AC motor whose rotor locks onto and rotates at exact synchronous speed (<em>N<sub>r</sub> = N<sub>s</sub></em>, zero slip).</td><td>Power factor correction, precision constant-speed mills.</td></tr>
-                <tr><td><strong>Stepper Motor</strong></td><td>Brushless DC-pulsed motor that rotates in exact fixed angular steps without needing an encoder.</td><td>3D printers, CNC axes, camera gimbals, plotters.</td></tr>
-                <tr><td><strong>Brushless Motor (BLDC)</strong></td><td>Permanent-magnet rotor with electronic commutation (ESC); no carbon brushes &rarr; high efficiency, long life, low noise.</td><td>Drones, cooling fans, modern cordless tools, e-bikes.</td></tr>
-                <tr><td><strong>Servo Motor</strong></td><td>Motor integrated with a closed-loop feedback sensor (encoder/potentiometer) for high-accuracy angle, speed, and torque control.</td><td>Robotic arms, industrial CNC machines, automated valves.</td></tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.35rem; min-width:142px;">
+                      <svg viewBox="0 0 140 86" width="136" height="84" role="img" aria-label="Electrical Generator Visual">
+                        <rect x="6" y="20" width="22" height="44" rx="4" fill="#DC2626"/>
+                        <text x="17" y="46" text-anchor="middle" font-size="12" font-weight="800" fill="#FFF">N</text>
+                        <rect x="112" y="20" width="22" height="44" rx="4" fill="#1F5FA8"/>
+                        <text x="123" y="46" text-anchor="middle" font-size="12" font-weight="800" fill="#FFF">S</text>
+                        <rect x="48" y="24" width="44" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+                        <path d="M56 42 Q63 32 70 42 T84 42" fill="none" stroke="#0B2A4A" stroke-width="2.2"/>
+                        <text x="70" y="14" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0B2A4A">Spin &rarr; EMF</text>
+                        <text x="70" y="78" text-anchor="middle" font-size="8.2" font-weight="700" fill="#16A34A">Mech &rarr; Elec</text>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>Generator</strong></td>
+                  <td>Electromechanical machine converting <em>mechanical</em> energy into <em>electrical</em> energy via electromagnetic induction.</td>
+                  <td>Power stations, backup diesel gensets, car alternators.</td>
+                  <td><a href="https://www.youtube.com/shorts/4iOvwla3gyY" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.35rem; min-width:142px;">
+                      <svg viewBox="0 0 140 86" width="136" height="84" role="img" aria-label="Brushed DC Motor Visual">
+                        <rect x="10" y="22" width="20" height="40" rx="3" fill="#DC2626"/>
+                        <text x="20" y="46" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">N</text>
+                        <rect x="110" y="22" width="20" height="40" rx="3" fill="#1F5FA8"/>
+                        <text x="120" y="46" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">S</text>
+                        <circle cx="70" cy="42" r="21" fill="#FDE68A" stroke="#0B2A4A" stroke-width="2"/>
+                        <line x1="70" y1="21" x2="70" y2="63" stroke="#FFF" stroke-width="2.5"/>
+                        <rect x="40" y="36" width="8" height="12" fill="#334155"/>
+                        <rect x="92" y="36" width="8" height="12" fill="#334155"/>
+                        <text x="70" y="13" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0B2A4A">Brushes + Split Ring</text>
+                        <text x="70" y="78" text-anchor="middle" font-size="8.2" font-weight="700" fill="#B45309">DC &rarr; Torque</text>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>DC Motor</strong></td>
+                  <td>Converts DC electrical power into mechanical rotation using magnetic interaction with armature current (easy speed control).</td>
+                  <td>Cordless drills, EV traction, conveyors, car starters.</td>
+                  <td><a href="https://www.youtube.com/shorts/c5nXrWttTuo" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.35rem; min-width:142px;">
+                      <svg viewBox="0 0 140 86" width="136" height="84" role="img" aria-label="AC Motor Visual">
+                        <circle cx="70" cy="42" r="27" fill="#DBEAFE" stroke="#1F5FA8" stroke-width="2.5"/>
+                        <circle cx="70" cy="42" r="14" fill="#FFF" stroke="#0B2A4A" stroke-width="2"/>
+                        <path d="M12 42 Q19 30 26 42 T40 42" fill="none" stroke="#DC2626" stroke-width="2.2"/>
+                        <text x="70" y="45" text-anchor="middle" font-size="9" font-weight="800" fill="#0B2A4A">AC</text>
+                        <text x="70" y="11" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0B2A4A">50 Hz Stator RMF</text>
+                        <text x="70" y="80" text-anchor="middle" font-size="8.2" font-weight="700" fill="#1F5FA8">AC &rarr; Rotation</text>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>AC Motor</strong></td>
+                  <td>Driven by alternating current (single-phase or three-phase); rugged, low-maintenance industrial workhorse.</td>
+                  <td>Pumps, HVAC fans, factory compressors, lathes.</td>
+                  <td><a href="https://www.youtube.com/shorts/gFHZUYZCoXk" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.35rem; min-width:142px;">
+                      <svg viewBox="0 0 140 86" width="136" height="84" role="img" aria-label="3-Phase Squirrel-Cage Induction Motor Visual">
+                        <circle cx="70" cy="42" r="27" fill="#E0F2FE" stroke="#0B2A4A" stroke-width="2.2"/>
+                        <circle cx="70" cy="42" r="16" fill="#CBD5E1" stroke="#334155" stroke-width="1.8"/>
+                        <circle cx="70" cy="28" r="2.6" fill="#D97706"/><circle cx="84" cy="42" r="2.6" fill="#D97706"/>
+                        <circle cx="70" cy="56" r="2.6" fill="#D97706"/><circle cx="56" cy="42" r="2.6" fill="#D97706"/>
+                        <circle cx="80" cy="32" r="2.6" fill="#D97706"/><circle cx="60" cy="52" r="2.6" fill="#D97706"/>
+                        <circle cx="60" cy="32" r="2.6" fill="#D97706"/><circle cx="80" cy="52" r="2.6" fill="#D97706"/>
+                        <text x="70" y="11" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0B2A4A">Squirrel-Cage Bars</text>
+                        <text x="70" y="80" text-anchor="middle" font-size="8.2" font-weight="700" fill="#16A34A">N_r &lt; N_s (Slip)</text>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>Induction Motor</strong></td>
+                  <td>Asynchronous AC motor where rotor current is induced magnetically by the stator's rotating field (no rotor brushes needed in squirrel-cage type).</td>
+                  <td>90%+ of industrial drives, escalators, workshop machinery.</td>
+                  <td><a href="https://www.youtube.com/shorts/2OUBVwFihQo" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.35rem; min-width:142px;">
+                      <svg viewBox="0 0 140 86" width="136" height="84" role="img" aria-label="Synchronous Motor Visual">
+                        <circle cx="70" cy="42" r="27" fill="#EFF6FF" stroke="#1F5FA8" stroke-width="2.2" stroke-dasharray="5,3"/>
+                        <rect x="52" y="34" width="18" height="16" rx="2" fill="#DC2626"/>
+                        <rect x="70" y="34" width="18" height="16" rx="2" fill="#1F5FA8"/>
+                        <text x="61" y="45" text-anchor="middle" font-size="9" font-weight="800" fill="#FFF">N</text>
+                        <text x="79" y="45" text-anchor="middle" font-size="9" font-weight="800" fill="#FFF">S</text>
+                        <text x="70" y="11" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0B2A4A">Locked Rotor Poles</text>
+                        <text x="70" y="80" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0B2A4A">N_r = N_s (0% Slip)</text>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>Synchronous Motor</strong></td>
+                  <td>AC motor whose rotor locks onto and rotates at exact synchronous speed (<em>N<sub>r</sub> = N<sub>s</sub></em>, zero slip).</td>
+                  <td>Power factor correction, precision constant-speed mills.</td>
+                  <td><a href="https://www.youtube.com/shorts/L4TdrdhnEHo" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.35rem; min-width:142px;">
+                      <svg viewBox="0 0 140 86" width="136" height="84" role="img" aria-label="Stepper Motor Visual">
+                        <circle cx="70" cy="42" r="24" fill="#F3E8FF" stroke="#6D28D9" stroke-width="2"/>
+                        <polygon points="70,22 75,33 88,30 80,42 88,54 75,51 70,62 65,51 52,54 60,42 52,30 65,33" fill="#7C3AED"/>
+                        <circle cx="70" cy="42" r="5" fill="#FFF"/>
+                        <path d="M12 48 L18 48 L18 36 L26 36 L26 48 L34 48 L34 36 L40 36" fill="none" stroke="#16A34A" stroke-width="2"/>
+                        <text x="70" y="12" text-anchor="middle" font-size="8.2" font-weight="800" fill="#4C1D95">Pulse &rarr; 1.8&deg; Step</text>
+                        <text x="70" y="80" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6D28D9">Toothed Rotor</text>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>Stepper Motor</strong></td>
+                  <td>Brushless DC-pulsed motor that rotates in exact fixed angular steps without needing an encoder.</td>
+                  <td>3D printers, CNC axes, camera gimbals, plotters.</td>
+                  <td><a href="https://www.youtube.com/shorts/K-ygDD7DwAg" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.35rem; min-width:142px;">
+                      <svg viewBox="0 0 140 86" width="136" height="84" role="img" aria-label="Brushless DC BLDC Motor Visual">
+                        <rect x="8" y="28" width="28" height="28" rx="4" fill="#0B2A4A"/>
+                        <text x="22" y="45" text-anchor="middle" font-size="8.5" font-weight="800" fill="#FFE6A8">ESC</text>
+                        <line x1="36" y1="36" x2="54" y2="36" stroke="#DC2626" stroke-width="1.8"/>
+                        <line x1="36" y1="42" x2="54" y2="42" stroke="#D97706" stroke-width="1.8"/>
+                        <line x1="36" y1="48" x2="54" y2="48" stroke="#1F5FA8" stroke-width="1.8"/>
+                        <circle cx="84" cy="42" r="24" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+                        <circle cx="84" cy="42" r="11" fill="#1F5FA8"/>
+                        <text x="84" y="45" text-anchor="middle" font-size="8" font-weight="800" fill="#FFF">PM</text>
+                        <text x="70" y="11" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0B2A4A">Electronic Commutation</text>
+                        <text x="70" y="80" text-anchor="middle" font-size="8.2" font-weight="700" fill="#16A34A">Zero Brushes</text>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>Brushless Motor (BLDC)</strong></td>
+                  <td>Permanent-magnet rotor with electronic commutation (ESC); no carbon brushes &rarr; high efficiency, long life, low noise.</td>
+                  <td>Drones, cooling fans, modern cordless tools, e-bikes.</td>
+                  <td><a href="https://www.youtube.com/shorts/GYYNW2a-vLY" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.35rem; min-width:142px;">
+                      <svg viewBox="0 0 140 86" width="136" height="84" role="img" aria-label="Servo Motor Closed-Loop Visual">
+                        <rect x="12" y="22" width="44" height="34" rx="5" fill="#1F5FA8"/>
+                        <text x="34" y="42" text-anchor="middle" font-size="8.5" font-weight="800" fill="#FFF">Motor</text>
+                        <rect x="80" y="22" width="48" height="34" rx="5" fill="#16A34A"/>
+                        <text x="104" y="42" text-anchor="middle" font-size="8.2" font-weight="800" fill="#FFF">Encoder</text>
+                        <line x1="56" y1="39" x2="80" y2="39" stroke="#0B2A4A" stroke-width="2.5"/>
+                        <path d="M104 56 L104 68 L34 68 L34 56" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="3,2"/>
+                        <text x="70" y="13" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0B2A4A">Closed-Loop Control</text>
+                        <text x="70" y="80" text-anchor="middle" font-size="8" font-weight="700" fill="#DC2626">Feedback &rarr; Exact Angle</text>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>Servo Motor</strong></td>
+                  <td>Motor integrated with a closed-loop feedback sensor (encoder/potentiometer) for high-accuracy angle, speed, and torque control.</td>
+                  <td>Robotic arms, industrial CNC machines, automated valves.</td>
+                  <td><a href="https://www.youtube.com/shorts/ycYNP-5s7Uk" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#DC2626; color:#FFF; text-decoration:none; font-size:0.76rem; padding:5px 10px; display:inline-block; white-space:nowrap;">▶ Watch Short</a></td>
+                </tr>
               </tbody>
             </table>
           </div>

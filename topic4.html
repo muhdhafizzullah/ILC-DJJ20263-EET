@@ -200,12 +200,123 @@
           </ul>
           <div class="eet-table-wrap" style="margin:0.5rem 0 1rem;">
             <table class="eet-table">
-              <thead><tr><th>Diagram Type</th><th>Definition</th><th>Purpose &amp; Advantages</th><th>Typical Application</th></tr></thead>
+              <thead><tr><th>Visual Example</th><th>Diagram Type</th><th>Definition</th><th>Purpose &amp; Advantages</th><th>Typical Application</th></tr></thead>
               <tbody>
-                <tr><td><strong>Block Diagram</strong></td><td>High-level functional blocks connected by directional arrows.</td><td>Shows overall signal/energy flow without wiring clutter; fast system understanding.</td><td>Control loop overview, system architecture.</td></tr>
-                <tr><td><strong>Schematic Diagram</strong></td><td>Standardised IEC/IEEE electrical symbols showing circuit logic &amp; connections.</td><td>Essential for circuit analysis, calculation, and fault troubleshooting.</td><td>PCB design, motor starter control circuits.</td></tr>
-                <tr><td><strong>Terminal Diagram</strong></td><td>Shows physical numbered terminals and wire/cable termination points.</td><td>Guides technicians exactly where to land cables; reduces wiring errors.</td><td>Control panels, PLC I/O terminal strips.</td></tr>
-                <tr><td><strong>Layout / Wiring Diagram</strong></td><td>Shows physical component placement and cable routing inside an enclosure or building.</td><td>Guides physical assembly, panel fabrication, and maintenance access.</td><td>Electrical floor plans, DB cabinets, PCB layout.</td></tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.3rem; min-width:146px;">
+                      <svg viewBox="0 0 150 76" width="144" height="74" role="img" aria-label="Block Diagram Visual Example">
+                        <rect x="10" y="24" width="38" height="24" rx="4" fill="#DBEAFE" stroke="#1F5FA8" stroke-width="1.6"/>
+                        <text x="29" y="39" text-anchor="middle" font-size="8" font-weight="800" fill="#0B2A4A">Sensor</text>
+                        <line x1="48" y1="36" x2="57" y2="36" stroke="#0B2A4A" stroke-width="1.8"/>
+                        <polygon points="55,33 61,36 55,39" fill="#0B2A4A"/>
+                        <rect x="61" y="24" width="36" height="24" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+                        <text x="79" y="39" text-anchor="middle" font-size="8" font-weight="800" fill="#92400E">PLC</text>
+                        <line x1="97" y1="36" x2="106" y2="36" stroke="#0B2A4A" stroke-width="1.8"/>
+                        <polygon points="104,33 110,36 104,39" fill="#0B2A4A"/>
+                        <rect x="110" y="24" width="34" height="24" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>
+                        <text x="127" y="39" text-anchor="middle" font-size="8" font-weight="800" fill="#14532D">Motor</text>
+                        <text x="75" y="14" text-anchor="middle" font-size="8" font-weight="800" fill="#0B2A4A">Functional Flow</text>
+                        <text x="75" y="66" text-anchor="middle" font-size="7.5" fill="#475569">Input &rarr; Process &rarr; Output</text>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>Block Diagram</strong></td>
+                  <td>High-level functional blocks connected by directional arrows.</td>
+                  <td>Shows overall signal/energy flow without wiring clutter; fast system understanding.</td>
+                  <td>Control loop overview, system architecture.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.3rem; min-width:146px;">
+                      <svg viewBox="0 0 150 76" width="144" height="74" role="img" aria-label="Schematic Diagram Visual Example">
+                        <line x1="16" y1="18" x2="134" y2="18" stroke="#DC2626" stroke-width="2"/>
+                        <text x="16" y="13" font-size="7.5" font-weight="800" fill="#DC2626">+24V</text>
+                        <line x1="16" y1="62" x2="134" y2="62" stroke="#0B2A4A" stroke-width="2"/>
+                        <text x="16" y="72" font-size="7.5" font-weight="800" fill="#0B2A4A">0V</text>
+                        <!-- Pushbutton + Resistor + Coil -->
+                        <line x1="42" y1="18" x2="42" y2="28" stroke="#0B2A4A" stroke-width="1.6"/>
+                        <line x1="42" y1="28" x2="54" y2="40" stroke="#D97706" stroke-width="2"/>
+                        <line x1="42" y1="42" x2="42" y2="62" stroke="#0B2A4A" stroke-width="1.6"/>
+                        <text x="27" y="40" font-size="7.5" font-weight="700" fill="#0B2A4A">SW</text>
+                        <line x1="42" y1="46" x2="98" y2="46" stroke="#1F5FA8" stroke-width="1.6"/>
+                        <rect x="60" y="41" width="22" height="10" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="1.5"/>
+                        <rect x="98" y="34" width="22" height="20" fill="#EFF6FF" stroke="#1F5FA8" stroke-width="1.6"/>
+                        <text x="109" y="47" text-anchor="middle" font-size="8" font-weight="800" fill="#0B2A4A">K1</text>
+                        <line x1="109" y1="18" x2="109" y2="34" stroke="#0B2A4A" stroke-width="1.6"/>
+                        <line x1="109" y1="54" x2="109" y2="62" stroke="#0B2A4A" stroke-width="1.6"/>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>Schematic Diagram</strong></td>
+                  <td>Standardised IEC/IEEE electrical symbols showing circuit logic &amp; connections.</td>
+                  <td>Essential for circuit analysis, calculation, and fault troubleshooting.</td>
+                  <td>PCB design, motor starter control circuits.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.3rem; min-width:146px;">
+                      <svg viewBox="0 0 150 76" width="144" height="74" role="img" aria-label="Terminal Diagram Visual Example">
+                        <text x="75" y="13" text-anchor="middle" font-size="8" font-weight="800" fill="#0B2A4A">Terminal Strip X1</text>
+                        <!-- 4 terminal blocks -->
+                        <rect x="26" y="24" width="24" height="28" fill="#F8FAFC" stroke="#0B2A4A" stroke-width="1.5"/>
+                        <rect x="50" y="24" width="24" height="28" fill="#F8FAFC" stroke="#0B2A4A" stroke-width="1.5"/>
+                        <rect x="74" y="24" width="24" height="28" fill="#F8FAFC" stroke="#0B2A4A" stroke-width="1.5"/>
+                        <rect x="98" y="24" width="24" height="28" fill="#FEF3C7" stroke="#0B2A4A" stroke-width="1.5"/>
+                        <text x="38" y="41" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0B2A4A">1</text>
+                        <text x="62" y="41" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0B2A4A">2</text>
+                        <text x="86" y="41" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0B2A4A">3</text>
+                        <text x="110" y="41" text-anchor="middle" font-size="8.5" font-weight="800" fill="#166534">PE</text>
+                        <!-- Wires in/out -->
+                        <line x1="38" y1="16" x2="38" y2="24" stroke="#DC2626" stroke-width="1.8"/>
+                        <line x1="62" y1="16" x2="62" y2="24" stroke="#2563EB" stroke-width="1.8"/>
+                        <line x1="86" y1="16" x2="86" y2="24" stroke="#D97706" stroke-width="1.8"/>
+                        <line x1="110" y1="16" x2="110" y2="24" stroke="#16A34A" stroke-width="1.8"/>
+                        <line x1="38" y1="52" x2="38" y2="62" stroke="#DC2626" stroke-width="1.8"/>
+                        <line x1="62" y1="52" x2="62" y2="62" stroke="#2563EB" stroke-width="1.8"/>
+                        <line x1="86" y1="52" x2="86" y2="62" stroke="#D97706" stroke-width="1.8"/>
+                        <line x1="110" y1="52" x2="110" y2="62" stroke="#16A34A" stroke-width="1.8"/>
+                        <text x="38" y="71" text-anchor="middle" font-size="7" font-weight="700" fill="#DC2626">L1</text>
+                        <text x="62" y="71" text-anchor="middle" font-size="7" font-weight="700" fill="#2563EB">N</text>
+                        <text x="86" y="71" text-anchor="middle" font-size="7" font-weight="700" fill="#B45309">S1</text>
+                        <text x="110" y="71" text-anchor="middle" font-size="7" font-weight="700" fill="#166534">GND</text>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>Terminal Diagram</strong></td>
+                  <td>Shows physical numbered terminals and wire/cable termination points.</td>
+                  <td>Guides technicians exactly where to land cables; reduces wiring errors.</td>
+                  <td>Control panels, PLC I/O terminal strips.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="diagram-frame" style="margin:0; padding:0.3rem; min-width:146px;">
+                      <svg viewBox="0 0 150 76" width="144" height="74" role="img" aria-label="Layout and Wiring Diagram Visual Example">
+                        <!-- Cabinet enclosure -->
+                        <rect x="14" y="10" width="122" height="58" rx="4" fill="#F1F5F9" stroke="#334155" stroke-width="1.8"/>
+                        <!-- Cable trunking duct -->
+                        <rect x="20" y="35" width="110" height="8" fill="#CBD5E1" stroke="#64748B" stroke-width="1"/>
+                        <text x="75" y="41.5" text-anchor="middle" font-size="6.2" font-weight="700" fill="#334155">CABLE TRUNKING DUCT</text>
+                        <!-- Top DIN rail modules -->
+                        <rect x="22" y="14" width="24" height="18" rx="2" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+                        <text x="34" y="25" text-anchor="middle" font-size="7" font-weight="800" fill="#991B1B">MCB</text>
+                        <rect x="52" y="14" width="32" height="18" rx="2" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+                        <text x="68" y="25" text-anchor="middle" font-size="7" font-weight="800" fill="#92400E">24V PSU</text>
+                        <rect x="90" y="14" width="38" height="18" rx="2" fill="#DBEAFE" stroke="#1F5FA8" stroke-width="1.2"/>
+                        <text x="109" y="25" text-anchor="middle" font-size="7" font-weight="800" fill="#1E3A8A">PLC CPU</text>
+                        <!-- Bottom DIN rail -->
+                        <rect x="22" y="46" width="44" height="16" rx="2" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+                        <text x="44" y="56.5" text-anchor="middle" font-size="7" font-weight="800" fill="#14532D">RELAYS</text>
+                        <rect x="74" y="46" width="54" height="16" rx="2" fill="#E2E8F0" stroke="#475569" stroke-width="1.2"/>
+                        <text x="101" y="56.5" text-anchor="middle" font-size="7" font-weight="800" fill="#0B2A4A">TERMINALS</text>
+                      </svg>
+                    </div>
+                  </td>
+                  <td><strong>Layout / Wiring Diagram</strong></td>
+                  <td>Shows physical component placement and cable routing inside an enclosure or building.</td>
+                  <td>Guides physical assembly, panel fabrication, and maintenance access.</td>
+                  <td>Electrical floor plans, DB cabinets, PCB layout.</td>
+                </tr>
               </tbody>
             </table>
           </div>

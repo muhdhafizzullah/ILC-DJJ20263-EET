@@ -140,11 +140,34 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
       <h2>📋 Assessment Instructions &amp; Integrity Policy</h2>
       <div id="student-id-banner" style="font-size:0.9rem; color:#0B2A4A; font-weight:700; margin-bottom:0.65rem;"></div>
       <div class="tut-rules-grid">
-        <div class="tut-rule-pill"><strong>🎲 5 Unique Questions:</strong> Assigned uniquely from your Matric Number across all 5 DC network topologies. No two peers share the same set.</div>
+        <div class="tut-rule-pill"><strong>🎲 5 Unique Questions:</strong> Assigned uniquely from your Matric Number across 5 distinct DC topologies (100-question bank).</div>
         <div class="tut-rule-pill"><strong>⏱️ 60-Minute Limit:</strong> You have <strong>1 hour (60:00)</strong> once you click Start. Refreshing the page does not reset the timer.</div>
-        <div class="tut-rule-pill"><strong>✍️ Manual Paper Working:</strong> Solve each circuit step by step on paper, take a clear photo, and upload <strong>1 photo per question</strong>.</div>
+        <div class="tut-rule-pill"><strong>📊 10 Marks / Question (50 Marks Total):</strong> 5 criteria &times; 2 marks each (R<sub>T</sub>, Currents, Voltages, Power, Energy) with ECF &amp; unit rules.</div>
         <div class="tut-rule-pill" style="border-left-color:#DC2626;"><strong>🛡️ AI &amp; Digital Cheat Detection:</strong> Screenshots, AI-generated solutions, or duplicate images trigger an <strong>AI Integrity Flag</strong> and an automatic <strong>50% mark deduction</strong>.</div>
       </div>
+
+      <details style="margin-bottom:1rem; background:#F8FAFC; border:1px solid #C9D3E0; border-radius:10px; padding:0.75rem 1rem;">
+        <summary style="cursor:pointer; font-weight:800; color:#0B2A4A; font-size:0.9rem;">📋 View Official Marking Rubric (10 Marks per Question) &amp; ECF Policy</summary>
+        <div class="eet-table-wrap" style="margin-top:0.75rem;">
+          <table class="eet-table" style="font-size:0.82rem;">
+            <thead>
+              <tr><th>Criterion</th><th>Excellent (2 Marks)</th><th>Partial (1 Mark)</th><th>Needs Improvement (0 Marks)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1. Total Resistance (R<sub>T</sub>)</strong></td><td>Correctly reduces all series/parallel groups &amp; states R<sub>T</sub> with accurate unit (&Omega; or k&Omega;).</td><td>Correct reduction method, minor arithmetic slip or missing/wrong unit.</td><td>Incorrect formula or no valid attempt.</td></tr>
+              <tr><td><strong>2. Currents (I<sub>T</sub>, branch &amp; component)</strong></td><td>Applies Ohm&rsquo;s law (I = V<sub>S</sub>/R<sub>T</sub>) &amp; current division/KCL for every branch &amp; resistor with units (A or mA).</td><td>Finds I<sub>T</sub> or most branch currents with minor division/carry-through slip.</td><td>Fails to find I<sub>T</sub> or misapplies series/parallel current rules.</td></tr>
+              <tr><td><strong>3. Voltages (section, branch &amp; component)</strong></td><td>Applies Ohm&rsquo;s law (V = IR) &amp; KVL/voltage division for every section &amp; resistor with units (V).</td><td>Correct method across sections with one minor error or missing drop.</td><td>Confuses parallel node voltages with series drops or no attempt.</td></tr>
+              <tr><td><strong>4. Power (P<sub>T</sub> &amp; each resistor)</strong></td><td>Computes power for every resistor (P = VI, I<sup>2</sup>R, V<sup>2</sup>/R) &amp; verifies P<sub>T</sub> with units (W or mW).</td><td>Accurate formula used, omits one component or minor rounding/unit slip.</td><td>Wrong power formula or missing calculations.</td></tr>
+              <tr><td><strong>5. Energy (E<sub>T</sub> &amp; each resistor)</strong></td><td>Converts time t to seconds where needed &amp; computes E = Pt for every resistor and E<sub>T</sub> in joules (J).</td><td>Correct E = Pt formula, forgets minute-to-second conversion or omits one resistor.</td><td>Wrong energy formula or no valid attempt.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul style="margin:0.65rem 0 0 1.2rem; font-size:0.82rem; color:#334155; line-height:1.55;">
+          <li><strong>Error-Carried-Forward (ECF):</strong> If R<sub>T</sub> is wrong in Criterion 1, marks are deducted there only; subsequent criteria still earn credit if applied consistently.</li>
+          <li><strong>Units &amp; Rounding:</strong> Exact fractions or decimals rounded to &ge; 2 decimal places accepted (e.g., 4/3 A &approx; 1.33 A). Max <strong>-1 mark per question</strong> deducted if units are repeatedly omitted or prefixed incorrectly.</li>
+          <li><strong>Total Score:</strong> 5 questions &times; 10 marks = <strong>50 marks</strong> &rarr; Percentage = (Marks Earned / 50) &times; 100%.</li>
+        </ul>
+      </details>
       <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
         <button type="button" id="btn-start-tutorial" class="sim-btn" style="background:#16A34A; color:#FFF; font-size:0.98rem; padding:0.7rem 1.35rem;">▶ Start Tutorial 1.1 (Begin 60-Minute Timer)</button>
         <button type="button" id="btn-download-sheet-pre" class="sim-btn" style="background:#1F5FA8; color:#FFF; display:none;">📥 Download Question Sheet (PDF / Print)</button>
@@ -156,7 +179,7 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
       <div class="tut-timer-bar">
         <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
           <span>⏱️ Time Remaining: <span id="tut-clock" class="tut-timer-clock">60:00</span></span>
-          <span id="tut-progress-pill" style="background:rgba(255,255,255,0.16); padding:3px 10px; border-radius:999px; font-size:0.82rem; font-weight:700;">Uploaded: 0/5 &bull; Score: 0/100</span>
+          <span id="tut-progress-pill" style="background:rgba(255,255,255,0.16); padding:3px 10px; border-radius:999px; font-size:0.82rem; font-weight:700;">Uploaded: 0/5 &bull; Score: 0/50 (0%)</span>
         </div>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
           <button type="button" id="btn-download-sheet" class="sim-btn" style="background:#E0A526; color:#0B2A4A; font-weight:800; padding:0.45rem 0.9rem; font-size:0.84rem;">📥 Download Question Sheet</button>
@@ -483,26 +506,59 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
       function gradeQuestionFromOcr(q, ocrText, ocrConfidence, pixelStats, isDuplicateHash) {
         const nums = extractNumbersFromOcr(ocrText);
         const s = q.sol;
+        const txt = String(ocrText || '');
 
-        // 5 grading criteria x 4 marks = 20 marks
-        const cRT = matchValueInNums(nums, s.RT, true);
-        const cI = matchValueInNums(nums, s.IT, true) || matchValueInNums(nums, s.I2, true);
-        const cV = matchValueInNums(nums, s.V1, false) || matchValueInNums(nums, s.V2, false) || matchValueInNums(nums, s.V4, false);
-        const cP = matchValueInNums(nums, s.PT, true) || matchValueInNums(nums, s.P1, true);
-        const cE = matchValueInNums(nums, s.ET, true) || matchValueInNums(nums, s.E1, true);
+        // Official 10-Mark Rubric: 5 criteria x 2 marks each (0 = Needs Improvement, 1 = Partial, 2 = Excellent)
+        // 1. Total Resistance (RT)
+        const hasRT = matchValueInNums(nums, s.RT, true);
+        const hasOhmUnit = /ohm|kohm|Ω|kΩ|\\bko\\b/i.test(txt);
+        const mRT = hasRT ? (hasOhmUnit ? 2 : 1) : 0;
 
-        const hits = [cRT, cI, cV, cP, cE].filter(Boolean).length;
-        const rawMarks = hits * 4;
+        // 2. Currents (IT + branch/component currents)
+        const hasIT = matchValueInNums(nums, s.IT, true);
+        const branchCurrents = [s.I1, s.I2, s.I3, s.I4, s.I5].filter(v => v !== null && typeof v !== 'undefined' && Math.abs(v - s.IT) > 1e-6);
+        const hasBranchI = branchCurrents.some(v => matchValueInNums(nums, v, true));
+        const mI = (hasIT && hasBranchI) ? 2 : ((hasIT || hasBranchI) ? 1 : 0);
+
+        // 3. Voltages (section, branch & component voltages)
+        const vVals = Array.from(new Set([s.V1, s.V2, s.V3, s.V4, s.V5].filter(v => v !== null && typeof v !== 'undefined').map(v => Number(v.toFixed(2)))));
+        const vHits = vVals.filter(v => matchValueInNums(nums, v, false)).length;
+        const mV = vHits >= 2 ? 2 : (vHits === 1 ? 1 : 0);
+
+        // 4. Power (PT & individual resistor powers)
+        const hasPT = matchValueInNums(nums, s.PT, true);
+        const compPowers = [s.P1, s.P2, s.P3, s.P4, s.P5].filter(v => v !== null && typeof v !== 'undefined');
+        const hasCompP = compPowers.some(v => matchValueInNums(nums, v, true));
+        const mP = (hasPT && hasCompP) ? 2 : ((hasPT || hasCompP) ? 1 : 0);
+
+        // 5. Energy (ET & individual resistor energies)
+        const hasET = matchValueInNums(nums, s.ET, true);
+        const compEnergies = [s.E1, s.E2, s.E3, s.E4, s.E5].filter(v => v !== null && typeof v !== 'undefined');
+        const hasCompE = compEnergies.some(v => matchValueInNums(nums, v, true));
+        const mE = (hasET && hasCompE) ? 2 : ((hasET || hasCompE) ? 1 : 0);
+
+        let earnedBeforeUnit = mRT + mI + mV + mP + mE; // max 10
+
+        // Units rule: deduct at most 1 mark per question if units are repeatedly omitted
+        const unitHits = [
+          /ohm|kohm|Ω/i.test(txt),
+          /\\b\\d+(?:\\.\\d+)?\\s*m?a\\b/i.test(txt),
+          /\\b\\d+(?:\\.\\d+)?\\s*v\\b/i.test(txt),
+          /\\b\\d+(?:\\.\\d+)?\\s*m?w\\b/i.test(txt),
+          /\\b\\d+(?:\\.\\d+)?\\s*j\\b/i.test(txt)
+        ].filter(Boolean).length;
+        const unitPenalty = (earnedBeforeUnit >= 4 && unitHits < 2) ? 1 : 0;
+        const rawMarks = Math.max(0, earnedBeforeUnit - unitPenalty);
 
         // AI / Digital Integrity checks
         const aiReasons = [];
         AI_PHRASE_PATTERNS.forEach(re => {
-          if (re.test(ocrText)) aiReasons.push('AI/LLM boilerplate phrasing detected in uploaded working');
+          if (re.test(txt)) aiReasons.push('AI/LLM boilerplate phrasing detected in uploaded working');
         });
         if (pixelStats.whiteRatio > 0.74 && pixelStats.brightStd < 3.5) {
           aiReasons.push('Digital screenshot / flat computer-rendered white canvas detected (no natural paper texture)');
         }
-        const wordCount = String(ocrText || '').trim().split(/\\s+/).filter(Boolean).length;
+        const wordCount = txt.trim().split(/\\s+/).filter(Boolean).length;
         if (ocrConfidence >= 93 && wordCount >= 25 && pixelStats.brightStd < 6.5) {
           aiReasons.push('Uniform computer-typed font detected instead of handwritten working');
         }
@@ -519,9 +575,10 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
           rawMarks,
           finalMarks,
           deducted,
+          unitPenalty,
           aiFlagged,
           aiReasons: uniqueReasons,
-          breakdown: { cRT, cI, cV, cP, cE },
+          breakdown: { mRT, mI, mV, mP, mE },
           ocrConfidence: Math.round(ocrConfidence || 0),
           wordCount
         };
@@ -529,7 +586,7 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
 
       function updateScoreSummary() {
         let uploaded = 0, totalMarks = 0, aiFlags = 0;
-        assignedQuestions.forEach((q, idx) => {
+        assignedQuestions.forEach((q) => {
           const ans = state.answers[q.id];
           if (ans) {
             uploaded++;
@@ -537,8 +594,9 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
             if (ans.aiFlagged) aiFlags++;
           }
         });
-        progressPill.textContent = 'Uploaded: ' + uploaded + '/5 • Score: ' + totalMarks + '/100' + (aiFlags > 0 ? (' • ⚠️ ' + aiFlags + ' AI Flag') : '');
-        return { uploaded, totalMarks, aiFlags };
+        const pct = Math.round((totalMarks / 50) * 100);
+        progressPill.textContent = 'Uploaded: ' + uploaded + '/5 • Score: ' + totalMarks + '/50 (' + pct + '%)' + (aiFlags > 0 ? (' • ⚠️ ' + aiFlags + ' AI Flag') : '');
+        return { uploaded, totalMarks, pct, aiFlags };
       }
 
       function fmtUnit(val, unit, milliUnit) {
@@ -571,11 +629,11 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
           const ans = state.answers[q.id];
           const statusCls = ans ? (ans.aiFlagged ? 'flagged' : 'graded') : '';
           const statusTxt = ans
-            ? (ans.aiFlagged ? ('⚠️ AI Flagged • ' + ans.finalMarks + '/20') : ('✓ Graded • ' + ans.finalMarks + '/20'))
+            ? (ans.aiFlagged ? ('⚠️ AI Flagged • ' + ans.finalMarks + '/10') : ('✓ Graded • ' + ans.finalMarks + '/10'))
             : 'Pending Paper Upload';
           return '<article class="tut-q-card" id="tut-q-' + q.id + '">' +
             '<div class="tut-q-head">' +
-              '<span class="tut-q-badge">Question ' + (idx + 1) + ' of 5 &bull; Code ' + escHtml(q.id) + ' (20 Marks)</span>' +
+              '<span class="tut-q-badge">Question ' + (idx + 1) + ' of 5 &bull; Code ' + escHtml(q.id) + ' (10 Marks)</span>' +
               '<span class="tut-q-status ' + statusCls + '" id="status-' + q.id + '">' + statusTxt + '</span>' +
             '</div>' +
             '<p style="font-size:0.94rem; line-height:1.65; color:#1E293B; margin:0 0 0.5rem;">' + q.prompt + '</p>' +
@@ -658,8 +716,8 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
               if (stEl) {
                 stEl.className = 'tut-q-status ' + (result.aiFlagged ? 'flagged' : 'graded');
                 stEl.textContent = result.aiFlagged
-                  ? ('⚠️ AI Flagged • ' + result.finalMarks + '/20')
-                  : ('✓ Graded • ' + result.finalMarks + '/20');
+                  ? ('⚠️ AI Flagged • ' + result.finalMarks + '/10')
+                  : ('✓ Graded • ' + result.finalMarks + '/10');
               }
               updateScoreSummary();
             } catch (err) {
@@ -678,28 +736,33 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
       function showQuestionFeedback(q, res, fbEl) {
         fbEl.style.display = 'block';
         const b = res.breakdown || {};
-        const checkTag = (ok, lbl) => (ok ? '✅ ' : '❌ ') + lbl;
+        const tag2 = (m, lbl) => {
+          const score = typeof m === 'number' ? m : (m ? 2 : 0);
+          const icon = score === 2 ? '✅' : (score === 1 ? '🟡' : '❌');
+          return icon + ' ' + lbl + ': <strong>' + score + '/2</strong>';
+        };
         const details = [
-          checkTag(b.cRT, 'R_T'),
-          checkTag(b.cI, 'Currents'),
-          checkTag(b.cV, 'Voltages'),
-          checkTag(b.cP, 'Power'),
-          checkTag(b.cE, 'Energy')
+          tag2(b.mRT, 'R<sub>T</sub>'),
+          tag2(b.mI, 'Currents'),
+          tag2(b.mV, 'Voltages'),
+          tag2(b.mP, 'Power'),
+          tag2(b.mE, 'Energy')
         ].join(' &nbsp;|&nbsp; ');
+        const unitNote = res.unitPenalty ? ' <span style="color:#B45309; font-weight:700;">(-1 mark: repeated missing/wrong units)</span>' : '';
 
         if (res.aiFlagged) {
           fbEl.className = 'tut-feedback ai-alert';
           fbEl.innerHTML =
             '<div class="tut-ai-banner">⚠️ AI / DIGITAL CHEAT DETECTED &mdash; 50% MARK DEDUCTION APPLIED (-' + res.deducted + ' marks)</div>' +
             '<div><strong>Detected Signals:</strong> ' + res.aiReasons.map(escHtml).join('; ') + '.</div>' +
-            '<div style="margin-top:0.35rem;"><strong>Checklist:</strong> ' + details + '</div>' +
-            '<div style="margin-top:0.35rem;"><strong>Raw Marks:</strong> ' + res.rawMarks + '/20 &rarr; <strong>Final Awarded: ' + res.finalMarks + '/20</strong> (logged with Integrity Flag).</div>';
+            '<div style="margin-top:0.35rem;"><strong>Rubric (10 Marks):</strong> ' + details + unitNote + '</div>' +
+            '<div style="margin-top:0.35rem;"><strong>Raw Marks:</strong> ' + res.rawMarks + '/10 &rarr; <strong>Final Awarded: ' + res.finalMarks + '/10</strong> (logged with Integrity Flag).</div>';
         } else {
-          fbEl.className = res.finalMarks >= 12 ? 'tut-feedback ok' : 'tut-feedback warn';
+          fbEl.className = res.finalMarks >= 6 ? 'tut-feedback ok' : 'tut-feedback warn';
           fbEl.innerHTML =
             '<div><strong>✓ Handwritten Paper Verified (Integrity Clean)</strong> &bull; OCR Confidence: ' + res.ocrConfidence + '%</div>' +
-            '<div style="margin-top:0.35rem;"><strong>Checklist:</strong> ' + details + '</div>' +
-            '<div style="margin-top:0.35rem;"><strong>Awarded Score: ' + res.finalMarks + ' / 20 marks</strong></div>';
+            '<div style="margin-top:0.35rem;"><strong>Rubric (10 Marks):</strong> ' + details + unitNote + '</div>' +
+            '<div style="margin-top:0.35rem;"><strong>Awarded Score: ' + res.finalMarks + ' / 10 marks</strong></div>';
         }
       }
 
@@ -740,7 +803,7 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
         const elapsedSec = state.startedAt ? Math.min(DURATION_SEC, Math.floor((Date.now() - state.startedAt) / 1000)) : 0;
         const timeStr = EETTracker.formatDuration ? EETTracker.formatDuration(elapsedSec) : (Math.floor(elapsedSec / 60) + 'm');
         const flagTag = sum.aiFlags > 0 ? (' | AI_FLAGGED (' + sum.aiFlags + ' Qs - 50% Penalty)') : ' | Integrity Clean';
-        const scoreStr = 'Tutorial 1.1: ' + sum.totalMarks + '/100 (' + sum.uploaded + '/5 Qs) | Time: ' + timeStr + flagTag;
+        const scoreStr = 'Tutorial 1.1: ' + sum.totalMarks + '/50 (' + sum.pct + '% • ' + sum.uploaded + '/5 Qs) | Time: ' + timeStr + flagTag;
 
         finalStatus.style.color = '#1F5FA8';
         finalStatus.textContent = '⏳ Submitting Tutorial 1.1 marks to Google Sheets...';
@@ -751,10 +814,10 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
         }).then(res => {
           if (res && res.ok) {
             finalStatus.style.color = sum.aiFlags > 0 ? '#B91C1C' : '#166534';
-            finalStatus.textContent = '✓ Tutorial 1.1 submitted! Final Score: ' + sum.totalMarks + '/100' + (sum.aiFlags > 0 ? ' (⚠️ AI Integrity Flag recorded)' : '');
+            finalStatus.textContent = '✓ Tutorial 1.1 submitted! Final Score: ' + sum.totalMarks + '/50 (' + sum.pct + '%)' + (sum.aiFlags > 0 ? ' (⚠️ AI Integrity Flag recorded)' : '');
           } else {
             finalStatus.style.color = '#B45309';
-            finalStatus.textContent = '⚠️ Saved locally (' + sum.totalMarks + '/100). Ensure internet connection and retry if needed.';
+            finalStatus.textContent = '⚠️ Saved locally (' + sum.totalMarks + '/50 • ' + sum.pct + '%). Ensure internet connection and retry if needed.';
           }
         });
       }
@@ -778,14 +841,14 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
         const stuName = String(profile.name || 'STUDENT').toUpperCase();
         const stuCls = String(profile.studentClass || '-').toUpperCase();
         const qBlocks = assignedQuestions.map((q, idx) =>
-          '<div class="qblk"><div class="qh">Question ' + (idx + 1) + ' (Code: ' + escHtml(q.id) + ' &bull; 20 Marks)</div>' +
+          '<div class="qblk"><div class="qh">Question ' + (idx + 1) + ' (Code: ' + escHtml(q.id) + ' &bull; 10 Marks: 5 Criteria &times; 2 Marks)</div>' +
           '<p style="margin:0 0 8px; font-size:13px;">' + q.prompt + '</p>' +
           '<div class="svgc">' + renderSchematicSvg(q) + '</div></div>'
         ).join('');
         const htmlDoc =
           '<h1>POLITEKNIK MERLIMAU MELAKA &mdash; DJJ20263 TUTORIAL 1.1</h1>' +
-          '<div class="meta"><strong>Name:</strong> ' + escHtml(stuName) + ' &nbsp;|&nbsp; <strong>Matric No.:</strong> ' + escHtml(activeMatric) + ' &nbsp;|&nbsp; <strong>Class:</strong> ' + escHtml(stuCls) + ' &nbsp;|&nbsp; <strong>Time Limit:</strong> 60 Minutes &nbsp;|&nbsp; <strong>Set:</strong> ' + assignedQuestions.map(q => q.id).join('-') + '</div>' +
-          '<p style="font-size:12px; color:#7F1D1D;"><strong>Instructions:</strong> Solve all 5 questions manually on paper showing full working (R<sub>T</sub>, currents, voltages, powers, and energies), then upload a clear photo of each question in the ILC portal. AI-generated or screenshot submissions incur a 50% mark deduction.</p>' +
+          '<div class="meta"><strong>Name:</strong> ' + escHtml(stuName) + ' &nbsp;|&nbsp; <strong>Matric No.:</strong> ' + escHtml(activeMatric) + ' &nbsp;|&nbsp; <strong>Class:</strong> ' + escHtml(stuCls) + ' &nbsp;|&nbsp; <strong>Time Limit:</strong> 60 Minutes &nbsp;|&nbsp; <strong>Total:</strong> 50 Marks (10 Marks/Q) &nbsp;|&nbsp; <strong>Set:</strong> ' + assignedQuestions.map(q => q.id).join('-') + '</div>' +
+          '<p style="font-size:12px; color:#7F1D1D;"><strong>Instructions:</strong> Solve all 5 questions manually on paper showing full working (R<sub>T</sub>, currents, voltages, powers, and energies with units), then upload 1 clear photo per question in the ILC portal. AI-generated or screenshot submissions incur a 50% mark deduction.</p>' +
           qBlocks;
         openPrintableHtml('DJJ20263_Tutorial_1_1_' + activeMatric, htmlDoc);
       }
@@ -794,17 +857,19 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
         const sum = updateScoreSummary();
         const rows = assignedQuestions.map((q, idx) => {
           const a = state.answers[q.id];
-          return '<tr><td>Q' + (idx + 1) + ' (' + escHtml(q.id) + ')</td><td>' + (a ? (a.rawMarks + '/20') : 'Not uploaded') + '</td><td>' +
+          const b = (a && a.breakdown) || {};
+          const rubStr = a ? ('R_T:' + (b.mRT || 0) + '/2, I:' + (b.mI || 0) + '/2, V:' + (b.mV || 0) + '/2, P:' + (b.mP || 0) + '/2, E:' + (b.mE || 0) + '/2' + (a.unitPenalty ? ' (-1 unit)' : '')) : '-';
+          return '<tr><td>Q' + (idx + 1) + ' (' + escHtml(q.id) + ')</td><td>' + rubStr + '</td><td>' + (a ? (a.rawMarks + '/10') : 'Not uploaded') + '</td><td>' +
             (a ? (a.aiFlagged ? ('⚠️ AI Flagged (-' + a.deducted + ')') : '✓ Clean') : '-') + '</td><td><strong>' +
-            (a ? (a.finalMarks + '/20') : '0/20') + '</strong></td></tr>';
+            (a ? (a.finalMarks + '/10') : '0/10') + '</strong></td></tr>';
         }).join('');
         const htmlDoc =
           '<h1>DJJ20263 TUTORIAL 1.1 &mdash; SUBMISSION REPORT</h1>' +
           '<div class="meta"><strong>Name:</strong> ' + escHtml(String(profile.name || '').toUpperCase()) + ' &nbsp;|&nbsp; <strong>Matric No.:</strong> ' + escHtml(activeMatric) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(new Date().toLocaleString('en-MY')) + '</div>' +
-          '<table border="1" cellspacing="0" cellpadding="8" style="width:100%; border-collapse:collapse; font-size:13px;">' +
-          '<tr style="background:#0B2A4A; color:#FFF;"><th>Question</th><th>Raw Marks</th><th>AI / Integrity Check</th><th>Final Marks</th></tr>' +
+          '<table border="1" cellspacing="0" cellpadding="8" style="width:100%; border-collapse:collapse; font-size:12.5px;">' +
+          '<tr style="background:#0B2A4A; color:#FFF;"><th>Question</th><th>Rubric Breakdown (5 &times; 2 Marks)</th><th>Raw Marks</th><th>AI / Integrity Check</th><th>Final Marks</th></tr>' +
           rows +
-          '<tr style="background:#F1F5F9;"><td colspan="3"><strong>TOTAL SCORE</strong></td><td><strong>' + sum.totalMarks + ' / 100</strong></td></tr></table>';
+          '<tr style="background:#F1F5F9;"><td colspan="4"><strong>TOTAL SCORE (Percentage = Marks / 50 &times; 100%)</strong></td><td><strong>' + sum.totalMarks + ' / 50 (' + sum.pct + '%)</strong></td></tr></table>';
         openPrintableHtml('DJJ20263_Tutorial_1_1_Report_' + activeMatric, htmlDoc);
       }
 

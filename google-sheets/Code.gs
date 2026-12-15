@@ -203,8 +203,17 @@ function getIdleMin_() {
   return v;
 }
 
+function isTutorialEnabled_(tutId) {
+  var key = 'TUTORIAL_' + String(tutId || '1.1').replace(/[^A-Za-z0-9]+/g, '_').toUpperCase() + '_ENABLED';
+  return String(PropertiesService.getScriptProperties().getProperty(key) || 'false').toLowerCase() === 'true';
+}
+
 function isTutorial11Enabled_() {
-  return String(PropertiesService.getScriptProperties().getProperty('TUTORIAL_1_1_ENABLED') || 'false').toLowerCase() === 'true';
+  return isTutorialEnabled_('1.1');
+}
+
+function isTutorial21Enabled_() {
+  return isTutorialEnabled_('2.1');
 }
 
 function doGet(e) {
@@ -221,7 +230,8 @@ function doGet(e) {
       return out_({
         ok: true,
         idle_logout_min: getIdleMin_(),
-        tutorial_1_1_enabled: isTutorial11Enabled_()
+        tutorial_1_1_enabled: isTutorial11Enabled_(),
+        tutorial_2_1_enabled: isTutorial21Enabled_()
       });
     }
 
@@ -494,11 +504,15 @@ function doPost(e) {
       var tutActor = sessionUser_(s.u, b.token, ['staff', 'admin']);
       if (!tutActor) return denied_('Staff or Admin');
       var enabledVal = !!b.enabled;
-      PropertiesService.getScriptProperties().setProperty('TUTORIAL_1_1_ENABLED', enabledVal ? 'true' : 'false');
+      var tutId = String(b.tutorial_id || '1.1');
+      var propKey = 'TUTORIAL_' + tutId.replace(/[^A-Za-z0-9]+/g, '_').toUpperCase() + '_ENABLED';
+      PropertiesService.getScriptProperties().setProperty(propKey, enabledVal ? 'true' : 'false');
       return out_({
         ok: true,
-        tutorial_id: String(b.tutorial_id || '1.1'),
-        tutorial_1_1_enabled: enabledVal,
+        tutorial_id: tutId,
+        enabled: enabledVal,
+        tutorial_1_1_enabled: isTutorial11Enabled_(),
+        tutorial_2_1_enabled: isTutorial21Enabled_(),
         updated_by: String(tutActor.row[4] || tutActor.row[0] || '')
       });
     }

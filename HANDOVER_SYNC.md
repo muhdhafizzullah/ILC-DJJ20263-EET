@@ -1,7 +1,11 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-15 16:51 (+08:00)  
-> **Latest Synced Commit (`cd71597`):** Comprehensive Topic 1–4 Interactive Visual, Simulator & Tutorial Upgrades:
+> **Last Updated:** 2026-12-16 20:38 (+08:00)  
+> **Latest Synced Commit (`d41fa71`):** **Engineering Mathematics Competency & Readiness Diagnostic System (Deliverables A–G):**
+> - **Student Diagnostic Test (`diagnostic.html` via `scripts/build_diagnostic.js` & `scripts/build_diagnostic_bank.js`):** 28 structured questions (18 Mathematical Foundation = 50 marks + 10 Engineering Application = 50 marks = 100 marks; Bloom C1=4, C2=7, C3=13, C4=4; Domains A–G ≥ 2 Qs each; 19 standardized error tags; IEC 60617 & graph SVGs), 60-minute timer, printable PMM exam paper (`@media print`), optional Tesseract.js OCR scan with `< 75%` confidence human-review flagging, and lecturer release lock (`diagnostic_1`).
+> - **Lecturer Diagnostic Analytics, Scan-Based Marking & Answer Scheme Portal (`diagnostic_analytics.html` via `scripts/build_diagnostic_analytics.js`):** Strictly pre-paint RBAC-gated (`EETAuth.isStaffOrAdmin()`), 5 tabs covering Cohort Analytics (34-student cohort, Hidden Critical Weakness Alert, CSV/JSON export, zero dummy data), Individual Student Reports 1–3, Scan-Based Marking & Human Review Audit Trail, Complete Printable Answer Scheme & Rubric (positive marking & follow-through), and 4-Tier Evidence-Linked Intervention Plan.
+> - **Google Apps Script (`google-sheets/Code.gs`):** Added `Diagnostic_Records` tab, `diagnostic_1_enabled` in `get_settings`, `GET ?action=list_diagnostics` (staff/admin token), `submit_diagnostic`, and `staff_save_diagnostic_review` (staff/admin token). *(Remember to deploy `Code.gs` → New version in Apps Script to activate cloud diagnostic sync & lock.)*
+> **Previous Sync (`ce7b86e` / `cd71597`):** Comprehensive Topic 1–4 Interactive Visual, Simulator & Tutorial Upgrades:
 > - **Tutorials 1.1, 2.1, 3.1 & 4.1 (`tutorial1_1.html` – `tutorial4_1.html`):** 4 timed 60-minute individual assessments (100 randomized questions each = 400-question total bank), unified UI parity, handwritten-only OCR + AI/digital cheat gate, independent lecturer release locks (`tutorial_1_1_enabled`..`tutorial_4_1_enabled` in `Code.gs`). *(Remember to deploy `Code.gs` → New version in Apps Script to activate release toggles for Tutorials 2.1–4.1.)*
 > - **Site-Wide UX:** Universal **⛶ Fullscreen & ✕ Close Figure Lightbox**, **Automatic Symbol Reading Guide** (`φ, Φ, ω, Ω, ρ, μ, ε, θ, τ, η, Δ, π, Σ, λ, α, β, ∠`), and **Static Inline `☰ Show Topic Contents ❯` Bar** (no floating overlap).
 > - **Topic 1:** Direct YouTube Shorts & SVG visuals in Table 1.2.1; official [myTNB Electricity System Reference](https://www.mytnb.com.my/ms-MY/business/get-electricity/tnb-electricity-system) (230 V 1-φ / 400 V 3-φ, 50 Hz).
@@ -30,7 +34,7 @@
 
 ## 2. Current Architecture & Completed Features
 
-### Core Pages (16 HTML Files — Generated via `node scripts/build_all.js`)
+### Core Pages (18 HTML Files — Generated via `node scripts/build_all.js`)
 - `index.html` (`scripts/build_index_page.js`) — Official DJJ20263 Course Hub (Signed Course Outline 04.08.2025, CLO1–CLO3, Teaching Schedule, APA 7th References including local eBook citation, Course Outline PDF bar; no Extra Notes nav link).
 - `topic1.html` (`scripts/build_topic1.js`) — Official 1.1–1.4 + Energy Source SVGs & YouTube Shorts + Official myTNB Grid Reference (230/400 V, 50 Hz) + DC/AC Oscilloscope Lab + Live AC-to-DC Converter Schematic + DC R–L–C Transient Lab + Ohm's Law Simulator + **Integrated 1.5 Three-Phase Star/Delta (live 120° Canvas) & 1.6 Power Factor Correction (PFC)** + Tutorial 1.1 launch card + 3-Submission OCR Checker + 10-Q Quiz + Official Topic 1 PDF bar.
 - `tutorial1_1.html` – `tutorial4_1.html` (`scripts/build_tutorial1_1..4_1.js` + `build_tutorial*_bank.js`) — **📋 Tutorials 1.1, 2.1, 3.1 & 4.1 (Timed Individual Assessments under Topics 1–4)**: Independent Admin/Staff release locks (`TUTORIAL_1_1_ENABLED`..`TUTORIAL_4_1_ENABLED` in `Code.gs`), 100-question randomized bank each (400 questions total, 5 unique Matric-seeded questions per student), 60-minute persistent timer, printable Question Sheet & JSON/Report download, per-question handwritten OCR photo upload & grading, and AI/digital cheat detector with automatic 50% mark deduction & logging to `Rekod_Kemajuan_Kuiz`.

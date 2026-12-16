@@ -573,8 +573,8 @@
         matchedTopic: 'EET Follow-Up Needed',
         redactedQuestion: redacted,
         replyHtml:
-          '<strong>📝 Logged for Your Lecturer</strong><br>' +
-          'Your EET question has been recorded so your lecturer can address it in class. Meanwhile, try searching a shorter keyword (e.g., <em>Ohm\'s Law</em>, <em>parallel</em>, <em>flux</em>, <em>slip</em>, <em>logic gate</em>, or <em>Casio fx-570EX</em>) or check the <a href="glossary.html" style="color:#1F5FA8; font-weight:700;">Course Glossary</a>.',
+          '<strong>📝 Logged for Your Lecturer (muhdhafizzullah@pmm.edu.my)</strong><br>' +
+          'Your EET question has been recorded in the course log so your lecturer can address it in class. Meanwhile, try searching a shorter keyword (e.g., <em>Ohm\'s Law</em>, <em>parallel</em>, <em>flux</em>, <em>slip</em>, <em>logic gate</em>, or <em>Casio fx-570EX</em>) or check the <a href="glossary.html" style="color:#1F5FA8; font-weight:700;">Course Glossary</a>.',
         replySummary: 'EET question logged for lecturer follow-up (no exact KB match).'
       };
     }
@@ -595,11 +595,24 @@
   // --------------------------------------------------------------------------
   // 4. LOGGING TO GOOGLE SHEETS (Tab: Chatbot_Logs)
   // --------------------------------------------------------------------------
+  function getWebAppUrl() {
+    if (window.EETTracker && typeof window.EETTracker.getScriptUrl === 'function') {
+      var u = window.EETTracker.getScriptUrl();
+      if (u) return u;
+    }
+    try {
+      var ls = localStorage.getItem('djj20263_google_script_url');
+      if (ls) return ls;
+    } catch (e) {}
+    if (window.EET_AUTH_CONFIG && window.EET_AUTH_CONFIG.DEFAULT_WEB_APP_URL) {
+      return window.EET_AUTH_CONFIG.DEFAULT_WEB_APP_URL;
+    }
+    return '';
+  }
+
   function logInteractionToSheet(res) {
     try {
-      var apiUrl = (window.EETAuth && typeof window.EETAuth.getApiUrl === 'function')
-        ? window.EETAuth.getApiUrl()
-        : (window.EET_AUTH_CONFIG && window.EET_AUTH_CONFIG.appsScriptUrl) || '';
+      var apiUrl = getWebAppUrl();
       if (!apiUrl) return;
 
       var profile = (window.EETAuth && typeof window.EETAuth.getSession === 'function')

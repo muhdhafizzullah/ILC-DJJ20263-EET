@@ -634,7 +634,7 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
             fetch(apiUrl, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-              body: JSON.stringify({ action: 'staff_set_tutorial_access', token: profile.token, tutorial: 'diagnostic_1', enabled: nextState })
+              body: JSON.stringify({ action: 'staff_set_tutorial_access', token: profile.token, tutorial_id: 'diagnostic_1', enabled: nextState })
             })
               .then(function(r) { return r.json(); })
               .then(function(res) {

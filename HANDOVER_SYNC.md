@@ -1,7 +1,10 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-16 23:02 (+08:00)  
-> **Latest Synced Commit (Student Achievements & Medal Map):** **Student Learning Journey, Unlock Medal Map & Printable Achievement Certificate (`my_achievements.html`):**
+> **Last Updated:** 2026-12-16 23:10 (+08:00)  
+> **Latest Synced Commit (Casio fx-570EX Guide & Equation-First Working):** **Casio fx-570EX ClassWiz, SI Units & Prefix Survival Guide (`calculator_guide.html`) + Equation → Substitution → Answer Working Discipline:**
+> - **Casio fx-570EX & SI Prefix Guide (`calculator_guide.html` via `scripts/build_calculator_guide.js`):** Mandatory 3-step engineering working rule (*Equation → Substitution → Final Answer with SI Unit*), 4-point fx-570EX setup (`MathI/MathO`, `Deg`, `S⇔D`, `ENG`), SI Prefix & `mm²/cm²` area ladder, interactive live SI/area converter with exact fx-570EX keystrokes, 6 DJJ20263 keystroke tutorials (`×10ˣ`, `x⁻¹`, `■/□`, `√■`, `π`, `ENG`), and 5-question practice drill. Linked from top nav (`🧮 fx-570EX Guide`), Course Overview hub, and every Worked Example box.
+> - **Equation-First Step-by-Step Solutions:** Standardised worked solutions in `scripts/build_diagnostic_bank.js` and `formatWorkedExample` (`scripts/build_helpers.js`) to state symbolic equations before numerical substitution.
+> - **Previous Sync (`aad8647`):** **Student Learning Journey, Unlock Medal Map & Printable Achievement Certificate (`my_achievements.html`):**
 > - **Student Achievements & Certificate Page (`my_achievements.html` via `scripts/build_student_achievements.js`):** Interactive 6-stage visual unlock journey map with topic medals (`⚡ Circuit Starter`, `🧲 Electromagnetism Explorer`, `⚙️ Motor & Drive Specialist`, `🤖 Automation Logic Builder`, `🔬 Practical Lab Engineer`, `🏆 Engineering Readiness Master`), 3 special competency badges, personalised 4-dimension evaluation (Calculation & Numerical Mastery, Cognitive & Engineering Reasoning, Learning Focus & Discipline, Readiness & Potential), and A4 printable **Achievement Statement / Certificate of Completion** with PMM logo & individual commentary. Linked from top nav (`🏅 My Progress`), Student status bar, and Course Overview hub.
 > - **Chained Progression + Active Reading Tracker (`0e52d4d`, `7be8954`, `8044bde`):** 100% sequential section locking → Topic N Diagnostic → Topic N+1 unlock (locked topics hidden from student nav & hub; Staff/Admin always bypass); 30-second active-reading auto-logger in `tracker.js` + `Last Login` column in `student_analytics.html`.
 > - **Previous Sync (`c069bc6`):** **End-of-Topic Diagnostic Tests (Topics 1–5) & Mandatory Sequential Topic Progression Gate:**
@@ -40,7 +43,7 @@
 
 ## 2. Current Architecture & Completed Features
 
-### Core Pages (24 HTML Files — Generated via `node scripts/build_all.js`)
+### Core Pages (25 HTML Files — Generated via `node scripts/build_all.js`)
 - `index.html` (`scripts/build_index_page.js`) — Official DJJ20263 Course Hub (Signed Course Outline 04.08.2025, CLO1–CLO3, Teaching Schedule, APA 7th References including local eBook citation, Course Outline PDF bar; no Extra Notes nav link).
 - `topic1.html` (`scripts/build_topic1.js`) — Official 1.1–1.4 + Energy Source SVGs & YouTube Shorts + Official myTNB Grid Reference (230/400 V, 50 Hz) + DC/AC Oscilloscope Lab + Live AC-to-DC Converter Schematic + DC R–L–C Transient Lab + Ohm's Law Simulator + **Integrated 1.5 Three-Phase Star/Delta (live 120° Canvas) & 1.6 Power Factor Correction (PFC)** + Tutorial 1.1 launch card + 3-Submission OCR Checker + 10-Q Quiz + Official Topic 1 PDF bar.
 - `tutorial1_1.html` – `tutorial4_1.html` (`scripts/build_tutorial1_1..4_1.js` + `build_tutorial*_bank.js`) — **📋 Tutorials 1.1, 2.1, 3.1 & 4.1 (Timed Individual Assessments under Topics 1–4)**: Independent Admin/Staff release locks (`TUTORIAL_1_1_ENABLED`..`TUTORIAL_4_1_ENABLED` in `Code.gs`), 100-question randomized bank each (400 questions total, 5 unique Matric-seeded questions per student), 60-minute persistent timer, printable Question Sheet & JSON/Report download, per-question handwritten OCR photo upload & grading, and AI/digital cheat detector with automatic 50% mark deduction & logging to `Rekod_Kemajuan_Kuiz`.

@@ -343,6 +343,13 @@ const EET_SEARCH_INDEX = [
     "keywords": "my progress achievements medals badges certificate portfolio readiness report"
   },
   {
+    "topic": "Toolkit",
+    "title": "Casio fx-570EX ClassWiz Scientific Calculator, SI Units & Prefix Guide",
+    "url": "calculator_guide.html",
+    "snippet": "Step-by-step Casio fx-570EX keystroke tutorials (x10^x, x^-1, fraction, ENG, pi), interactive SI prefix and mm2/cm2 area converter, Equation -> Substitution -> Answer rule, and 5-Q drill.",
+    "keywords": "casio fx-570ex fx570ex calculator scientific notation eng shift si prefix mm2 cm2 reciprocal keystroke"
+  },
+  {
     "topic": "Glossary",
     "title": "DJJ20263 Course Glossary (32 Terms)",
     "url": "glossary.html",

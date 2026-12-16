@@ -48,6 +48,7 @@ function getHeader(activePage = '') {
         <li><a href="topic5.html" class="${activePage === 'topic5' ? 'active' : ''}">Topic 5: Practical</a></li>
         <li><a href="diagnostic.html" class="${activePage === 'diagnostic' ? 'active' : ''}" style="color:#86EFAC; font-weight:700;">🧭 Diagnostic</a></li>
         <li><a href="my_achievements.html" class="${activePage === 'achievements' ? 'active' : ''}" style="color:#FDE68A; font-weight:700;">🏅 My Progress</a></li>
+        <li><a href="calculator_guide.html" class="${activePage === 'calculator' ? 'active' : ''}" style="color:#BAE6FD; font-weight:700;">🧮 fx-570EX Guide</a></li>
         <li><a href="interactive_slides.html" style="color:#E1AB37; font-weight:700;">📡 Live Slides</a></li>
         <li><a href="glossary.html" class="${activePage === 'glossary' ? 'active' : ''}">Glossary</a></li>
         <li><a href="login.html" style="color:#93C5FD; font-weight:700;">🔐 Login Portal</a></li>
@@ -107,8 +108,9 @@ function formatWorkedExample({ id, title, level, diagram = '', problem, given, r
           <div class="we-box"><strong>Formula</strong>${formula}</div>
         </div>
         <div class="we-box" style="margin-bottom:0.5rem;">
-          <strong>Step-by-Step Calculation</strong>
+          <strong>Step-by-Step Calculation <span style="font-weight:600; font-size:0.78rem; color:#1F5FA8;">(Always write Equation &rarr; Substitute Values &rarr; Final Answer with SI Unit)</span></strong>
           ${steps}
+          <div style="margin-top:0.45rem; font-size:0.78rem;"><a href="calculator_guide.html" style="color:#1F5FA8; font-weight:700; text-decoration:none;">🧮 Need help keying powers of 10 or fractions? Open Casio fx-570EX &amp; SI Prefix Guide &rarr;</a></div>
         </div>
         <div class="we-ans">Final Answer: ${answer}</div>
         <div class="we-interp"><strong>Engineering Interpretation:</strong> ${interpretation}</div>

@@ -175,6 +175,13 @@ const html = `${getHead('Course Overview', extraCss)}
         <div style="font-size:0.85rem; font-weight:700; color:#B45309; margin-top:auto;">Open My Achievements &rarr;</div>
       </a>
 
+      <a href="calculator_guide.html" class="topic-card" style="background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FB 100%); border-color:#93C5FD;">
+        <div class="card-top"><span class="card-badge" style="background:#DBEAFE; color:#1E40AF; border-color:#93C5FD;">Toolkit</span><span class="card-weeks">Casio fx-570EX &amp; SI</span></div>
+        <div class="card-heading">🧮 Casio fx-570EX, SI Units &amp; Prefix Guide</div>
+        <div class="card-summary">Button-by-button Casio fx-570EX ClassWiz tutorials (×10ˣ, x⁻¹, ■/□, ENG, √■), SI prefix &amp; mm²/cm² area converter, Equation → Substitution → Answer format, and 5-Q calculator drill.</div>
+        <div style="font-size:0.85rem; font-weight:700; color:#1F5FA8; margin-top:auto;">Open Calculator Guide &rarr;</div>
+      </a>
+
       <a href="glossary.html" class="topic-card" style="background: linear-gradient(180deg, #FFFFFF 0%, #F4F7FB 100%);">
         <div class="card-top"><span class="card-badge" style="background:#FFF4D6; color:#7A5308; border-color:#E0A526;">Reference</span><span class="card-weeks">A–Z Search</span></div>
         <div class="card-heading">Course Glossary &amp; Formula Reference</div>

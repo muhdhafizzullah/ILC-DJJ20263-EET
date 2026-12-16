@@ -530,10 +530,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function drawIcCircuit(gate, y) {
       const isNot = gate === 'NOT';
-      const yA = isNot ? 122 : 84;
-      const yB = 160;
       const gateX = 305;
       const gateY = 122;
+      const swYA = isNot ? 122 : 78;
+      const swYB = 166;
+      const pinYA = isNot ? gateY : (gateY - 18); // 104: neatly inside gate body (86..158)
+      const pinYB = gateY + 18;                   // 140: neatly inside gate body (86..158)
 
       // Top +5V & Bottom GND rails
       ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 2.5;
@@ -546,45 +548,56 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.fillStyle = '#0B2A4A'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('GND (0 V Reference Rail)', 320, 237);
 
-      // Draw Input A Switch Box (Clickable!)
-      function drawInputBlock(label, val, sy) {
+      // Exact flush left-edge X coordinate for each gate symbol at y = gateY +/- 18
+      let inX = gateX - 42;
+      if (gate === 'NOT') inX = gateX - 38;
+      else if (gate === 'OR' || gate === 'NOR') inX = gateX - 33;
+      else if (gate === 'XOR' || gate === 'XNOR') inX = gateX - 43;
+
+      // Draw Input Switch Box + Orthogonal 90-degree Wire to Centered Gate Pin
+      function drawInputBlock(label, val, swY, pinY) {
         const high = val === 1;
         // Clickable switch card
         ctx.fillStyle = high ? '#DCFCE7' : '#F1F5F9';
         ctx.strokeStyle = high ? '#16A34A' : '#64748B';
         ctx.lineWidth = 2.2;
-        ctx.fillRect(34, sy - 22, 118, 44);
-        ctx.strokeRect(34, sy - 22, 118, 44);
+        ctx.fillRect(34, swY - 22, 118, 44);
+        ctx.strokeRect(34, swY - 22, 118, 44);
         ctx.fillStyle = high ? '#166534' : '#334155';
         ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`SW ${label} = ${val}`, 93, sy - 3);
+        ctx.fillText(`SW ${label} = ${val}`, 93, swY - 3);
         ctx.font = 'bold 10px sans-serif';
-        ctx.fillText(high ? '+5 V (HIGH) • Click' : '0 V (LOW) • Click', 93, sy + 13);
+        ctx.fillText(high ? '+5 V (HIGH) • Click' : '0 V (LOW) • Click', 93, swY + 13);
 
-        // Wire to Gate Input
-        const inX = (gate === 'XOR' || gate === 'XNOR') ? gateX - 45 : (gate === 'NOT' ? gateX - 38 : gateX - 36);
+        // Orthogonal stepped wire from switch card -> centered gate pin
+        const bendX = 204;
+        const pts = (swY === pinY)
+          ? [[152, swY], [inX, pinY]]
+          : [[152, swY], [bendX, swY], [bendX, pinY], [inX, pinY]];
+
         ctx.strokeStyle = high ? '#16A34A' : '#94A3B8';
         ctx.lineWidth = high ? 3.2 : 2.2;
         ctx.beginPath();
-        ctx.moveTo(152, sy);
-        ctx.lineTo(inX, sy);
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
         ctx.stroke();
 
-        // Pin label
-        ctx.fillStyle = high ? '#16A34A' : '#64748B';
+        // Clean pin label beside the horizontal input lead
+        ctx.fillStyle = high ? '#16A34A' : '#475569';
         ctx.font = 'bold 11px sans-serif';
-        ctx.fillText(label, 174, sy - 7);
+        ctx.textAlign = 'center';
+        ctx.fillText(label, Math.round((bendX + inX) / 2), pinY - 7);
 
         if (high) {
           for (let k = 0; k < 2; k++) {
-            drawPulse([[152, sy], [inX, sy]], tick + k * 0.5, '#16A34A', 4.2);
+            drawPulse(pts, tick + k * 0.5, '#16A34A', 4.2);
           }
         }
       }
 
-      drawInputBlock('A', valA, yA);
-      if (!isNot) drawInputBlock('B', valB, yB);
+      drawInputBlock('A', valA, swYA, pinYA);
+      if (!isNot) drawInputBlock('B', valB, swYB, pinYB);
 
       // Gate Symbol
       drawGateSymbol(gate, gateX, gateY, y === 1);
@@ -593,8 +606,13 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.textAlign = 'center';
       ctx.fillText(gateMeta[gate].ic.split(' ')[0] + ' IC', gateX, gateY + 52);
 
+      // Exact flush output X coordinate for each gate tip / inversion bubble
+      let outStartX = gateX + 38;
+      if (gate === 'AND') outStartX = gateX + 34;
+      else if (gate === 'NAND') outStartX = gateX + 48;
+      else if (gate === 'NOR' || gate === 'XNOR') outStartX = gateX + 52;
+
       // Output Wire -> 330 Ohm Resistor -> LED -> GND
-      const outStartX = (gate === 'NAND' || gate === 'NOR' || gate === 'XNOR') ? gateX + 52 : (gate === 'NOT' ? gateX + 38 : gateX + 38);
       ctx.strokeStyle = y ? '#16A34A' : '#94A3B8';
       ctx.lineWidth = y ? 3.5 : 2.2;
       ctx.beginPath();
@@ -607,10 +625,11 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.lineTo(548, 222);
       ctx.stroke();
 
-      // Output Y label
+      // Output Y label centered cleanly between gate output and 330 Ohm resistor
       ctx.fillStyle = y ? '#166534' : '#64748B';
       ctx.font = 'bold 11px sans-serif';
-      ctx.fillText(`Y = ${y}`, 386, gateY - 9);
+      ctx.textAlign = 'center';
+      ctx.fillText(`Y = ${y}`, Math.round((outStartX + 418) / 2), gateY - 10);
 
       // 330 Ohm Current Limiting Resistor
       ctx.fillStyle = '#FFFFFF';

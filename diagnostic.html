@@ -73,19 +73,64 @@
   .diag-dom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.8rem; margin: 1rem 0; }
   .diag-dom-card { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0.8rem 0.95rem; }
   .print-only-header { display: none; }
+  .print-only-footer { display: none; }
   .print-work-lines { display: none; }
+
+  @page { size: A4 portrait; margin: 13mm 14mm 15mm 14mm; }
 
   @media print {
     .site-header, .nav-bar, .student-bar-wrapper, .site-footer, #search-modal,
-    .diag-staff-bar, .diag-timer-bar, .diag-ocr-row, .no-print, #diag-submit-bar { display: none !important; }
-    body { background: #FFFFFF !important; color: #000000 !important; font-size: 10.5pt; }
+    .diag-staff-bar, .diag-timer-bar, .diag-ocr-row, .no-print, #diag-submit-bar,
+    #diag-result-box { display: none !important; }
+    body { background: #FFFFFF !important; color: #000000 !important; font-size: 9.8pt; line-height: 1.42; }
     .diag-wrap { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
-    .print-only-header { display: block !important; border: 2px solid #0B2A4A; padding: 12px 16px; margin-bottom: 14px; border-radius: 6px; }
-    .print-work-lines { display: block !important; height: 74px; border: 1px dashed #94A3B8; border-radius: 6px; margin-top: 8px; padding: 4px 8px; font-size: 9pt; color: #64748B; }
+    .print-only-header {
+      display: block !important; border: 2px solid #0B2A4A; padding: 10px 14px;
+      margin-bottom: 12px; border-radius: 6px; page-break-inside: avoid; break-inside: avoid;
+    }
+    .print-only-footer {
+      display: block !important; margin-top: 14px; padding: 10px 14px;
+      border: 1.5px solid #0B2A4A; border-radius: 6px; page-break-inside: avoid; break-inside: avoid;
+    }
+    .diag-sec-banner {
+      background: #EEF2F6 !important; color: #0B2A4A !important;
+      border: 1.5px solid #0B2A4A !important; border-left: 5px solid #0B2A4A !important;
+      padding: 7px 11px !important; margin: 8px 0 10px !important;
+      page-break-after: avoid !important; break-after: avoid !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .diag-sec-banner.diag-sec-b {
+      page-break-before: always !important; break-before: page !important;
+      margin-top: 0 !important;
+    }
+    .diag-sec-banner h2 { color: #0B2A4A !important; font-size: 11pt !important; margin: 0 0 2px !important; }
+    .diag-sec-banner p { color: #334155 !important; font-size: 8.6pt !important; }
+    .diag-q-card {
+      border: 1px solid #64748B !important; border-radius: 6px !important;
+      box-shadow: none !important; padding: 8px 11px !important; margin-bottom: 9px !important;
+      page-break-inside: avoid !important; break-inside: avoid !important;
+    }
+    .diag-q-head { padding-bottom: 4px !important; margin-bottom: 6px !important; border-bottom: 1px solid #CBD5E1 !important; }
+    .diag-q-id { background: #0B2A4A !important; color: #FFFFFF !important; font-size: 8.5pt !important; padding: 2px 8px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .diag-tag { font-size: 7.5pt !important; padding: 1px 6px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .diag-math { padding: 4px 8px !important; font-size: 9.8pt !important; margin: 3px 0 !important; }
+    .diagram-frame { margin: 4px 0 6px !important; padding: 4px !important; border: 1px solid #CBD5E1 !important; text-align: center; }
+    .diagram-frame svg { max-height: 165px !important; width: auto !important; max-width: 100% !important; }
+    .print-work-lines {
+      display: block !important; position: relative;
+      height: 76px; margin-top: 6px; padding: 4px 8px;
+      border: 1px solid #94A3B8; border-radius: 4px;
+      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 22px, #CBD5E1 22px, #CBD5E1 23px);
+      font-size: 8pt; color: #64748B;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .print-work-lines.tall { height: 102px; }
+    .print-mark-box {
+      position: absolute; right: 6px; bottom: 4px;
+      background: #FFFFFF; border: 1px solid #64748B; border-radius: 3px;
+      padding: 1px 6px; font-size: 8pt; font-weight: 700; color: #0B2A4A;
+    }
     .diag-parts-grid, .diag-work-area { display: none !important; }
-    .diag-q-card { border: 1px solid #64748B !important; box-shadow: none !important; margin-bottom: 10px !important; }
-    .diag-sec-banner { background: #E2E8F0 !important; color: #0B2A4A !important; border-left: 4px solid #0B2A4A !important; }
-    .diag-sec-banner h2, .diag-sec-banner p { color: #0B2A4A !important; }
     #diag-test-workspace { display: block !important; }
     #student-locked-view, #diag-briefing { display: none !important; }
   }
@@ -228,7 +273,7 @@
       </div>
 
       
-    <div class="diag-sec-banner">
+    <div class="diag-sec-banner diag-sec-a">
       <h2>SECTION A: MATHEMATICAL FOUNDATION (Questions 1–18 &bull; 50 Marks)</h2>
       <p>Domains A–F: Number Sense, Powers &amp; SI Prefixes, Algebra &amp; Formula Rearrangement, Engineering Unit Conversion, Formula Application, and Graph Reading.</p>
     </div>
@@ -261,7 +306,7 @@
             <span id="ocr-stat-D01" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 2</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D02" data-qid="D02" data-domain="A" data-bloom="C2" data-marks="3">
@@ -299,7 +344,7 @@
             <span id="ocr-stat-D02" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D03" data-qid="D03" data-domain="A" data-bloom="C2" data-marks="3">
@@ -337,7 +382,7 @@
             <span id="ocr-stat-D03" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D04" data-qid="D04" data-domain="B" data-bloom="C1" data-marks="2">
@@ -389,7 +434,7 @@
             <span id="ocr-stat-D04" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 2</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D05" data-qid="D05" data-domain="B" data-bloom="C2" data-marks="3">
@@ -434,7 +479,7 @@
             <span id="ocr-stat-D05" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D06" data-qid="D06" data-domain="B" data-bloom="C2" data-marks="3">
@@ -465,7 +510,7 @@
             <span id="ocr-stat-D06" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D07" data-qid="D07" data-domain="B" data-bloom="C3" data-marks="3">
@@ -503,7 +548,7 @@
             <span id="ocr-stat-D07" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D08" data-qid="D08" data-domain="C" data-bloom="C2" data-marks="3">
@@ -541,7 +586,7 @@
             <span id="ocr-stat-D08" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D09" data-qid="D09" data-domain="C" data-bloom="C3" data-marks="3">
@@ -572,7 +617,7 @@
             <span id="ocr-stat-D09" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D10" data-qid="D10" data-domain="C" data-bloom="C3" data-marks="3">
@@ -610,7 +655,7 @@
             <span id="ocr-stat-D10" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D11" data-qid="D11" data-domain="C" data-bloom="C3" data-marks="3">
@@ -648,7 +693,7 @@
             <span id="ocr-stat-D11" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D12" data-qid="D12" data-domain="D" data-bloom="C1" data-marks="2">
@@ -686,7 +731,7 @@
             <span id="ocr-stat-D12" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 2</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D13" data-qid="D13" data-domain="D" data-bloom="C3" data-marks="3">
@@ -724,7 +769,7 @@
             <span id="ocr-stat-D13" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D14" data-qid="D14" data-domain="D" data-bloom="C3" data-marks="3">
@@ -762,7 +807,7 @@
             <span id="ocr-stat-D14" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D15" data-qid="D15" data-domain="E" data-bloom="C1" data-marks="2">
@@ -793,7 +838,7 @@
             <span id="ocr-stat-D15" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 2</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D16" data-qid="D16" data-domain="E" data-bloom="C3" data-marks="4">
@@ -831,7 +876,7 @@
             <span id="ocr-stat-D16" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 4</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D17" data-qid="D17" data-domain="F" data-bloom="C2" data-marks="2">
@@ -886,7 +931,7 @@
             <span id="ocr-stat-D17" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 2</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D18" data-qid="D18" data-domain="F" data-bloom="C3" data-marks="3">
@@ -917,9 +962,9 @@
             <span id="ocr-stat-D18" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
-    <div class="diag-sec-banner">
+    <div class="diag-sec-banner diag-sec-b">
       <h2>SECTION B: ENGINEERING MATHEMATICAL APPLICATIONS (Questions 19–28 &bull; 50 Marks)</h2>
       <p>Domain G: Authentic calculations across DJJ20263 Electrical &amp; Electronic Technology and DBS10042 Engineering Science.</p>
     </div>
@@ -966,7 +1011,7 @@
             <span id="ocr-stat-D19" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 4</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D20" data-qid="D20" data-domain="G" data-bloom="C3" data-marks="5">
@@ -1053,7 +1098,7 @@
             <span id="ocr-stat-D20" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D21" data-qid="D21" data-domain="G" data-bloom="C3" data-marks="5">
@@ -1143,7 +1188,7 @@
             <span id="ocr-stat-D21" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D22" data-qid="D22" data-domain="G" data-bloom="C4" data-marks="6">
@@ -1240,7 +1285,7 @@
             <span id="ocr-stat-D22" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 6</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D23" data-qid="D23" data-domain="G" data-bloom="C3" data-marks="5">
@@ -1292,7 +1337,7 @@
             <span id="ocr-stat-D23" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D24" data-qid="D24" data-domain="G" data-bloom="C4" data-marks="6">
@@ -1362,7 +1407,7 @@
             <span id="ocr-stat-D24" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 6</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D25" data-qid="D25" data-domain="G" data-bloom="C3" data-marks="5">
@@ -1407,7 +1452,7 @@
             <span id="ocr-stat-D25" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D26" data-qid="D26" data-domain="G" data-bloom="C4" data-marks="5">
@@ -1471,7 +1516,7 @@
             <span id="ocr-stat-D26" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D27" data-qid="D27" data-domain="G" data-bloom="C3" data-marks="4">
@@ -1516,7 +1561,7 @@
             <span id="ocr-stat-D27" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 4</span></div>
       </article>
 
       <article class="diag-q-card" id="card-D28" data-qid="D28" data-domain="G" data-bloom="C4" data-marks="5">
@@ -1574,8 +1619,17 @@
             <span id="ocr-stat-D28" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
       </article>
+    <div class="print-only-footer">
+      <div style="text-align:center; font-weight:800; color:#0B2A4A; font-size:9.5pt; letter-spacing:0.06em; margin-bottom:8px;">&mdash; END OF DIAGNOSTIC QUESTION PAPER &mdash;</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1.4fr; gap:8px; font-size:8.8pt; border-top:1px solid #CBD5E1; padding-top:8px;">
+        <div><strong>Section A:</strong> ______ / 50</div>
+        <div><strong>Section B:</strong> ______ / 50</div>
+        <div><strong>Total:</strong> ______ / 100</div>
+        <div><strong>Checked by:</strong> ___________________</div>
+      </div>
+    </div>
   
 
       <div id="diag-submit-bar" class="diag-card no-print" style="border:2px solid #0B2A4A; background:#EFF6FB;">

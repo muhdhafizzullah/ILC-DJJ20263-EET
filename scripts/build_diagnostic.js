@@ -85,19 +85,64 @@ const extraCss = `
   .diag-dom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.8rem; margin: 1rem 0; }
   .diag-dom-card { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0.8rem 0.95rem; }
   .print-only-header { display: none; }
+  .print-only-footer { display: none; }
   .print-work-lines { display: none; }
+
+  @page { size: A4 portrait; margin: 13mm 14mm 15mm 14mm; }
 
   @media print {
     .site-header, .nav-bar, .student-bar-wrapper, .site-footer, #search-modal,
-    .diag-staff-bar, .diag-timer-bar, .diag-ocr-row, .no-print, #diag-submit-bar { display: none !important; }
-    body { background: #FFFFFF !important; color: #000000 !important; font-size: 10.5pt; }
+    .diag-staff-bar, .diag-timer-bar, .diag-ocr-row, .no-print, #diag-submit-bar,
+    #diag-result-box { display: none !important; }
+    body { background: #FFFFFF !important; color: #000000 !important; font-size: 9.8pt; line-height: 1.42; }
     .diag-wrap { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
-    .print-only-header { display: block !important; border: 2px solid #0B2A4A; padding: 12px 16px; margin-bottom: 14px; border-radius: 6px; }
-    .print-work-lines { display: block !important; height: 74px; border: 1px dashed #94A3B8; border-radius: 6px; margin-top: 8px; padding: 4px 8px; font-size: 9pt; color: #64748B; }
+    .print-only-header {
+      display: block !important; border: 2px solid #0B2A4A; padding: 10px 14px;
+      margin-bottom: 12px; border-radius: 6px; page-break-inside: avoid; break-inside: avoid;
+    }
+    .print-only-footer {
+      display: block !important; margin-top: 14px; padding: 10px 14px;
+      border: 1.5px solid #0B2A4A; border-radius: 6px; page-break-inside: avoid; break-inside: avoid;
+    }
+    .diag-sec-banner {
+      background: #EEF2F6 !important; color: #0B2A4A !important;
+      border: 1.5px solid #0B2A4A !important; border-left: 5px solid #0B2A4A !important;
+      padding: 7px 11px !important; margin: 8px 0 10px !important;
+      page-break-after: avoid !important; break-after: avoid !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .diag-sec-banner.diag-sec-b {
+      page-break-before: always !important; break-before: page !important;
+      margin-top: 0 !important;
+    }
+    .diag-sec-banner h2 { color: #0B2A4A !important; font-size: 11pt !important; margin: 0 0 2px !important; }
+    .diag-sec-banner p { color: #334155 !important; font-size: 8.6pt !important; }
+    .diag-q-card {
+      border: 1px solid #64748B !important; border-radius: 6px !important;
+      box-shadow: none !important; padding: 8px 11px !important; margin-bottom: 9px !important;
+      page-break-inside: avoid !important; break-inside: avoid !important;
+    }
+    .diag-q-head { padding-bottom: 4px !important; margin-bottom: 6px !important; border-bottom: 1px solid #CBD5E1 !important; }
+    .diag-q-id { background: #0B2A4A !important; color: #FFFFFF !important; font-size: 8.5pt !important; padding: 2px 8px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .diag-tag { font-size: 7.5pt !important; padding: 1px 6px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .diag-math { padding: 4px 8px !important; font-size: 9.8pt !important; margin: 3px 0 !important; }
+    .diagram-frame { margin: 4px 0 6px !important; padding: 4px !important; border: 1px solid #CBD5E1 !important; text-align: center; }
+    .diagram-frame svg { max-height: 165px !important; width: auto !important; max-width: 100% !important; }
+    .print-work-lines {
+      display: block !important; position: relative;
+      height: 76px; margin-top: 6px; padding: 4px 8px;
+      border: 1px solid #94A3B8; border-radius: 4px;
+      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 22px, #CBD5E1 22px, #CBD5E1 23px);
+      font-size: 8pt; color: #64748B;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .print-work-lines.tall { height: 102px; }
+    .print-mark-box {
+      position: absolute; right: 6px; bottom: 4px;
+      background: #FFFFFF; border: 1px solid #64748B; border-radius: 3px;
+      padding: 1px 6px; font-size: 8pt; font-weight: 700; color: #0B2A4A;
+    }
     .diag-parts-grid, .diag-work-area { display: none !important; }
-    .diag-q-card { border: 1px solid #64748B !important; box-shadow: none !important; margin-bottom: 10px !important; }
-    .diag-sec-banner { background: #E2E8F0 !important; color: #0B2A4A !important; border-left: 4px solid #0B2A4A !important; }
-    .diag-sec-banner h2, .diag-sec-banner p { color: #0B2A4A !important; }
     #diag-test-workspace { display: block !important; }
     #student-locked-view, #diag-briefing { display: none !important; }
   }
@@ -140,21 +185,30 @@ function renderQuestionCards() {
             <span id="ocr-stat-${q.id}" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
         </div>
-        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+        <div class="print-work-lines${q.section === 'B' || q.marks >= 4 ? ' tall' : ''}">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / ${q.marks}</span></div>
       </article>`;
   };
 
   return `
-    <div class="diag-sec-banner">
+    <div class="diag-sec-banner diag-sec-a">
       <h2>SECTION A: MATHEMATICAL FOUNDATION (Questions 1–18 &bull; 50 Marks)</h2>
       <p>Domains A–F: Number Sense, Powers &amp; SI Prefixes, Algebra &amp; Formula Rearrangement, Engineering Unit Conversion, Formula Application, and Graph Reading.</p>
     </div>
     ${secA.map(renderOne).join('\n')}
-    <div class="diag-sec-banner">
+    <div class="diag-sec-banner diag-sec-b">
       <h2>SECTION B: ENGINEERING MATHEMATICAL APPLICATIONS (Questions 19–28 &bull; 50 Marks)</h2>
       <p>Domain G: Authentic calculations across DJJ20263 Electrical &amp; Electronic Technology and DBS10042 Engineering Science.</p>
     </div>
     ${secB.map(renderOne).join('\n')}
+    <div class="print-only-footer">
+      <div style="text-align:center; font-weight:800; color:#0B2A4A; font-size:9.5pt; letter-spacing:0.06em; margin-bottom:8px;">&mdash; END OF DIAGNOSTIC QUESTION PAPER &mdash;</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1.4fr; gap:8px; font-size:8.8pt; border-top:1px solid #CBD5E1; padding-top:8px;">
+        <div><strong>Section A:</strong> ______ / 50</div>
+        <div><strong>Section B:</strong> ______ / 50</div>
+        <div><strong>Total:</strong> ______ / 100</div>
+        <div><strong>Checked by:</strong> ___________________</div>
+      </div>
+    </div>
   `;
 }
 

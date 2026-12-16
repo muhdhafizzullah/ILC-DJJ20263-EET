@@ -189,6 +189,21 @@ function findSessionRow_(sessSheet, sessCode) {
 function checkBatchSessionAccess_(s, accessCodeUsed) {
   var code = String(accessCodeUsed || '').trim().toUpperCase();
   if (!code || code === 'ADMIN' || code === 'STAFF') return { ok: true, sessionCode: '', sessionEndDate: '' };
+
+  var today = todayMyDate_();
+  // Direct match against Academic_Sessions (e.g. legacy students assigned directly to a session)
+  var directSess = findSessionRow_(s.sess, code);
+  if (directSess) {
+    var dLabel = String(directSess.row[1] || code);
+    var dStart = String(directSess.row[2] || '').trim().slice(0, 10);
+    var dEnd = String(directSess.row[3] || '').trim().slice(0, 10);
+    var dStatus = String(directSess.row[4] || 'active').trim().toLowerCase();
+    if (dStatus !== 'active') return { ok: false, error: 'Academic Session ' + dLabel + ' is closed. Student access for this cohort has expired.' };
+    if (dStart && today < dStart) return { ok: false, error: 'Academic Session ' + dLabel + ' has not started yet (starts ' + dStart + ').' };
+    if (dEnd && today > dEnd) return { ok: false, error: 'Academic Session ' + dLabel + ' ended on ' + dEnd + '. Student access for this batch has expired.' };
+    return { ok: true, sessionCode: code, sessionEndDate: dEnd };
+  }
+
   var cRows = s.c.getDataRange().getValues();
   var matchedCode = null;
   for (var i = 1; i < cRows.length; i++) {
@@ -199,7 +214,6 @@ function checkBatchSessionAccess_(s, accessCodeUsed) {
   }
   if (!matchedCode) return { ok: true, sessionCode: '', sessionEndDate: '' };
 
-  var today = todayMyDate_();
   var linkedSess = String(matchedCode[5] || '').trim().toUpperCase();
   if (linkedSess) {
     var sObj = findSessionRow_(s.sess, linkedSess);
@@ -582,6 +596,49 @@ function doPost(e) {
         }
       }
       return out_({ ok: true, session_code: sc, start_date: sd, end_date: ed, status: st });
+    }
+
+    if (act === 'admin_assign_existing_to_session') {
+      if (!sessionUser_(s.u, b.token, ['admin'])) return denied_('Admin');
+      var asc = String(b.session_code || 'SESI II : 2026/2027').trim().toUpperCase();
+      var asl = String(b.label || asc).trim();
+      var asd = String(b.start_date || '').trim().slice(0, 10);
+      var aed = String(b.end_date || '').trim().slice(0, 10);
+      if (!asc || !asd || !aed) return out_({ ok: false, error: 'Session Code, Start Date, and End Date are required.' });
+      if (aed < asd) return out_({ ok: false, error: 'End Date cannot be earlier than Start Date.' });
+
+      var exS = findSessionRow_(s.sess, asc);
+      if (exS) {
+        s.sess.getRange(exS.rowIndex, 1, 1, 5).setValues([[asc, asl, asd, aed, 'active']]);
+      } else {
+        s.sess.appendRow([asc, asl, asd, aed, 'active', nowIso]);
+      }
+
+      var updatedCodes = 0;
+      var cAll = s.c.getDataRange().getValues();
+      var syncExpA = aed + 'T23:59:59+08:00';
+      for (var ciA = 1; ciA < cAll.length; ciA++) {
+        var curSess = String(cAll[ciA][5] || '').trim();
+        if (!curSess) {
+          s.c.getRange(ciA + 1, 3).setValue(syncExpA);
+          s.c.getRange(ciA + 1, 6).setValue(asc);
+          updatedCodes++;
+        }
+      }
+
+      var updatedStudents = 0;
+      var uAll = s.u.getDataRange().getValues();
+      for (var uiA = 1; uiA < uAll.length; uiA++) {
+        var rLow = String(uAll[uiA][3] || 'student').toLowerCase();
+        if (rLow.indexOf('admin') !== -1 || rLow.indexOf('staff') !== -1) continue;
+        var curAc = String(uAll[uiA][11] || '').trim();
+        if (!curAc) {
+          s.u.getRange(uiA + 1, 12).setValue(asc);
+        }
+        updatedStudents++;
+      }
+
+      return out_({ ok: true, session_code: asc, updatedCodes: updatedCodes, updatedStudents: updatedStudents });
     }
 
     if (act === 'admin_toggle_session') {

@@ -98,12 +98,15 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         Define each academic session&rsquo;s <strong>Start Date</strong> and <strong>End Date</strong> (e.g., 14 lecture weeks). Once the semester ends (or if you close the session), all linked Access Codes expire automatically and <strong>students registered under that batch can no longer log in</strong>. Staff &amp; Admin are never affected.
       </p>
       <div class="sim-controls" style="margin-bottom:0.85rem;">
-        <div class="sim-field"><label for="sess-code">Session Code</label><input type="text" id="sess-code" placeholder="e.g., SESI-2-2025-2026" style="text-transform:uppercase; font-weight:700;"></div>
-        <div class="sim-field"><label for="sess-label">Session Description</label><input type="text" id="sess-label" placeholder="e.g., Sesi II 2025/2026 (14 Weeks)"></div>
+        <div class="sim-field"><label for="sess-code">Session Code</label><input type="text" id="sess-code" value="SESI II : 2026/2027" placeholder="e.g., SESI II : 2026/2027" style="text-transform:uppercase; font-weight:700;"></div>
+        <div class="sim-field"><label for="sess-label">Session Description</label><input type="text" id="sess-label" value="SESI II : 2026/2027 (14 Lecture Weeks)" placeholder="e.g., SESI II : 2026/2027 (14 Weeks)"></div>
         <div class="sim-field"><label for="sess-start">Semester Start Date</label><input type="date" id="sess-start"></div>
         <div class="sim-field"><label for="sess-end">Semester End Date</label><input type="date" id="sess-end"></div>
       </div>
-      <button type="button" class="sim-btn" id="btn-save-session" style="background:#7C3AED; color:#FFFFFF; margin-bottom:0.75rem;">💾 Save Academic Session</button>
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+        <button type="button" class="sim-btn" id="btn-save-session" style="background:#7C3AED; color:#FFFFFF;">💾 Save Academic Session</button>
+        <button type="button" class="sim-btn" id="btn-assign-existing-session" style="background:#0F766E; color:#FFFFFF; font-weight:800;">👥 Assign All Existing Students &amp; Codes to This Session</button>
+      </div>
       <div id="sess-msg" style="font-size:0.86rem; font-weight:700; margin-bottom:0.85rem;"></div>
       <div class="eet-table-wrap">
         <table class="eet-table">
@@ -944,6 +947,42 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             } else {
               sessMsg.style.color = '#991B1B';
               sessMsg.textContent = '✗ ' + ((res && res.error) || 'Failed to save session. Redeploy Code.gs as a New version.');
+            }
+          }).catch(() => {
+            sessMsg.style.color = '#991B1B';
+            sessMsg.textContent = '✗ Could not reach Apps Script.';
+          });
+        });
+      }
+
+      const btnAssignExisting = document.getElementById('btn-assign-existing-session');
+      if (btnAssignExisting) {
+        btnAssignExisting.addEventListener('click', () => {
+          const url = urlInput.value.trim();
+          const session_code = document.getElementById('sess-code').value.trim().toUpperCase();
+          const label = document.getElementById('sess-label').value.trim() || session_code;
+          const start_date = document.getElementById('sess-start').value;
+          const end_date = document.getElementById('sess-end').value;
+          if (!url || !session_code || !start_date || !end_date) {
+            sessMsg.style.color = '#991B1B';
+            sessMsg.textContent = '✗ Please enter Session Code, Start Date, and End Date before assigning existing students.';
+            return;
+          }
+          if (!confirm('Assign all currently registered students and unlinked Access Codes to "' + session_code + '" (' + start_date + ' to ' + end_date + ')?')) return;
+          sessMsg.style.color = '#1F5FA8';
+          sessMsg.textContent = '⏳ Linking existing students & access codes to ' + session_code + '...';
+          fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            body: JSON.stringify({ token: currentSession.token || '', action: 'admin_assign_existing_to_session', session_code, label, start_date, end_date })
+          }).then(r => r.json()).then(res => {
+            if (res && res.ok) {
+              sessMsg.style.color = '#166534';
+              sessMsg.textContent = '✓ Assigned ' + res.updatedStudents + ' registered student(s) and linked ' + res.updatedCodes + ' access code(s) to ' + res.session_code + '!';
+              loadDashboard();
+            } else {
+              sessMsg.style.color = '#991B1B';
+              sessMsg.textContent = '✗ ' + ((res && res.error) || 'Failed to assign existing students. Redeploy Code.gs as a New version.');
             }
           }).catch(() => {
             sessMsg.style.color = '#991B1B';

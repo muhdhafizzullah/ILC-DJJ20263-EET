@@ -117,6 +117,10 @@ function formatWorkedExample({ id, title, level, diagram = '', problem, given, r
 }
 
 function formatSyncCard(topicId) {
+  const nextTopic = Number(topicId) < 5 ? Number(topicId) + 1 : null;
+  const gateText = nextTopic
+    ? `Mandatory end-of-topic diagnostic checkpoint: complete this Topic ${topicId}.0 Diagnostic Assessment to unlock <strong>Topic ${nextTopic}.0</strong>.`
+    : `Final end-of-topic diagnostic checkpoint: complete this Topic ${topicId}.0 Diagnostic Assessment to finish your full DJJ20263 diagnostic track.`;
   return `
   <div class="card-sync-progress">
     <div class="sync-info">
@@ -127,6 +131,16 @@ function formatSyncCard(topicId) {
     <button type="button" class="btn-send-progress" id="btn-sync-${topicId}">
       <span>📤 Submit Progress to Lecturer</span>
     </button>
+  </div>
+  <div class="card-sync-progress" style="margin-top:1rem; background:linear-gradient(135deg, #ECFDF5 0%, #EFF6FB 100%); border:2px solid #16A34A; border-left:6px solid #0B2A4A;">
+    <div class="sync-info">
+      <strong style="color:#0B2A4A;">🧭 Topic ${topicId}.0 End-of-Topic Diagnostic Assessment${nextTopic ? ` (Required to Unlock Topic ${nextTopic}.0)` : ''}</strong>
+      <span style="color:#1E293B;">${gateText}</span>
+      <div id="topic-diag-status-${topicId}" style="margin-top:0.35rem; font-size:0.82rem; font-weight:700; color:#1F5FA8;"></div>
+    </div>
+    <a href="topic${topicId}_diagnostic.html" class="btn-send-progress" style="background:#0B2A4A; color:#FFE6A8; text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">
+      <span>🧭 Take Topic ${topicId}.0 Diagnostic &rarr;</span>
+    </a>
   </div>`;
 }
 

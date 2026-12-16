@@ -301,6 +301,41 @@ const EET_SEARCH_INDEX = [
     "keywords": "diagnostic test readiness mathematics si prefix unit conversion algebra ohm law series parallel magnetic motor"
   },
   {
+    "topic": "Topic 1",
+    "title": "Topic 1.0 End-of-Topic Diagnostic Assessment (Unlocks Topic 2)",
+    "url": "topic1_diagnostic.html",
+    "snippet": "8-question, 30-mark Topic 1 diagnostic covering SI prefixes, reciprocals, Ohm's Law, parallel & series-parallel circuits, and 230 V energy.",
+    "keywords": "topic 1 diagnostic unlock topic 2 ohm law parallel circuit"
+  },
+  {
+    "topic": "Topic 2",
+    "title": "Topic 2.0 End-of-Topic Diagnostic Assessment (Unlocks Topic 3)",
+    "url": "topic2_diagnostic.html",
+    "snippet": "8-question, 30-mark Topic 2 diagnostic covering index laws, mm2/cm2 area conversions, magnetic circuits, L/C energy, and ideal transformers.",
+    "keywords": "topic 2 diagnostic unlock topic 3 magnetic flux density mm2 transformer"
+  },
+  {
+    "topic": "Topic 3",
+    "title": "Topic 3.0 End-of-Topic Diagnostic Assessment (Unlocks Topic 4)",
+    "url": "topic3_diagnostic.html",
+    "snippet": "7-question, 25-mark Topic 3 diagnostic covering percentage/decimal slip, synchronous speed, rotor speed, rotor frequency, and efficiency.",
+    "keywords": "topic 3 diagnostic unlock topic 4 induction motor slip synchronous speed"
+  },
+  {
+    "topic": "Topic 4",
+    "title": "Topic 4.0 End-of-Topic Diagnostic Assessment (Unlocks Topic 5)",
+    "url": "topic4_diagnostic.html",
+    "snippet": "7-question, 25-mark Topic 4 diagnostic covering 2^n truth table rows, AND/OR/NAND/NOR/XOR/XNOR gates, 3-input Boolean logic, binary, and De Morgan's Law.",
+    "keywords": "topic 4 diagnostic unlock topic 5 logic gates truth table boolean binary"
+  },
+  {
+    "topic": "Topic 5",
+    "title": "Topic 5.0 End-of-Topic Diagnostic Assessment (Practical & Lab)",
+    "url": "topic5_diagnostic.html",
+    "snippet": "7-question, 25-mark Topic 5 diagnostic covering resistor tolerance, oscilloscope V/div & time/div, V-I gradient, percentage error, and workshop fuse safety.",
+    "keywords": "topic 5 diagnostic practical oscilloscope gradient percentage error tolerance"
+  },
+  {
     "topic": "Glossary",
     "title": "DJJ20263 Course Glossary (32 Terms)",
     "url": "glossary.html",

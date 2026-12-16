@@ -357,6 +357,51 @@ const EETTracker = (function() {
     init: function(topicId) {
       updateStudentBar();
 
+      // Visually indicate locked topics (Topic 2-5) for students until prior Topic Diagnostic is completed
+      if (typeof window !== 'undefined' && window.EETAuth && !isStaffOrAdmin()) {
+        for (let tn = 2; tn <= 5; tn++) {
+          const unlocked = window.EETAuth.isTopicUnlocked(tn);
+          if (!unlocked) {
+            document.querySelectorAll(`a[href="topic${tn}.html"]`).forEach(a => {
+              a.title = `Complete Topic ${tn - 1}.0 Diagnostic Assessment first to unlock Topic ${tn}.0`;
+              if (a.classList.contains('topic-card')) {
+                a.style.opacity = '0.78';
+                if (!a.querySelector('.topic-gate-lock-tag')) {
+                  const tag = document.createElement('div');
+                  tag.className = 'topic-gate-lock-tag';
+                  tag.style.cssText = 'margin-top:0.55rem; font-size:0.78rem; font-weight:700; color:#B45309;';
+                  tag.textContent = `🔒 Complete Topic ${tn - 1}.0 Diagnostic to unlock`;
+                  a.appendChild(tag);
+                }
+              } else if (!a.textContent.includes('🔒')) {
+                a.textContent = '🔒 ' + a.textContent;
+              }
+            });
+          }
+        }
+      }
+
+      if (topicId && typeof window !== 'undefined' && window.EETAuth) {
+        const tdStat = document.getElementById(`topic-diag-status-${topicId}`);
+        if (tdStat) {
+          const done = window.EETAuth.isTopicDiagnosticDone(topicId);
+          if (isStaffOrAdmin()) {
+            tdStat.textContent = '🛡️ Staff/Admin Mode: All topics are unlocked for preview.';
+            tdStat.style.color = '#0F766E';
+          } else if (done) {
+            tdStat.textContent = Number(topicId) < 5
+              ? `✓ Completed! Topic ${Number(topicId) + 1}.0 is now unlocked.`
+              : '✓ Completed! All 5 DJJ20263 Topic Diagnostics finished.';
+            tdStat.style.color = '#166534';
+          } else {
+            tdStat.textContent = Number(topicId) < 5
+              ? `🔒 Not completed yet — required before entering Topic ${Number(topicId) + 1}.0.`
+              : '📝 Not completed yet.';
+            tdStat.style.color = '#B45309';
+          }
+        }
+      }
+
       const data = getStorageData();
       document.querySelectorAll('input.section-chk').forEach(cb => {
         const tId = cb.getAttribute('data-topic');

@@ -12,6 +12,7 @@ console.log('=== 1. VERIFYING GENERATED HTML PAGES (AUTH GATE, BRANDING, ZERO RA
 const pages = [
   'index.html', 'topic1.html', 'tutorial1_1.html', 'topic2.html', 'tutorial2_1.html', 'topic3.html', 'tutorial3_1.html', 'topic4.html', 'tutorial4_1.html', 'topic5.html',
   'diagnostic.html', 'diagnostic_analytics.html',
+  'topic1_diagnostic.html', 'topic2_diagnostic.html', 'topic3_diagnostic.html', 'topic4_diagnostic.html', 'topic5_diagnostic.html',
   'circuits_lab.html', 'glossary.html', 'login.html', 'lecturer_dashboard.html', 'student_analytics.html', 'interactive_slides.html'
 ];
 const forbiddenMalayUI = [
@@ -167,6 +168,11 @@ const diagHtml = fs.readFileSync(path.join(__dirname, '..', 'diagnostic.html'), 
 const diagAnHtml = fs.readFileSync(path.join(__dirname, '..', 'diagnostic_analytics.html'), 'utf8');
 check(diagHtml.includes('btn-print-paper') && diagHtml.includes('OCR_CONFIDENCE_THRESHOLD') && diagHtml.includes('btn-q-unable') && diagHtml.includes('qTimeSec'), 'diagnostic.html includes printable exam paper, OCR gate, sequential Unable-to-Answer & per-question timer');
 check(diagAnHtml.includes('tab-cohort') && diagAnHtml.includes('tab-individual') && diagAnHtml.includes('tab-marking') && diagAnHtml.includes('tab-scheme') && diagAnHtml.includes('tab-intervention') && diagAnHtml.includes('tab-matrix'), 'diagnostic_analytics.html includes all 6 lecturer tabs (incl. Prerequisite Map & Diagnostic Matrix)');
+const { verifyTopicDiagnosticBanks } = require('./build_topic_diagnostics_bank');
+const tdCheck = verifyTopicDiagnosticBanks();
+check(tdCheck.ok && tdCheck.topics === 5 && tdCheck.totalQuestions === 37, 'All 5 Topic Diagnostic banks (37 Qs total) pass independent math & time verification');
+const authSrc = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'auth.js'), 'utf8');
+check(authSrc.includes('isTopicUnlocked') && authSrc.includes('markTopicDiagnosticDone'), 'auth.js enforces sequential Topic Diagnostic progression gate for students');
 check(
   tut41Html.includes('staff_set_tutorial_access') && tut41Html.includes('btn-download-sheet') &&
   tut41Html.includes('REJECT_NOT_HANDWRITTEN') && tut41Html.includes('DURATION_SEC = 3600'),

@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic 2.0 Diagnostic Assessment | DJJ20263 – Electrical &amp; Electronic Technology</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/eet-extras.css">
+  <script src="assets/js/auth-config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <style>
+  .td-wrap { max-width: 1080px; width: 100%; margin: 1.5rem auto; padding: 0 1.25rem; flex: 1; }
+  .td-card {
+    background: #FFFFFF; border: 1px solid #C9D3E0; border-radius: 12px;
+    padding: 1.25rem 1.4rem; margin-bottom: 1.25rem; box-shadow: var(--shadow-sm);
+  }
+  .td-card h2 { color: #0B2A4A; font-size: 1.12rem; margin: 0 0 0.7rem; border-bottom: 2px solid #E0A526; padding-bottom: 0.35rem; }
+  .td-gate-banner {
+    display: none; background: #FFFBEB; border: 2px solid #F59E0B; border-left: 6px solid #D97706;
+    border-radius: 10px; padding: 0.9rem 1.1rem; margin-bottom: 1.1rem; color: #78350F; font-size: 0.9rem; font-weight: 700;
+  }
+  .td-pathway {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;
+    background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0.75rem 0.95rem; margin-bottom: 1.1rem;
+  }
+  .td-path-node { background: #EFF6FB; border: 1px solid #BFDBFE; color: #0B2A4A; font-size: 0.78rem; font-weight: 700; padding: 4px 9px; border-radius: 7px; }
+  .td-timer-bar {
+    position: sticky; top: 68px; z-index: 95; background: #0B2A4A; color: #FFFFFF;
+    border-radius: 10px; padding: 0.75rem 1.15rem; margin-bottom: 1rem;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+    border-bottom: 3px solid #E0A526; box-shadow: 0 6px 18px rgba(11,42,74,0.22);
+  }
+  .td-clock { font-size: 1.3rem; font-weight: 800; color: #FFE6A8; font-variant-numeric: tabular-nums; }
+  .td-seq-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+  .td-dot { min-width: 34px; height: 30px; border-radius: 6px; border: 1.5px solid #CBD5E1; background: #F1F5F9; color: #475569; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+  .td-dot.active { background: #0B2A4A; color: #FFE6A8; border-color: #0B2A4A; }
+  .td-dot.done { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+  .td-dot.unable { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+  .td-dot:disabled { opacity: 0.45; cursor: not-allowed; }
+  .td-q-card {
+    background: #FFFFFF; border: 1.5px solid #C9D3E0; border-radius: 12px;
+    padding: 1.2rem 1.35rem; margin-bottom: 1.1rem; box-shadow: var(--shadow-sm);
+    page-break-inside: avoid; break-inside: avoid;
+  }
+  .td-q-card.seq-hidden { display: none; }
+  .td-q-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1.5px solid #E2E8F0; padding-bottom: 0.5rem; margin-bottom: 0.75rem; }
+  .td-q-id { background: #0B2A4A; color: #FFE6A8; font-weight: 800; font-size: 0.82rem; padding: 3px 10px; border-radius: 999px; }
+  .td-tag { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #EFF6FB; color: #1F5FA8; border: 1px solid #BFDBFE; }
+  .td-parts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 0.65rem; margin: 0.75rem 0; }
+  .td-part-box { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0.55rem 0.7rem; }
+  .td-part-box label { display: block; font-size: 0.79rem; font-weight: 700; color: #0B2A4A; margin-bottom: 0.28rem; }
+  .td-part-row { display: flex; align-items: center; gap: 0.4rem; }
+  .td-part-row input { flex: 1; padding: 0.42rem 0.6rem; border: 1.5px solid #94A3B8; border-radius: 6px; font-size: 0.9rem; font-weight: 600; }
+  .td-unit { font-size: 0.8rem; font-weight: 800; color: #1F5FA8; background: #E0F2FE; padding: 4px 8px; border-radius: 6px; }
+  .td-work { width: 100%; min-height: 58px; padding: 0.5rem 0.7rem; border: 1.5px solid #CBD5E1; border-radius: 8px; font-family: inherit; font-size: 0.86rem; margin-top: 0.35rem; }
+  .td-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1.5px solid #E2E8F0; }
+  .td-math { font-size: 1.05rem; font-weight: 700; color: #0B2A4A; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.55rem 0.9rem; display: inline-block; margin: 0.35rem 0; }
+  .td-staff-key { display: none; background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 8px; padding: 0.65rem 0.85rem; margin-top: 0.65rem; font-size: 0.82rem; color: #14532D; }
+  .td-result-box { display: none; background: #FFFFFF; border: 2px solid #16A34A; border-radius: 14px; padding: 1.35rem; margin-top: 1.25rem; }
+  .print-only-header, .print-only-footer, .print-work-lines { display: none; }
+
+  @page { size: A4 portrait; margin: 13mm 14mm 15mm 14mm; }
+  @media print {
+    .site-header, .nav-bar, .student-bar-wrapper, .site-footer, #search-modal,
+    .no-print, .td-timer-bar, .td-seq-dots, .td-actions, .td-parts-grid, .td-work,
+    .td-gate-banner, #td-submit-bar, #td-result-box, .td-staff-key { display: none !important; }
+    body { background: #FFFFFF !important; color: #000 !important; font-size: 9.8pt; }
+    .td-wrap { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .print-only-header, .print-only-footer { display: block !important; border: 1.8px solid #0B2A4A; padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; page-break-inside: avoid; }
+    .td-q-card { display: block !important; border: 1px solid #64748B !important; box-shadow: none !important; padding: 8px 11px !important; margin-bottom: 9px !important; }
+    .print-work-lines {
+      display: block !important; position: relative; height: 82px; margin-top: 6px; padding: 4px 8px;
+      border: 1px solid #94A3B8; border-radius: 4px;
+      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 22px, #CBD5E1 22px, #CBD5E1 23px);
+      font-size: 8pt; color: #64748B; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .print-mark-box { position: absolute; right: 6px; bottom: 4px; background: #FFF; border: 1px solid #64748B; border-radius: 3px; padding: 1px 6px; font-size: 8pt; font-weight: 700; color: #0B2A4A; }
+    #td-workspace { display: block !important; }
+    #td-briefing { display: none !important; }
+  }
+</style>
+</head>
+<body>
+  
+  <a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:0;background:#14304E;color:#FFF;padding:8px 14px;z-index:9999;" onfocus="this.style.left='8px'" onblur="this.style.left='-9999px'">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="header-brand">
+        <div class="header-title-box">
+          <h1>DJJ20263 – Electrical &amp; Electronic Technology</h1>
+          <div class="header-subtitle">Interactive Learning Course • Department of Mechanical Engineering • Politeknik Merlimau Melaka</div>
+        </div>
+      </a>
+      <div class="header-right">
+        <div class="header-search">
+          <input type="text" id="global-search-input" class="search-input" placeholder="Search notes (Press /)..." aria-label="Search notes">
+          <span class="search-icon">🔍</span>
+        </div>
+        <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="header-logo">
+      </div>
+    </div>
+  </header>
+  <nav class="nav-bar">
+    <div class="nav-container">
+      <ul class="nav-links">
+        <li><a href="index.html" class="">Overview</a></li>
+        <li><a href="topic1.html" class="">Topic 1: Intro E&amp;E</a></li>
+        <li><a href="topic2.html" class="active">Topic 2: Electromagnetism</a></li>
+        <li><a href="topic3.html" class="">Topic 3: Motor &amp; Gen</a></li>
+        <li><a href="topic4.html" class="">Topic 4: Automation</a></li>
+        <li><a href="topic5.html" class="">Topic 5: Practical</a></li>
+        <li><a href="diagnostic.html" class="" style="color:#86EFAC; font-weight:700;">🧭 Diagnostic</a></li>
+        <li><a href="interactive_slides.html" style="color:#E1AB37; font-weight:700;">📡 Live Slides</a></li>
+        <li><a href="glossary.html" class="">Glossary</a></li>
+        <li><a href="login.html" style="color:#93C5FD; font-weight:700;">🔐 Login Portal</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- User Session Status Bar -->
+  <div class="student-bar-wrapper">
+    <div class="student-bar-container" id="student-status-bar">
+      <div class="student-info">
+        <span>👤 Checking user session...</span>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content" class="td-wrap">
+    <div class="print-only-header">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0B2A4A; padding-bottom:6px; margin-bottom:8px;">
+        <div>
+          <div style="font-size:11pt; font-weight:800; color:#0B2A4A;">POLITEKNIK MERLIMAU MELAKA &bull; JKM &bull; DJJ20263</div>
+          <div style="font-size:10.5pt; font-weight:700; color:#1F5FA8;">TOPIC 2.0 DIAGNOSTIC ASSESSMENT: ELECTROMAGNETISMS & ELECTROSTATIC</div>
+        </div>
+        <div style="text-align:right; font-size:9pt;">
+          <div><strong>Duration:</strong> 20 Minutes</div>
+          <div><strong>Questions:</strong> 8 &bull; <strong>Marks:</strong> 30</div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:2fr 1.2fr 1fr; gap:8px; font-size:9pt;">
+        <div><strong>Name:</strong> ______________________________</div>
+        <div><strong>Matric No.:</strong> _________________</div>
+        <div><strong>Class:</strong> __________</div>
+      </div>
+    </div>
+
+    <div class="no-print" style="margin-bottom:0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <a href="topic2.html" style="font-size:0.88rem; font-weight:700; color:#1F5FA8; text-decoration:none;">&larr; Back to Topic 2.0 Notes</a>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" id="btn-print-td" class="sim-btn" style="background:#0B2A4A; color:#FFF; font-size:0.82rem;">🖨️ Print Topic 2 Diagnostic Paper</button>
+        <a href="diagnostic.html" class="sim-btn" style="background:#EFF6FB; color:#0B2A4A; border:1px solid #BFDBFE; text-decoration:none; font-size:0.82rem;">🧭 Overall 28-Q Diagnostic</a>
+      </div>
+    </div>
+
+    <div id="td-gate-banner" class="td-gate-banner no-print"></div>
+
+    <div class="topic-header no-print">
+      <span class="topic-badge">🧭 END-OF-TOPIC DIAGNOSTIC &bull; TOPIC 2.0 &bull; REQUIRED TO UNLOCK TOPIC 3.0</span>
+      <h1 class="topic-title">Topic 2.0 Diagnostic Assessment: Electromagnetisms & Electrostatic</h1>
+      <p class="topic-meta">Subtopics 2.1–2.4 • Scientific Notation, Area Conversions (mm²/cm²), Magnetic Circuits, L/C Energy & Transformers &bull; 8 Questions &bull; 30 Marks &bull; 20 Minutes.</p>
+    </div>
+
+    <div class="td-pathway no-print">
+      <strong style="font-size:0.8rem; color:#0B2A4A; margin-right:0.25rem;">🔗 Topic 2 Prerequisite Pathway:</strong>
+      <span class="td-path-node">1. Powers of Ten & Index Laws</span><span style="font-weight:800; color:#E0A526;">&rarr;</span><span class="td-path-node">2. Linear & Area Conversion (mm²→m², cm²→m²)</span><span style="font-weight:800; color:#E0A526;">&rarr;</span><span class="td-path-node">3. Rearranging B=Φ/A & H=NI/l</span><span style="font-weight:800; color:#E0A526;">&rarr;</span><span class="td-path-node">4. Magnetic Circuit & Stored Energy</span><span style="font-weight:800; color:#E0A526;">&rarr;</span><span class="td-path-node">5. Ideal Transformer Ratios</span>
+    </div>
+
+    <section id="td-briefing" class="td-card no-print">
+      <h2>📋 Topic 2.0 Diagnostic Gate Instructions</h2>
+      <p style="font-size:0.9rem; color:#334155; margin-bottom:0.85rem; line-height:1.55;">
+        Complete all <strong>8 sequential questions</strong> (30 marks, 20 minutes) to diagnose your mathematical &amp; engineering readiness for Topic 2.0.
+        <strong>Submitting this diagnostic automatically unlocks Topic 3.0</strong> (even if you find some questions difficult — click <em>Unable to Answer</em> if stuck so your lecturer can see exactly where to help).
+      </p>
+      <div id="td-done-pill" style="display:none; margin-bottom:0.85rem; padding:0.65rem 0.9rem; background:#ECFDF5; border:1.5px solid #86EFAC; border-radius:8px; color:#166534; font-weight:700; font-size:0.88rem;"></div>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="btn-start-td" class="sim-btn" style="background:#1F5FA8; color:#FFFFFF; font-size:0.96rem; padding:0.7rem 1.35rem; font-weight:800;">▶️ Start Topic 2.0 Diagnostic (20 min)</button>
+        <a id="btn-skip-unlocked" href="topic3.html" class="sim-btn" style="display:none; background:#16A34A; color:#FFFFFF; text-decoration:none; font-weight:800;">🔓 Continue to Topic 3.0 &rarr;</a>
+      </div>
+    </section>
+
+    <section id="td-workspace" style="display:none;">
+      <div class="td-timer-bar no-print">
+        <div>
+          <div style="font-size:0.74rem; color:#CBDDF2; font-weight:700;">TOPIC 2.0 DIAGNOSTIC &bull; SEQUENTIAL TIMED MODE</div>
+          <div id="td-prog-txt" style="font-size:0.9rem; font-weight:700;">Question 1 / 8</div>
+        </div>
+        <div id="td-clock" class="td-clock">20:00</div>
+      </div>
+
+      <div id="td-dots" class="td-seq-dots no-print"></div>
+
+      
+      <article class="td-q-card" id="card-T2D1" data-idx="0" data-qid="T2D1">
+        <div class="td-q-head">
+          <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+            <span class="td-q-id">Q1 (T2D1)</span>
+            <span class="td-tag">Domain B: Powers, Scientific Notation & SI Prefixes</span>
+            <span class="td-tag" style="background:#FEF3C7; color:#92400E; border-color:#FCD34D;">C2</span>
+            <span class="td-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 1.5 min</span>
+          </div>
+          <span class="td-tag" style="background:#DCFCE7; color:#166534; border-color:#86EFAC;">3 Marks</span>
+        </div>
+        <div><p>Evaluate without rounding intermediate powers of ten:</p><p class="diag-math"><span class="frac"><span class="num">6 &times; 10<sup>&minus;4</sup></span><span class="den">3 &times; 10<sup>&minus;6</sup></span></span></p></div>
+        
+        <div class="td-parts-grid">
+      <div class="td-part-box">
+        <label for="inp-T2D1-ans">Final value</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D1-ans" placeholder="Enter value...">
+          
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-T2D1" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-T2D1" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <div id="unable-msg-T2D1" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
+          <div class="td-staff-key">
+            <strong>🛡️ Staff/Admin Key:</strong> 200 (or 2 x 10^2)
+            <p>(6 / 3) &times; 10<sup>&minus;4 &minus; (&minus;6)</sup> = 2 &times; 10<sup>2</sup> = 200.</p>
+          </div>
+          <div class="td-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-td-prev" data-idx="0" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;" disabled>&larr; Previous</button>
+              <button type="button" class="sim-btn btn-td-unable" data-idx="0" data-qid="T2D1" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span id="qtime-T2D1" style="font-size:0.79rem; font-weight:700; color:#475569;">Time on Q1: 0s</span>
+              <button type="button" class="sim-btn btn-td-next" data-idx="0" data-qid="T2D1" style="background:#1F5FA8; color:#FFFFFF; font-size:0.83rem; font-weight:800;">Save &amp; Next &rarr;</button>
+            </div>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion &amp; SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
+      </article>
+
+      <article class="td-q-card" id="card-T2D2" data-idx="1" data-qid="T2D2">
+        <div class="td-q-head">
+          <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+            <span class="td-q-id">Q2 (T2D2)</span>
+            <span class="td-tag">Domain D: Engineering Unit Conversion</span>
+            <span class="td-tag" style="background:#FEF3C7; color:#92400E; border-color:#FCD34D;">C3</span>
+            <span class="td-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 2 min</span>
+          </div>
+          <span class="td-tag" style="background:#DCFCE7; color:#166534; border-color:#86EFAC;">4 Marks</span>
+        </div>
+        <div><p>Convert the following core dimensions into SI units:</p><p>(a) Length <strong>300 mm</strong> to <strong>m</strong><br>(b) Area <strong>400 mm<sup>2</sup></strong> to <strong>m<sup>2</sup></strong><br>(c) Area <strong>5 cm<sup>2</sup></strong> to <strong>m<sup>2</sup></strong></p></div>
+        
+        <div class="td-parts-grid">
+      <div class="td-part-box">
+        <label for="inp-T2D2-l">(a) 300 mm in m</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D2-l" placeholder="Enter value...">
+          <span class="td-unit">m</span>
+        </div>
+      </div>
+      <div class="td-part-box">
+        <label for="inp-T2D2-a1">(b) 400 mm² in m²</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D2-a1" placeholder="Enter value...">
+          <span class="td-unit">m²</span>
+        </div>
+      </div>
+      <div class="td-part-box">
+        <label for="inp-T2D2-a2">(c) 5 cm² in m²</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D2-a2" placeholder="Enter value...">
+          <span class="td-unit">m²</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-T2D2" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-T2D2" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <div id="unable-msg-T2D2" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
+          <div class="td-staff-key">
+            <strong>🛡️ Staff/Admin Key:</strong> (a) 0.3 m; (b) 4 x 10^-4 m^2; (c) 5 x 10^-4 m^2
+            <p>300 mm = 0.3 m; 400 &times; 10<sup>&minus;6</sup> = 0.0004 m<sup>2</sup>; 5 &times; 10<sup>&minus;4</sup> = 0.0005 m<sup>2</sup>.</p>
+          </div>
+          <div class="td-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-td-prev" data-idx="1" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-td-unable" data-idx="1" data-qid="T2D2" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span id="qtime-T2D2" style="font-size:0.79rem; font-weight:700; color:#475569;">Time on Q2: 0s</span>
+              <button type="button" class="sim-btn btn-td-next" data-idx="1" data-qid="T2D2" style="background:#1F5FA8; color:#FFFFFF; font-size:0.83rem; font-weight:800;">Save &amp; Next &rarr;</button>
+            </div>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion &amp; SI unit):<span class="print-mark-box">Marks: _____ / 4</span></div>
+      </article>
+
+      <article class="td-q-card" id="card-T2D3" data-idx="2" data-qid="T2D3">
+        <div class="td-q-head">
+          <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+            <span class="td-q-id">Q3 (T2D3)</span>
+            <span class="td-tag">Domain C: Algebraic Competency</span>
+            <span class="td-tag" style="background:#FEF3C7; color:#92400E; border-color:#FCD34D;">C3</span>
+            <span class="td-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 1.5 min</span>
+          </div>
+          <span class="td-tag" style="background:#DCFCE7; color:#166534; border-color:#86EFAC;">3 Marks</span>
+        </div>
+        <div><p>(a) Given <var>B = &Phi; / A</var>, calculate flux <var>&Phi;</var> (in <strong>Wb</strong>) when <var>B</var> = 0.8 T and <var>A</var> = 0.0005 m<sup>2</sup>.<br>(b) Given <var>H = N I / l</var>, find <var>N</var> when <var>H</var> = 500 At/m, <var>l</var> = 0.4 m, and <var>I</var> = 2 A.</p></div>
+        
+        <div class="td-parts-grid">
+      <div class="td-part-box">
+        <label for="inp-T2D3-phi">(a) Flux Φ in Wb</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D3-phi" placeholder="Enter value...">
+          <span class="td-unit">Wb</span>
+        </div>
+      </div>
+      <div class="td-part-box">
+        <label for="inp-T2D3-N">(b) Number of turns N</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D3-N" placeholder="Enter value...">
+          <span class="td-unit">turns</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-T2D3" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-T2D3" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <div id="unable-msg-T2D3" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
+          <div class="td-staff-key">
+            <strong>🛡️ Staff/Admin Key:</strong> (a) Phi = 0.0004 Wb (0.4 mWb); (b) N = 100 turns
+            <p>&Phi; = B &times; A = 0.8 &times; 0.0005 = 0.0004 Wb. N = (H &times; l) / I = (500 &times; 0.4) / 2 = 100 turns.</p>
+          </div>
+          <div class="td-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-td-prev" data-idx="2" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-td-unable" data-idx="2" data-qid="T2D3" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span id="qtime-T2D3" style="font-size:0.79rem; font-weight:700; color:#475569;">Time on Q3: 0s</span>
+              <button type="button" class="sim-btn btn-td-next" data-idx="2" data-qid="T2D3" style="background:#1F5FA8; color:#FFFFFF; font-size:0.83rem; font-weight:800;">Save &amp; Next &rarr;</button>
+            </div>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion &amp; SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
+      </article>
+
+      <article class="td-q-card" id="card-T2D4" data-idx="3" data-qid="T2D4">
+        <div class="td-q-head">
+          <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+            <span class="td-q-id">Q4 (T2D4)</span>
+            <span class="td-tag">Domain E: Formula Interpretation & Application</span>
+            <span class="td-tag" style="background:#FEF3C7; color:#92400E; border-color:#FCD34D;">C2</span>
+            <span class="td-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 2: Concept &bull; Target 1.5 min</span>
+          </div>
+          <span class="td-tag" style="background:#DCFCE7; color:#166534; border-color:#86EFAC;">3 Marks</span>
+        </div>
+        <div><p>Two capacitors <var>C<sub>1</sub></var> = <strong>20 &mu;F</strong> and <var>C<sub>2</sub></var> = <strong>30 &mu;F</strong> are connected in <strong>parallel</strong>. Calculate the total capacitance <var>C<sub>T</sub></var> in <strong>&mu;F</strong>.</p></div>
+        
+        <div class="td-parts-grid">
+      <div class="td-part-box">
+        <label for="inp-T2D4-CT">Total parallel capacitance CT</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D4-CT" placeholder="Enter value...">
+          <span class="td-unit">µF</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-T2D4" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-T2D4" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <div id="unable-msg-T2D4" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
+          <div class="td-staff-key">
+            <strong>🛡️ Staff/Admin Key:</strong> CT = 20 + 30 = 50 uF (parallel capacitors add directly)
+            <p>For capacitors in parallel, C<sub>T</sub> = C<sub>1</sub> + C<sub>2</sub> = 20 + 30 = 50 &mu;F.</p>
+          </div>
+          <div class="td-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-td-prev" data-idx="3" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-td-unable" data-idx="3" data-qid="T2D4" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span id="qtime-T2D4" style="font-size:0.79rem; font-weight:700; color:#475569;">Time on Q4: 0s</span>
+              <button type="button" class="sim-btn btn-td-next" data-idx="3" data-qid="T2D4" style="background:#1F5FA8; color:#FFFFFF; font-size:0.83rem; font-weight:800;">Save &amp; Next &rarr;</button>
+            </div>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion &amp; SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
+      </article>
+
+      <article class="td-q-card" id="card-T2D5" data-idx="4" data-qid="T2D5">
+        <div class="td-q-head">
+          <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+            <span class="td-q-id">Q5 (T2D5)</span>
+            <span class="td-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="td-tag" style="background:#FEF3C7; color:#92400E; border-color:#FCD34D;">C3</span>
+            <span class="td-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 2.5 min</span>
+          </div>
+          <span class="td-tag" style="background:#DCFCE7; color:#166534; border-color:#86EFAC;">4 Marks</span>
+        </div>
+        <div><p>(a) Calculate the energy stored in an inductor <var>W<sub>L</sub> = &frac12; L I</var><sup>2</sup> for <var>L</var> = <strong>200 mH</strong> and <var>I</var> = <strong>2 A</strong>.<br>(b) Calculate the energy stored in a capacitor <var>W<sub>C</sub> = &frac12; C V</var><sup>2</sup> for <var>C</var> = <strong>100 &mu;F</strong> and <var>V</var> = <strong>20 V</strong>.</p></div>
+        
+        <div class="td-parts-grid">
+      <div class="td-part-box">
+        <label for="inp-T2D5-WL">(a) Inductor energy WL</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D5-WL" placeholder="Enter value...">
+          <span class="td-unit">J</span>
+        </div>
+      </div>
+      <div class="td-part-box">
+        <label for="inp-T2D5-WC">(b) Capacitor energy WC</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D5-WC" placeholder="Enter value...">
+          <span class="td-unit">J</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-T2D5" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-T2D5" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <div id="unable-msg-T2D5" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
+          <div class="td-staff-key">
+            <strong>🛡️ Staff/Admin Key:</strong> WL = 0.4 J; WC = 0.02 J (20 mJ)
+            <p>WL = 0.5 &times; 0.2 &times; 2<sup>2</sup> = 0.4 J. WC = 0.5 &times; (100 &times; 10<sup>&minus;6</sup>) &times; 20<sup>2</sup> = 0.02 J.</p>
+          </div>
+          <div class="td-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-td-prev" data-idx="4" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-td-unable" data-idx="4" data-qid="T2D5" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span id="qtime-T2D5" style="font-size:0.79rem; font-weight:700; color:#475569;">Time on Q5: 0s</span>
+              <button type="button" class="sim-btn btn-td-next" data-idx="4" data-qid="T2D5" style="background:#1F5FA8; color:#FFFFFF; font-size:0.83rem; font-weight:800;">Save &amp; Next &rarr;</button>
+            </div>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion &amp; SI unit):<span class="print-mark-box">Marks: _____ / 4</span></div>
+      </article>
+
+      <article class="td-q-card" id="card-T2D6" data-idx="5" data-qid="T2D6">
+        <div class="td-q-head">
+          <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+            <span class="td-q-id">Q6 (T2D6)</span>
+            <span class="td-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="td-tag" style="background:#FEF3C7; color:#92400E; border-color:#FCD34D;">C3</span>
+            <span class="td-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 2.5 min</span>
+          </div>
+          <span class="td-tag" style="background:#DCFCE7; color:#166534; border-color:#86EFAC;">4 Marks</span>
+        </div>
+        <div><p>An ideal step-down transformer has <var>N<sub>1</sub></var> = <strong>1000 turns</strong>, <var>N<sub>2</sub></var> = <strong>100 turns</strong>, primary voltage <var>V<sub>1</sub></var> = <strong>230 V</strong>, and primary current <var>I<sub>1</sub></var> = <strong>0.5 A</strong>. Calculate secondary voltage <var>V<sub>2</sub></var> and secondary current <var>I<sub>2</sub></var>.</p></div>
+        
+        <div class="td-parts-grid">
+      <div class="td-part-box">
+        <label for="inp-T2D6-V2">Secondary voltage V2</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D6-V2" placeholder="Enter value...">
+          <span class="td-unit">V</span>
+        </div>
+      </div>
+      <div class="td-part-box">
+        <label for="inp-T2D6-I2">Secondary current I2</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D6-I2" placeholder="Enter value...">
+          <span class="td-unit">A</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-T2D6" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-T2D6" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <div id="unable-msg-T2D6" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
+          <div class="td-staff-key">
+            <strong>🛡️ Staff/Admin Key:</strong> V2 = 23 V; I2 = 5 A
+            <p>V2 = 230 &times; (100 / 1000) = 23 V. Since I2/I1 = N1/N2, I2 = 0.5 &times; (1000 / 100) = 5 A.</p>
+          </div>
+          <div class="td-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-td-prev" data-idx="5" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-td-unable" data-idx="5" data-qid="T2D6" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span id="qtime-T2D6" style="font-size:0.79rem; font-weight:700; color:#475569;">Time on Q6: 0s</span>
+              <button type="button" class="sim-btn btn-td-next" data-idx="5" data-qid="T2D6" style="background:#1F5FA8; color:#FFFFFF; font-size:0.83rem; font-weight:800;">Save &amp; Next &rarr;</button>
+            </div>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion &amp; SI unit):<span class="print-mark-box">Marks: _____ / 4</span></div>
+      </article>
+
+      <article class="td-q-card" id="card-T2D7" data-idx="6" data-qid="T2D7">
+        <div class="td-q-head">
+          <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+            <span class="td-q-id">Q7 (T2D7)</span>
+            <span class="td-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="td-tag" style="background:#FEF3C7; color:#92400E; border-color:#FCD34D;">C4</span>
+            <span class="td-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 3 min</span>
+          </div>
+          <span class="td-tag" style="background:#DCFCE7; color:#166534; border-color:#86EFAC;">5 Marks</span>
+        </div>
+        <div><p>An iron core has mean path <var>l</var> = <strong>250 mm</strong>, area <var>A</var> = <strong>400 mm<sup>2</sup></strong>, coil <var>N</var> = <strong>500 turns</strong>, current <var>I</var> = <strong>0.4 A</strong>, and flux <var>&Phi;</var> = <strong>0.2 mWb</strong>. Calculate:</p><p>(a) MMF <var>F<sub>M</sub></var> (At) &nbsp; (b) Field intensity <var>H</var> (At/m) &nbsp; (c) Flux density <var>B</var> (T) &nbsp; (d) Reluctance <var>S = F<sub>M</sub> / &Phi;</var> (At/Wb).</p></div>
+        
+        <div class="td-parts-grid">
+      <div class="td-part-box">
+        <label for="inp-T2D7-FM">(a) MMF FM</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D7-FM" placeholder="Enter value...">
+          <span class="td-unit">At</span>
+        </div>
+      </div>
+      <div class="td-part-box">
+        <label for="inp-T2D7-H">(b) Field intensity H</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D7-H" placeholder="Enter value...">
+          <span class="td-unit">At/m</span>
+        </div>
+      </div>
+      <div class="td-part-box">
+        <label for="inp-T2D7-B">(c) Flux density B</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D7-B" placeholder="Enter value...">
+          <span class="td-unit">T</span>
+        </div>
+      </div>
+      <div class="td-part-box">
+        <label for="inp-T2D7-S">(d) Reluctance S</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D7-S" placeholder="Enter value...">
+          <span class="td-unit">At/Wb</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-T2D7" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-T2D7" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <div id="unable-msg-T2D7" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
+          <div class="td-staff-key">
+            <strong>🛡️ Staff/Admin Key:</strong> FM = 200 At; H = 800 At/m; B = 0.5 T; S = 1 x 10^6 At/Wb
+            <p>l = 0.25 m, A = 4&times;10<sup>&minus;4</sup> m<sup>2</sup>, &Phi; = 2&times;10<sup>&minus;4</sup> Wb. FM = 500&times;0.4 = 200 At; H = 200/0.25 = 800 At/m; B = 2&times;10<sup>&minus;4</sup> / 4&times;10<sup>&minus;4</sup> = 0.5 T; S = 200 / (2&times;10<sup>&minus;4</sup>) = 1 000 000 At/Wb.</p>
+          </div>
+          <div class="td-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-td-prev" data-idx="6" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-td-unable" data-idx="6" data-qid="T2D7" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span id="qtime-T2D7" style="font-size:0.79rem; font-weight:700; color:#475569;">Time on Q7: 0s</span>
+              <button type="button" class="sim-btn btn-td-next" data-idx="6" data-qid="T2D7" style="background:#1F5FA8; color:#FFFFFF; font-size:0.83rem; font-weight:800;">Save &amp; Next &rarr;</button>
+            </div>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion &amp; SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
+      </article>
+
+      <article class="td-q-card" id="card-T2D8" data-idx="7" data-qid="T2D8">
+        <div class="td-q-head">
+          <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+            <span class="td-q-id">Q8 (T2D8)</span>
+            <span class="td-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="td-tag" style="background:#FEF3C7; color:#92400E; border-color:#FCD34D;">C4</span>
+            <span class="td-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 2 min</span>
+          </div>
+          <span class="td-tag" style="background:#DCFCE7; color:#166534; border-color:#86EFAC;">4 Marks</span>
+        </div>
+        <div><p><strong>Error Diagnosis:</strong> In a step-down transformer (<var>V<sub>1</sub></var> = 240 V, <var>V<sub>2</sub></var> = 24 V, <var>I<sub>1</sub></var> = 1 A), a student calculated <var>I<sub>2</sub></var> = 0.1 A by assuming current drops in the same ratio as voltage.</p><p>(a) Calculate the <strong>correct</strong> secondary current <var>I<sub>2</sub></var> for an ideal transformer.<br>(b) In your working, explain using power conservation (<var>P<sub>1</sub> = P<sub>2</sub></var>) why the student&rsquo;s answer violates conservation of energy.</p></div>
+        
+        <div class="td-parts-grid">
+      <div class="td-part-box">
+        <label for="inp-T2D8-I2">Correct secondary current I2</label>
+        <div class="td-part-row">
+          <input type="text" inputmode="decimal" id="inp-T2D8-I2" placeholder="Enter value...">
+          <span class="td-unit">A</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-T2D8" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-T2D8" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <div id="unable-msg-T2D8" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
+          <div class="td-staff-key">
+            <strong>🛡️ Staff/Admin Key:</strong> I2 = 10 A (V1 I1 = V2 I2 = 240 VA; stepping down voltage steps up current)
+            <p>P1 = 240 &times; 1 = 240 VA. I2 = 240 / 24 = 10 A. With 0.1 A, P2 would be only 2.4 VA (99% power lost).</p>
+          </div>
+          <div class="td-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-td-prev" data-idx="7" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-td-unable" data-idx="7" data-qid="T2D8" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span id="qtime-T2D8" style="font-size:0.79rem; font-weight:700; color:#475569;">Time on Q8: 0s</span>
+              <button type="button" class="sim-btn btn-td-next" data-idx="7" data-qid="T2D8" style="background:#1F5FA8; color:#FFFFFF; font-size:0.83rem; font-weight:800;">Finish &amp; Submit &rarr;</button>
+            </div>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion &amp; SI unit):<span class="print-mark-box">Marks: _____ / 4</span></div>
+      </article>
+
+      <div id="td-submit-bar" class="td-card no-print" style="border:2px solid #0B2A4A; background:#EFF6FB;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem;">
+          <div>
+            <strong style="color:#0B2A4A; font-size:1rem;">Submit Topic 2.0 Diagnostic &amp; Unlock Topic 3.0</strong>
+            <div style="font-size:0.84rem; color:#334155;">Your responses, working steps, and per-question timing will be logged for lecturer diagnostic review.</div>
+          </div>
+          <button type="button" id="btn-submit-td" class="sim-btn" style="background:#16A34A; color:#FFFFFF; font-size:0.98rem; padding:0.72rem 1.4rem; font-weight:800;">📤 Submit &amp; Complete Topic 2 Diagnostic</button>
+        </div>
+        <div id="td-submit-msg" style="margin-top:0.55rem; font-size:0.86rem; font-weight:700;"></div>
+      </div>
+
+      <section id="td-result-box" class="td-result-box no-print"></section>
+
+      <div class="print-only-footer">
+        <div style="text-align:center; font-weight:800; color:#0B2A4A; font-size:9pt;">&mdash; END OF TOPIC 2.0 DIAGNOSTIC PAPER &mdash; &nbsp;&nbsp; Total Marks: ______ / 30</div>
+      </div>
+    </section>
+  </main>
+
+  
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-code">DJJ20263 – Electrical and Electronic Technology | Politeknik Merlimau Melaka</div>
+      <div>Department of Mechanical Engineering (JKM) • Signed Course Outline Dated 04.08.2025 • Credit Value: 3</div>
+      <div class="footer-sub">Interactive Learning Course • Mobile-First • Google Sites Embed Ready</div>
+    </div>
+  </footer>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="search-modal">
+    <div class="search-modal-box">
+      <div class="search-modal-header">
+        <span>🔍</span>
+        <input type="text" id="modal-search-input" class="search-modal-input" placeholder="Type keyword to search topics, formulas, symbols, and glossary...">
+        <button id="modal-search-close" class="search-modal-close" aria-label="Close search">&times;</button>
+      </div>
+      <ul id="modal-search-results" class="search-results-list"></ul>
+    </div>
+  </div>
+  
+  <script src="assets/js/search-data.js"></script>
+  <script src="assets/js/tracker.js"></script>
+  <script src="assets/js/quiz.js"></script>
+  <script src="assets/js/simulators.js"></script>
+  <script src="assets/js/labs-canvas.js"></script>
+  <script src="assets/js/calc-checker.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    (function() {
+      var TOPIC_NUM = 2;
+      var NEXT_TOPIC = 3;
+      var NEXT_URL = "topic3.html";
+      var DURATION_SEC = 1200;
+      var TOTAL_MARKS = 30;
+      var QUESTIONS = [{"id":"T2D1","num":1,"layer":1,"domain":"B","bloom":"C2","marks":3,"expectedTimeSec":90,"parts":[{"key":"ans","label":"Final value","unit":"","expectedNum":200,"tolPct":1}],"likelyErrorTags":["INDEX_ERROR","SIGN_ERROR","SCIENTIFIC_NOTATION_ERROR"]},{"id":"T2D2","num":2,"layer":1,"domain":"D","bloom":"C3","marks":4,"expectedTimeSec":120,"parts":[{"key":"l","label":"(a) 300 mm in m","unit":"m","expectedNum":0.3,"tolPct":1},{"key":"a1","label":"(b) 400 mm² in m²","unit":"m²","expectedNum":0.0004,"tolPct":1},{"key":"a2","label":"(c) 5 cm² in m²","unit":"m²","expectedNum":0.0005,"tolPct":1}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR"]},{"id":"T2D3","num":3,"layer":1,"domain":"C","bloom":"C3","marks":3,"expectedTimeSec":90,"parts":[{"key":"phi","label":"(a) Flux Φ in Wb","unit":"Wb","expectedNum":0.0004,"tolPct":1},{"key":"N","label":"(b) Number of turns N","unit":"turns","expectedNum":100,"tolPct":1}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","SUBSTITUTION_ERROR"]},{"id":"T2D4","num":4,"layer":2,"domain":"E","bloom":"C2","marks":3,"expectedTimeSec":90,"parts":[{"key":"CT","label":"Total parallel capacitance CT","unit":"µF","expectedNum":50,"tolPct":1}],"likelyErrorTags":["CONCEPTUAL_ERROR","FORMULA_SELECTION_ERROR"]},{"id":"T2D5","num":5,"layer":3,"domain":"G","bloom":"C3","marks":4,"expectedTimeSec":150,"parts":[{"key":"WL","label":"(a) Inductor energy WL","unit":"J","expectedNum":0.4,"tolPct":1},{"key":"WC","label":"(b) Capacitor energy WC","unit":"J","expectedNum":0.02,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"T2D6","num":6,"layer":3,"domain":"G","bloom":"C3","marks":4,"expectedTimeSec":150,"parts":[{"key":"V2","label":"Secondary voltage V2","unit":"V","expectedNum":23,"tolPct":1},{"key":"I2","label":"Secondary current I2","unit":"A","expectedNum":5,"tolPct":1}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","CONCEPTUAL_ERROR"]},{"id":"T2D7","num":7,"layer":3,"domain":"G","bloom":"C4","marks":5,"expectedTimeSec":180,"parts":[{"key":"FM","label":"(a) MMF FM","unit":"At","expectedNum":200,"tolPct":1},{"key":"H","label":"(b) Field intensity H","unit":"At/m","expectedNum":800,"tolPct":1},{"key":"B","label":"(c) Flux density B","unit":"T","expectedNum":0.5,"tolPct":1},{"key":"S","label":"(d) Reluctance S","unit":"At/Wb","expectedNum":1000000,"tolPct":1}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR","SCIENTIFIC_NOTATION_ERROR"]},{"id":"T2D8","num":8,"layer":3,"domain":"G","bloom":"C4","marks":4,"expectedTimeSec":120,"parts":[{"key":"I2","label":"Correct secondary current I2","unit":"A","expectedNum":10,"tolPct":1}],"likelyErrorTags":["CONCEPTUAL_ERROR","FORMULA_REARRANGEMENT_ERROR"]}];
+
+      var profile = (window.EETAuth && window.EETAuth.getSession()) || null;
+      var isStaff = !!(window.EETAuth && window.EETAuth.isStaffOrAdmin(profile));
+      var curIdx = 0;
+      var maxIdx = 0;
+      var qTime = {};
+      var unableMap = {};
+      var timerId = null;
+      var remSec = DURATION_SEC;
+      QUESTIONS.forEach(function(q) { qTime[q.id] = 0; unableMap[q.id] = false; });
+
+      function parseNum(raw) {
+        if (raw == null) return NaN;
+        var s = String(raw).trim().replace(/,/g, '').replace(/\s+/g, '');
+        if (!s) return NaN;
+        if (/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)) {
+          var fp = s.split('/');
+          return parseFloat(fp[1]) !== 0 ? parseFloat(fp[0]) / parseFloat(fp[1]) : NaN;
+        }
+        s = s.replace(/[xX*]10\^[()]?(-?\d+)[()]?/g, 'e$1');
+        var v = parseFloat(s);
+        return isNaN(v) ? NaN : v;
+      }
+
+      function hasResp(q) {
+        var any = q.parts.some(function(p) {
+          var el = document.getElementById('inp-' + q.id + '-' + p.key);
+          return el && el.value.trim() !== '';
+        });
+        var w = document.getElementById('work-' + q.id);
+        return any || !!(w && w.value.trim() !== '');
+      }
+
+      function renderDots() {
+        var wrap = document.getElementById('td-dots');
+        if (!wrap) return;
+        wrap.innerHTML = QUESTIONS.map(function(q, i) {
+          var cls = 'td-dot';
+          if (i === curIdx) cls += ' active';
+          else if (unableMap[q.id]) cls += ' unable';
+          else if (hasResp(q)) cls += ' done';
+          return '<button type="button" class="' + cls + '" data-i="' + i + '"' + (i > maxIdx ? ' disabled' : '') + '>Q' + q.num + '</button>';
+        }).join('');
+        wrap.querySelectorAll('.td-dot').forEach(function(b) {
+          b.addEventListener('click', function() {
+            var idx = parseInt(b.getAttribute('data-i'), 10);
+            if (!isNaN(idx) && idx <= maxIdx) showQ(idx);
+          });
+        });
+      }
+
+      function showQ(idx) {
+        curIdx = Math.max(0, Math.min(QUESTIONS.length - 1, idx));
+        if (curIdx > maxIdx) maxIdx = curIdx;
+        document.querySelectorAll('.td-q-card').forEach(function(c) {
+          c.classList.toggle('seq-hidden', parseInt(c.getAttribute('data-idx'), 10) !== curIdx);
+        });
+        var doneCount = QUESTIONS.filter(function(q) { return hasResp(q) || unableMap[q.id]; }).length;
+        var pt = document.getElementById('td-prog-txt');
+        if (pt) pt.textContent = 'Question ' + (curIdx + 1) + ' / ' + QUESTIONS.length + ' • Completed: ' + doneCount + ' / ' + QUESTIONS.length;
+        renderDots();
+      }
+
+      function startClock() {
+        if (timerId) clearInterval(timerId);
+        timerId = setInterval(function() {
+          if (document.visibilityState !== 'visible') return;
+          remSec = Math.max(0, remSec - 1);
+          var m = Math.floor(remSec / 60), s = remSec % 60;
+          var clk = document.getElementById('td-clock');
+          if (clk) clk.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+          var q = QUESTIONS[curIdx];
+          if (q) {
+            qTime[q.id] = (qTime[q.id] || 0) + 1;
+            var qt = document.getElementById('qtime-' + q.id);
+            if (qt) qt.textContent = 'Time on Q' + q.num + ': ' + qTime[q.id] + 's';
+          }
+          if (remSec === 0) clearInterval(timerId);
+        }, 1000);
+      }
+
+      function evaluateAndSubmit() {
+        var totalGot = 0;
+        var weakSkills = [];
+        var unableCount = 0;
+        var totalTimeSec = 0;
+
+        QUESTIONS.forEach(function(q) {
+          var matched = 0;
+          q.parts.forEach(function(p) {
+            var el = document.getElementById('inp-' + q.id + '-' + p.key);
+            var v = parseNum(el ? el.value : '');
+            if (!isNaN(v)) {
+              var tol = Math.max(Math.abs(p.expectedNum) * ((p.tolPct || 1) / 100), 1e-6);
+              if (Math.abs(v - p.expectedNum) <= tol) matched++;
+            }
+          });
+          var got = q.parts.length ? Math.round((matched / q.parts.length) * q.marks * 2) / 2 : 0;
+          totalGot += got;
+          totalTimeSec += (qTime[q.id] || 0);
+          if (unableMap[q.id]) unableCount++;
+          if (got < q.marks * 0.6) weakSkills.push(q.id + ' (Domain ' + q.domain + ')');
+        });
+
+        var pct = Math.round((totalGot / TOTAL_MARKS) * 100);
+
+        // Unlock next topic for this student immediately on submission!
+        if (window.EETAuth && window.EETAuth.markTopicDiagnosticDone) {
+          window.EETAuth.markTopicDiagnosticDone(TOPIC_NUM, {
+            score: totalGot,
+            maxMarks: TOTAL_MARKS,
+            pct: pct,
+            unableCount: unableCount,
+            totalTimeSec: totalTimeSec,
+            completedAt: new Date().toISOString()
+          });
+        }
+
+        // Sync summary to Google Sheets
+        var msg = document.getElementById('td-submit-msg');
+        if (window.EETTracker && profile && profile.matric) {
+          var scoreStr = totalGot + '/' + TOTAL_MARKS + ' (' + pct + '%) | Unable: ' + unableCount + ' | Time: ' + Math.floor(totalTimeSec / 60) + 'm ' + (totalTimeSec % 60) + 's';
+          window.EETTracker.sendProgressToCloud(TOPIC_NUM, scoreStr, {
+            activity: 'Topic Diagnostic',
+            progress: '100% (Topic ' + TOPIC_NUM + ' Diagnostic)',
+            detail: 'Diagnostic Gate Completed | Weak: ' + (weakSkills.slice(0, 3).join(', ') || 'None')
+          }).then(function(res) {
+            if (msg) {
+              msg.textContent = (res && !res.local) ? '✓ Recorded to Google Sheets!' : '✓ Recorded locally on this device.';
+              msg.style.color = '#166534';
+            }
+          }).catch(function() {});
+        }
+
+        var box = document.getElementById('td-result-box');
+        if (box) {
+          box.innerHTML = '<h2 style="color:#166534; margin:0 0 0.5rem;">✅ Topic ' + TOPIC_NUM + '.0 Diagnostic Completed!</h2>'
+            + '<p style="font-size:0.9rem; color:#1E293B; margin-bottom:0.75rem;"><strong>Preliminary Score:</strong> ' + totalGot + ' / ' + TOTAL_MARKS + ' (' + pct + '%) &bull; <strong>Time Taken:</strong> ' + Math.floor(totalTimeSec / 60) + 'm ' + (totalTimeSec % 60) + 's &bull; <strong>Diagnostic Only</strong> (not an official course grade).</p>'
+            + (weakSkills.length
+                ? ('<p style="font-size:0.86rem; color:#92400E; background:#FFFBEB; padding:0.65rem 0.85rem; border-radius:8px; border-left:4px solid #D97706;"><strong>🎯 Areas to Review with Your Lecturer:</strong> ' + weakSkills.join(', ') + '.</p>')
+                : '<p style="font-size:0.86rem; color:#166534; background:#ECFDF5; padding:0.65rem 0.85rem; border-radius:8px;"><strong>🌟 Solid Readiness:</strong> You demonstrated strong mathematical &amp; engineering readiness for Topic ' + TOPIC_NUM + '.0!</p>')
+            + '<div style="margin-top:1rem; display:flex; gap:0.7rem; flex-wrap:wrap;">'
+            + (NEXT_TOPIC
+                ? ('<a href="' + NEXT_URL + '" class="sim-btn" style="background:#16A34A; color:#FFFFFF; text-decoration:none; font-size:0.98rem; padding:0.7rem 1.35rem; font-weight:800;">🔓 Topic ' + NEXT_TOPIC + '.0 Unlocked — Continue to Topic ' + NEXT_TOPIC + '.0 &rarr;</a>')
+                : '<a href="index.html" class="sim-btn" style="background:#0B2A4A; color:#FFFFFF; text-decoration:none; font-weight:800;">🏠 Return to Course Overview</a>')
+            + '</div>';
+          box.style.display = 'block';
+          box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        if (window.EETTracker) window.EETTracker.init();
+
+        // Show redirect explanation if student was gated from Next Topic
+        try {
+          var lockedTarget = new URLSearchParams(window.location.search).get('locked_target');
+          if (lockedTarget) {
+            var gb = document.getElementById('td-gate-banner');
+            if (gb) {
+              gb.style.display = 'block';
+              gb.textContent = '🔒 Topic Progression Gate: Please complete this Topic ' + TOPIC_NUM + '.0 Diagnostic Assessment first to unlock Topic ' + (TOPIC_NUM + 1) + '.0.';
+            }
+          }
+        } catch (e) {}
+
+        // Show staff answer keys only for admin/staff
+        if (isStaff) {
+          document.querySelectorAll('.td-staff-key').forEach(function(el) { el.style.display = 'block'; });
+        }
+
+        // Check if already completed by this student
+        if (window.EETAuth && window.EETAuth.isTopicDiagnosticDone && window.EETAuth.isTopicDiagnosticDone(TOPIC_NUM)) {
+          var dp = document.getElementById('td-done-pill');
+          if (dp) {
+            dp.style.display = 'block';
+            dp.textContent = '✓ You have already completed Topic ' + TOPIC_NUM + '.0 Diagnostic.' + (NEXT_TOPIC ? (' Topic ' + NEXT_TOPIC + '.0 is unlocked!') : '');
+          }
+          var skipBtn = document.getElementById('btn-skip-unlocked');
+          if (skipBtn) skipBtn.style.display = 'inline-flex';
+        }
+
+        document.getElementById('btn-print-td').addEventListener('click', function() { window.print(); });
+        document.getElementById('btn-start-td').addEventListener('click', function() {
+          document.getElementById('td-briefing').style.display = 'none';
+          document.getElementById('td-workspace').style.display = 'block';
+          showQ(0);
+          startClock();
+        });
+
+        document.querySelectorAll('.btn-td-prev').forEach(function(b) {
+          b.addEventListener('click', function() {
+            var idx = parseInt(b.getAttribute('data-idx'), 10);
+            if (idx > 0) showQ(idx - 1);
+          });
+        });
+
+        document.querySelectorAll('.btn-td-unable').forEach(function(b) {
+          b.addEventListener('click', function() {
+            var idx = parseInt(b.getAttribute('data-idx'), 10);
+            var qid = b.getAttribute('data-qid');
+            unableMap[qid] = true;
+            var um = document.getElementById('unable-msg-' + qid);
+            if (um) um.style.display = 'block';
+            if (idx + 1 < QUESTIONS.length) showQ(idx + 1);
+            else { renderDots(); document.getElementById('td-submit-bar').scrollIntoView({ behavior: 'smooth' }); }
+          });
+        });
+
+        document.querySelectorAll('.btn-td-next').forEach(function(b) {
+          b.addEventListener('click', function() {
+            var idx = parseInt(b.getAttribute('data-idx'), 10);
+            var qid = b.getAttribute('data-qid');
+            var q = QUESTIONS[idx];
+            if (!hasResp(q) && !unableMap[qid]) {
+              alert('Please enter an answer / working step, or click "Unable to Answer" before proceeding.');
+              return;
+            }
+            if (hasResp(q)) {
+              unableMap[qid] = false;
+              var um = document.getElementById('unable-msg-' + qid);
+              if (um) um.style.display = 'none';
+            }
+            if (idx + 1 < QUESTIONS.length) showQ(idx + 1);
+            else { renderDots(); document.getElementById('td-submit-bar').scrollIntoView({ behavior: 'smooth' }); }
+          });
+        });
+
+        document.getElementById('btn-submit-td').addEventListener('click', function() {
+          var incomplete = QUESTIONS.filter(function(q) { return !hasResp(q) && !unableMap[q.id]; }).length;
+          if (incomplete > 0 && !confirm('You still have ' + incomplete + ' unvisited question(s). Submit Topic ' + TOPIC_NUM + '.0 Diagnostic now?')) return;
+          if (timerId) clearInterval(timerId);
+          evaluateAndSubmit();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -119,6 +119,41 @@
     return !!(s && s.role === 'admin');
   }
 
+  function getTopicDiagStorageKey(p) {
+    var s = p || getSession();
+    var acct = (s && (s.email || s.matric)) ? String(s.email || s.matric).trim().toLowerCase() : '';
+    return acct ? ('djj20263_topic_diag_v1::' + acct) : 'djj20263_topic_diag_v1';
+  }
+
+  function getTopicDiagStore(p) {
+    try {
+      var raw = localStorage.getItem(getTopicDiagStorageKey(p));
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+
+  function isTopicDiagnosticDone(topicNum, p) {
+    var s = p || getSession();
+    if (isStaffOrAdmin(s)) return true;
+    var store = getTopicDiagStore(s);
+    return !!(store && store[String(topicNum)] && store[String(topicNum)].done);
+  }
+
+  function markTopicDiagnosticDone(topicNum, meta, p) {
+    var s = p || getSession();
+    var store = getTopicDiagStore(s);
+    store[String(topicNum)] = Object.assign({ done: true, completedAt: new Date().toISOString() }, meta || {});
+    try { localStorage.setItem(getTopicDiagStorageKey(s), JSON.stringify(store)); } catch (e) {}
+  }
+
+  function isTopicUnlocked(topicNum, p) {
+    var n = parseInt(topicNum, 10);
+    if (isNaN(n) || n <= 1) return true;
+    var s = p || getSession();
+    if (isStaffOrAdmin(s)) return true;
+    return isTopicDiagnosticDone(n - 1, s);
+  }
+
   function getApiUrl() {
     try {
       var u = localStorage.getItem(cfg.ENDPOINT_KEY);
@@ -199,7 +234,19 @@
       }
     } else {
       if (session && (session.matric || isStaffOrAdmin(session))) {
-        allowed = true;
+        // Mandatory Sequential Topic Progression Gate (students must complete Topic N-1 Diagnostic before entering Topic N)
+        var gateMatch = pageName.match(/^(?:topic|tutorial)([2-5])(?:_diagnostic|_1)?\.html$/);
+        if (gateMatch && !isStaffOrAdmin(session)) {
+          var reqTopic = parseInt(gateMatch[1], 10);
+          if (!isTopicUnlocked(reqTopic, session)) {
+            window.location.replace('topic' + (reqTopic - 1) + '_diagnostic.html?locked_target=' + encodeURIComponent(pageName));
+            allowed = false;
+          } else {
+            allowed = true;
+          }
+        } else {
+          allowed = true;
+        }
       } else {
         var target = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search + window.location.hash;
         window.location.replace('login.html?next=' + encodeURIComponent(target));
@@ -253,6 +300,9 @@
     setSession: setSession,
     isStaffOrAdmin: isStaffOrAdmin,
     isAdmin: isAdmin,
+    isTopicDiagnosticDone: isTopicDiagnosticDone,
+    markTopicDiagnosticDone: markTopicDiagnosticDone,
+    isTopicUnlocked: isTopicUnlocked,
     getApiUrl: getApiUrl,
     setApiUrl: setApiUrl,
     sha256Hex: sha256Hex,

@@ -146,6 +146,29 @@
       </div>
     </section>
 
+    <!-- 1B. LIVE EMBEDDED CASIO FX-570EX SIMULATOR (CALCARIUM) -->
+    <section class="cg-card" style="border:2px solid #1F5FA8; background:linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:0.75rem;">
+        <h2 style="margin:0; border:none; padding:0;">🖥️ Live Interactive Casio fx-570EX Simulator (Practise Directly In-Page)</h2>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" id="btn-toggle-sim-frame" class="sim-btn" style="background:#0B2A4A; color:#FFE6A8; font-size:0.83rem; font-weight:800;">🔽 Hide Simulator</button>
+          <a href="https://simulator.zeepora.com/casio/fx-570ex/" target="_blank" rel="noopener noreferrer" class="sim-btn" style="background:#1F5FA8; color:#FFFFFF; text-decoration:none; font-size:0.83rem; font-weight:700;">↗ Open Fullscreen Simulator</a>
+        </div>
+      </div>
+      <p style="font-size:0.85rem; color:#475569; margin:0 0 0.75rem;">
+        Use the live Casio fx-570EX simulator below to follow the setup steps and 6 DJJ20263 keystroke tutorials directly on screen. <em>If the embedded frame is blocked by your browser or network, click <strong>Open Fullscreen Simulator</strong> above.</em>
+      </p>
+      <div id="fx570-frame-wrap" style="border:1.5px solid #CBD5E1; border-radius:10px; overflow:hidden; background:#0F172A;">
+        <iframe
+          src="https://simulator.zeepora.com/casio/fx-570ex/"
+          title="Casio fx-570EX ClassWiz Scientific Calculator Simulator (Calcarium)"
+          loading="lazy"
+          style="width:100%; height:640px; border:0; display:block;"
+          allow="fullscreen">
+        </iframe>
+      </div>
+    </section>
+
     <!-- 2. CASIO FX-570EX ESSENTIAL SETUP -->
     <section class="cg-card">
       <h2>2. Casio fx-570EX ClassWiz: 4 Essential Setup Checks Before Every Class / Exam</h2>
@@ -392,6 +415,16 @@
         document.getElementById('conv-val').addEventListener('input', updateConverter);
         document.getElementById('conv-type').addEventListener('change', updateConverter);
         updateConverter();
+
+        var btnTogSim = document.getElementById('btn-toggle-sim-frame');
+        var simWrap = document.getElementById('fx570-frame-wrap');
+        if (btnTogSim && simWrap) {
+          btnTogSim.addEventListener('click', function() {
+            var hidden = simWrap.style.display === 'none';
+            simWrap.style.display = hidden ? 'block' : 'none';
+            btnTogSim.textContent = hidden ? '🔽 Hide Simulator' : '▶️ Show Simulator';
+          });
+        }
 
         document.getElementById('drill-list').innerHTML = DRILL.map(function(d) {
           return '<div class="cg-drill-q">'

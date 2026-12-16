@@ -8,6 +8,13 @@ const EET_SEARCH_INDEX = [
   },
   {
     "topic": "Topic 1",
+    "title": "1.1 Conductors, Insulators & Semiconductors (Periodic Table & Band Gap)",
+    "url": "topic1.html#sec-1-1-materials",
+    "snippet": "Detailed Material Class comparison with Periodic Table graphic (Cu, Ag, Au, Al, Si, Ge, Group 13/15 dopants), Energy Band Gap diagram, and short YouTube video explainer.",
+    "keywords": "conductor insulator semiconductor periodic table jadual berkala silicon germanium copper valence electron band gap doping p-type n-type material class"
+  },
+  {
+    "topic": "Topic 1",
     "title": "1.2 Electric Energy Source, National Grid & Cable Colours",
     "url": "topic1.html#sec-1-2",
     "snippet": "Renewable & non-renewable generation, photoelectric, piezoelectric, thermoelectric, TNB 500/275/132 kV grid, 230/400 V, IEC 60445.",

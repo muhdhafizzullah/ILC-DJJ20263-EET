@@ -115,16 +115,202 @@
             <li><strong>Common Electrical Energy Conversions:</strong> Light energy (lamp), Heat energy (iron/heater), Sound energy (radio/speaker), and Kinetic energy (electric motor).</li>
           </ul>
 
-          <h3 style="color:#0B2A4A; margin:1.1rem 0 0.5rem;">Conductors, Insulators &amp; Semiconductors</h3>
+          <h3 id="sec-1-1-materials" style="color:#0B2A4A; margin:1.25rem 0 0.5rem;">Conductors, Insulators &amp; Semiconductors (Periodic Table &amp; Energy Bands)</h3>
+          <p style="font-size:0.92rem; color:#334155; margin-bottom:0.75rem;">An engineering material's electrical class depends on the number of <strong>valence electrons</strong> in its outermost atomic shell and the width of its <strong>energy band gap (<var>E</var><sub>g</sub>)</strong> separating the valence band from the conduction band.</p>
+
           <div class="eet-table-wrap">
             <table class="eet-table">
-              <thead><tr><th>Material Class</th><th>Electrical Behaviour</th><th>Examples</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Material Class</th>
+                  <th>Valence Electrons</th>
+                  <th>Energy Band Gap (<var>E</var><sub>g</sub>)</th>
+                  <th>Resistivity &amp; Temp. Effect</th>
+                  <th>Examples &amp; Engineering Uses</th>
+                </tr>
+              </thead>
               <tbody>
-                <tr><td><strong>Conductor</strong></td><td>Allows electric current to flow easily due to abundant free electrons (very low resistivity &rho;).</td><td>Copper, Aluminium, Iron.</td></tr>
-                <tr><td><strong>Insulator</strong></td><td>Prevents electric current flow under normal conditions; valence electrons are tightly bound to atoms.</td><td>Rubber, PVC, Glass, Dry Air.</td></tr>
-                <tr><td><strong>Semiconductor</strong></td><td>Conductivity lies between a conductor and an insulator; has <strong>4 valence electrons</strong> and is used to fabricate electronic components.</td><td>Silicon (Si), Germanium (Ge).</td></tr>
+                <tr>
+                  <td><strong style="color:#1D4ED8;">Conductor</strong><br><span style="font-size:0.75rem; color:#475569;">(Metals)</span></td>
+                  <td><strong>1 to 3</strong> loosely held free electrons</td>
+                  <td><strong>0 eV</strong> (Valence &amp; conduction bands overlap)</td>
+                  <td>Very low (&rho; &approx; 10<sup>&minus;8</sup> &Omega;&middot;m). Resistance <strong>increases</strong> as temperature rises.</td>
+                  <td><strong>Copper (Cu)</strong>, Silver (Ag), Gold (Au), Aluminium (Al), Iron (Fe) — wiring cables, motor windings, busbars, PCB tracks.</td>
+                </tr>
+                <tr>
+                  <td><strong style="color:#B45309;">Semiconductor</strong><br><span style="font-size:0.75rem; color:#475569;">(Group 14 Metalloids)</span></td>
+                  <td><strong>4</strong> valence electrons (covalent lattice)</td>
+                  <td><strong>Narrow</strong> (~0.7 eV for Ge; ~1.1 eV for Si)</td>
+                  <td>Intermediate (&rho; &approx; 10<sup>&minus;4</sup> to 10<sup>3</sup> &Omega;&middot;m). Resistance <strong>decreases</strong> as temperature rises or when doped.</td>
+                  <td><strong>Silicon (Si)</strong>, Germanium (Ge), GaAs — diodes, LEDs, transistors, solar PV cells, PLCs &amp; microcontrollers.</td>
+                </tr>
+                <tr>
+                  <td><strong style="color:#991B1B;">Insulator</strong><br><span style="font-size:0.75rem; color:#475569;">(Non-Metals / Polymers)</span></td>
+                  <td><strong>5 to 8</strong> tightly bound electrons</td>
+                  <td><strong>Wide</strong> (&gt; 5 eV forbidden gap)</td>
+                  <td>Extremely high (&rho; &gt; 10<sup>10</sup> &Omega;&middot;m). Blocks current unless breakdown voltage is exceeded.</td>
+                  <td>PVC, Rubber, Glass, Ceramic, Mica, Dry Air — cable insulation jackets, HV pylon insulators, safety PPE gloves.</td>
+                </tr>
               </tbody>
             </table>
+          </div>
+
+          <!-- Periodic Table Graphic Highlighting Conductors, Semiconductors & Insulators -->
+          <div style="background:#FFFFFF; border:1px solid #C9D3E0; border-radius:10px; padding:1rem; margin:1rem 0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+              <strong style="color:#0B2A4A; font-size:0.95rem;">🧪 Periodic Table View: Where Conductors, Semiconductors &amp; Insulators Live</strong>
+              <div style="display:flex; flex-wrap:wrap; gap:0.5rem; font-size:0.76rem; font-weight:700;">
+                <span style="background:#DBEAFE; color:#1E40AF; border:1px solid #93C5FD; padding:2px 8px; border-radius:4px;">■ Conductors (Metals)</span>
+                <span style="background:#FEF3C7; color:#92400E; border:1px solid #F59E0B; padding:2px 8px; border-radius:4px;">■ Semiconductors (Si, Ge)</span>
+                <span style="background:#ECFDF5; color:#166534; border:1px solid #34D399; padding:2px 8px; border-radius:4px;">■ Dopants (Grp 13 P-type / Grp 15 N-type)</span>
+                <span style="background:#FEE2E2; color:#991B1B; border:1px solid #FCA5A5; padding:2px 8px; border-radius:4px;">■ Insulators (Non-Metals &amp; Gases)</span>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <svg viewBox="0 0 828 296" style="width:100%; min-width:640px; height:auto; display:block; font-family:system-ui,-apple-system,sans-serif;" role="img" aria-label="Periodic Table showing electrical conductors, semiconductors, dopants, and insulators">
+                <!-- Group Headers -->
+                <g font-size="10" font-weight="700" fill="#475569" text-anchor="middle">
+                  <text x="36" y="16">1</text><text x="80" y="16">2</text><text x="124" y="16">3</text><text x="168" y="16">4</text><text x="212" y="16">5</text><text x="256" y="16">6</text><text x="300" y="16">7</text><text x="344" y="16">8</text><text x="388" y="16">9</text><text x="432" y="16">10</text><text x="476" y="16">11</text><text x="520" y="16">12</text><text x="564" y="16">13</text><text x="608" y="16" fill="#B45309">14</text><text x="652" y="16">15</text><text x="696" y="16">16</text><text x="740" y="16">17</text><text x="784" y="16">18</text>
+                </g>
+                <!-- Period 1 -->
+                <g font-size="12" font-weight="700" text-anchor="middle">
+                  <rect x="16" y="24" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="36" y="37" font-size="8" fill="#7F1D1D">1</text><text x="36" y="53" fill="#991B1B">H</text>
+                  <rect x="764" y="24" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="784" y="37" font-size="8" fill="#7F1D1D">2</text><text x="784" y="53" fill="#991B1B">He</text>
+                </g>
+                <!-- Period 2 -->
+                <g font-size="12" font-weight="700" text-anchor="middle">
+                  <rect x="16" y="66" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="36" y="79" font-size="8" fill="#1E3A8A">3</text><text x="36" y="95" fill="#1E40AF">Li</text>
+                  <rect x="60" y="66" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="80" y="79" font-size="8" fill="#1E3A8A">4</text><text x="80" y="95" fill="#1E40AF">Be</text>
+                  <rect x="544" y="66" width="40" height="38" rx="4" fill="#ECFDF5" stroke="#34D399" stroke-width="1.5"/><text x="564" y="79" font-size="8" fill="#065F46">5</text><text x="564" y="95" fill="#065F46">B</text>
+                  <rect x="588" y="66" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="608" y="79" font-size="8" fill="#7F1D1D">6</text><text x="608" y="95" fill="#991B1B">C</text>
+                  <rect x="632" y="66" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="652" y="79" font-size="8" fill="#7F1D1D">7</text><text x="652" y="95" fill="#991B1B">N</text>
+                  <rect x="676" y="66" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="696" y="79" font-size="8" fill="#7F1D1D">8</text><text x="696" y="95" fill="#991B1B">O</text>
+                  <rect x="720" y="66" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="740" y="79" font-size="8" fill="#7F1D1D">9</text><text x="740" y="95" fill="#991B1B">F</text>
+                  <rect x="764" y="66" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="784" y="79" font-size="8" fill="#7F1D1D">10</text><text x="784" y="95" fill="#991B1B">Ne</text>
+                </g>
+                <!-- Period 3 -->
+                <g font-size="12" font-weight="700" text-anchor="middle">
+                  <rect x="16" y="108" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="36" y="121" font-size="8" fill="#1E3A8A">11</text><text x="36" y="137" fill="#1E40AF">Na</text>
+                  <rect x="60" y="108" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="80" y="121" font-size="8" fill="#1E3A8A">12</text><text x="80" y="137" fill="#1E40AF">Mg</text>
+                  <!-- Highlighted Al -->
+                  <rect x="544" y="108" width="40" height="38" rx="4" fill="#BFDBFE" stroke="#1D4ED8" stroke-width="2"/><text x="564" y="121" font-size="8" fill="#1E3A8A">13</text><text x="564" y="137" fill="#0B2A4A">Al ★</text>
+                  <!-- Highlighted Silicon -->
+                  <rect x="588" y="108" width="40" height="38" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/><text x="608" y="121" font-size="8" fill="#78350F">14</text><text x="608" y="137" fill="#78350F">Si ★</text>
+                  <!-- Dopant P -->
+                  <rect x="632" y="108" width="40" height="38" rx="4" fill="#ECFDF5" stroke="#34D399" stroke-width="1.5"/><text x="652" y="121" font-size="8" fill="#065F46">15</text><text x="652" y="137" fill="#065F46">P</text>
+                  <rect x="676" y="108" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="696" y="121" font-size="8" fill="#7F1D1D">16</text><text x="696" y="137" fill="#991B1B">S</text>
+                  <rect x="720" y="108" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="740" y="121" font-size="8" fill="#7F1D1D">17</text><text x="740" y="137" fill="#991B1B">Cl</text>
+                  <rect x="764" y="108" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="784" y="121" font-size="8" fill="#7F1D1D">18</text><text x="784" y="137" fill="#991B1B">Ar</text>
+                </g>
+                <!-- Period 4 -->
+                <g font-size="12" font-weight="700" text-anchor="middle">
+                  <rect x="16" y="150" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="36" y="163" font-size="8" fill="#1E3A8A">19</text><text x="36" y="179" fill="#1E40AF">K</text>
+                  <rect x="60" y="150" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="80" y="163" font-size="8" fill="#1E3A8A">20</text><text x="80" y="179" fill="#1E40AF">Ca</text>
+                  <rect x="104" y="150" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="124" y="163" font-size="8" fill="#1E3A8A">21</text><text x="124" y="179" fill="#1E40AF">Sc</text>
+                  <rect x="148" y="150" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="168" y="163" font-size="8" fill="#1E3A8A">22</text><text x="168" y="179" fill="#1E40AF">Ti</text>
+                  <rect x="192" y="150" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="212" y="163" font-size="8" fill="#1E3A8A">23</text><text x="212" y="179" fill="#1E40AF">V</text>
+                  <rect x="236" y="150" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="256" y="163" font-size="8" fill="#1E3A8A">24</text><text x="256" y="179" fill="#1E40AF">Cr</text>
+                  <rect x="280" y="150" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="300" y="163" font-size="8" fill="#1E3A8A">25</text><text x="300" y="179" fill="#1E40AF">Mn</text>
+                  <!-- Highlighted Fe -->
+                  <rect x="324" y="150" width="40" height="38" rx="4" fill="#BFDBFE" stroke="#1D4ED8" stroke-width="2"/><text x="344" y="163" font-size="8" fill="#1E3A8A">26</text><text x="344" y="179" fill="#0B2A4A">Fe ★</text>
+                  <rect x="368" y="150" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="388" y="163" font-size="8" fill="#1E3A8A">27</text><text x="388" y="179" fill="#1E40AF">Co</text>
+                  <rect x="412" y="150" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="432" y="163" font-size="8" fill="#1E3A8A">28</text><text x="432" y="179" fill="#1E40AF">Ni</text>
+                  <!-- Highlighted Copper -->
+                  <rect x="456" y="150" width="40" height="38" rx="4" fill="#93C5FD" stroke="#1D4ED8" stroke-width="2.5"/><text x="476" y="163" font-size="8" fill="#0B2A4A">29</text><text x="476" y="179" fill="#0B2A4A">Cu ★</text>
+                  <rect x="500" y="150" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="520" y="163" font-size="8" fill="#1E3A8A">30</text><text x="520" y="179" fill="#1E40AF">Zn</text>
+                  <rect x="544" y="150" width="40" height="38" rx="4" fill="#ECFDF5" stroke="#34D399" stroke-width="1.5"/><text x="564" y="163" font-size="8" fill="#065F46">31</text><text x="564" y="179" fill="#065F46">Ga</text>
+                  <!-- Highlighted Germanium -->
+                  <rect x="588" y="150" width="40" height="38" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/><text x="608" y="163" font-size="8" fill="#78350F">32</text><text x="608" y="179" fill="#78350F">Ge ★</text>
+                  <rect x="632" y="150" width="40" height="38" rx="4" fill="#ECFDF5" stroke="#34D399" stroke-width="1.5"/><text x="652" y="163" font-size="8" fill="#065F46">33</text><text x="652" y="179" fill="#065F46">As</text>
+                  <rect x="676" y="150" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="696" y="163" font-size="8" fill="#7F1D1D">34</text><text x="696" y="179" fill="#991B1B">Se</text>
+                  <rect x="720" y="150" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="740" y="163" font-size="8" fill="#7F1D1D">35</text><text x="740" y="179" fill="#991B1B">Br</text>
+                  <rect x="764" y="150" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="784" y="163" font-size="8" fill="#7F1D1D">36</text><text x="784" y="179" fill="#991B1B">Kr</text>
+                </g>
+                <!-- Period 5 & 6 key electrical metals row -->
+                <g font-size="12" font-weight="700" text-anchor="middle">
+                  <rect x="16" y="192" width="436" height="38" rx="4" fill="#EFF6FF" stroke="#BFDBFE" stroke-dasharray="4 3"/>
+                  <text x="234" y="215" font-size="11" fill="#1E40AF">Transition Metals (Periods 5–6): Conductors (W = Tungsten filament, Pt, Pd, etc.)</text>
+                  <!-- Silver -->
+                  <rect x="456" y="192" width="40" height="38" rx="4" fill="#93C5FD" stroke="#1D4ED8" stroke-width="2.5"/><text x="476" y="205" font-size="8" fill="#0B2A4A">47</text><text x="476" y="221" fill="#0B2A4A">Ag ★</text>
+                  <rect x="500" y="192" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="520" y="205" font-size="8" fill="#1E3A8A">48</text><text x="520" y="221" fill="#1E40AF">Cd</text>
+                  <rect x="544" y="192" width="40" height="38" rx="4" fill="#ECFDF5" stroke="#34D399"/><text x="564" y="205" font-size="8" fill="#065F46">49</text><text x="564" y="221" fill="#065F46">In</text>
+                  <rect x="588" y="192" width="40" height="38" rx="4" fill="#DBEAFE" stroke="#93C5FD"/><text x="608" y="205" font-size="8" fill="#1E3A8A">50</text><text x="608" y="221" fill="#1E40AF">Sn</text>
+                  <rect x="632" y="192" width="40" height="38" rx="4" fill="#ECFDF5" stroke="#34D399"/><text x="652" y="205" font-size="8" fill="#065F46">51</text><text x="652" y="221" fill="#065F46">Sb</text>
+                  <rect x="676" y="192" width="40" height="38" rx="4" fill="#FEF3C7" stroke="#F59E0B"/><text x="696" y="205" font-size="8" fill="#78350F">52</text><text x="696" y="221" fill="#92400E">Te</text>
+                  <rect x="720" y="192" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="740" y="205" font-size="8" fill="#7F1D1D">53</text><text x="740" y="221" fill="#991B1B">I</text>
+                  <rect x="764" y="192" width="40" height="38" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/><text x="784" y="205" font-size="8" fill="#7F1D1D">54</text><text x="784" y="221" fill="#991B1B">Xe</text>
+                  <!-- Gold (Period 6 Grp 11) -->
+                  <rect x="456" y="234" width="40" height="38" rx="4" fill="#93C5FD" stroke="#1D4ED8" stroke-width="2.5"/><text x="476" y="247" font-size="8" fill="#0B2A4A">79</text><text x="476" y="263" fill="#0B2A4A">Au ★</text>
+                  <text x="234" y="257" font-size="10.5" fill="#1E3A8A" font-weight="700">★ Group 11 (Cu, Ag, Au) = Best Electrical Conductors (1 free valence electron)</text>
+                  <text x="665" y="257" font-size="10.5" fill="#92400E" font-weight="700">★ Group 14 (Si, Ge) = Core Semiconductors</text>
+                </g>
+                <!-- Callout note inside Periodic Table center whitespace -->
+                <rect x="116" y="34" width="414" height="98" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+                <text x="130" y="54" font-size="11.5" font-weight="800" fill="#0B2A4A">How the Periodic Table Predicts Electrical Behaviour:</text>
+                <text x="130" y="72" font-size="10.5" fill="#1E293B">• Left &amp; Center (Metals): 1–3 valence e⁻ escape easily &rarr; Conductors (Cu, Ag, Au, Al).</text>
+                <text x="130" y="89" font-size="10.5" fill="#1E293B">• Group 14 Staircase (Si, Ge): 4 valence e⁻ &rarr; Semiconductors (controlled by heat/doping).</text>
+                <text x="130" y="106" font-size="10.5" fill="#1E293B">• Doping Si: Add Group 13 (B, Ga) &rarr; P-type (holes); Add Group 15 (P, As) &rarr; N-type (e⁻).</text>
+                <text x="130" y="123" font-size="10.5" fill="#1E293B">• Far Right (Non-Metals): Tightly bound shells &rarr; Insulators (and polymers like PVC/rubber).</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Energy Band Gap Comparison Graphic + Short YouTube Explainer -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:1rem; margin:1rem 0 1.25rem;">
+            <div style="background:#F8FAFC; border:1px solid #C9D3E0; border-radius:10px; padding:0.9rem;">
+              <strong style="color:#0B2A4A; font-size:0.92rem; display:block; margin-bottom:0.5rem;">⚡ Energy Band Diagram: Why Current Flows (or Stops)</strong>
+              <svg viewBox="0 0 420 205" style="width:100%; height:auto; display:block; font-family:system-ui,-apple-system,sans-serif;" role="img" aria-label="Energy Band Diagram comparing Conductor, Semiconductor, and Insulator">
+                <!-- Y-axis Energy -->
+                <line x1="28" y1="180" x2="28" y2="20" stroke="#475569" stroke-width="1.8"/>
+                <polygon points="28,14 24,23 32,23" fill="#475569"/>
+                <text x="15" y="105" font-size="10" font-weight="700" fill="#475569" transform="rotate(-90 15 105)" text-anchor="middle">Electron Energy (eV)</text>
+
+                <!-- 1. Conductor -->
+                <rect x="52" y="64" width="96" height="44" rx="4" fill="#93C5FD" stroke="#1D4ED8" stroke-width="1.5"/>
+                <text x="100" y="84" font-size="9.5" font-weight="700" fill="#0B2A4A" text-anchor="middle">Conduction</text>
+                <text x="100" y="96" font-size="9.5" font-weight="700" fill="#0B2A4A" text-anchor="middle">Band</text>
+                <rect x="52" y="98" width="96" height="54" rx="4" fill="#1D4ED8" fill-opacity="0.78" stroke="#1E3A8A" stroke-width="1.5"/>
+                <text x="100" y="128" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Valence Band</text>
+                <text x="100" y="106" font-size="8.5" font-weight="800" fill="#FEF08A" text-anchor="middle">OVERLAP (Eg = 0)</text>
+                <text x="100" y="172" font-size="11" font-weight="800" fill="#1D4ED8" text-anchor="middle">Conductor</text>
+                <text x="100" y="186" font-size="9" fill="#475569" text-anchor="middle">Free e⁻ flow easily</text>
+
+                <!-- 2. Semiconductor -->
+                <rect x="174" y="42" width="96" height="42" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+                <text x="222" y="61" font-size="9.5" font-weight="700" fill="#78350F" text-anchor="middle">Conduction</text>
+                <text x="222" y="73" font-size="9.5" font-weight="700" fill="#78350F" text-anchor="middle">Band</text>
+                <line x1="222" y1="108" x2="222" y2="88" stroke="#D97706" stroke-width="1.8" stroke-dasharray="3 2"/>
+                <text x="222" y="100" font-size="8.5" font-weight="800" fill="#B45309" text-anchor="middle">Eg ≈ 1.1 eV (Si)</text>
+                <rect x="174" y="110" width="96" height="42" rx="4" fill="#D97706" stroke="#92400E" stroke-width="1.5"/>
+                <text x="222" y="135" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Valence Band</text>
+                <text x="222" y="172" font-size="11" font-weight="800" fill="#B45309" text-anchor="middle">Semiconductor</text>
+                <text x="222" y="186" font-size="9" fill="#475569" text-anchor="middle">Conducts w/ heat/doping</text>
+
+                <!-- 3. Insulator -->
+                <rect x="296" y="20" width="96" height="36" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+                <text x="344" y="42" font-size="9.5" font-weight="700" fill="#991B1B" text-anchor="middle">Conduction Band</text>
+                <text x="344" y="84" font-size="9" font-weight="800" fill="#991B1B" text-anchor="middle">Wide Forbidden Gap</text>
+                <text x="344" y="97" font-size="8.5" font-weight="700" fill="#991B1B" text-anchor="middle">(Eg &gt; 5 eV)</text>
+                <rect x="296" y="116" width="96" height="36" rx="4" fill="#991B1B" stroke="#7F1D1D" stroke-width="1.5"/>
+                <text x="344" y="138" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Valence Band</text>
+                <text x="344" y="172" font-size="11" font-weight="800" fill="#991B1B" text-anchor="middle">Insulator</text>
+                <text x="344" y="186" font-size="9" fill="#475569" text-anchor="middle">Blocks electron flow</text>
+              </svg>
+            </div>
+
+            <div style="background:#0F172A; border:2px solid #1E3A8A; border-radius:10px; padding:0.9rem; color:#F8FAFC; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <strong style="color:#FFE6A8; font-size:0.92rem; display:block; margin-bottom:0.35rem;">🎬 Short Explainer Video: Conductors, Insulators &amp; Semiconductors</strong>
+                <p style="font-size:0.8rem; color:#CBD5E1; margin:0 0 0.6rem;">Watch how atomic valence electrons and band gaps distinguish conductors, insulators, and semiconductors (by CircuitBread).</p>
+              </div>
+              <div style="position:relative; width:100%; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:8px; background:#000;">
+                <iframe src="https://www.youtube.com/embed/IuIIL52gmIU?rel=0" title="Conductors, Insulators, and Semiconductors Explained" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+              </div>
+              <div style="margin-top:0.55rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+                <span style="font-size:0.74rem; color:#94A3B8;">Video blocked on campus Wi-Fi?</span>
+                <a href="https://www.youtube.com/watch?v=IuIIL52gmIU" target="_blank" rel="noopener noreferrer" style="background:#DC2626; color:#FFFFFF; padding:4px 10px; border-radius:6px; font-size:0.76rem; font-weight:700; text-decoration:none;">▶ Open on YouTube ↗</a>
+              </div>
+            </div>
           </div>
 
           <h3 style="color:#0B2A4A; margin:1.1rem 0 0.5rem;">1.1.1 &amp; 1.1.2 Standard Components, Symbols &amp; Functions</h3>

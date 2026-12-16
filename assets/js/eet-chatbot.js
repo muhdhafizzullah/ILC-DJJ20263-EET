@@ -75,13 +75,31 @@
     'pecahan', 'formula', 'rumus', 'equation', 'persamaan', 'rearrange', 'susun semula',
     'calculator', 'kalkulator', 'casio', 'fx-570ex', 'fx570ex', '570ex', 'eng', 'shift',
     'unlock', 'kunci', 'progress', 'medal', 'certificate', 'sijil', 'slide', 'slaid',
-    'glossary', 'glosari', 'worked example', 'contoh', 'calculation', 'pengiraan', 'kira'
+    'glossary', 'glosari', 'worked example', 'contoh', 'calculation', 'pengiraan', 'kira',
+    'conductor', 'konduktor', 'insulator', 'penebat', 'semiconductor', 'semikonduktor',
+    'silicon', 'silikon', 'germanium', 'copper', 'kuprum', 'periodic table', 'jadual berkala',
+    'valence', 'valens', 'band gap', 'doping', 'p-type', 'n-type', 'material class'
   ];
 
   // --------------------------------------------------------------------------
   // 2. CURATED DJJ20263 KNOWLEDGE BASE (100% ALIGNED WITH SYLLABUS)
   // --------------------------------------------------------------------------
   var KB = [
+    {
+      id: 'materials-class',
+      topic: 'Topic 1.0 (Conductors, Insulators & Semiconductors)',
+      title: 'Conductors, Insulators & Semiconductors (Periodic Table & Band Gap)',
+      phrases: ['conductor insulator semiconductor', 'material class', 'periodic table', 'jadual berkala', 'band gap', 'valence electron', 'p-type', 'n-type'],
+      keywords: ['conductor', 'konduktor', 'insulator', 'penebat', 'semiconductor', 'semikonduktor', 'silicon', 'silikon', 'germanium', 'doping', 'valence'],
+      answerHtml:
+        '<strong>3 Electrical Material Classes (Topic 1.1):</strong><br>' +
+        '• <strong>Conductor (Metals — Cu, Ag, Au, Al):</strong> 1–3 free valence electrons, <code>E<sub>g</sub> = 0 eV</code> (overlapping bands), very low resistivity (&rho; &approx; 10<sup>&minus;8</sup> &Omega;&middot;m).<br>' +
+        '• <strong>Semiconductor (Group 14 — Si, Ge):</strong> 4 valence electrons, narrow band gap (~1.1 eV for Si). Doping with Group 13 (B, Ga) makes <strong>P-type</strong>; Group 15 (P, As) makes <strong>N-type</strong>.<br>' +
+        '• <strong>Insulator (Non-Metals/Polymers — PVC, Rubber, Glass):</strong> 5–8 tightly bound electrons, wide band gap (&gt; 5 eV), blocks current flow.',
+      summary: 'Explained Conductors, Semiconductors (Si/Ge & doping), and Insulators using Periodic Table & Band Gap.',
+      linkUrl: 'topic1.html#sec-1-1-materials',
+      linkLabel: 'Open Periodic Table Graphic & Video in Topic 1.1'
+    },
     {
       id: 'ohms-law',
       topic: 'Topic 1.0 (Ohm\'s Law)',

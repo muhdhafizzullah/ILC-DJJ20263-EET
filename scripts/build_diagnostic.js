@@ -13,6 +13,11 @@ const STUDENT_QUESTIONS = DIAGNOSTIC_QUESTIONS.map(q => ({
   domain: q.domain,
   bloom: q.bloom,
   marks: q.marks,
+  layer: q.layer || 1,
+  topicTag: q.topicTag || '',
+  expectedTimeSec: q.expectedTimeSec || 90,
+  stepsCount: q.stepsCount || 2,
+  prereqIds: q.prereqIds || [],
   skill: q.skill,
   subject: q.subject,
   promptHtml: q.promptHtml,
@@ -84,6 +89,28 @@ const extraCss = `
   .diag-result-box { background: #FFFFFF; border: 2px solid #1F5FA8; border-radius: 14px; padding: 1.4rem; margin-top: 1.5rem; display: none; }
   .diag-dom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.8rem; margin: 1rem 0; }
   .diag-dom-card { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0.8rem 0.95rem; }
+  .diag-seq-bar {
+    background: #FFFFFF; border: 1px solid #C9D3E0; border-radius: 10px;
+    padding: 0.75rem 1rem; margin-bottom: 1rem; box-shadow: var(--shadow-sm);
+  }
+  .diag-seq-dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 0.55rem; }
+  .diag-seq-dot {
+    min-width: 32px; height: 28px; border-radius: 6px; border: 1.5px solid #CBD5E1;
+    background: #F1F5F9; color: #475569; font-size: 0.75rem; font-weight: 800; cursor: pointer;
+  }
+  .diag-seq-dot.active { background: #0B2A4A; color: #FFE6A8; border-color: #0B2A4A; }
+  .diag-seq-dot.done { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+  .diag-seq-dot.unable { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+  .diag-seq-dot:disabled { opacity: 0.45; cursor: not-allowed; }
+  .diag-q-card.seq-hidden, .diag-sec-banner.seq-hidden { display: none; }
+  .diag-q-actions {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem;
+    margin-top: 0.95rem; padding-top: 0.8rem; border-top: 1.5px solid #E2E8F0;
+  }
+  .diag-unable-badge {
+    display: none; margin-top: 0.5rem; padding: 0.45rem 0.75rem; border-radius: 7px;
+    background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; font-size: 0.82rem; font-weight: 700;
+  }
   .print-only-header { display: none; }
   .print-only-footer { display: none; }
   .print-work-lines { display: none; }
@@ -142,7 +169,8 @@ const extraCss = `
       background: #FFFFFF; border: 1px solid #64748B; border-radius: 3px;
       padding: 1px 6px; font-size: 8pt; font-weight: 700; color: #0B2A4A;
     }
-    .diag-parts-grid, .diag-work-area { display: none !important; }
+    .diag-parts-grid, .diag-work-area, .diag-seq-bar, .diag-q-actions, .diag-unable-badge { display: none !important; }
+    .diag-q-card, .diag-sec-banner { display: block !important; }
     #diag-test-workspace { display: block !important; }
     #student-locked-view, #diag-briefing { display: none !important; }
   }
@@ -163,13 +191,16 @@ function renderQuestionCards() {
         </div>
       </div>`).join('');
 
+    const layerLbl = q.layer === 1 ? 'Layer 1: Prerequisite' : (q.layer === 2 ? 'Layer 2: Concept' : 'Layer 3: Application');
+    const targetMin = (q.expectedTimeSec / 60).toFixed(1).replace(/\.0$/, '');
     return `
-      <article class="diag-q-card" id="card-${q.id}" data-qid="${q.id}" data-domain="${q.domain}" data-bloom="${q.bloom}" data-marks="${q.marks}">
+      <article class="diag-q-card" id="card-${q.id}" data-qid="${q.id}" data-idx="${q.num - 1}" data-domain="${q.domain}" data-bloom="${q.bloom}" data-marks="${q.marks}">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question ${q.num} (${q.id})</span>
             <span class="diag-tag">Domain ${q.domain}: ${domName}</span>
             <span class="diag-tag diag-tag-bloom">${q.bloom}</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">${layerLbl} &bull; Target ${targetMin} min</span>
           </div>
           <span class="diag-tag diag-tag-marks">${q.marks} Marks</span>
         </div>
@@ -183,6 +214,17 @@ function renderQuestionCards() {
             <strong>📷 Optional Handwritten Working Scan:</strong>
             <input type="file" accept="image/*" id="scan-${q.id}" data-qid="${q.id}" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-${q.id}" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+          <div class="diag-unable-badge" id="unable-badge-${q.id}">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="${q.num - 1}" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;"${q.num === 1 ? ' disabled' : ''}>&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="${q.id}" data-idx="${q.num - 1}" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-${q.id}" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q${q.num}: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="${q.id}" data-idx="${q.num - 1}" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">${q.num < 28 ? 'Save &amp; Next Question &rarr;' : 'Finish &amp; Review Submission &rarr;'}</button>
+            </div>
           </div>
         </div>
         <div class="print-work-lines${q.section === 'B' || q.marks >= 4 ? ' tall' : ''}">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / ${q.marks}</span></div>
@@ -297,13 +339,21 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
     <section id="diag-test-workspace" style="display:none;">
       <div class="diag-timer-bar no-print">
         <div>
-          <div style="font-size:0.76rem; color:#CBDDF2; font-weight:700;">ENGINEERING MATHEMATICS READINESS DIAGNOSTIC</div>
-          <div id="diag-progress-txt" style="font-size:0.9rem; font-weight:700;">Answered: 0 / 28 questions</div>
+          <div style="font-size:0.76rem; color:#CBDDF2; font-weight:700;">ENGINEERING MATHEMATICS READINESS DIAGNOSTIC &bull; SEQUENTIAL TIMED MODE</div>
+          <div id="diag-progress-txt" style="font-size:0.9rem; font-weight:700;">Question 1 / 28 &bull; Completed: 0 / 28</div>
         </div>
         <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
           <div id="diag-timer-clock" class="diag-timer-clock">60:00</div>
           <button type="button" id="btn-save-draft" class="sim-btn" style="background:#1F5FA8; color:#FFF; font-size:0.82rem;">💾 Save Draft</button>
         </div>
+      </div>
+
+      <div class="diag-seq-bar no-print" id="diag-seq-bar">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; font-size:0.82rem; color:#334155;">
+          <span><strong>Sequential Progress:</strong> Enter an answer or click <em>Unable to Answer</em> to unlock the next question. No hints or answers are shown during the test.</span>
+          <span style="font-size:0.76rem;"><strong>Legend:</strong> <span style="color:#166534;">■ Answered</span> &bull; <span style="color:#92400E;">■ Unable</span> &bull; <span style="color:#0B2A4A;">■ Current</span></span>
+        </div>
+        <div class="diag-seq-dots" id="diag-seq-dots"></div>
       </div>
 
       ${renderQuestionCards()}
@@ -351,6 +401,55 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
       var endTimeMs = 0;
       var scanDataByQ = {};
       var isReleased = false;
+      var currentIdx = 0;
+      var maxUnlockedIdx = 0;
+      var qTimeSec = {};
+      var unableByQ = {};
+      QUESTIONS.forEach(function(q) { qTimeSec[q.id] = 0; unableByQ[q.id] = false; });
+
+      function hasQuestionResponse(q) {
+        var anyVal = q.parts.some(function(p) {
+          var el = document.getElementById('inp-' + q.id + '-' + p.key);
+          return el && el.value.trim() !== '';
+        });
+        var wEl = document.getElementById('work-' + q.id);
+        return anyVal || !!(wEl && wEl.value.trim() !== '') || !!scanDataByQ[q.id];
+      }
+
+      function renderSeqNavigator() {
+        var dotsEl = document.getElementById('diag-seq-dots');
+        if (!dotsEl) return;
+        dotsEl.innerHTML = QUESTIONS.map(function(q, idx) {
+          var cls = 'diag-seq-dot';
+          if (idx === currentIdx) cls += ' active';
+          else if (unableByQ[q.id]) cls += ' unable';
+          else if (hasQuestionResponse(q)) cls += ' done';
+          var dis = idx > maxUnlockedIdx ? ' disabled' : '';
+          return '<button type="button" class="' + cls + '" data-idx="' + idx + '"' + dis + '>' + q.num + '</button>';
+        }).join('');
+        dotsEl.querySelectorAll('.diag-seq-dot').forEach(function(b) {
+          b.addEventListener('click', function() {
+            var target = parseInt(b.getAttribute('data-idx'), 10);
+            if (!isNaN(target) && target <= maxUnlockedIdx) showQuestion(target);
+          });
+        });
+      }
+
+      function showQuestion(idx) {
+        currentIdx = Math.max(0, Math.min(QUESTIONS.length - 1, idx));
+        if (currentIdx > maxUnlockedIdx) maxUnlockedIdx = currentIdx;
+        var activeQ = QUESTIONS[currentIdx];
+        document.querySelectorAll('.diag-q-card').forEach(function(c) {
+          var cIdx = parseInt(c.getAttribute('data-idx'), 10);
+          c.classList.toggle('seq-hidden', cIdx !== currentIdx);
+        });
+        var secA = document.querySelector('.diag-sec-a');
+        var secB = document.querySelector('.diag-sec-b');
+        if (secA) secA.classList.toggle('seq-hidden', activeQ.section !== 'A');
+        if (secB) secB.classList.toggle('seq-hidden', activeQ.section !== 'B');
+        renderSeqNavigator();
+        updateAnsweredCounter();
+      }
 
       function getDraftKey() {
         var id = (profile && (profile.matric || profile.email)) ? String(profile.matric || profile.email).toUpperCase() : 'ANON';
@@ -376,18 +475,14 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
       function updateAnsweredCounter() {
         var answered = 0;
         QUESTIONS.forEach(function(q) {
-          var hasAny = q.parts.some(function(p) {
-            var el = document.getElementById('inp-' + q.id + '-' + p.key);
-            return el && el.value.trim() !== '';
-          });
-          if (hasAny) answered++;
+          if (hasQuestionResponse(q) || unableByQ[q.id]) answered++;
         });
         var el = document.getElementById('diag-progress-txt');
-        if (el) el.textContent = 'Answered: ' + answered + ' / ' + QUESTIONS.length + ' questions';
+        if (el) el.textContent = 'Question ' + (currentIdx + 1) + ' / ' + QUESTIONS.length + ' • Completed: ' + answered + ' / ' + QUESTIONS.length;
       }
 
       function saveDraft() {
-        var draft = { savedAt: Date.now(), endTimeMs: endTimeMs, answers: {}, workings: {} };
+        var draft = { savedAt: Date.now(), endTimeMs: endTimeMs, currentIdx: currentIdx, maxUnlockedIdx: maxUnlockedIdx, qTimeSec: qTimeSec, unableByQ: unableByQ, answers: {}, workings: {} };
         QUESTIONS.forEach(function(q) {
           draft.answers[q.id] = {};
           q.parts.forEach(function(p) {
@@ -406,6 +501,10 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
           var raw = localStorage.getItem(getDraftKey());
           if (!raw) return null;
           var draft = JSON.parse(raw);
+          if (draft.qTimeSec) Object.assign(qTimeSec, draft.qTimeSec);
+          if (draft.unableByQ) Object.assign(unableByQ, draft.unableByQ);
+          if (typeof draft.maxUnlockedIdx === 'number') maxUnlockedIdx = Math.min(QUESTIONS.length - 1, Math.max(0, draft.maxUnlockedIdx));
+          if (typeof draft.currentIdx === 'number') currentIdx = Math.min(maxUnlockedIdx, Math.max(0, draft.currentIdx));
           QUESTIONS.forEach(function(q) {
             if (draft.answers && draft.answers[q.id]) {
               q.parts.forEach(function(p) {
@@ -415,6 +514,8 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
             }
             var w = document.getElementById('work-' + q.id);
             if (w && draft.workings && draft.workings[q.id] !== undefined) w.value = draft.workings[q.id];
+            var ub = document.getElementById('unable-badge-' + q.id);
+            if (ub && unableByQ[q.id]) ub.style.display = 'block';
           });
           updateAnsweredCounter();
           return draft;
@@ -433,6 +534,15 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
           if (clk) {
             clk.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
             if (rem <= 300) clk.classList.add('urgent');
+          }
+          // Per-question active timer (only when tab is visible)
+          if (document.visibilityState === 'visible' && document.getElementById('diag-test-workspace').style.display === 'block') {
+            var activeQ = QUESTIONS[currentIdx];
+            if (activeQ) {
+              qTimeSec[activeQ.id] = (qTimeSec[activeQ.id] || 0) + 1;
+              var qtEl = document.getElementById('qtime-' + activeQ.id);
+              if (qtEl) qtEl.textContent = 'Time on Q' + activeQ.num + ': ' + qTimeSec[activeQ.id] + 's';
+            }
           }
           if (rem === 0) {
             clearInterval(timerInterval);
@@ -508,13 +618,34 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
           bloomScores[q.bloom].got += prelimScore;
           bloomScores[q.bloom].max += q.marks;
 
+          var actualSec = qTimeSec[q.id] || 0;
+          var expSec = q.expectedTimeSec || 90;
+          var isUnable = !!unableByQ[q.id] || (!anyEntered && combinedWork.length < 3);
+          var effPattern = 'ACCURATE_EFFICIENT';
+          if (isUnable) {
+            effPattern = 'UNABLE_TO_INITIATE';
+          } else if (partMatches === q.parts.length) {
+            if (combinedWork.length < 5 && q.marks >= 3) effPattern = 'UNSUPPORTED_WORKING';
+            else if (actualSec > expSec * 1.25) effPattern = 'ACCURATE_SLOW';
+            else effPattern = 'ACCURATE_EFFICIENT';
+          } else if (partMatches > 0 || combinedWork.length >= 12) {
+            effPattern = actualSec > expSec * 1.25 ? 'SLOW_INACCURATE' : 'METHOD_OK_CALC_ERR';
+          } else {
+            effPattern = actualSec < expSec * 0.6 ? 'FAST_INACCURATE' : 'SLOW_INACCURATE';
+          }
+
           qResults.push({
             qid: q.id,
             domain: q.domain,
             bloom: q.bloom,
+            layer: q.layer || 1,
             maxMarks: q.marks,
             prelimMarks: prelimScore,
             awardedMarks: prelimScore,
+            expectedTimeSec: expSec,
+            actualTimeSec: actualSec,
+            unableToAnswer: isUnable,
+            efficiencyPattern: effPattern,
             rawResponses: rawResponses,
             workingText: workingText,
             ocrText: scanInfo ? scanInfo.ocrText : '',
@@ -716,9 +847,56 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
             document.getElementById('diag-briefing').style.display = 'none';
             document.getElementById('diag-test-workspace').style.display = 'block';
             var draft = loadDraft();
+            showQuestion(draft ? currentIdx : 0);
             startTimer(draft ? draft.endTimeMs : 0);
           });
         }
+
+        document.querySelectorAll('.btn-q-prev').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var idx = parseInt(btn.getAttribute('data-idx'), 10);
+            if (idx > 0) { saveDraft(); showQuestion(idx - 1); }
+          });
+        });
+
+        document.querySelectorAll('.btn-q-unable').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var qid = btn.getAttribute('data-qid');
+            var idx = parseInt(btn.getAttribute('data-idx'), 10);
+            unableByQ[qid] = true;
+            var ub = document.getElementById('unable-badge-' + qid);
+            if (ub) ub.style.display = 'block';
+            saveDraft();
+            if (idx + 1 < QUESTIONS.length) showQuestion(idx + 1);
+            else {
+              renderSeqNavigator();
+              document.getElementById('diag-submit-bar').scrollIntoView({ behavior: 'smooth' });
+            }
+          });
+        });
+
+        document.querySelectorAll('.btn-q-next').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var qid = btn.getAttribute('data-qid');
+            var idx = parseInt(btn.getAttribute('data-idx'), 10);
+            var q = QUESTIONS[idx];
+            if (!hasQuestionResponse(q) && !unableByQ[qid]) {
+              alert('Please enter an answer / working step, or click "Unable to Answer" before proceeding to the next question.');
+              return;
+            }
+            if (hasQuestionResponse(q)) {
+              unableByQ[qid] = false;
+              var ub = document.getElementById('unable-badge-' + qid);
+              if (ub) ub.style.display = 'none';
+            }
+            saveDraft();
+            if (idx + 1 < QUESTIONS.length) showQuestion(idx + 1);
+            else {
+              renderSeqNavigator();
+              document.getElementById('diag-submit-bar').scrollIntoView({ behavior: 'smooth' });
+            }
+          });
+        });
 
         var btnSave = document.getElementById('btn-save-draft');
         if (btnSave) {

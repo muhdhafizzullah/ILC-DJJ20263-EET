@@ -157,16 +157,16 @@ check(
 const tut41Html = fs.readFileSync(path.join(__dirname, '..', 'tutorial4_1.html'), 'utf8');
 const { TUTORIAL_4_1_BANK } = require('./build_tutorial4_1_bank');
 check(TUTORIAL_4_1_BANK.length === 100, 'Tutorial 4.1 bank contains all 100 randomized questions (5 syllabus groups)');
-const { verifyDiagnosticBank, ERROR_TAGS } = require('./build_diagnostic_bank');
+const { verifyDiagnosticBank, ERROR_TAGS, EFFICIENCY_PATTERNS, PREREQUISITE_PATHWAYS } = require('./build_diagnostic_bank');
 const diagCheck = verifyDiagnosticBank();
-check(diagCheck.ok && diagCheck.totalQ === 28 && diagCheck.totalMarks === 100, 'Diagnostic bank passes exact blueprint (28 Qs, 100 marks) & double math verification');
+check(diagCheck.ok && diagCheck.totalQ === 28 && diagCheck.totalMarks === 100 && diagCheck.totalExpectedTimeSec === 3120, 'Diagnostic bank passes exact blueprint (28 Qs, 100 marks, 52m + 8m review) & double math verification');
 check(diagCheck.secA === 18 && diagCheck.secB === 10, 'Diagnostic bank enforces 18 Foundation : 10 Application split');
 check(diagCheck.bloom.C1 === 4 && diagCheck.bloom.C2 === 7 && diagCheck.bloom.C3 === 13 && diagCheck.bloom.C4 === 4, 'Diagnostic bank enforces Bloom C1=4, C2=7, C3=13, C4=4');
-check(ERROR_TAGS.length === 19, 'Diagnostic bank includes all 19 standardized error tags');
+check(ERROR_TAGS.length === 19 && EFFICIENCY_PATTERNS.length === 7 && PREREQUISITE_PATHWAYS.length === 4, 'Diagnostic bank includes 19 error tags, 7 efficiency patterns & 4 prerequisite pathways');
 const diagHtml = fs.readFileSync(path.join(__dirname, '..', 'diagnostic.html'), 'utf8');
 const diagAnHtml = fs.readFileSync(path.join(__dirname, '..', 'diagnostic_analytics.html'), 'utf8');
-check(diagHtml.includes('btn-print-paper') && diagHtml.includes('OCR_CONFIDENCE_THRESHOLD'), 'diagnostic.html includes printable exam paper & OCR confidence gate');
-check(diagAnHtml.includes('tab-cohort') && diagAnHtml.includes('tab-individual') && diagAnHtml.includes('tab-marking') && diagAnHtml.includes('tab-scheme') && diagAnHtml.includes('tab-intervention'), 'diagnostic_analytics.html includes all 5 lecturer tabs (Deliverables D-G)');
+check(diagHtml.includes('btn-print-paper') && diagHtml.includes('OCR_CONFIDENCE_THRESHOLD') && diagHtml.includes('btn-q-unable') && diagHtml.includes('qTimeSec'), 'diagnostic.html includes printable exam paper, OCR gate, sequential Unable-to-Answer & per-question timer');
+check(diagAnHtml.includes('tab-cohort') && diagAnHtml.includes('tab-individual') && diagAnHtml.includes('tab-marking') && diagAnHtml.includes('tab-scheme') && diagAnHtml.includes('tab-intervention') && diagAnHtml.includes('tab-matrix'), 'diagnostic_analytics.html includes all 6 lecturer tabs (incl. Prerequisite Map & Diagnostic Matrix)');
 check(
   tut41Html.includes('staff_set_tutorial_access') && tut41Html.includes('btn-download-sheet') &&
   tut41Html.includes('REJECT_NOT_HANDWRITTEN') && tut41Html.includes('DURATION_SEC = 3600'),

@@ -72,6 +72,28 @@
   .diag-result-box { background: #FFFFFF; border: 2px solid #1F5FA8; border-radius: 14px; padding: 1.4rem; margin-top: 1.5rem; display: none; }
   .diag-dom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.8rem; margin: 1rem 0; }
   .diag-dom-card { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0.8rem 0.95rem; }
+  .diag-seq-bar {
+    background: #FFFFFF; border: 1px solid #C9D3E0; border-radius: 10px;
+    padding: 0.75rem 1rem; margin-bottom: 1rem; box-shadow: var(--shadow-sm);
+  }
+  .diag-seq-dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 0.55rem; }
+  .diag-seq-dot {
+    min-width: 32px; height: 28px; border-radius: 6px; border: 1.5px solid #CBD5E1;
+    background: #F1F5F9; color: #475569; font-size: 0.75rem; font-weight: 800; cursor: pointer;
+  }
+  .diag-seq-dot.active { background: #0B2A4A; color: #FFE6A8; border-color: #0B2A4A; }
+  .diag-seq-dot.done { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+  .diag-seq-dot.unable { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+  .diag-seq-dot:disabled { opacity: 0.45; cursor: not-allowed; }
+  .diag-q-card.seq-hidden, .diag-sec-banner.seq-hidden { display: none; }
+  .diag-q-actions {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem;
+    margin-top: 0.95rem; padding-top: 0.8rem; border-top: 1.5px solid #E2E8F0;
+  }
+  .diag-unable-badge {
+    display: none; margin-top: 0.5rem; padding: 0.45rem 0.75rem; border-radius: 7px;
+    background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; font-size: 0.82rem; font-weight: 700;
+  }
   .print-only-header { display: none; }
   .print-only-footer { display: none; }
   .print-work-lines { display: none; }
@@ -130,7 +152,8 @@
       background: #FFFFFF; border: 1px solid #64748B; border-radius: 3px;
       padding: 1px 6px; font-size: 8pt; font-weight: 700; color: #0B2A4A;
     }
-    .diag-parts-grid, .diag-work-area { display: none !important; }
+    .diag-parts-grid, .diag-work-area, .diag-seq-bar, .diag-q-actions, .diag-unable-badge { display: none !important; }
+    .diag-q-card, .diag-sec-banner { display: block !important; }
     #diag-test-workspace { display: block !important; }
     #student-locked-view, #diag-briefing { display: none !important; }
   }
@@ -263,13 +286,21 @@
     <section id="diag-test-workspace" style="display:none;">
       <div class="diag-timer-bar no-print">
         <div>
-          <div style="font-size:0.76rem; color:#CBDDF2; font-weight:700;">ENGINEERING MATHEMATICS READINESS DIAGNOSTIC</div>
-          <div id="diag-progress-txt" style="font-size:0.9rem; font-weight:700;">Answered: 0 / 28 questions</div>
+          <div style="font-size:0.76rem; color:#CBDDF2; font-weight:700;">ENGINEERING MATHEMATICS READINESS DIAGNOSTIC &bull; SEQUENTIAL TIMED MODE</div>
+          <div id="diag-progress-txt" style="font-size:0.9rem; font-weight:700;">Question 1 / 28 &bull; Completed: 0 / 28</div>
         </div>
         <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
           <div id="diag-timer-clock" class="diag-timer-clock">60:00</div>
           <button type="button" id="btn-save-draft" class="sim-btn" style="background:#1F5FA8; color:#FFF; font-size:0.82rem;">💾 Save Draft</button>
         </div>
+      </div>
+
+      <div class="diag-seq-bar no-print" id="diag-seq-bar">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; font-size:0.82rem; color:#334155;">
+          <span><strong>Sequential Progress:</strong> Enter an answer or click <em>Unable to Answer</em> to unlock the next question. No hints or answers are shown during the test.</span>
+          <span style="font-size:0.76rem;"><strong>Legend:</strong> <span style="color:#166534;">■ Answered</span> &bull; <span style="color:#92400E;">■ Unable</span> &bull; <span style="color:#0B2A4A;">■ Current</span></span>
+        </div>
+        <div class="diag-seq-dots" id="diag-seq-dots"></div>
       </div>
 
       
@@ -278,12 +309,13 @@
       <p>Domains A–F: Number Sense, Powers &amp; SI Prefixes, Algebra &amp; Formula Rearrangement, Engineering Unit Conversion, Formula Application, and Graph Reading.</p>
     </div>
     
-      <article class="diag-q-card" id="card-D01" data-qid="D01" data-domain="A" data-bloom="C1" data-marks="2">
+      <article class="diag-q-card" id="card-D01" data-qid="D01" data-idx="0" data-domain="A" data-bloom="C1" data-marks="2">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 1 (D01)</span>
             <span class="diag-tag">Domain A: Number Sense & Numerical Fluency</span>
             <span class="diag-tag diag-tag-bloom">C1</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 1 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">2 Marks</span>
         </div>
@@ -305,16 +337,28 @@
             <input type="file" accept="image/*" id="scan-D01" data-qid="D01" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D01" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D01">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="0" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;" disabled>&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D01" data-idx="0" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D01" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q1: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D01" data-idx="0" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 2</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D02" data-qid="D02" data-domain="A" data-bloom="C2" data-marks="3">
+      <article class="diag-q-card" id="card-D02" data-qid="D02" data-idx="1" data-domain="A" data-bloom="C2" data-marks="3">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 2 (D02)</span>
             <span class="diag-tag">Domain A: Number Sense & Numerical Fluency</span>
             <span class="diag-tag diag-tag-bloom">C2</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 1.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">3 Marks</span>
         </div>
@@ -343,16 +387,28 @@
             <input type="file" accept="image/*" id="scan-D02" data-qid="D02" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D02" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D02">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="1" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D02" data-idx="1" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D02" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q2: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D02" data-idx="1" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D03" data-qid="D03" data-domain="A" data-bloom="C2" data-marks="3">
+      <article class="diag-q-card" id="card-D03" data-qid="D03" data-idx="2" data-domain="A" data-bloom="C2" data-marks="3">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 3 (D03)</span>
             <span class="diag-tag">Domain A: Number Sense & Numerical Fluency</span>
             <span class="diag-tag diag-tag-bloom">C2</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 1.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">3 Marks</span>
         </div>
@@ -381,16 +437,28 @@
             <input type="file" accept="image/*" id="scan-D03" data-qid="D03" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D03" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D03">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="2" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D03" data-idx="2" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D03" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q3: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D03" data-idx="2" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D04" data-qid="D04" data-domain="B" data-bloom="C1" data-marks="2">
+      <article class="diag-q-card" id="card-D04" data-qid="D04" data-idx="3" data-domain="B" data-bloom="C1" data-marks="2">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 4 (D04)</span>
             <span class="diag-tag">Domain B: Powers, Scientific Notation & SI Prefixes</span>
             <span class="diag-tag diag-tag-bloom">C1</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 1 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">2 Marks</span>
         </div>
@@ -433,16 +501,28 @@
             <input type="file" accept="image/*" id="scan-D04" data-qid="D04" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D04" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D04">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="3" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D04" data-idx="3" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D04" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q4: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D04" data-idx="3" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 2</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D05" data-qid="D05" data-domain="B" data-bloom="C2" data-marks="3">
+      <article class="diag-q-card" id="card-D05" data-qid="D05" data-idx="4" data-domain="B" data-bloom="C2" data-marks="3">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 5 (D05)</span>
             <span class="diag-tag">Domain B: Powers, Scientific Notation & SI Prefixes</span>
             <span class="diag-tag diag-tag-bloom">C2</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 1.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">3 Marks</span>
         </div>
@@ -478,16 +558,28 @@
             <input type="file" accept="image/*" id="scan-D05" data-qid="D05" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D05" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D05">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="4" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D05" data-idx="4" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D05" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q5: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D05" data-idx="4" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D06" data-qid="D06" data-domain="B" data-bloom="C2" data-marks="3">
+      <article class="diag-q-card" id="card-D06" data-qid="D06" data-idx="5" data-domain="B" data-bloom="C2" data-marks="3">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 6 (D06)</span>
             <span class="diag-tag">Domain B: Powers, Scientific Notation & SI Prefixes</span>
             <span class="diag-tag diag-tag-bloom">C2</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 2 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">3 Marks</span>
         </div>
@@ -509,16 +601,28 @@
             <input type="file" accept="image/*" id="scan-D06" data-qid="D06" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D06" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D06">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="5" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D06" data-idx="5" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D06" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q6: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D06" data-idx="5" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D07" data-qid="D07" data-domain="B" data-bloom="C3" data-marks="3">
+      <article class="diag-q-card" id="card-D07" data-qid="D07" data-idx="6" data-domain="B" data-bloom="C3" data-marks="3">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 7 (D07)</span>
             <span class="diag-tag">Domain B: Powers, Scientific Notation & SI Prefixes</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 1.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">3 Marks</span>
         </div>
@@ -547,16 +651,28 @@
             <input type="file" accept="image/*" id="scan-D07" data-qid="D07" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D07" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D07">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="6" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D07" data-idx="6" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D07" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q7: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D07" data-idx="6" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D08" data-qid="D08" data-domain="C" data-bloom="C2" data-marks="3">
+      <article class="diag-q-card" id="card-D08" data-qid="D08" data-idx="7" data-domain="C" data-bloom="C2" data-marks="3">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 8 (D08)</span>
             <span class="diag-tag">Domain C: Algebraic Competency</span>
             <span class="diag-tag diag-tag-bloom">C2</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 1.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">3 Marks</span>
         </div>
@@ -585,16 +701,28 @@
             <input type="file" accept="image/*" id="scan-D08" data-qid="D08" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D08" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D08">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="7" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D08" data-idx="7" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D08" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q8: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D08" data-idx="7" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D09" data-qid="D09" data-domain="C" data-bloom="C3" data-marks="3">
+      <article class="diag-q-card" id="card-D09" data-qid="D09" data-idx="8" data-domain="C" data-bloom="C3" data-marks="3">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 9 (D09)</span>
             <span class="diag-tag">Domain C: Algebraic Competency</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 1.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">3 Marks</span>
         </div>
@@ -616,16 +744,28 @@
             <input type="file" accept="image/*" id="scan-D09" data-qid="D09" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D09" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D09">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="8" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D09" data-idx="8" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D09" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q9: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D09" data-idx="8" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D10" data-qid="D10" data-domain="C" data-bloom="C3" data-marks="3">
+      <article class="diag-q-card" id="card-D10" data-qid="D10" data-idx="9" data-domain="C" data-bloom="C3" data-marks="3">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 10 (D10)</span>
             <span class="diag-tag">Domain C: Algebraic Competency</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 2 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">3 Marks</span>
         </div>
@@ -654,16 +794,28 @@
             <input type="file" accept="image/*" id="scan-D10" data-qid="D10" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D10" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D10">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="9" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D10" data-idx="9" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D10" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q10: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D10" data-idx="9" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D11" data-qid="D11" data-domain="C" data-bloom="C3" data-marks="3">
+      <article class="diag-q-card" id="card-D11" data-qid="D11" data-idx="10" data-domain="C" data-bloom="C3" data-marks="3">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 11 (D11)</span>
             <span class="diag-tag">Domain C: Algebraic Competency</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 2 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">3 Marks</span>
         </div>
@@ -692,16 +844,28 @@
             <input type="file" accept="image/*" id="scan-D11" data-qid="D11" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D11" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D11">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="10" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D11" data-idx="10" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D11" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q11: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D11" data-idx="10" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D12" data-qid="D12" data-domain="D" data-bloom="C1" data-marks="2">
+      <article class="diag-q-card" id="card-D12" data-qid="D12" data-idx="11" data-domain="D" data-bloom="C1" data-marks="2">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 12 (D12)</span>
             <span class="diag-tag">Domain D: Engineering Unit Conversion</span>
             <span class="diag-tag diag-tag-bloom">C1</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 1 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">2 Marks</span>
         </div>
@@ -730,16 +894,28 @@
             <input type="file" accept="image/*" id="scan-D12" data-qid="D12" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D12" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D12">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="11" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D12" data-idx="11" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D12" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q12: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D12" data-idx="11" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 2</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D13" data-qid="D13" data-domain="D" data-bloom="C3" data-marks="3">
+      <article class="diag-q-card" id="card-D13" data-qid="D13" data-idx="12" data-domain="D" data-bloom="C3" data-marks="3">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 13 (D13)</span>
             <span class="diag-tag">Domain D: Engineering Unit Conversion</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 2 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">3 Marks</span>
         </div>
@@ -768,16 +944,28 @@
             <input type="file" accept="image/*" id="scan-D13" data-qid="D13" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D13" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D13">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="12" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D13" data-idx="12" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D13" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q13: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D13" data-idx="12" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D14" data-qid="D14" data-domain="D" data-bloom="C3" data-marks="3">
+      <article class="diag-q-card" id="card-D14" data-qid="D14" data-idx="13" data-domain="D" data-bloom="C3" data-marks="3">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 14 (D14)</span>
             <span class="diag-tag">Domain D: Engineering Unit Conversion</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 1: Prerequisite &bull; Target 1.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">3 Marks</span>
         </div>
@@ -806,16 +994,28 @@
             <input type="file" accept="image/*" id="scan-D14" data-qid="D14" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D14" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D14">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="13" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D14" data-idx="13" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D14" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q14: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D14" data-idx="13" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D15" data-qid="D15" data-domain="E" data-bloom="C1" data-marks="2">
+      <article class="diag-q-card" id="card-D15" data-qid="D15" data-idx="14" data-domain="E" data-bloom="C1" data-marks="2">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 15 (D15)</span>
             <span class="diag-tag">Domain E: Formula Interpretation & Application</span>
             <span class="diag-tag diag-tag-bloom">C1</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 2: Concept &bull; Target 1 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">2 Marks</span>
         </div>
@@ -837,16 +1037,28 @@
             <input type="file" accept="image/*" id="scan-D15" data-qid="D15" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D15" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D15">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="14" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D15" data-idx="14" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D15" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q15: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D15" data-idx="14" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 2</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D16" data-qid="D16" data-domain="E" data-bloom="C3" data-marks="4">
+      <article class="diag-q-card" id="card-D16" data-qid="D16" data-idx="15" data-domain="E" data-bloom="C3" data-marks="4">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 16 (D16)</span>
             <span class="diag-tag">Domain E: Formula Interpretation & Application</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 2: Concept &bull; Target 2 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">4 Marks</span>
         </div>
@@ -875,16 +1087,28 @@
             <input type="file" accept="image/*" id="scan-D16" data-qid="D16" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D16" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D16">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="15" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D16" data-idx="15" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D16" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q16: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D16" data-idx="15" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 4</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D17" data-qid="D17" data-domain="F" data-bloom="C2" data-marks="2">
+      <article class="diag-q-card" id="card-D17" data-qid="D17" data-idx="16" data-domain="F" data-bloom="C2" data-marks="2">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 17 (D17)</span>
             <span class="diag-tag">Domain F: Graphical & Spatial Interpretation</span>
             <span class="diag-tag diag-tag-bloom">C2</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 2: Concept &bull; Target 1 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">2 Marks</span>
         </div>
@@ -930,16 +1154,28 @@
             <input type="file" accept="image/*" id="scan-D17" data-qid="D17" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D17" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D17">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="16" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D17" data-idx="16" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D17" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q17: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D17" data-idx="16" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 2</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D18" data-qid="D18" data-domain="F" data-bloom="C3" data-marks="3">
+      <article class="diag-q-card" id="card-D18" data-qid="D18" data-idx="17" data-domain="F" data-bloom="C3" data-marks="3">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 18 (D18)</span>
             <span class="diag-tag">Domain F: Graphical & Spatial Interpretation</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 2: Concept &bull; Target 1.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">3 Marks</span>
         </div>
@@ -961,6 +1197,17 @@
             <input type="file" accept="image/*" id="scan-D18" data-qid="D18" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D18" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D18">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="17" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D18" data-idx="17" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D18" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q18: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D18" data-idx="17" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 3</span></div>
       </article>
@@ -969,12 +1216,13 @@
       <p>Domain G: Authentic calculations across DJJ20263 Electrical &amp; Electronic Technology and DBS10042 Engineering Science.</p>
     </div>
     
-      <article class="diag-q-card" id="card-D19" data-qid="D19" data-domain="G" data-bloom="C2" data-marks="4">
+      <article class="diag-q-card" id="card-D19" data-qid="D19" data-idx="18" data-domain="G" data-bloom="C2" data-marks="4">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 19 (D19)</span>
             <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
             <span class="diag-tag diag-tag-bloom">C2</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 2 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">4 Marks</span>
         </div>
@@ -1010,16 +1258,28 @@
             <input type="file" accept="image/*" id="scan-D19" data-qid="D19" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D19" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D19">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="18" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D19" data-idx="18" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D19" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q19: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D19" data-idx="18" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 4</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D20" data-qid="D20" data-domain="G" data-bloom="C3" data-marks="5">
+      <article class="diag-q-card" id="card-D20" data-qid="D20" data-idx="19" data-domain="G" data-bloom="C3" data-marks="5">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 20 (D20)</span>
             <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 2.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">5 Marks</span>
         </div>
@@ -1097,16 +1357,28 @@
             <input type="file" accept="image/*" id="scan-D20" data-qid="D20" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D20" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D20">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="19" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D20" data-idx="19" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D20" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q20: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D20" data-idx="19" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D21" data-qid="D21" data-domain="G" data-bloom="C3" data-marks="5">
+      <article class="diag-q-card" id="card-D21" data-qid="D21" data-idx="20" data-domain="G" data-bloom="C3" data-marks="5">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 21 (D21)</span>
             <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 2.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">5 Marks</span>
         </div>
@@ -1187,16 +1459,28 @@
             <input type="file" accept="image/*" id="scan-D21" data-qid="D21" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D21" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D21">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="20" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D21" data-idx="20" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D21" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q21: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D21" data-idx="20" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D22" data-qid="D22" data-domain="G" data-bloom="C4" data-marks="6">
+      <article class="diag-q-card" id="card-D22" data-qid="D22" data-idx="21" data-domain="G" data-bloom="C4" data-marks="6">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 22 (D22)</span>
             <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
             <span class="diag-tag diag-tag-bloom">C4</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 3 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">6 Marks</span>
         </div>
@@ -1284,16 +1568,28 @@
             <input type="file" accept="image/*" id="scan-D22" data-qid="D22" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D22" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D22">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="21" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D22" data-idx="21" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D22" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q22: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D22" data-idx="21" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 6</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D23" data-qid="D23" data-domain="G" data-bloom="C3" data-marks="5">
+      <article class="diag-q-card" id="card-D23" data-qid="D23" data-idx="22" data-domain="G" data-bloom="C3" data-marks="5">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 23 (D23)</span>
             <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 2.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">5 Marks</span>
         </div>
@@ -1336,16 +1632,28 @@
             <input type="file" accept="image/*" id="scan-D23" data-qid="D23" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D23" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D23">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="22" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D23" data-idx="22" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D23" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q23: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D23" data-idx="22" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D24" data-qid="D24" data-domain="G" data-bloom="C4" data-marks="6">
+      <article class="diag-q-card" id="card-D24" data-qid="D24" data-idx="23" data-domain="G" data-bloom="C4" data-marks="6">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 24 (D24)</span>
             <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
             <span class="diag-tag diag-tag-bloom">C4</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 3 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">6 Marks</span>
         </div>
@@ -1406,16 +1714,28 @@
             <input type="file" accept="image/*" id="scan-D24" data-qid="D24" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D24" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D24">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="23" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D24" data-idx="23" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D24" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q24: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D24" data-idx="23" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 6</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D25" data-qid="D25" data-domain="G" data-bloom="C3" data-marks="5">
+      <article class="diag-q-card" id="card-D25" data-qid="D25" data-idx="24" data-domain="G" data-bloom="C3" data-marks="5">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 25 (D25)</span>
             <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 2.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">5 Marks</span>
         </div>
@@ -1451,16 +1771,28 @@
             <input type="file" accept="image/*" id="scan-D25" data-qid="D25" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D25" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D25">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="24" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D25" data-idx="24" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D25" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q25: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D25" data-idx="24" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D26" data-qid="D26" data-domain="G" data-bloom="C4" data-marks="5">
+      <article class="diag-q-card" id="card-D26" data-qid="D26" data-idx="25" data-domain="G" data-bloom="C4" data-marks="5">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 26 (D26)</span>
             <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
             <span class="diag-tag diag-tag-bloom">C4</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 2.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">5 Marks</span>
         </div>
@@ -1515,16 +1847,28 @@
             <input type="file" accept="image/*" id="scan-D26" data-qid="D26" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D26" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D26">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="25" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D26" data-idx="25" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D26" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q26: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D26" data-idx="25" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D27" data-qid="D27" data-domain="G" data-bloom="C3" data-marks="4">
+      <article class="diag-q-card" id="card-D27" data-qid="D27" data-idx="26" data-domain="G" data-bloom="C3" data-marks="4">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 27 (D27)</span>
             <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
             <span class="diag-tag diag-tag-bloom">C3</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 2 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">4 Marks</span>
         </div>
@@ -1560,16 +1904,28 @@
             <input type="file" accept="image/*" id="scan-D27" data-qid="D27" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D27" style="color:#475569; font-weight:600;">No photo attached</span>
           </div>
+          <div class="diag-unable-badge" id="unable-badge-D27">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="26" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D27" data-idx="26" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D27" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q27: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D27" data-idx="26" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Save &amp; Next Question &rarr;</button>
+            </div>
+          </div>
         </div>
         <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 4</span></div>
       </article>
 
-      <article class="diag-q-card" id="card-D28" data-qid="D28" data-domain="G" data-bloom="C4" data-marks="5">
+      <article class="diag-q-card" id="card-D28" data-qid="D28" data-idx="27" data-domain="G" data-bloom="C4" data-marks="5">
         <div class="diag-q-head">
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <span class="diag-q-id">Question 28 (D28)</span>
             <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
             <span class="diag-tag diag-tag-bloom">C4</span>
+            <span class="diag-tag no-print" style="background:#F1F5F9; color:#334155; border-color:#CBD5E1;">Layer 3: Application &bull; Target 2.5 min</span>
           </div>
           <span class="diag-tag diag-tag-marks">5 Marks</span>
         </div>
@@ -1617,6 +1973,17 @@
             <strong>📷 Optional Handwritten Working Scan:</strong>
             <input type="file" accept="image/*" id="scan-D28" data-qid="D28" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-D28" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+          <div class="diag-unable-badge" id="unable-badge-D28">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
+          <div class="diag-q-actions">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="sim-btn btn-q-prev" data-idx="27" style="background:#E2E8F0; color:#0B2A4A; font-size:0.82rem;">&larr; Previous</button>
+              <button type="button" class="sim-btn btn-q-unable" data-qid="D28" data-idx="27" style="background:#FFFBEB; color:#92400E; border:1.5px solid #F59E0B; font-size:0.82rem;">⏭️ Unable to Answer</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="q-live-time" id="qtime-D28" style="font-size:0.8rem; font-weight:700; color:#475569;">Time on Q28: 0s</span>
+              <button type="button" class="sim-btn btn-q-next" data-qid="D28" data-idx="27" style="background:#1F5FA8; color:#FFFFFF; font-size:0.84rem; font-weight:800;">Finish &amp; Review Submission &rarr;</button>
+            </div>
           </div>
         </div>
         <div class="print-work-lines tall">Working &amp; Final Answer (show formula, unit conversion, and SI unit):<span class="print-mark-box">Marks: _____ / 5</span></div>
@@ -1687,7 +2054,7 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
     (function() {
-      var QUESTIONS = [{"id":"D01","num":1,"section":"A","domain":"A","bloom":"C1","marks":2,"skill":"Order of operations with integers and negative numbers","subject":"PBM1014 Basic Mathematics 1 / All Engineering Subjects","promptHtml":"<p>Evaluate the following expression without skipping intermediate steps:</p><p class=\"diag-math\">18 &minus; 4 &times; (5 &minus; 8) + 6 &divide; 2</p>","diagramSvg":"","parts":[{"key":"ans","label":"Final value","unit":"","expectedNum":33,"tolPct":0.5}],"likelyErrorTags":["CALCULATION_SEQUENCE_ERROR","SIGN_ERROR","ARITHMETIC_ERROR"]},{"id":"D02","num":2,"section":"A","domain":"A","bloom":"C2","marks":3,"skill":"Fraction addition and reciprocal calculation (parallel resistance prerequisite)","subject":"DJJ20263 Electrical & Electronic Technology (Parallel Circuits)","promptHtml":"<p>Consider the fraction sum <span class=\"frac\"><span class=\"num\">1</span><span class=\"den\">6</span></span> + <span class=\"frac\"><span class=\"num\">1</span><span class=\"den\">12</span></span>.</p><p>(a) Express the sum as a single simplified fraction (or exact decimal).<br>(b) Find the <strong>reciprocal</strong> of your answer in (a).</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) Sum as decimal (or 1/4 = 0.25)","unit":"","expectedNum":0.25,"tolPct":1},{"key":"b","label":"(b) Reciprocal value","unit":"","expectedNum":4,"tolPct":1}],"likelyErrorTags":["FRACTION_ERROR","ARITHMETIC_ERROR"]},{"id":"D03","num":3,"section":"A","domain":"A","bloom":"C2","marks":3,"skill":"Decimal division and proportional ratio sharing","subject":"DJJ20263 (Voltage Divider Law) / DBS10042","promptHtml":"<p>(a) Calculate <var>12.6 &divide; 0.04</var>.<br>(b) A total supply of <strong>24 V</strong> is shared between two resistors in the ratio <strong>3 : 5</strong>. Calculate the voltage across the larger part.</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) 12.6 ÷ 0.04","unit":"","expectedNum":315,"tolPct":0.5},{"key":"b","label":"(b) Larger share","unit":"V","expectedNum":15,"tolPct":1}],"likelyErrorTags":["DECIMAL_ERROR","NUMBER_SENSE_ERROR","UNIT_OMISSION"]},{"id":"D04","num":4,"section":"A","domain":"B","bloom":"C1","marks":2,"skill":"Identifying SI prefixes and their exact powers of ten","subject":"DJJ20263 / DBS10042","promptHtml":"<p>State the power of ten (exponent <var>n</var> in 10<sup><var>n</var></sup>) for each of the following SI prefixes:</p><p>(a) kilo (k) &nbsp;&nbsp; (b) milli (m) &nbsp;&nbsp; (c) micro (&mu;) &nbsp;&nbsp; (d) mega (M)</p>","diagramSvg":"","parts":[{"key":"k","label":"(a) kilo (k): exponent n in 10^n","unit":"","expectedNum":3,"tolPct":0.1},{"key":"m","label":"(b) milli (m): exponent n in 10^n","unit":"","expectedNum":-3,"tolPct":0.1},{"key":"u","label":"(c) micro (µ): exponent n in 10^n","unit":"","expectedNum":-6,"tolPct":0.1},{"key":"M","label":"(d) mega (M): exponent n in 10^n","unit":"","expectedNum":6,"tolPct":0.1}],"likelyErrorTags":["SI_PREFIX_ERROR","SIGN_ERROR"]},{"id":"D05","num":5,"section":"A","domain":"B","bloom":"C2","marks":3,"skill":"Converting between ordinary numbers and scientific notation (standard form)","subject":"PBM1014 Basic Mathematics 1 / DJJ20263","promptHtml":"<p>(a) Write <strong>0.00045</strong> in scientific notation (<var>a &times; 10<sup>n</sup></var>, where 1 &le; <var>a</var> &lt; 10).<br>(b) Write <strong>3.2 &times; 10<sup>4</sup></strong> as an ordinary number.</p>","diagramSvg":"","parts":[{"key":"a_mantissa","label":"(a) Coefficient a (for a × 10^n)","unit":"","expectedNum":4.5,"tolPct":0.5},{"key":"a_exp","label":"(a) Exponent n","unit":"","expectedNum":-4,"tolPct":0.1},{"key":"b","label":"(b) Ordinary number","unit":"","expectedNum":32000,"tolPct":0.5}],"likelyErrorTags":["SCIENTIFIC_NOTATION_ERROR","SIGN_ERROR","DECIMAL_ERROR"]},{"id":"D06","num":6,"section":"A","domain":"B","bloom":"C2","marks":3,"skill":"Applying laws of indices to powers of ten in multiplication and division","subject":"DBM20023 / DBM20173 / DJJ20263 Topic 2","promptHtml":"<p>Evaluate the following expression and give your answer as a single number:</p><p class=\"diag-math\"><span class=\"frac\"><span class=\"num\">(4 &times; 10<sup>3</sup>) &times; (2.5 &times; 10<sup>&minus;6</sup>)</span><span class=\"den\">2 &times; 10<sup>&minus;4</sup></span></span></p>","diagramSvg":"","parts":[{"key":"ans","label":"Final value","unit":"","expectedNum":50,"tolPct":1}],"likelyErrorTags":["INDEX_ERROR","SIGN_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"D07","num":7,"section":"A","domain":"B","bloom":"C3","marks":3,"skill":"Combining electrical quantities with mixed SI prefixes","subject":"DJJ20263 Electrical & Electronic Technology","promptHtml":"<p>Convert to matching units and calculate:</p><p>(a) <strong>0.25 k&Omega; + 750 &Omega;</strong> (give answer in <strong>k&Omega;</strong>)<br>(b) <strong>150 mA + 0.35 A</strong> (give answer in <strong>mA</strong>)</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) Total resistance","unit":"kΩ","expectedNum":1,"tolPct":1},{"key":"b","label":"(b) Total current","unit":"mA","expectedNum":500,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","UNIT_OMISSION"]},{"id":"D08","num":8,"section":"A","domain":"C","bloom":"C2","marks":3,"skill":"Expanding brackets and simplifying linear algebraic expressions","subject":"DBM10013 Engineering Mathematics 1 / PBM1014","promptHtml":"<p>Expand and simplify the algebraic expression:</p><p class=\"diag-math\">3(2<var>x</var> &minus; 4) &minus; 2(<var>x</var> &minus; 5)</p><p>Give your simplified answer in the form <var>ax + b</var> (enter <var>a</var> and <var>b</var>).</p>","diagramSvg":"","parts":[{"key":"a","label":"Coefficient of x (a)","unit":"","expectedNum":4,"tolPct":0.1},{"key":"b","label":"Constant term (b)","unit":"","expectedNum":-2,"tolPct":0.1}],"likelyErrorTags":["SIGN_ERROR","ALGEBRA_ERROR"]},{"id":"D09","num":9,"section":"A","domain":"C","bloom":"C3","marks":3,"skill":"Substituting numerical values into an algebraic fraction (product-over-sum formula)","subject":"DBM10013 / DJJ20263 (Two-Resistor Parallel Formula)","promptHtml":"<p>Given the algebraic formula <var>R</var> = <span class=\"frac\"><span class=\"num\"><var>a</var> &times; <var>b</var></span><span class=\"den\"><var>a</var> + <var>b</var></span></span>, calculate the value of <var>R</var> when <var>a</var> = 6 and <var>b</var> = 12.</p>","diagramSvg":"","parts":[{"key":"R","label":"Value of R","unit":"","expectedNum":4,"tolPct":1}],"likelyErrorTags":["ALGEBRA_ERROR","CALCULATION_SEQUENCE_ERROR","SUBSTITUTION_ERROR"]},{"id":"D10","num":10,"section":"A","domain":"C","bloom":"C3","marks":3,"skill":"Rearranging engineering formulae to make a target variable the subject","subject":"PBM1014 / DJJ20263 (Power & Magnetic Field Strength)","promptHtml":"<p>(a) Make <var>l</var> the subject of the magnetic field formula <var>H</var> = <span class=\"frac\"><span class=\"num\"><var>N I</var></span><span class=\"den\"><var>l</var></span></span>, then evaluate <var>l</var> when <var>N</var> = 200, <var>I</var> = 2, and <var>H</var> = 800.<br>(b) Make positive <var>I</var> the subject of <var>P</var> = <var>I</var><sup>2</sup><var>R</var>, then evaluate <var>I</var> when <var>P</var> = 100 and <var>R</var> = 4.</p>","diagramSvg":"","parts":[{"key":"l","label":"(a) Value of l","unit":"","expectedNum":0.5,"tolPct":1},{"key":"I","label":"(b) Value of I","unit":"","expectedNum":5,"tolPct":1}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"D11","num":11,"section":"A","domain":"C","bloom":"C3","marks":3,"skill":"Solving a linear equation and rearranging the induction motor slip equation","subject":"PBM1014 / DJJ20263 Topic 3 (Induction Motor Slip)","promptHtml":"<p>(a) Solve for <var>R</var>: &nbsp; 4<var>R</var> + 12 = 36.<br>(b) Given the slip equation <var>s</var> = <span class=\"frac\"><span class=\"num\"><var>N<sub>s</sub></var> &minus; <var>N<sub>r</sub></var></span><span class=\"den\"><var>N<sub>s</sub></var></span></span>, find <var>N<sub>r</sub></var> when <var>N<sub>s</sub></var> = 1500 and <var>s</var> = 0.05.</p>","diagramSvg":"","parts":[{"key":"R","label":"(a) Value of R","unit":"","expectedNum":6,"tolPct":0.5},{"key":"Nr","label":"(b) Value of Nr","unit":"","expectedNum":1425,"tolPct":0.5}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","SIGN_ERROR"]},{"id":"D12","num":12,"section":"A","domain":"D","bloom":"C1","marks":2,"skill":"Direct SI unit conversion for length and resistance","subject":"DBS10042 Engineering Science / DJJ20263","promptHtml":"<p>Convert the following measurements into the stated SI base or derived units:</p><p>(a) <strong>450 mm</strong> to metres (<strong>m</strong>)<br>(b) <strong>2.5 k&Omega;</strong> to ohms (<strong>&Omega;</strong>)</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) Length in m","unit":"m","expectedNum":0.45,"tolPct":0.5},{"key":"b","label":"(b) Resistance in Ω","unit":"Ω","expectedNum":2500,"tolPct":0.5}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR"]},{"id":"D13","num":13,"section":"A","domain":"D","bloom":"C3","marks":3,"skill":"Compound unit conversion (velocity and density)","subject":"DBS10042 Engineering Science","promptHtml":"<p>Perform the following compound engineering unit conversions:</p><p>(a) Convert <strong>72 km/h</strong> to <strong>m/s</strong>.<br>(b) Convert <strong>2.4 g/cm<sup>3</sup></strong> to <strong>kg/m<sup>3</sup></strong>.</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) Speed in m/s","unit":"m/s","expectedNum":20,"tolPct":1},{"key":"b","label":"(b) Density in kg/m³","unit":"kg/m³","expectedNum":2400,"tolPct":1}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR","UNIT_OMISSION"]},{"id":"D14","num":14,"section":"A","domain":"D","bloom":"C3","marks":3,"skill":"Squared area unit conversions (critical for magnetic flux density B = Φ/A)","subject":"DJJ20263 Topic 2 / DBS10042","promptHtml":"<p>Convert the following cross-sectional areas to square metres (<strong>m<sup>2</sup></strong>):</p><p>(a) <strong>250 mm<sup>2</sup></strong> &nbsp;(express as decimal or scientific notation, e.g. 0.00025)<br>(b) <strong>4 cm<sup>2</sup></strong> &nbsp;(express as decimal or scientific notation, e.g. 0.0004)</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) 250 mm² in m²","unit":"m²","expectedNum":0.00025,"tolPct":1},{"key":"b","label":"(b) 4 cm² in m²","unit":"m²","expectedNum":0.0004,"tolPct":1}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR","SCIENTIFIC_NOTATION_ERROR"]},{"id":"D15","num":15,"section":"A","domain":"E","bloom":"C1","marks":2,"skill":"Identifying knowns, unknown, and selecting the appropriate Ohm's Law formula","subject":"DJJ20263 Electrical & Electronic Technology","promptHtml":"<p>A DC solenoid coil of resistance <strong>6 &Omega;</strong> is connected to a <strong>24 V</strong> battery.</p><p>Select the correct form of Ohm&rsquo;s Law to find the current <var>I</var>, and calculate <var>I</var> in amperes (A).</p>","diagramSvg":"","parts":[{"key":"I","label":"Current I","unit":"A","expectedNum":4,"tolPct":1}],"likelyErrorTags":["FORMULA_SELECTION_ERROR","FORMULA_REARRANGEMENT_ERROR","UNIT_OMISSION"]},{"id":"D16","num":16,"section":"A","domain":"E","bloom":"C3","marks":4,"skill":"Rearranging a multi-variable formula with SI prefix unit check and substitution","subject":"DBS10042 Engineering Science (Thermal Energy)","promptHtml":"<p>The heat energy absorbed by water is given by <var>Q</var> = <var>m c &Delta;&theta;</var>.</p><p>Given <var>Q</var> = <strong>42 kJ</strong>, specific heat capacity <var>c</var> = <strong>4200 J/(kg&middot;&deg;C)</strong>, and temperature rise <var>&Delta;&theta;</var> = <strong>20 &deg;C</strong>, convert <var>Q</var> to Joules, rearrange the formula for mass <var>m</var>, and calculate <var>m</var> in <strong>kg</strong>.</p>","diagramSvg":"","parts":[{"key":"Q","label":"Heat energy Q in Joules","unit":"J","expectedNum":42000,"tolPct":0.5},{"key":"m","label":"Mass m in kg","unit":"kg","expectedNum":0.5,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","FORMULA_REARRANGEMENT_ERROR","CALCULATION_SEQUENCE_ERROR","UNIT_OMISSION"]},{"id":"D17","num":17,"section":"A","domain":"F","bloom":"C2","marks":2,"skill":"Reading coordinates and interpreting axes/scales on a linear engineering graph","subject":"DJJ20263 Topic 5 (Lab V–I Plot) / PBM1014 Q3","promptHtml":"<p>Refer to <strong>Figure 1</strong> above (Voltage vs Current graph):</p><p>(a) Read the voltage <var>V</var> when the current <var>I</var> = <strong>0.6 A</strong>.<br>(b) Read the current <var>I</var> when the voltage <var>V</var> = <strong>10 V</strong>.</p>","diagramSvg":"<div class=\"diagram-frame\" style=\"margin:0.7rem 0; padding:0.75rem;\">\n    <svg viewBox=\"0 0 520 260\" width=\"520\" height=\"260\" role=\"img\" aria-label=\"Voltage versus Current linear graph for resistor test\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"520\" height=\"260\" rx=\"8\" fill=\"#FFFFFF\"/>\n      <text x=\"260\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\">Voltage (V) vs Current (I) Graph for a Linear Resistor</text>\n      <line x1=\"170.0\" y1=\"35\" x2=\"170.0\" y2=\"210\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"170.0\" y=\"228\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0.2</text><line x1=\"265.0\" y1=\"35\" x2=\"265.0\" y2=\"210\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"265.0\" y=\"228\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0.4</text><line x1=\"360.0\" y1=\"35\" x2=\"360.0\" y2=\"210\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"360.0\" y=\"228\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0.6</text><line x1=\"455.0\" y1=\"35\" x2=\"455.0\" y2=\"210\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"455.0\" y=\"228\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0.8</text><line x1=\"75\" y1=\"166.3\" x2=\"455\" y2=\"166.3\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"170.3\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">5</text><line x1=\"75\" y1=\"122.5\" x2=\"455\" y2=\"122.5\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"126.5\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">10</text><line x1=\"75\" y1=\"78.8\" x2=\"455\" y2=\"78.8\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"82.8\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">15</text><line x1=\"75\" y1=\"35.0\" x2=\"455\" y2=\"35.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"39\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">20</text>\n      <line x1=\"75\" y1=\"210\" x2=\"467\" y2=\"210\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"75\" y1=\"210\" x2=\"75\" y2=\"23\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"65\" y=\"226\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0</text>\n      <text x=\"265\" y=\"250\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\">Current, I (A)</text>\n      <text x=\"22\" y=\"122.5\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\" transform=\"rotate(-90 22 122.5)\">Voltage, V (V)</text>\n      <line x1=\"75.0\" y1=\"210.0\" x2=\"455.0\" y2=\"35.0\" stroke=\"#1F5FA8\" stroke-width=\"3\"/>\n      <circle cx=\"170.0\" cy=\"166.3\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"265.0\" cy=\"122.5\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"360.0\" cy=\"78.8\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"455.0\" cy=\"35.0\" r=\"4.5\" fill=\"#C92A2A\"/>\n    </svg>\n    <div class=\"diagram-caption\">Figure 1: Experimental Voltage (V) vs Current (I) plot (used for Questions D17 and D18).</div>\n  </div>","parts":[{"key":"V","label":"(a) Voltage at I = 0.6 A","unit":"V","expectedNum":15,"tolPct":2},{"key":"I","label":"(b) Current at V = 10 V","unit":"A","expectedNum":0.4,"tolPct":2}],"likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","UNIT_OMISSION"]},{"id":"D18","num":18,"section":"A","domain":"F","bloom":"C3","marks":3,"skill":"Calculating gradient of a straight-line graph and interpreting its physical meaning","subject":"DJJ20263 Topic 5.2 / PBM1014 Q3 / DBS10042 Q2(c)","promptHtml":"<p>Using <strong>Figure 1</strong> (from Question D17):</p><p>(a) Calculate the <strong>gradient</strong> of the straight line using two points on the line.<br>(b) What electrical quantity (with its SI unit) does this gradient represent?</p>","diagramSvg":"","parts":[{"key":"grad","label":"(a) Gradient (ΔV / ΔI)","unit":"Ω","expectedNum":25,"tolPct":2}],"likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","CONCEPTUAL_ERROR","DECIMAL_ERROR"]},{"id":"D19","num":19,"section":"B","domain":"G","bloom":"C2","marks":4,"skill":"Ohm's Law application with milliampere prefix conversion and kΩ output","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","promptHtml":"<p>A sensor indicator circuit operates from a <strong>12 V</strong> DC supply and draws a measured current of <strong>40 mA</strong>.</p><p>(a) Convert the current to amperes (<strong>A</strong>).<br>(b) Calculate the circuit resistance <var>R</var> in ohms (<strong>&Omega;</strong>) and express it in kilohms (<strong>k&Omega;</strong>).</p>","diagramSvg":"","parts":[{"key":"I","label":"(a) Current I in A","unit":"A","expectedNum":0.04,"tolPct":1},{"key":"R_ohm","label":"(b) Resistance R in Ω","unit":"Ω","expectedNum":300,"tolPct":1},{"key":"R_kohm","label":"(b) Resistance R in kΩ","unit":"kΩ","expectedNum":0.3,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","DECIMAL_ERROR","UNIT_OMISSION"]},{"id":"D20","num":20,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Series DC resistor circuit: RT, IT, voltage drop V2, and KVL verification","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","promptHtml":"<p>Refer to the series DC circuit above (<var>V<sub>T</sub></var> = 24 V, <var>R<sub>1</sub></var> = 4 &Omega;, <var>R<sub>2</sub></var> = 8 &Omega;, <var>R<sub>3</sub></var> = 12 &Omega;). Calculate:</p><p>(a) Total resistance <var>R<sub>T</sub></var><br>(b) Total circuit current <var>I<sub>T</sub></var><br>(c) Voltage drop across <var>R<sub>2</sub></var> (<var>V<sub>2</sub></var>)<br>(d) Verify your working by showing <var>V<sub>1</sub> + V<sub>2</sub> + V<sub>3</sub> = V<sub>T</sub></var>.</p>","diagramSvg":"\n  <div class=\"diagram-frame\" style=\"margin:0.75rem 0 0.9rem 0; padding:0.75rem 0.85rem;\">\n    <svg viewBox=\"0 0 600 200\" width=\"600\" height=\"200\" role=\"img\" aria-label=\"SERIES DC CIRCUIT (D20)\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"600\" height=\"200\" rx=\"8\" fill=\"#FFFFFF\"/>\n      \n    <text x=\"300\" y=\"18\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">SERIES DC CIRCUIT (D20)</text>\n    \n      <line x1=\"105\" y1=\"56\" x2=\"105\" y2=\"103\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"89\" y1=\"103\" x2=\"121\" y2=\"103\" stroke=\"#C92A2A\" stroke-width=\"2.6\"/>\n      <line x1=\"96\" y1=\"119\" x2=\"114\" y2=\"119\" stroke=\"#0B2A4A\" stroke-width=\"3.6\"/>\n      <line x1=\"105\" y1=\"119\" x2=\"105\" y2=\"166\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"125\" y=\"107\" text-anchor=\"start\" font-size=\"13\" font-weight=\"800\" fill=\"#C92A2A\">+</text>\n      <text x=\"125\" y=\"128\" text-anchor=\"start\" font-size=\"14\" font-weight=\"800\" fill=\"#1F5FA8\">&minus;</text>\n      <text x=\"83\" y=\"109\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">V_T = 24 V</text>\n      <text x=\"83\" y=\"122\" text-anchor=\"end\" font-size=\"9.5\" font-weight=\"600\" fill=\"#5B6675\">DC Supply</text>\n    <line x1=\"105\" y1=\"56\" x2=\"158\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"533\" y1=\"56\" x2=\"545\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"545\" y1=\"56\" x2=\"545\" y2=\"166\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"105\" y1=\"166\" x2=\"545\" y2=\"166\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"158\" y1=\"56\" x2=\"193.5\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"193.5\" y=\"47\" width=\"54\" height=\"18\" rx=\"2\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"247.5\" y1=\"56\" x2=\"283\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"220.5\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R1</text>\n    <text x=\"220.5\" y=\"86\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0B2A4A\">4 Ω</text>\n    \n      <line x1=\"283\" y1=\"56\" x2=\"318.5\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"318.5\" y=\"47\" width=\"54\" height=\"18\" rx=\"2\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"372.5\" y1=\"56\" x2=\"408\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"345.5\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R2</text>\n    <text x=\"345.5\" y=\"86\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0B2A4A\">8 Ω</text>\n    \n      <line x1=\"408\" y1=\"56\" x2=\"443.5\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"443.5\" y=\"47\" width=\"54\" height=\"18\" rx=\"2\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"497.5\" y1=\"56\" x2=\"533\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"470.5\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R3</text>\n    <text x=\"470.5\" y=\"86\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0B2A4A\">12 Ω</text>\n    \n    <line x1=\"113\" y1=\"43\" x2=\"144\" y2=\"43\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"152,43 144,39.2 144,46.8\" fill=\"#C92A2A\"/>\n    <text x=\"132.5\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#C92A2A\">I_T</text>\n    </svg>\n    \n  </div>","parts":[{"key":"RT","label":"(a) Total resistance RT","unit":"Ω","expectedNum":24,"tolPct":1},{"key":"IT","label":"(b) Total current IT","unit":"A","expectedNum":1,"tolPct":1},{"key":"V2","label":"(c) Voltage drop V2","unit":"V","expectedNum":8,"tolPct":1}],"likelyErrorTags":["FORMULA_SELECTION_ERROR","CONCEPTUAL_ERROR","UNIT_OMISSION"]},{"id":"D21","num":21,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Parallel DC resistor circuit: reciprocal RT, branch currents, and total current","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","promptHtml":"<p>Refer to the parallel DC circuit above (<var>V<sub>T</sub></var> = 12 V, <var>R<sub>1</sub></var> = 6 &Omega;, <var>R<sub>2</sub></var> = 12 &Omega;). Calculate:</p><p>(a) Total equivalent resistance <var>R<sub>T</sub></var><br>(b) Branch currents <var>I<sub>1</sub></var> and <var>I<sub>2</sub></var><br>(c) Total supply current <var>I<sub>T</sub></var></p>","diagramSvg":"\n  <div class=\"diagram-frame\" style=\"margin:0.75rem 0 0.9rem 0; padding:0.75rem 0.85rem;\">\n    <svg viewBox=\"0 0 620 215\" width=\"620\" height=\"215\" role=\"img\" aria-label=\"PARALLEL DC CIRCUIT (D21)\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"620\" height=\"215\" rx=\"8\" fill=\"#FFFFFF\"/>\n      \n    <text x=\"310\" y=\"18\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">PARALLEL DC CIRCUIT (D21)</text>\n    \n      <line x1=\"105\" y1=\"48\" x2=\"105\" y2=\"109\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"89\" y1=\"109\" x2=\"121\" y2=\"109\" stroke=\"#C92A2A\" stroke-width=\"2.6\"/>\n      <line x1=\"96\" y1=\"125\" x2=\"114\" y2=\"125\" stroke=\"#0B2A4A\" stroke-width=\"3.6\"/>\n      <line x1=\"105\" y1=\"125\" x2=\"105\" y2=\"186\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"125\" y=\"113\" text-anchor=\"start\" font-size=\"13\" font-weight=\"800\" fill=\"#C92A2A\">+</text>\n      <text x=\"125\" y=\"134\" text-anchor=\"start\" font-size=\"14\" font-weight=\"800\" fill=\"#1F5FA8\">&minus;</text>\n      <text x=\"83\" y=\"115\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">V_T = 12 V</text>\n      <text x=\"83\" y=\"128\" text-anchor=\"end\" font-size=\"9.5\" font-weight=\"600\" fill=\"#5B6675\">DC Supply</text>\n    <line x1=\"105\" y1=\"48\" x2=\"455\" y2=\"48\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"105\" y1=\"186\" x2=\"455\" y2=\"186\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"119\" y1=\"36\" x2=\"249\" y2=\"36\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"257,36 249,32.2 249,39.8\" fill=\"#C92A2A\"/>\n    <text x=\"188\" y=\"31\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#C92A2A\">I_T</text>\n      <line x1=\"275\" y1=\"48\" x2=\"275\" y2=\"95\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"266\" y=\"95\" width=\"18\" height=\"44\" rx=\"2\" fill=\"#FFF4D6\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"275\" y1=\"139\" x2=\"275\" y2=\"186\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"291\" y=\"115\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R1</text>\n    <text x=\"291\" y=\"128\" text-anchor=\"start\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0B2A4A\">6 Ω</text><circle cx=\"275\" cy=\"48\" r=\"3.6\" fill=\"#0B2A4A\"/><circle cx=\"275\" cy=\"186\" r=\"3.6\" fill=\"#0B2A4A\"/>\n    <line x1=\"263\" y1=\"58\" x2=\"263\" y2=\"78\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"263,86 259.4,78 266.6,78\" fill=\"#C92A2A\"/>\n    <text x=\"256\" y=\"75\" text-anchor=\"end\" font-size=\"10\" font-weight=\"800\" fill=\"#C92A2A\">I1</text>\n      <line x1=\"455\" y1=\"48\" x2=\"455\" y2=\"95\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"446\" y=\"95\" width=\"18\" height=\"44\" rx=\"2\" fill=\"#FFF4D6\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"455\" y1=\"139\" x2=\"455\" y2=\"186\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"471\" y=\"115\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R2</text>\n    <text x=\"471\" y=\"128\" text-anchor=\"start\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0B2A4A\">12 Ω</text>\n    <line x1=\"443\" y1=\"58\" x2=\"443\" y2=\"78\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"443,86 439.4,78 446.6,78\" fill=\"#C92A2A\"/>\n    <text x=\"436\" y=\"75\" text-anchor=\"end\" font-size=\"10\" font-weight=\"800\" fill=\"#C92A2A\">I2</text>\n    </svg>\n    \n  </div>","parts":[{"key":"RT","label":"(a) Total resistance RT","unit":"Ω","expectedNum":4,"tolPct":1},{"key":"I1","label":"(b) Branch current I1","unit":"A","expectedNum":2,"tolPct":1},{"key":"I2","label":"(b) Branch current I2","unit":"A","expectedNum":1,"tolPct":1},{"key":"IT","label":"(c) Total current IT","unit":"A","expectedNum":3,"tolPct":1}],"likelyErrorTags":["FRACTION_ERROR","FORMULA_SELECTION_ERROR","DIAGRAM_INTERPRETATION_ERROR","UNIT_OMISSION"]},{"id":"D22","num":22,"section":"B","domain":"G","bloom":"C4","marks":6,"skill":"Series–parallel circuit reduction and open-circuit fault analysis","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","promptHtml":"<p>Refer to the series&ndash;parallel circuit above (<var>V<sub>T</sub></var> = 24 V, <var>R<sub>1</sub></var> = 4 &Omega;, <var>R<sub>2</sub></var> = 6 &Omega;, <var>R<sub>3</sub></var> = 12 &Omega;).</p><p>(a) Calculate the combined parallel resistance <var>R<sub>p</sub></var> of <var>R<sub>2</sub></var> and <var>R<sub>3</sub></var>, and the total circuit resistance <var>R<sub>T</sub></var>.<br>(b) Calculate total current <var>I<sub>T</sub></var> and voltage across the parallel block <var>V<sub>p</sub></var>.<br>(c) <strong>Analysis:</strong> If resistor <var>R<sub>3</sub></var> burns out (becomes an open circuit), calculate the new total current <var>I<sub>T,new</sub></var> and state whether total current <em>increases</em> or <em>decreases</em>.</p>","diagramSvg":"\n  <div class=\"diagram-frame\" style=\"margin:0.75rem 0 0.9rem 0; padding:0.75rem 0.85rem;\">\n    <svg viewBox=\"0 0 620 215\" width=\"620\" height=\"215\" role=\"img\" aria-label=\"SERIES–PARALLEL DC CIRCUIT (D22)\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"620\" height=\"215\" rx=\"8\" fill=\"#FFFFFF\"/>\n      \n    <text x=\"310\" y=\"18\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">SERIES–PARALLEL DC CIRCUIT (D22)</text>\n    \n      <line x1=\"105\" y1=\"54\" x2=\"105\" y2=\"113\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"89\" y1=\"113\" x2=\"121\" y2=\"113\" stroke=\"#C92A2A\" stroke-width=\"2.6\"/>\n      <line x1=\"96\" y1=\"129\" x2=\"114\" y2=\"129\" stroke=\"#0B2A4A\" stroke-width=\"3.6\"/>\n      <line x1=\"105\" y1=\"129\" x2=\"105\" y2=\"188\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"125\" y=\"117\" text-anchor=\"start\" font-size=\"13\" font-weight=\"800\" fill=\"#C92A2A\">+</text>\n      <text x=\"125\" y=\"138\" text-anchor=\"start\" font-size=\"14\" font-weight=\"800\" fill=\"#1F5FA8\">&minus;</text>\n      <text x=\"83\" y=\"119\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">V_T = 24 V</text>\n      <text x=\"83\" y=\"132\" text-anchor=\"end\" font-size=\"9.5\" font-weight=\"600\" fill=\"#5B6675\">DC Supply</text>\n    <line x1=\"105\" y1=\"54\" x2=\"148\" y2=\"54\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"284\" y1=\"54\" x2=\"485\" y2=\"54\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"105\" y1=\"188\" x2=\"485\" y2=\"188\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"148\" y1=\"54\" x2=\"189\" y2=\"54\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"189\" y=\"45\" width=\"54\" height=\"18\" rx=\"2\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"243\" y1=\"54\" x2=\"284\" y2=\"54\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"216\" y=\"36\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R1</text>\n    <text x=\"216\" y=\"84\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0B2A4A\">4 Ω</text>\n    \n    <line x1=\"111\" y1=\"41\" x2=\"134\" y2=\"41\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"142,41 134,37.2 134,44.8\" fill=\"#C92A2A\"/>\n    <text x=\"126.5\" y=\"36\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#C92A2A\">I_T</text>\n      <line x1=\"345\" y1=\"54\" x2=\"345\" y2=\"99\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"336\" y=\"99\" width=\"18\" height=\"44\" rx=\"2\" fill=\"#FFF4D6\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"345\" y1=\"143\" x2=\"345\" y2=\"188\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"361\" y=\"119\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R2</text>\n    <text x=\"361\" y=\"132\" text-anchor=\"start\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0B2A4A\">6 Ω</text><circle cx=\"345\" cy=\"54\" r=\"3.6\" fill=\"#0B2A4A\"/><circle cx=\"345\" cy=\"188\" r=\"3.6\" fill=\"#0B2A4A\"/>\n    <line x1=\"333\" y1=\"64\" x2=\"333\" y2=\"84\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"333,92 329.4,84 336.6,84\" fill=\"#C92A2A\"/>\n    <text x=\"326\" y=\"81\" text-anchor=\"end\" font-size=\"10\" font-weight=\"800\" fill=\"#C92A2A\">I2</text>\n      <line x1=\"485\" y1=\"54\" x2=\"485\" y2=\"99\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"476\" y=\"99\" width=\"18\" height=\"44\" rx=\"2\" fill=\"#FFF4D6\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"485\" y1=\"143\" x2=\"485\" y2=\"188\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"501\" y=\"119\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R3</text>\n    <text x=\"501\" y=\"132\" text-anchor=\"start\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0B2A4A\">12 Ω</text>\n    <line x1=\"473\" y1=\"64\" x2=\"473\" y2=\"84\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"473,92 469.4,84 476.6,84\" fill=\"#C92A2A\"/>\n    <text x=\"466\" y=\"81\" text-anchor=\"end\" font-size=\"10\" font-weight=\"800\" fill=\"#C92A2A\">I3</text>\n    </svg>\n    \n  </div>","parts":[{"key":"RT","label":"(a) Total resistance RT","unit":"Ω","expectedNum":8,"tolPct":1},{"key":"IT","label":"(b) Total current IT","unit":"A","expectedNum":3,"tolPct":1},{"key":"Vp","label":"(b) Parallel voltage Vp","unit":"V","expectedNum":12,"tolPct":1},{"key":"IT_new","label":"(c) New total current if R3 opens","unit":"A","expectedNum":2.4,"tolPct":1}],"likelyErrorTags":["DIAGRAM_INTERPRETATION_ERROR","CALCULATION_SEQUENCE_ERROR","FRACTION_ERROR","CONCEPTUAL_ERROR"]},{"id":"D23","num":23,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Electrical power and energy calculations in W, kW, kWh, and MJ","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1.4)","promptHtml":"<p>A workshop electric heater connected to Malaysia&rsquo;s <strong>230 V</strong> supply draws a steady current of <strong>5 A</strong> for <strong>3 hours</strong>.</p><p>(a) Calculate the electrical power <var>P</var> in watts (<strong>W</strong>) and kilowatts (<strong>kW</strong>).<br>(b) Calculate the electrical energy consumed in kilowatt-hours (<strong>kWh</strong>).<br>(c) Convert this energy to megajoules (<strong>MJ</strong>), given 1 kWh = 3.6 MJ.</p>","diagramSvg":"","parts":[{"key":"P_W","label":"(a) Power P in W","unit":"W","expectedNum":1150,"tolPct":1},{"key":"P_kW","label":"(a) Power P in kW","unit":"kW","expectedNum":1.15,"tolPct":1},{"key":"E_kWh","label":"(b) Energy in kWh","unit":"kWh","expectedNum":3.45,"tolPct":1},{"key":"E_MJ","label":"(c) Energy in MJ","unit":"MJ","expectedNum":12.42,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","DECIMAL_ERROR","UNIT_OMISSION"]},{"id":"D24","num":24,"section":"B","domain":"G","bloom":"C4","marks":6,"skill":"Magnetic circuit calculations (B, FM, H) with mm/mm²/mWb conversions and error diagnosis","subject":"DJJ20263 Electrical & Electronic Technology (Topic 2)","promptHtml":"<p>Refer to the closed iron magnetic core above: mean length <var>l</var> = <strong>200 mm</strong>, cross-sectional area <var>A</var> = <strong>500 mm<sup>2</sup></strong>, coil turns <var>N</var> = <strong>400</strong>, current <var>I</var> = <strong>0.5 A</strong>, and magnetic flux <var>&Phi;</var> = <strong>0.25 mWb</strong>.</p><p>(a) Calculate the magnetic flux density <var>B</var> = <var>&Phi; / A</var> in tesla (<strong>T</strong>).<br>(b) Calculate the magnetomotive force <var>F<sub>M</sub></var> = <var>N I</var> in ampere-turns (<strong>At</strong>) and magnetic field intensity <var>H</var> = <var>F<sub>M</sub> / l</var> in <strong>At/m</strong>.<br>(c) <strong>Error Diagnosis:</strong> Another student forgot to convert <var>A</var> from mm<sup>2</sup> to m<sup>2</sup> and wrote <var>B</var> = (0.25 &times; 10<sup>&minus;3</sup>) / 500 = 5 &times; 10<sup>&minus;7</sup> T. By what factor is their answer too small, and why?</p>","diagramSvg":"<div class=\"diagram-frame\" style=\"margin:0.7rem 0; padding:0.75rem;\">\n    <svg viewBox=\"0 0 520 220\" width=\"520\" height=\"220\" role=\"img\" aria-label=\"Closed rectangular iron magnetic core with 400-turn coil\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"520\" height=\"220\" rx=\"8\" fill=\"#FFFFFF\"/>\n      <text x=\"260\" y=\"20\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"800\" fill=\"#0B2A4A\">CLOSED IRON MAGNETIC CORE (D24)</text>\n      <rect x=\"130\" y=\"42\" width=\"260\" height=\"135\" rx=\"6\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2.5\"/>\n      <rect x=\"172\" y=\"76\" width=\"176\" height=\"67\" rx=\"3\" fill=\"#FFFFFF\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <rect x=\"151\" y=\"59\" width=\"218\" height=\"101\" rx=\"4\" fill=\"none\" stroke=\"#1F5FA8\" stroke-width=\"1.6\" stroke-dasharray=\"6,4\"/>\n      <!-- Coil windings on left limb -->\n      <rect x=\"118\" y=\"72\" width=\"66\" height=\"14\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <rect x=\"118\" y=\"92\" width=\"66\" height=\"14\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <rect x=\"118\" y=\"112\" width=\"66\" height=\"14\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <rect x=\"118\" y=\"132\" width=\"66\" height=\"14\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <!-- Coil leads -->\n      <line x1=\"65\" y1=\"79\" x2=\"118\" y2=\"79\" stroke=\"#C92A2A\" stroke-width=\"2.2\"/>\n      <line x1=\"65\" y1=\"139\" x2=\"118\" y2=\"139\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"58\" y=\"75\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#C92A2A\">I = 0.5 A</text>\n      <text x=\"58\" y=\"112\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#B45309\">N = 400</text>\n      <text x=\"58\" y=\"126\" text-anchor=\"end\" font-size=\"10\" font-weight=\"700\" fill=\"#B45309\">turns</text>\n      <!-- Flux and dimension labels -->\n      <text x=\"260\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">Mean path l = 200 mm</text>\n      <text x=\"260\" y=\"124\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">Flux &Phi; = 0.25 mWb</text>\n      <text x=\"405\" y=\"106\" text-anchor=\"start\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">Area A =</text>\n      <text x=\"405\" y=\"122\" text-anchor=\"start\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">500 mm&sup2;</text>\n      <text x=\"260\" y=\"200\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#475569\">Dashed line represents mean magnetic path length l around the core.</text>\n    </svg>\n  </div>","parts":[{"key":"B","label":"(a) Flux density B","unit":"T","expectedNum":0.5,"tolPct":1},{"key":"FM","label":"(b) Magnetomotive force FM","unit":"At","expectedNum":200,"tolPct":1},{"key":"H","label":"(b) Field intensity H","unit":"At/m","expectedNum":1000,"tolPct":1}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR","SCIENTIFIC_NOTATION_ERROR","INDEX_ERROR"]},{"id":"D25","num":25,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Three-phase induction motor synchronous speed, percentage slip, and rotor frequency","subject":"DJJ20263 Electrical & Electronic Technology (Topic 3)","promptHtml":"<p>A <strong>4-pole</strong> three-phase induction motor is connected to a <strong>50 Hz</strong> supply and runs at a full-load rotor speed of <strong>1440 rpm</strong>. Calculate:</p><p>(a) Synchronous speed <var>N<sub>s</sub></var> = <span class=\"frac\"><span class=\"num\">120 <var>f</var></span><span class=\"den\"><var>P</var></span></span> (in rpm)<br>(b) Percentage slip <var>%s</var> = <span class=\"frac\"><span class=\"num\"><var>N<sub>s</sub></var> &minus; <var>N<sub>r</sub></var></span><span class=\"den\"><var>N<sub>s</sub></var></span></span> &times; 100%<br>(c) Rotor frequency <var>f<sub>r</sub></var> = <var>s &times; f</var> (in Hz)</p>","diagramSvg":"","parts":[{"key":"Ns","label":"(a) Synchronous speed Ns","unit":"rpm","expectedNum":1500,"tolPct":0.5},{"key":"slipPct","label":"(b) Percentage slip %s","unit":"%","expectedNum":4,"tolPct":1},{"key":"fr","label":"(c) Rotor frequency fr","unit":"Hz","expectedNum":2,"tolPct":1}],"likelyErrorTags":["SUBSTITUTION_ERROR","DECIMAL_ERROR","CALCULATION_SEQUENCE_ERROR","UNIT_OMISSION"]},{"id":"D26","num":26,"section":"B","domain":"G","bloom":"C4","marks":5,"skill":"Piecewise velocity–time graph analysis: acceleration, deceleration, total displacement, and comparison","subject":"DBS10042 Engineering Science (Linear Motion)","promptHtml":"<p>Refer to the velocity&ndash;time graph above for an automated factory trolley (0 to 30 s):</p><p>(a) Calculate the acceleration during <strong>Stage 1</strong> (0 to 10 s).<br>(b) Calculate the total displacement covered during the full <strong>30 s</strong> journey (area under the graph).<br>(c) <strong>Analysis:</strong> Calculate the magnitude of deceleration in <strong>Stage 3</strong> (25 to 30 s) and state which stage (Stage 1 or Stage 3) has the greater rate of speed change.</p>","diagramSvg":"<div class=\"diagram-frame\" style=\"margin:0.7rem 0; padding:0.75rem;\">\n    <svg viewBox=\"0 0 540 260\" width=\"540\" height=\"260\" role=\"img\" aria-label=\"Piecewise linear velocity versus time graph for factory conveyor trolley\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"540\" height=\"260\" rx=\"8\" fill=\"#FFFFFF\"/>\n      <text x=\"270\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\">Velocity (m/s) vs Time (s) Graph — Automated Trolley (D26)</text>\n      <line x1=\"141.7\" y1=\"38\" x2=\"141.7\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"141.7\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">5</text><line x1=\"208.3\" y1=\"38\" x2=\"208.3\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"208.3\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">10</text><line x1=\"275.0\" y1=\"38\" x2=\"275.0\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"275.0\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">15</text><line x1=\"341.7\" y1=\"38\" x2=\"341.7\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"341.7\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">20</text><line x1=\"408.3\" y1=\"38\" x2=\"408.3\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"408.3\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">25</text><line x1=\"475.0\" y1=\"38\" x2=\"475.0\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"475.0\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">30</text><line x1=\"75\" y1=\"174.0\" x2=\"475\" y2=\"174.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"178\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">5</text><line x1=\"75\" y1=\"140.0\" x2=\"475\" y2=\"140.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"144\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">10</text><line x1=\"75\" y1=\"106.0\" x2=\"475\" y2=\"106.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"110\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">15</text><line x1=\"75\" y1=\"72.0\" x2=\"475\" y2=\"72.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"76\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">20</text><line x1=\"75\" y1=\"38.0\" x2=\"475\" y2=\"38.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"42\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">25</text>\n      <polygon points=\"75.0,208.0 208.3,72.0 408.3,72.0 475.0,208.0\" fill=\"rgba(31,95,168,0.12)\"/>\n      <line x1=\"75\" y1=\"208\" x2=\"489\" y2=\"208\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"75\" y1=\"208\" x2=\"75\" y2=\"26\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"65\" y=\"224\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0</text>\n      <text x=\"275\" y=\"250\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\">Time, t (s)</text>\n      <text x=\"22\" y=\"123\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\" transform=\"rotate(-90 22 123)\">Velocity, v (m/s)</text>\n      <polyline points=\"75.0,208.0 208.3,72.0 408.3,72.0 475.0,208.0\" fill=\"none\" stroke=\"#1F5FA8\" stroke-width=\"3\"/>\n      <circle cx=\"208.3\" cy=\"72.0\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"408.3\" cy=\"72.0\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"475.0\" cy=\"208.0\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <text x=\"141.7\" y=\"119.6\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">Stage 1</text>\n      <text x=\"308.3\" y=\"61.8\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">Stage 2 (Constant)</text>\n      <text x=\"455.0\" y=\"119.6\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#C92A2A\">Stage 3</text>\n    </svg>\n  </div>","parts":[{"key":"a1","label":"(a) Stage 1 acceleration","unit":"m/s²","expectedNum":2,"tolPct":1},{"key":"disp","label":"(b) Total displacement (0–30 s)","unit":"m","expectedNum":450,"tolPct":1},{"key":"a3","label":"(c) Stage 3 deceleration magnitude","unit":"m/s²","expectedNum":4,"tolPct":1}],"likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","ARITHMETIC_ERROR","SIGN_ERROR","CONCEPTUAL_ERROR"]},{"id":"D27","num":27,"section":"B","domain":"G","bloom":"C3","marks":4,"skill":"Mechanical work, power, and rearranging kinetic energy formula for velocity","subject":"DBS10042 Engineering Science (Work, Energy & Power)","promptHtml":"<p>(a) A workshop hoist exerts a steady vertical force of <strong>1200 N</strong> to lift a gearbox through a height of <strong>8 m</strong> in <strong>6 s</strong>. Calculate the work done <var>W</var> (in <strong>J</strong>) and mechanical power <var>P</var> (in <strong>W</strong>).<br>(b) A moving machine part of mass <var>m</var> = <strong>4 kg</strong> has kinetic energy <var>E<sub>k</sub></var> = <strong>72 J</strong>. Rearrange <var>E<sub>k</sub></var> = &frac12;<var>m v</var><sup>2</sup> to calculate its velocity <var>v</var> in <strong>m/s</strong>.</p>","diagramSvg":"","parts":[{"key":"W","label":"(a) Work done W","unit":"J","expectedNum":9600,"tolPct":1},{"key":"P","label":"(a) Mechanical power P","unit":"W","expectedNum":1600,"tolPct":1},{"key":"v","label":"(b) Velocity v","unit":"m/s","expectedNum":6,"tolPct":1}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","UNIT_OMISSION"]},{"id":"D28","num":28,"section":"B","domain":"G","bloom":"C4","marks":5,"skill":"Hydraulic lift proportion, density unit conversion, and formula-direction error diagnosis","subject":"DBS10042 Engineering Science (Density & Hydraulics)","promptHtml":"<p>(a) Refer to the hydraulic lift diagram above (<var>A<sub>1</sub></var> = <strong>0.02 m<sup>2</sup></strong>, <var>A<sub>2</sub></var> = <strong>0.50 m<sup>2</sup></strong>, output load <var>F<sub>2</sub></var> = <strong>5000 N</strong>). Using Pascal&rsquo;s Principle <span class=\"frac\"><span class=\"num\"><var>F<sub>1</sub></var></span><span class=\"den\"><var>A<sub>1</sub></var></span></span> = <span class=\"frac\"><span class=\"num\"><var>F<sub>2</sub></var></span><span class=\"den\"><var>A<sub>2</sub></var></span></span>, calculate the required input force <var>F<sub>1</sub></var> in newtons (<strong>N</strong>).<br>(b) An aluminium block has mass <strong>2700 g</strong> and volume <strong>1000 cm<sup>3</sup></strong>. Calculate its density <var>&rho;</var> = <var>m / V</var> in <strong>kg/m<sup>3</sup></strong>.<br>(c) <strong>Error Diagnosis:</strong> A student rearranged Pascal&rsquo;s equation as <var>F<sub>1</sub></var> = <var>F<sub>2</sub></var> &times; (<var>A<sub>2</sub> / A<sub>1</sub></var>) and obtained 125 000 N. Explain mathematically and physically why this answer must be wrong.</p>","diagramSvg":"<div class=\"diagram-frame\" style=\"margin:0.7rem 0; padding:0.75rem;\">\n    <svg viewBox=\"0 0 520 225\" width=\"520\" height=\"225\" role=\"img\" aria-label=\"Hydraulic lift system with small input piston A1 and large output piston A2\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"520\" height=\"225\" rx=\"8\" fill=\"#FFFFFF\"/>\n      <text x=\"260\" y=\"20\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"800\" fill=\"#0B2A4A\">HYDRAULIC LIFT SYSTEM (D28)</text>\n      <!-- Hydraulic fluid body -->\n      <path d=\"M120,95 L120,185 L390,185 L390,95 L300,95 L300,152 L166,152 L166,95 Z\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2.4\"/>\n      <!-- Small piston -->\n      <rect x=\"122\" y=\"82\" width=\"42\" height=\"14\" fill=\"#94A3B8\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"143\" y1=\"45\" x2=\"143\" y2=\"78\" stroke=\"#C92A2A\" stroke-width=\"3\"/>\n      <polygon points=\"143,82 137,71 149,71\" fill=\"#C92A2A\"/>\n      <text x=\"143\" y=\"38\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"800\" fill=\"#C92A2A\">F&#8321; = ?</text>\n      <text x=\"143\" y=\"122\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">A&#8321; = 0.02 m&sup2;</text>\n      <!-- Large piston & load -->\n      <rect x=\"302\" y=\"82\" width=\"86\" height=\"14\" fill=\"#94A3B8\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <rect x=\"315\" y=\"42\" width=\"60\" height=\"40\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <text x=\"345\" y=\"60\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#78350F\">Load</text>\n      <text x=\"345\" y=\"74\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#78350F\">F&#8322; = 5000 N</text>\n      <text x=\"345\" y=\"122\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">A&#8322; = 0.50 m&sup2;</text>\n      <text x=\"255\" y=\"172\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1F5FA8\">Incompressible Hydraulic Oil (P&#8321; = P&#8322;)</text>\n    </svg>\n  </div>","parts":[{"key":"F1","label":"(a) Required input force F1","unit":"N","expectedNum":200,"tolPct":1},{"key":"rho","label":"(b) Density ρ in kg/m³","unit":"kg/m³","expectedNum":2700,"tolPct":1}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","UNIT_CONVERSION_ERROR","CONCEPTUAL_ERROR","DIAGRAM_INTERPRETATION_ERROR"]}];
+      var QUESTIONS = [{"id":"D01","num":1,"section":"A","domain":"A","bloom":"C1","marks":2,"layer":1,"topicTag":"Foundation (All Topics)","expectedTimeSec":60,"stepsCount":3,"prereqIds":[],"skill":"Order of operations with integers and negative numbers","subject":"PBM1014 Basic Mathematics 1 / All Engineering Subjects","promptHtml":"<p>Evaluate the following expression without skipping intermediate steps:</p><p class=\"diag-math\">18 &minus; 4 &times; (5 &minus; 8) + 6 &divide; 2</p>","diagramSvg":"","parts":[{"key":"ans","label":"Final value","unit":"","expectedNum":33,"tolPct":0.5}],"likelyErrorTags":["CALCULATION_SEQUENCE_ERROR","SIGN_ERROR","ARITHMETIC_ERROR"]},{"id":"D02","num":2,"section":"A","domain":"A","bloom":"C2","marks":3,"layer":1,"topicTag":"Topic 1.0 Prereq","expectedTimeSec":90,"stepsCount":3,"prereqIds":["D01"],"skill":"Fraction addition and reciprocal calculation (parallel resistance prerequisite)","subject":"DJJ20263 Electrical & Electronic Technology (Parallel Circuits)","promptHtml":"<p>Consider the fraction sum <span class=\"frac\"><span class=\"num\">1</span><span class=\"den\">6</span></span> + <span class=\"frac\"><span class=\"num\">1</span><span class=\"den\">12</span></span>.</p><p>(a) Express the sum as a single simplified fraction (or exact decimal).<br>(b) Find the <strong>reciprocal</strong> of your answer in (a).</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) Sum as decimal (or 1/4 = 0.25)","unit":"","expectedNum":0.25,"tolPct":1},{"key":"b","label":"(b) Reciprocal value","unit":"","expectedNum":4,"tolPct":1}],"likelyErrorTags":["FRACTION_ERROR","ARITHMETIC_ERROR"]},{"id":"D03","num":3,"section":"A","domain":"A","bloom":"C2","marks":3,"layer":1,"topicTag":"Topic 1.0 Prereq","expectedTimeSec":90,"stepsCount":3,"prereqIds":["D01"],"skill":"Decimal division and proportional ratio sharing","subject":"DJJ20263 (Voltage Divider Law) / DBS10042","promptHtml":"<p>(a) Calculate <var>12.6 &divide; 0.04</var>.<br>(b) A total supply of <strong>24 V</strong> is shared between two resistors in the ratio <strong>3 : 5</strong>. Calculate the voltage across the larger part.</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) 12.6 ÷ 0.04","unit":"","expectedNum":315,"tolPct":0.5},{"key":"b","label":"(b) Larger share","unit":"V","expectedNum":15,"tolPct":1}],"likelyErrorTags":["DECIMAL_ERROR","NUMBER_SENSE_ERROR","UNIT_OMISSION"]},{"id":"D04","num":4,"section":"A","domain":"B","bloom":"C1","marks":2,"layer":1,"topicTag":"Topic 1.0 & 2.0 Prereq","expectedTimeSec":60,"stepsCount":1,"prereqIds":[],"skill":"Identifying SI prefixes and their exact powers of ten","subject":"DJJ20263 / DBS10042","promptHtml":"<p>State the power of ten (exponent <var>n</var> in 10<sup><var>n</var></sup>) for each of the following SI prefixes:</p><p>(a) kilo (k) &nbsp;&nbsp; (b) milli (m) &nbsp;&nbsp; (c) micro (&mu;) &nbsp;&nbsp; (d) mega (M)</p>","diagramSvg":"","parts":[{"key":"k","label":"(a) kilo (k): exponent n in 10^n","unit":"","expectedNum":3,"tolPct":0.1},{"key":"m","label":"(b) milli (m): exponent n in 10^n","unit":"","expectedNum":-3,"tolPct":0.1},{"key":"u","label":"(c) micro (µ): exponent n in 10^n","unit":"","expectedNum":-6,"tolPct":0.1},{"key":"M","label":"(d) mega (M): exponent n in 10^n","unit":"","expectedNum":6,"tolPct":0.1}],"likelyErrorTags":["SI_PREFIX_ERROR","SIGN_ERROR"]},{"id":"D05","num":5,"section":"A","domain":"B","bloom":"C2","marks":3,"layer":1,"topicTag":"Topic 2.0 Prereq","expectedTimeSec":90,"stepsCount":2,"prereqIds":["D04"],"skill":"Converting between ordinary numbers and scientific notation (standard form)","subject":"PBM1014 Basic Mathematics 1 / DJJ20263","promptHtml":"<p>(a) Write <strong>0.00045</strong> in scientific notation (<var>a &times; 10<sup>n</sup></var>, where 1 &le; <var>a</var> &lt; 10).<br>(b) Write <strong>3.2 &times; 10<sup>4</sup></strong> as an ordinary number.</p>","diagramSvg":"","parts":[{"key":"a_mantissa","label":"(a) Coefficient a (for a × 10^n)","unit":"","expectedNum":4.5,"tolPct":0.5},{"key":"a_exp","label":"(a) Exponent n","unit":"","expectedNum":-4,"tolPct":0.1},{"key":"b","label":"(b) Ordinary number","unit":"","expectedNum":32000,"tolPct":0.5}],"likelyErrorTags":["SCIENTIFIC_NOTATION_ERROR","SIGN_ERROR","DECIMAL_ERROR"]},{"id":"D06","num":6,"section":"A","domain":"B","bloom":"C2","marks":3,"layer":1,"topicTag":"Topic 2.0 Prereq","expectedTimeSec":120,"stepsCount":3,"prereqIds":["D04","D05"],"skill":"Applying laws of indices to powers of ten in multiplication and division","subject":"DBM20023 / DBM20173 / DJJ20263 Topic 2","promptHtml":"<p>Evaluate the following expression and give your answer as a single number:</p><p class=\"diag-math\"><span class=\"frac\"><span class=\"num\">(4 &times; 10<sup>3</sup>) &times; (2.5 &times; 10<sup>&minus;6</sup>)</span><span class=\"den\">2 &times; 10<sup>&minus;4</sup></span></span></p>","diagramSvg":"","parts":[{"key":"ans","label":"Final value","unit":"","expectedNum":50,"tolPct":1}],"likelyErrorTags":["INDEX_ERROR","SIGN_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"D07","num":7,"section":"A","domain":"B","bloom":"C3","marks":3,"layer":1,"topicTag":"Topic 1.0 Prereq","expectedTimeSec":90,"stepsCount":2,"prereqIds":["D04"],"skill":"Combining electrical quantities with mixed SI prefixes","subject":"DJJ20263 Electrical & Electronic Technology","promptHtml":"<p>Convert to matching units and calculate:</p><p>(a) <strong>0.25 k&Omega; + 750 &Omega;</strong> (give answer in <strong>k&Omega;</strong>)<br>(b) <strong>150 mA + 0.35 A</strong> (give answer in <strong>mA</strong>)</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) Total resistance","unit":"kΩ","expectedNum":1,"tolPct":1},{"key":"b","label":"(b) Total current","unit":"mA","expectedNum":500,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","UNIT_OMISSION"]},{"id":"D08","num":8,"section":"A","domain":"C","bloom":"C2","marks":3,"layer":1,"topicTag":"Topic 3.0 Prereq","expectedTimeSec":90,"stepsCount":2,"prereqIds":["D01"],"skill":"Expanding brackets and simplifying linear algebraic expressions","subject":"DBM10013 Engineering Mathematics 1 / PBM1014","promptHtml":"<p>Expand and simplify the algebraic expression:</p><p class=\"diag-math\">3(2<var>x</var> &minus; 4) &minus; 2(<var>x</var> &minus; 5)</p><p>Give your simplified answer in the form <var>ax + b</var> (enter <var>a</var> and <var>b</var>).</p>","diagramSvg":"","parts":[{"key":"a","label":"Coefficient of x (a)","unit":"","expectedNum":4,"tolPct":0.1},{"key":"b","label":"Constant term (b)","unit":"","expectedNum":-2,"tolPct":0.1}],"likelyErrorTags":["SIGN_ERROR","ALGEBRA_ERROR"]},{"id":"D09","num":9,"section":"A","domain":"C","bloom":"C3","marks":3,"layer":1,"topicTag":"Topic 1.0 Prereq","expectedTimeSec":90,"stepsCount":2,"prereqIds":["D01","D02"],"skill":"Substituting numerical values into an algebraic fraction (product-over-sum formula)","subject":"DBM10013 / DJJ20263 (Two-Resistor Parallel Formula)","promptHtml":"<p>Given the algebraic formula <var>R</var> = <span class=\"frac\"><span class=\"num\"><var>a</var> &times; <var>b</var></span><span class=\"den\"><var>a</var> + <var>b</var></span></span>, calculate the value of <var>R</var> when <var>a</var> = 6 and <var>b</var> = 12.</p>","diagramSvg":"","parts":[{"key":"R","label":"Value of R","unit":"","expectedNum":4,"tolPct":1}],"likelyErrorTags":["ALGEBRA_ERROR","CALCULATION_SEQUENCE_ERROR","SUBSTITUTION_ERROR"]},{"id":"D10","num":10,"section":"A","domain":"C","bloom":"C3","marks":3,"layer":1,"topicTag":"Topic 1.0 & 2.0 Prereq","expectedTimeSec":120,"stepsCount":3,"prereqIds":["D08"],"skill":"Rearranging engineering formulae to make a target variable the subject","subject":"PBM1014 / DJJ20263 (Power & Magnetic Field Strength)","promptHtml":"<p>(a) Make <var>l</var> the subject of the magnetic field formula <var>H</var> = <span class=\"frac\"><span class=\"num\"><var>N I</var></span><span class=\"den\"><var>l</var></span></span>, then evaluate <var>l</var> when <var>N</var> = 200, <var>I</var> = 2, and <var>H</var> = 800.<br>(b) Make positive <var>I</var> the subject of <var>P</var> = <var>I</var><sup>2</sup><var>R</var>, then evaluate <var>I</var> when <var>P</var> = 100 and <var>R</var> = 4.</p>","diagramSvg":"","parts":[{"key":"l","label":"(a) Value of l","unit":"","expectedNum":0.5,"tolPct":1},{"key":"I","label":"(b) Value of I","unit":"","expectedNum":5,"tolPct":1}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"D11","num":11,"section":"A","domain":"C","bloom":"C3","marks":3,"layer":1,"topicTag":"Topic 3.0 Prereq","expectedTimeSec":120,"stepsCount":3,"prereqIds":["D08"],"skill":"Solving a linear equation and rearranging the induction motor slip equation","subject":"PBM1014 / DJJ20263 Topic 3 (Induction Motor Slip)","promptHtml":"<p>(a) Solve for <var>R</var>: &nbsp; 4<var>R</var> + 12 = 36.<br>(b) Given the slip equation <var>s</var> = <span class=\"frac\"><span class=\"num\"><var>N<sub>s</sub></var> &minus; <var>N<sub>r</sub></var></span><span class=\"den\"><var>N<sub>s</sub></var></span></span>, find <var>N<sub>r</sub></var> when <var>N<sub>s</sub></var> = 1500 and <var>s</var> = 0.05.</p>","diagramSvg":"","parts":[{"key":"R","label":"(a) Value of R","unit":"","expectedNum":6,"tolPct":0.5},{"key":"Nr","label":"(b) Value of Nr","unit":"","expectedNum":1425,"tolPct":0.5}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","SIGN_ERROR"]},{"id":"D12","num":12,"section":"A","domain":"D","bloom":"C1","marks":2,"layer":1,"topicTag":"Topic 1.0 & 2.0 Prereq","expectedTimeSec":60,"stepsCount":2,"prereqIds":["D04"],"skill":"Direct SI unit conversion for length and resistance","subject":"DBS10042 Engineering Science / DJJ20263","promptHtml":"<p>Convert the following measurements into the stated SI base or derived units:</p><p>(a) <strong>450 mm</strong> to metres (<strong>m</strong>)<br>(b) <strong>2.5 k&Omega;</strong> to ohms (<strong>&Omega;</strong>)</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) Length in m","unit":"m","expectedNum":0.45,"tolPct":0.5},{"key":"b","label":"(b) Resistance in Ω","unit":"Ω","expectedNum":2500,"tolPct":0.5}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR"]},{"id":"D13","num":13,"section":"A","domain":"D","bloom":"C3","marks":3,"layer":1,"topicTag":"DBS10042 Prereq","expectedTimeSec":120,"stepsCount":3,"prereqIds":["D12"],"skill":"Compound unit conversion (velocity and density)","subject":"DBS10042 Engineering Science","promptHtml":"<p>Perform the following compound engineering unit conversions:</p><p>(a) Convert <strong>72 km/h</strong> to <strong>m/s</strong>.<br>(b) Convert <strong>2.4 g/cm<sup>3</sup></strong> to <strong>kg/m<sup>3</sup></strong>.</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) Speed in m/s","unit":"m/s","expectedNum":20,"tolPct":1},{"key":"b","label":"(b) Density in kg/m³","unit":"kg/m³","expectedNum":2400,"tolPct":1}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR","UNIT_OMISSION"]},{"id":"D14","num":14,"section":"A","domain":"D","bloom":"C3","marks":3,"layer":1,"topicTag":"Topic 2.0 Prereq","expectedTimeSec":90,"stepsCount":2,"prereqIds":["D05","D12"],"skill":"Squared area unit conversions (critical for magnetic flux density B = Φ/A)","subject":"DJJ20263 Topic 2 / DBS10042","promptHtml":"<p>Convert the following cross-sectional areas to square metres (<strong>m<sup>2</sup></strong>):</p><p>(a) <strong>250 mm<sup>2</sup></strong> &nbsp;(express as decimal or scientific notation, e.g. 0.00025)<br>(b) <strong>4 cm<sup>2</sup></strong> &nbsp;(express as decimal or scientific notation, e.g. 0.0004)</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) 250 mm² in m²","unit":"m²","expectedNum":0.00025,"tolPct":1},{"key":"b","label":"(b) 4 cm² in m²","unit":"m²","expectedNum":0.0004,"tolPct":1}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR","SCIENTIFIC_NOTATION_ERROR"]},{"id":"D15","num":15,"section":"A","domain":"E","bloom":"C1","marks":2,"layer":2,"topicTag":"Topic 1.0 Concept","expectedTimeSec":60,"stepsCount":2,"prereqIds":["D10"],"skill":"Identifying knowns, unknown, and selecting the appropriate Ohm's Law formula","subject":"DJJ20263 Electrical & Electronic Technology","promptHtml":"<p>A DC solenoid coil of resistance <strong>6 &Omega;</strong> is connected to a <strong>24 V</strong> battery.</p><p>Select the correct form of Ohm&rsquo;s Law to find the current <var>I</var>, and calculate <var>I</var> in amperes (A).</p>","diagramSvg":"","parts":[{"key":"I","label":"Current I","unit":"A","expectedNum":4,"tolPct":1}],"likelyErrorTags":["FORMULA_SELECTION_ERROR","FORMULA_REARRANGEMENT_ERROR","UNIT_OMISSION"]},{"id":"D16","num":16,"section":"A","domain":"E","bloom":"C3","marks":4,"layer":2,"topicTag":"DBS10042 Concept","expectedTimeSec":120,"stepsCount":3,"prereqIds":["D04","D10"],"skill":"Rearranging a multi-variable formula with SI prefix unit check and substitution","subject":"DBS10042 Engineering Science (Thermal Energy)","promptHtml":"<p>The heat energy absorbed by water is given by <var>Q</var> = <var>m c &Delta;&theta;</var>.</p><p>Given <var>Q</var> = <strong>42 kJ</strong>, specific heat capacity <var>c</var> = <strong>4200 J/(kg&middot;&deg;C)</strong>, and temperature rise <var>&Delta;&theta;</var> = <strong>20 &deg;C</strong>, convert <var>Q</var> to Joules, rearrange the formula for mass <var>m</var>, and calculate <var>m</var> in <strong>kg</strong>.</p>","diagramSvg":"","parts":[{"key":"Q","label":"Heat energy Q in Joules","unit":"J","expectedNum":42000,"tolPct":0.5},{"key":"m","label":"Mass m in kg","unit":"kg","expectedNum":0.5,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","FORMULA_REARRANGEMENT_ERROR","CALCULATION_SEQUENCE_ERROR","UNIT_OMISSION"]},{"id":"D17","num":17,"section":"A","domain":"F","bloom":"C2","marks":2,"layer":2,"topicTag":"Topic 5.0 Graph","expectedTimeSec":60,"stepsCount":2,"prereqIds":[],"skill":"Reading coordinates and interpreting axes/scales on a linear engineering graph","subject":"DJJ20263 Topic 5 (Lab V–I Plot) / PBM1014 Q3","promptHtml":"<p>Refer to <strong>Figure 1</strong> above (Voltage vs Current graph):</p><p>(a) Read the voltage <var>V</var> when the current <var>I</var> = <strong>0.6 A</strong>.<br>(b) Read the current <var>I</var> when the voltage <var>V</var> = <strong>10 V</strong>.</p>","diagramSvg":"<div class=\"diagram-frame\" style=\"margin:0.7rem 0; padding:0.75rem;\">\n    <svg viewBox=\"0 0 520 260\" width=\"520\" height=\"260\" role=\"img\" aria-label=\"Voltage versus Current linear graph for resistor test\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"520\" height=\"260\" rx=\"8\" fill=\"#FFFFFF\"/>\n      <text x=\"260\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\">Voltage (V) vs Current (I) Graph for a Linear Resistor</text>\n      <line x1=\"170.0\" y1=\"35\" x2=\"170.0\" y2=\"210\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"170.0\" y=\"228\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0.2</text><line x1=\"265.0\" y1=\"35\" x2=\"265.0\" y2=\"210\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"265.0\" y=\"228\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0.4</text><line x1=\"360.0\" y1=\"35\" x2=\"360.0\" y2=\"210\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"360.0\" y=\"228\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0.6</text><line x1=\"455.0\" y1=\"35\" x2=\"455.0\" y2=\"210\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"455.0\" y=\"228\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0.8</text><line x1=\"75\" y1=\"166.3\" x2=\"455\" y2=\"166.3\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"170.3\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">5</text><line x1=\"75\" y1=\"122.5\" x2=\"455\" y2=\"122.5\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"126.5\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">10</text><line x1=\"75\" y1=\"78.8\" x2=\"455\" y2=\"78.8\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"82.8\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">15</text><line x1=\"75\" y1=\"35.0\" x2=\"455\" y2=\"35.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"39\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">20</text>\n      <line x1=\"75\" y1=\"210\" x2=\"467\" y2=\"210\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"75\" y1=\"210\" x2=\"75\" y2=\"23\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"65\" y=\"226\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0</text>\n      <text x=\"265\" y=\"250\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\">Current, I (A)</text>\n      <text x=\"22\" y=\"122.5\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\" transform=\"rotate(-90 22 122.5)\">Voltage, V (V)</text>\n      <line x1=\"75.0\" y1=\"210.0\" x2=\"455.0\" y2=\"35.0\" stroke=\"#1F5FA8\" stroke-width=\"3\"/>\n      <circle cx=\"170.0\" cy=\"166.3\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"265.0\" cy=\"122.5\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"360.0\" cy=\"78.8\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"455.0\" cy=\"35.0\" r=\"4.5\" fill=\"#C92A2A\"/>\n    </svg>\n    <div class=\"diagram-caption\">Figure 1: Experimental Voltage (V) vs Current (I) plot (used for Questions D17 and D18).</div>\n  </div>","parts":[{"key":"V","label":"(a) Voltage at I = 0.6 A","unit":"V","expectedNum":15,"tolPct":2},{"key":"I","label":"(b) Current at V = 10 V","unit":"A","expectedNum":0.4,"tolPct":2}],"likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","UNIT_OMISSION"]},{"id":"D18","num":18,"section":"A","domain":"F","bloom":"C3","marks":3,"layer":2,"topicTag":"Topic 5.0 Graph","expectedTimeSec":90,"stepsCount":3,"prereqIds":["D17"],"skill":"Calculating gradient of a straight-line graph and interpreting its physical meaning","subject":"DJJ20263 Topic 5.2 / PBM1014 Q3 / DBS10042 Q2(c)","promptHtml":"<p>Using <strong>Figure 1</strong> (from Question D17):</p><p>(a) Calculate the <strong>gradient</strong> of the straight line using two points on the line.<br>(b) What electrical quantity (with its SI unit) does this gradient represent?</p>","diagramSvg":"","parts":[{"key":"grad","label":"(a) Gradient (ΔV / ΔI)","unit":"Ω","expectedNum":25,"tolPct":2}],"likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","CONCEPTUAL_ERROR","DECIMAL_ERROR"]},{"id":"D19","num":19,"section":"B","domain":"G","bloom":"C2","marks":4,"layer":3,"topicTag":"Topic 1.0 Application","expectedTimeSec":120,"stepsCount":3,"prereqIds":["D04","D07","D15"],"skill":"Ohm's Law application with milliampere prefix conversion and kΩ output","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","promptHtml":"<p>A sensor indicator circuit operates from a <strong>12 V</strong> DC supply and draws a measured current of <strong>40 mA</strong>.</p><p>(a) Convert the current to amperes (<strong>A</strong>).<br>(b) Calculate the circuit resistance <var>R</var> in ohms (<strong>&Omega;</strong>) and express it in kilohms (<strong>k&Omega;</strong>).</p>","diagramSvg":"","parts":[{"key":"I","label":"(a) Current I in A","unit":"A","expectedNum":0.04,"tolPct":1},{"key":"R_ohm","label":"(b) Resistance R in Ω","unit":"Ω","expectedNum":300,"tolPct":1},{"key":"R_kohm","label":"(b) Resistance R in kΩ","unit":"kΩ","expectedNum":0.3,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","DECIMAL_ERROR","UNIT_OMISSION"]},{"id":"D20","num":20,"section":"B","domain":"G","bloom":"C3","marks":5,"layer":3,"topicTag":"Topic 1.0 Application","expectedTimeSec":150,"stepsCount":4,"prereqIds":["D01","D15"],"skill":"Series DC resistor circuit: RT, IT, voltage drop V2, and KVL verification","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","promptHtml":"<p>Refer to the series DC circuit above (<var>V<sub>T</sub></var> = 24 V, <var>R<sub>1</sub></var> = 4 &Omega;, <var>R<sub>2</sub></var> = 8 &Omega;, <var>R<sub>3</sub></var> = 12 &Omega;). Calculate:</p><p>(a) Total resistance <var>R<sub>T</sub></var><br>(b) Total circuit current <var>I<sub>T</sub></var><br>(c) Voltage drop across <var>R<sub>2</sub></var> (<var>V<sub>2</sub></var>)<br>(d) Verify your working by showing <var>V<sub>1</sub> + V<sub>2</sub> + V<sub>3</sub> = V<sub>T</sub></var>.</p>","diagramSvg":"\n  <div class=\"diagram-frame\" style=\"margin:0.75rem 0 0.9rem 0; padding:0.75rem 0.85rem;\">\n    <svg viewBox=\"0 0 600 200\" width=\"600\" height=\"200\" role=\"img\" aria-label=\"SERIES DC CIRCUIT (D20)\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"600\" height=\"200\" rx=\"8\" fill=\"#FFFFFF\"/>\n      \n    <text x=\"300\" y=\"18\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">SERIES DC CIRCUIT (D20)</text>\n    \n      <line x1=\"105\" y1=\"56\" x2=\"105\" y2=\"103\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"89\" y1=\"103\" x2=\"121\" y2=\"103\" stroke=\"#C92A2A\" stroke-width=\"2.6\"/>\n      <line x1=\"96\" y1=\"119\" x2=\"114\" y2=\"119\" stroke=\"#0B2A4A\" stroke-width=\"3.6\"/>\n      <line x1=\"105\" y1=\"119\" x2=\"105\" y2=\"166\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"125\" y=\"107\" text-anchor=\"start\" font-size=\"13\" font-weight=\"800\" fill=\"#C92A2A\">+</text>\n      <text x=\"125\" y=\"128\" text-anchor=\"start\" font-size=\"14\" font-weight=\"800\" fill=\"#1F5FA8\">&minus;</text>\n      <text x=\"83\" y=\"109\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">V_T = 24 V</text>\n      <text x=\"83\" y=\"122\" text-anchor=\"end\" font-size=\"9.5\" font-weight=\"600\" fill=\"#5B6675\">DC Supply</text>\n    <line x1=\"105\" y1=\"56\" x2=\"158\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"533\" y1=\"56\" x2=\"545\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"545\" y1=\"56\" x2=\"545\" y2=\"166\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"105\" y1=\"166\" x2=\"545\" y2=\"166\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"158\" y1=\"56\" x2=\"193.5\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"193.5\" y=\"47\" width=\"54\" height=\"18\" rx=\"2\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"247.5\" y1=\"56\" x2=\"283\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"220.5\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R1</text>\n    <text x=\"220.5\" y=\"86\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0B2A4A\">4 Ω</text>\n    \n      <line x1=\"283\" y1=\"56\" x2=\"318.5\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"318.5\" y=\"47\" width=\"54\" height=\"18\" rx=\"2\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"372.5\" y1=\"56\" x2=\"408\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"345.5\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R2</text>\n    <text x=\"345.5\" y=\"86\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0B2A4A\">8 Ω</text>\n    \n      <line x1=\"408\" y1=\"56\" x2=\"443.5\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"443.5\" y=\"47\" width=\"54\" height=\"18\" rx=\"2\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"497.5\" y1=\"56\" x2=\"533\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"470.5\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R3</text>\n    <text x=\"470.5\" y=\"86\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0B2A4A\">12 Ω</text>\n    \n    <line x1=\"113\" y1=\"43\" x2=\"144\" y2=\"43\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"152,43 144,39.2 144,46.8\" fill=\"#C92A2A\"/>\n    <text x=\"132.5\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#C92A2A\">I_T</text>\n    </svg>\n    \n  </div>","parts":[{"key":"RT","label":"(a) Total resistance RT","unit":"Ω","expectedNum":24,"tolPct":1},{"key":"IT","label":"(b) Total current IT","unit":"A","expectedNum":1,"tolPct":1},{"key":"V2","label":"(c) Voltage drop V2","unit":"V","expectedNum":8,"tolPct":1}],"likelyErrorTags":["FORMULA_SELECTION_ERROR","CONCEPTUAL_ERROR","UNIT_OMISSION"]},{"id":"D21","num":21,"section":"B","domain":"G","bloom":"C3","marks":5,"layer":3,"topicTag":"Topic 1.0 Application","expectedTimeSec":150,"stepsCount":4,"prereqIds":["D02","D09","D15"],"skill":"Parallel DC resistor circuit: reciprocal RT, branch currents, and total current","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","promptHtml":"<p>Refer to the parallel DC circuit above (<var>V<sub>T</sub></var> = 12 V, <var>R<sub>1</sub></var> = 6 &Omega;, <var>R<sub>2</sub></var> = 12 &Omega;). Calculate:</p><p>(a) Total equivalent resistance <var>R<sub>T</sub></var><br>(b) Branch currents <var>I<sub>1</sub></var> and <var>I<sub>2</sub></var><br>(c) Total supply current <var>I<sub>T</sub></var></p>","diagramSvg":"\n  <div class=\"diagram-frame\" style=\"margin:0.75rem 0 0.9rem 0; padding:0.75rem 0.85rem;\">\n    <svg viewBox=\"0 0 620 215\" width=\"620\" height=\"215\" role=\"img\" aria-label=\"PARALLEL DC CIRCUIT (D21)\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"620\" height=\"215\" rx=\"8\" fill=\"#FFFFFF\"/>\n      \n    <text x=\"310\" y=\"18\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">PARALLEL DC CIRCUIT (D21)</text>\n    \n      <line x1=\"105\" y1=\"48\" x2=\"105\" y2=\"109\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"89\" y1=\"109\" x2=\"121\" y2=\"109\" stroke=\"#C92A2A\" stroke-width=\"2.6\"/>\n      <line x1=\"96\" y1=\"125\" x2=\"114\" y2=\"125\" stroke=\"#0B2A4A\" stroke-width=\"3.6\"/>\n      <line x1=\"105\" y1=\"125\" x2=\"105\" y2=\"186\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"125\" y=\"113\" text-anchor=\"start\" font-size=\"13\" font-weight=\"800\" fill=\"#C92A2A\">+</text>\n      <text x=\"125\" y=\"134\" text-anchor=\"start\" font-size=\"14\" font-weight=\"800\" fill=\"#1F5FA8\">&minus;</text>\n      <text x=\"83\" y=\"115\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">V_T = 12 V</text>\n      <text x=\"83\" y=\"128\" text-anchor=\"end\" font-size=\"9.5\" font-weight=\"600\" fill=\"#5B6675\">DC Supply</text>\n    <line x1=\"105\" y1=\"48\" x2=\"455\" y2=\"48\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"105\" y1=\"186\" x2=\"455\" y2=\"186\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"119\" y1=\"36\" x2=\"249\" y2=\"36\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"257,36 249,32.2 249,39.8\" fill=\"#C92A2A\"/>\n    <text x=\"188\" y=\"31\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#C92A2A\">I_T</text>\n      <line x1=\"275\" y1=\"48\" x2=\"275\" y2=\"95\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"266\" y=\"95\" width=\"18\" height=\"44\" rx=\"2\" fill=\"#FFF4D6\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"275\" y1=\"139\" x2=\"275\" y2=\"186\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"291\" y=\"115\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R1</text>\n    <text x=\"291\" y=\"128\" text-anchor=\"start\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0B2A4A\">6 Ω</text><circle cx=\"275\" cy=\"48\" r=\"3.6\" fill=\"#0B2A4A\"/><circle cx=\"275\" cy=\"186\" r=\"3.6\" fill=\"#0B2A4A\"/>\n    <line x1=\"263\" y1=\"58\" x2=\"263\" y2=\"78\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"263,86 259.4,78 266.6,78\" fill=\"#C92A2A\"/>\n    <text x=\"256\" y=\"75\" text-anchor=\"end\" font-size=\"10\" font-weight=\"800\" fill=\"#C92A2A\">I1</text>\n      <line x1=\"455\" y1=\"48\" x2=\"455\" y2=\"95\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"446\" y=\"95\" width=\"18\" height=\"44\" rx=\"2\" fill=\"#FFF4D6\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"455\" y1=\"139\" x2=\"455\" y2=\"186\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"471\" y=\"115\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R2</text>\n    <text x=\"471\" y=\"128\" text-anchor=\"start\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0B2A4A\">12 Ω</text>\n    <line x1=\"443\" y1=\"58\" x2=\"443\" y2=\"78\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"443,86 439.4,78 446.6,78\" fill=\"#C92A2A\"/>\n    <text x=\"436\" y=\"75\" text-anchor=\"end\" font-size=\"10\" font-weight=\"800\" fill=\"#C92A2A\">I2</text>\n    </svg>\n    \n  </div>","parts":[{"key":"RT","label":"(a) Total resistance RT","unit":"Ω","expectedNum":4,"tolPct":1},{"key":"I1","label":"(b) Branch current I1","unit":"A","expectedNum":2,"tolPct":1},{"key":"I2","label":"(b) Branch current I2","unit":"A","expectedNum":1,"tolPct":1},{"key":"IT","label":"(c) Total current IT","unit":"A","expectedNum":3,"tolPct":1}],"likelyErrorTags":["FRACTION_ERROR","FORMULA_SELECTION_ERROR","DIAGRAM_INTERPRETATION_ERROR","UNIT_OMISSION"]},{"id":"D22","num":22,"section":"B","domain":"G","bloom":"C4","marks":6,"layer":3,"topicTag":"Topic 1.0 Analysis","expectedTimeSec":180,"stepsCount":5,"prereqIds":["D02","D09","D20","D21"],"skill":"Series–parallel circuit reduction and open-circuit fault analysis","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","promptHtml":"<p>Refer to the series&ndash;parallel circuit above (<var>V<sub>T</sub></var> = 24 V, <var>R<sub>1</sub></var> = 4 &Omega;, <var>R<sub>2</sub></var> = 6 &Omega;, <var>R<sub>3</sub></var> = 12 &Omega;).</p><p>(a) Calculate the combined parallel resistance <var>R<sub>p</sub></var> of <var>R<sub>2</sub></var> and <var>R<sub>3</sub></var>, and the total circuit resistance <var>R<sub>T</sub></var>.<br>(b) Calculate total current <var>I<sub>T</sub></var> and voltage across the parallel block <var>V<sub>p</sub></var>.<br>(c) <strong>Analysis:</strong> If resistor <var>R<sub>3</sub></var> burns out (becomes an open circuit), calculate the new total current <var>I<sub>T,new</sub></var> and state whether total current <em>increases</em> or <em>decreases</em>.</p>","diagramSvg":"\n  <div class=\"diagram-frame\" style=\"margin:0.75rem 0 0.9rem 0; padding:0.75rem 0.85rem;\">\n    <svg viewBox=\"0 0 620 215\" width=\"620\" height=\"215\" role=\"img\" aria-label=\"SERIES–PARALLEL DC CIRCUIT (D22)\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"620\" height=\"215\" rx=\"8\" fill=\"#FFFFFF\"/>\n      \n    <text x=\"310\" y=\"18\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">SERIES–PARALLEL DC CIRCUIT (D22)</text>\n    \n      <line x1=\"105\" y1=\"54\" x2=\"105\" y2=\"113\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"89\" y1=\"113\" x2=\"121\" y2=\"113\" stroke=\"#C92A2A\" stroke-width=\"2.6\"/>\n      <line x1=\"96\" y1=\"129\" x2=\"114\" y2=\"129\" stroke=\"#0B2A4A\" stroke-width=\"3.6\"/>\n      <line x1=\"105\" y1=\"129\" x2=\"105\" y2=\"188\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"125\" y=\"117\" text-anchor=\"start\" font-size=\"13\" font-weight=\"800\" fill=\"#C92A2A\">+</text>\n      <text x=\"125\" y=\"138\" text-anchor=\"start\" font-size=\"14\" font-weight=\"800\" fill=\"#1F5FA8\">&minus;</text>\n      <text x=\"83\" y=\"119\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">V_T = 24 V</text>\n      <text x=\"83\" y=\"132\" text-anchor=\"end\" font-size=\"9.5\" font-weight=\"600\" fill=\"#5B6675\">DC Supply</text>\n    <line x1=\"105\" y1=\"54\" x2=\"148\" y2=\"54\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"284\" y1=\"54\" x2=\"485\" y2=\"54\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"105\" y1=\"188\" x2=\"485\" y2=\"188\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"148\" y1=\"54\" x2=\"189\" y2=\"54\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"189\" y=\"45\" width=\"54\" height=\"18\" rx=\"2\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"243\" y1=\"54\" x2=\"284\" y2=\"54\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"216\" y=\"36\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R1</text>\n    <text x=\"216\" y=\"84\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0B2A4A\">4 Ω</text>\n    \n    <line x1=\"111\" y1=\"41\" x2=\"134\" y2=\"41\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"142,41 134,37.2 134,44.8\" fill=\"#C92A2A\"/>\n    <text x=\"126.5\" y=\"36\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#C92A2A\">I_T</text>\n      <line x1=\"345\" y1=\"54\" x2=\"345\" y2=\"99\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"336\" y=\"99\" width=\"18\" height=\"44\" rx=\"2\" fill=\"#FFF4D6\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"345\" y1=\"143\" x2=\"345\" y2=\"188\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"361\" y=\"119\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R2</text>\n    <text x=\"361\" y=\"132\" text-anchor=\"start\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0B2A4A\">6 Ω</text><circle cx=\"345\" cy=\"54\" r=\"3.6\" fill=\"#0B2A4A\"/><circle cx=\"345\" cy=\"188\" r=\"3.6\" fill=\"#0B2A4A\"/>\n    <line x1=\"333\" y1=\"64\" x2=\"333\" y2=\"84\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"333,92 329.4,84 336.6,84\" fill=\"#C92A2A\"/>\n    <text x=\"326\" y=\"81\" text-anchor=\"end\" font-size=\"10\" font-weight=\"800\" fill=\"#C92A2A\">I2</text>\n      <line x1=\"485\" y1=\"54\" x2=\"485\" y2=\"99\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"476\" y=\"99\" width=\"18\" height=\"44\" rx=\"2\" fill=\"#FFF4D6\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"485\" y1=\"143\" x2=\"485\" y2=\"188\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"501\" y=\"119\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R3</text>\n    <text x=\"501\" y=\"132\" text-anchor=\"start\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0B2A4A\">12 Ω</text>\n    <line x1=\"473\" y1=\"64\" x2=\"473\" y2=\"84\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"473,92 469.4,84 476.6,84\" fill=\"#C92A2A\"/>\n    <text x=\"466\" y=\"81\" text-anchor=\"end\" font-size=\"10\" font-weight=\"800\" fill=\"#C92A2A\">I3</text>\n    </svg>\n    \n  </div>","parts":[{"key":"RT","label":"(a) Total resistance RT","unit":"Ω","expectedNum":8,"tolPct":1},{"key":"IT","label":"(b) Total current IT","unit":"A","expectedNum":3,"tolPct":1},{"key":"Vp","label":"(b) Parallel voltage Vp","unit":"V","expectedNum":12,"tolPct":1},{"key":"IT_new","label":"(c) New total current if R3 opens","unit":"A","expectedNum":2.4,"tolPct":1}],"likelyErrorTags":["DIAGRAM_INTERPRETATION_ERROR","CALCULATION_SEQUENCE_ERROR","FRACTION_ERROR","CONCEPTUAL_ERROR"]},{"id":"D23","num":23,"section":"B","domain":"G","bloom":"C3","marks":5,"layer":3,"topicTag":"Topic 1.0 Application","expectedTimeSec":150,"stepsCount":4,"prereqIds":["D04","D12"],"skill":"Electrical power and energy calculations in W, kW, kWh, and MJ","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1.4)","promptHtml":"<p>A workshop electric heater connected to Malaysia&rsquo;s <strong>230 V</strong> supply draws a steady current of <strong>5 A</strong> for <strong>3 hours</strong>.</p><p>(a) Calculate the electrical power <var>P</var> in watts (<strong>W</strong>) and kilowatts (<strong>kW</strong>).<br>(b) Calculate the electrical energy consumed in kilowatt-hours (<strong>kWh</strong>).<br>(c) Convert this energy to megajoules (<strong>MJ</strong>), given 1 kWh = 3.6 MJ.</p>","diagramSvg":"","parts":[{"key":"P_W","label":"(a) Power P in W","unit":"W","expectedNum":1150,"tolPct":1},{"key":"P_kW","label":"(a) Power P in kW","unit":"kW","expectedNum":1.15,"tolPct":1},{"key":"E_kWh","label":"(b) Energy in kWh","unit":"kWh","expectedNum":3.45,"tolPct":1},{"key":"E_MJ","label":"(c) Energy in MJ","unit":"MJ","expectedNum":12.42,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","DECIMAL_ERROR","UNIT_OMISSION"]},{"id":"D24","num":24,"section":"B","domain":"G","bloom":"C4","marks":6,"layer":3,"topicTag":"Topic 2.0 Analysis","expectedTimeSec":180,"stepsCount":5,"prereqIds":["D05","D06","D10","D14"],"skill":"Magnetic circuit calculations (B, FM, H) with mm/mm²/mWb conversions and error diagnosis","subject":"DJJ20263 Electrical & Electronic Technology (Topic 2)","promptHtml":"<p>Refer to the closed iron magnetic core above: mean length <var>l</var> = <strong>200 mm</strong>, cross-sectional area <var>A</var> = <strong>500 mm<sup>2</sup></strong>, coil turns <var>N</var> = <strong>400</strong>, current <var>I</var> = <strong>0.5 A</strong>, and magnetic flux <var>&Phi;</var> = <strong>0.25 mWb</strong>.</p><p>(a) Calculate the magnetic flux density <var>B</var> = <var>&Phi; / A</var> in tesla (<strong>T</strong>).<br>(b) Calculate the magnetomotive force <var>F<sub>M</sub></var> = <var>N I</var> in ampere-turns (<strong>At</strong>) and magnetic field intensity <var>H</var> = <var>F<sub>M</sub> / l</var> in <strong>At/m</strong>.<br>(c) <strong>Error Diagnosis:</strong> Another student forgot to convert <var>A</var> from mm<sup>2</sup> to m<sup>2</sup> and wrote <var>B</var> = (0.25 &times; 10<sup>&minus;3</sup>) / 500 = 5 &times; 10<sup>&minus;7</sup> T. By what factor is their answer too small, and why?</p>","diagramSvg":"<div class=\"diagram-frame\" style=\"margin:0.7rem 0; padding:0.75rem;\">\n    <svg viewBox=\"0 0 520 220\" width=\"520\" height=\"220\" role=\"img\" aria-label=\"Closed rectangular iron magnetic core with 400-turn coil\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"520\" height=\"220\" rx=\"8\" fill=\"#FFFFFF\"/>\n      <text x=\"260\" y=\"20\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"800\" fill=\"#0B2A4A\">CLOSED IRON MAGNETIC CORE (D24)</text>\n      <rect x=\"130\" y=\"42\" width=\"260\" height=\"135\" rx=\"6\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2.5\"/>\n      <rect x=\"172\" y=\"76\" width=\"176\" height=\"67\" rx=\"3\" fill=\"#FFFFFF\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <rect x=\"151\" y=\"59\" width=\"218\" height=\"101\" rx=\"4\" fill=\"none\" stroke=\"#1F5FA8\" stroke-width=\"1.6\" stroke-dasharray=\"6,4\"/>\n      <!-- Coil windings on left limb -->\n      <rect x=\"118\" y=\"72\" width=\"66\" height=\"14\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <rect x=\"118\" y=\"92\" width=\"66\" height=\"14\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <rect x=\"118\" y=\"112\" width=\"66\" height=\"14\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <rect x=\"118\" y=\"132\" width=\"66\" height=\"14\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <!-- Coil leads -->\n      <line x1=\"65\" y1=\"79\" x2=\"118\" y2=\"79\" stroke=\"#C92A2A\" stroke-width=\"2.2\"/>\n      <line x1=\"65\" y1=\"139\" x2=\"118\" y2=\"139\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"58\" y=\"75\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#C92A2A\">I = 0.5 A</text>\n      <text x=\"58\" y=\"112\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#B45309\">N = 400</text>\n      <text x=\"58\" y=\"126\" text-anchor=\"end\" font-size=\"10\" font-weight=\"700\" fill=\"#B45309\">turns</text>\n      <!-- Flux and dimension labels -->\n      <text x=\"260\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">Mean path l = 200 mm</text>\n      <text x=\"260\" y=\"124\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">Flux &Phi; = 0.25 mWb</text>\n      <text x=\"405\" y=\"106\" text-anchor=\"start\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">Area A =</text>\n      <text x=\"405\" y=\"122\" text-anchor=\"start\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">500 mm&sup2;</text>\n      <text x=\"260\" y=\"200\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#475569\">Dashed line represents mean magnetic path length l around the core.</text>\n    </svg>\n  </div>","parts":[{"key":"B","label":"(a) Flux density B","unit":"T","expectedNum":0.5,"tolPct":1},{"key":"FM","label":"(b) Magnetomotive force FM","unit":"At","expectedNum":200,"tolPct":1},{"key":"H","label":"(b) Field intensity H","unit":"At/m","expectedNum":1000,"tolPct":1}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR","SCIENTIFIC_NOTATION_ERROR","INDEX_ERROR"]},{"id":"D25","num":25,"section":"B","domain":"G","bloom":"C3","marks":5,"layer":3,"topicTag":"Topic 3.0 Application","expectedTimeSec":150,"stepsCount":4,"prereqIds":["D03","D11"],"skill":"Three-phase induction motor synchronous speed, percentage slip, and rotor frequency","subject":"DJJ20263 Electrical & Electronic Technology (Topic 3)","promptHtml":"<p>A <strong>4-pole</strong> three-phase induction motor is connected to a <strong>50 Hz</strong> supply and runs at a full-load rotor speed of <strong>1440 rpm</strong>. Calculate:</p><p>(a) Synchronous speed <var>N<sub>s</sub></var> = <span class=\"frac\"><span class=\"num\">120 <var>f</var></span><span class=\"den\"><var>P</var></span></span> (in rpm)<br>(b) Percentage slip <var>%s</var> = <span class=\"frac\"><span class=\"num\"><var>N<sub>s</sub></var> &minus; <var>N<sub>r</sub></var></span><span class=\"den\"><var>N<sub>s</sub></var></span></span> &times; 100%<br>(c) Rotor frequency <var>f<sub>r</sub></var> = <var>s &times; f</var> (in Hz)</p>","diagramSvg":"","parts":[{"key":"Ns","label":"(a) Synchronous speed Ns","unit":"rpm","expectedNum":1500,"tolPct":0.5},{"key":"slipPct","label":"(b) Percentage slip %s","unit":"%","expectedNum":4,"tolPct":1},{"key":"fr","label":"(c) Rotor frequency fr","unit":"Hz","expectedNum":2,"tolPct":1}],"likelyErrorTags":["SUBSTITUTION_ERROR","DECIMAL_ERROR","CALCULATION_SEQUENCE_ERROR","UNIT_OMISSION"]},{"id":"D26","num":26,"section":"B","domain":"G","bloom":"C4","marks":5,"layer":3,"topicTag":"DBS10042 Analysis","expectedTimeSec":150,"stepsCount":4,"prereqIds":["D17","D18"],"skill":"Piecewise velocity–time graph analysis: acceleration, deceleration, total displacement, and comparison","subject":"DBS10042 Engineering Science (Linear Motion)","promptHtml":"<p>Refer to the velocity&ndash;time graph above for an automated factory trolley (0 to 30 s):</p><p>(a) Calculate the acceleration during <strong>Stage 1</strong> (0 to 10 s).<br>(b) Calculate the total displacement covered during the full <strong>30 s</strong> journey (area under the graph).<br>(c) <strong>Analysis:</strong> Calculate the magnitude of deceleration in <strong>Stage 3</strong> (25 to 30 s) and state which stage (Stage 1 or Stage 3) has the greater rate of speed change.</p>","diagramSvg":"<div class=\"diagram-frame\" style=\"margin:0.7rem 0; padding:0.75rem;\">\n    <svg viewBox=\"0 0 540 260\" width=\"540\" height=\"260\" role=\"img\" aria-label=\"Piecewise linear velocity versus time graph for factory conveyor trolley\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"540\" height=\"260\" rx=\"8\" fill=\"#FFFFFF\"/>\n      <text x=\"270\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\">Velocity (m/s) vs Time (s) Graph — Automated Trolley (D26)</text>\n      <line x1=\"141.7\" y1=\"38\" x2=\"141.7\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"141.7\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">5</text><line x1=\"208.3\" y1=\"38\" x2=\"208.3\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"208.3\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">10</text><line x1=\"275.0\" y1=\"38\" x2=\"275.0\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"275.0\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">15</text><line x1=\"341.7\" y1=\"38\" x2=\"341.7\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"341.7\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">20</text><line x1=\"408.3\" y1=\"38\" x2=\"408.3\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"408.3\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">25</text><line x1=\"475.0\" y1=\"38\" x2=\"475.0\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"475.0\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">30</text><line x1=\"75\" y1=\"174.0\" x2=\"475\" y2=\"174.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"178\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">5</text><line x1=\"75\" y1=\"140.0\" x2=\"475\" y2=\"140.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"144\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">10</text><line x1=\"75\" y1=\"106.0\" x2=\"475\" y2=\"106.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"110\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">15</text><line x1=\"75\" y1=\"72.0\" x2=\"475\" y2=\"72.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"76\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">20</text><line x1=\"75\" y1=\"38.0\" x2=\"475\" y2=\"38.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"42\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">25</text>\n      <polygon points=\"75.0,208.0 208.3,72.0 408.3,72.0 475.0,208.0\" fill=\"rgba(31,95,168,0.12)\"/>\n      <line x1=\"75\" y1=\"208\" x2=\"489\" y2=\"208\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"75\" y1=\"208\" x2=\"75\" y2=\"26\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"65\" y=\"224\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0</text>\n      <text x=\"275\" y=\"250\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\">Time, t (s)</text>\n      <text x=\"22\" y=\"123\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\" transform=\"rotate(-90 22 123)\">Velocity, v (m/s)</text>\n      <polyline points=\"75.0,208.0 208.3,72.0 408.3,72.0 475.0,208.0\" fill=\"none\" stroke=\"#1F5FA8\" stroke-width=\"3\"/>\n      <circle cx=\"208.3\" cy=\"72.0\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"408.3\" cy=\"72.0\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"475.0\" cy=\"208.0\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <text x=\"141.7\" y=\"119.6\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">Stage 1</text>\n      <text x=\"308.3\" y=\"61.8\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">Stage 2 (Constant)</text>\n      <text x=\"455.0\" y=\"119.6\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#C92A2A\">Stage 3</text>\n    </svg>\n  </div>","parts":[{"key":"a1","label":"(a) Stage 1 acceleration","unit":"m/s²","expectedNum":2,"tolPct":1},{"key":"disp","label":"(b) Total displacement (0–30 s)","unit":"m","expectedNum":450,"tolPct":1},{"key":"a3","label":"(c) Stage 3 deceleration magnitude","unit":"m/s²","expectedNum":4,"tolPct":1}],"likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","ARITHMETIC_ERROR","SIGN_ERROR","CONCEPTUAL_ERROR"]},{"id":"D27","num":27,"section":"B","domain":"G","bloom":"C3","marks":4,"layer":3,"topicTag":"DBS10042 Application","expectedTimeSec":120,"stepsCount":3,"prereqIds":["D10"],"skill":"Mechanical work, power, and rearranging kinetic energy formula for velocity","subject":"DBS10042 Engineering Science (Work, Energy & Power)","promptHtml":"<p>(a) A workshop hoist exerts a steady vertical force of <strong>1200 N</strong> to lift a gearbox through a height of <strong>8 m</strong> in <strong>6 s</strong>. Calculate the work done <var>W</var> (in <strong>J</strong>) and mechanical power <var>P</var> (in <strong>W</strong>).<br>(b) A moving machine part of mass <var>m</var> = <strong>4 kg</strong> has kinetic energy <var>E<sub>k</sub></var> = <strong>72 J</strong>. Rearrange <var>E<sub>k</sub></var> = &frac12;<var>m v</var><sup>2</sup> to calculate its velocity <var>v</var> in <strong>m/s</strong>.</p>","diagramSvg":"","parts":[{"key":"W","label":"(a) Work done W","unit":"J","expectedNum":9600,"tolPct":1},{"key":"P","label":"(a) Mechanical power P","unit":"W","expectedNum":1600,"tolPct":1},{"key":"v","label":"(b) Velocity v","unit":"m/s","expectedNum":6,"tolPct":1}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","UNIT_OMISSION"]},{"id":"D28","num":28,"section":"B","domain":"G","bloom":"C4","marks":5,"layer":3,"topicTag":"DBS10042 Analysis","expectedTimeSec":150,"stepsCount":4,"prereqIds":["D13","D10"],"skill":"Hydraulic lift proportion, density unit conversion, and formula-direction error diagnosis","subject":"DBS10042 Engineering Science (Density & Hydraulics)","promptHtml":"<p>(a) Refer to the hydraulic lift diagram above (<var>A<sub>1</sub></var> = <strong>0.02 m<sup>2</sup></strong>, <var>A<sub>2</sub></var> = <strong>0.50 m<sup>2</sup></strong>, output load <var>F<sub>2</sub></var> = <strong>5000 N</strong>). Using Pascal&rsquo;s Principle <span class=\"frac\"><span class=\"num\"><var>F<sub>1</sub></var></span><span class=\"den\"><var>A<sub>1</sub></var></span></span> = <span class=\"frac\"><span class=\"num\"><var>F<sub>2</sub></var></span><span class=\"den\"><var>A<sub>2</sub></var></span></span>, calculate the required input force <var>F<sub>1</sub></var> in newtons (<strong>N</strong>).<br>(b) An aluminium block has mass <strong>2700 g</strong> and volume <strong>1000 cm<sup>3</sup></strong>. Calculate its density <var>&rho;</var> = <var>m / V</var> in <strong>kg/m<sup>3</sup></strong>.<br>(c) <strong>Error Diagnosis:</strong> A student rearranged Pascal&rsquo;s equation as <var>F<sub>1</sub></var> = <var>F<sub>2</sub></var> &times; (<var>A<sub>2</sub> / A<sub>1</sub></var>) and obtained 125 000 N. Explain mathematically and physically why this answer must be wrong.</p>","diagramSvg":"<div class=\"diagram-frame\" style=\"margin:0.7rem 0; padding:0.75rem;\">\n    <svg viewBox=\"0 0 520 225\" width=\"520\" height=\"225\" role=\"img\" aria-label=\"Hydraulic lift system with small input piston A1 and large output piston A2\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"520\" height=\"225\" rx=\"8\" fill=\"#FFFFFF\"/>\n      <text x=\"260\" y=\"20\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"800\" fill=\"#0B2A4A\">HYDRAULIC LIFT SYSTEM (D28)</text>\n      <!-- Hydraulic fluid body -->\n      <path d=\"M120,95 L120,185 L390,185 L390,95 L300,95 L300,152 L166,152 L166,95 Z\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2.4\"/>\n      <!-- Small piston -->\n      <rect x=\"122\" y=\"82\" width=\"42\" height=\"14\" fill=\"#94A3B8\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"143\" y1=\"45\" x2=\"143\" y2=\"78\" stroke=\"#C92A2A\" stroke-width=\"3\"/>\n      <polygon points=\"143,82 137,71 149,71\" fill=\"#C92A2A\"/>\n      <text x=\"143\" y=\"38\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"800\" fill=\"#C92A2A\">F&#8321; = ?</text>\n      <text x=\"143\" y=\"122\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">A&#8321; = 0.02 m&sup2;</text>\n      <!-- Large piston & load -->\n      <rect x=\"302\" y=\"82\" width=\"86\" height=\"14\" fill=\"#94A3B8\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <rect x=\"315\" y=\"42\" width=\"60\" height=\"40\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <text x=\"345\" y=\"60\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#78350F\">Load</text>\n      <text x=\"345\" y=\"74\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#78350F\">F&#8322; = 5000 N</text>\n      <text x=\"345\" y=\"122\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">A&#8322; = 0.50 m&sup2;</text>\n      <text x=\"255\" y=\"172\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1F5FA8\">Incompressible Hydraulic Oil (P&#8321; = P&#8322;)</text>\n    </svg>\n  </div>","parts":[{"key":"F1","label":"(a) Required input force F1","unit":"N","expectedNum":200,"tolPct":1},{"key":"rho","label":"(b) Density ρ in kg/m³","unit":"kg/m³","expectedNum":2700,"tolPct":1}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","UNIT_CONVERSION_ERROR","CONCEPTUAL_ERROR","DIAGRAM_INTERPRETATION_ERROR"]}];
       var DOMAINS = {"A":{"code":"A","name":"Number Sense & Numerical Fluency","priority":"Critical","description":"Signed integers, order of operations, fractions, reciprocals, decimals, ratios, and rounding."},"B":{"code":"B","name":"Powers, Scientific Notation & SI Prefixes","priority":"Critical","description":"Laws of indices, powers of ten, scientific notation, and SI prefix arithmetic."},"C":{"code":"C","name":"Algebraic Competency","priority":"Critical","description":"Simplifying expressions, algebraic fractions, substitution, solving linear equations, and rearranging formulae."},"D":{"code":"D","name":"Engineering Unit Conversion","priority":"Critical","description":"Direct SI conversions, compound units (km/h, g/cm3), and squared/cubed area conversions (mm2, cm2)."},"E":{"code":"E","name":"Formula Interpretation & Application","priority":"High","description":"Identifying known/unknown variables, selecting appropriate formulae, substituting, and checking units."},"F":{"code":"F","name":"Graphical & Spatial Interpretation","priority":"High","description":"Reading labelled axes/scales, computing straight-line gradients, and interpreting engineering diagrams."},"G":{"code":"G","name":"Engineering Mathematical Applications","priority":"Core","description":"Applying mathematics to Ohm's Law, series/parallel circuits, power/energy, magnetic circuits, induction motors, kinematics, work/energy, and hydraulics."}};
       var INTERVENTIONS = [{"id":"INT-T1-PREFIX","tier":1,"tierLabel":"Tier 1: Immediate Foundational Remediation (Week 1–2)","title":"SI Prefixes, Scientific Notation & Area Unit Conversion Drill","domains":["B","D"],"errorTags":["SI_PREFIX_ERROR","SCIENTIFIC_NOTATION_ERROR","INDEX_ERROR","UNIT_CONVERSION_ERROR"],"actions":["Provide laminated PMM SI Prefix & Power-of-10 Ladder card (M, k, base, m, u) for every tutorial.","Run a 20-minute calculator drill on the EXP / x10^x key (avoiding typing x 10 ^ separately in denominators).","Practise explicit 2-step area conversion boxes (mm -> 10^-3 m, therefore mm^2 -> 10^-6 m^2) before Topic 2 magnetic circuits."]},{"id":"INT-T1-NUM","tier":1,"tierLabel":"Tier 1: Immediate Foundational Remediation (Week 1–2)","title":"Fractions, Reciprocals, Signed Numbers & Order of Operations Clinic","domains":["A"],"errorTags":["NUMBER_SENSE_ERROR","ARITHMETIC_ERROR","FRACTION_ERROR","DECIMAL_ERROR","SIGN_ERROR","CALCULATION_SEQUENCE_ERROR"],"actions":["Deliver 15-minute structured micro-drills on BODMAS with negative integers and decimal division.","Teach the parallel-resistance \"invert-add-invert\" checklist using the calculator x^-1 key to eliminate forgotten reciprocals.","Use ratio bar diagrams to link ratio sharing directly to the Voltage Divider Law."]},{"id":"INT-T2-ALG","tier":2,"tierLabel":"Tier 2: Topic-Specific Engineering Mathematics Support (Week 2–4)","title":"Formula Transposition & Equation Rearrangement Workshop","domains":["C","E"],"errorTags":["ALGEBRA_ERROR","FORMULA_REARRANGEMENT_ERROR","SUBSTITUTION_ERROR","FORMULA_SELECTION_ERROR"],"actions":["Use the \"Given -> Required -> Unit Check -> Formula -> Rearrange -> Substitute\" 6-box scaffold on all DJJ20263 worksheets.","Drill 3-variable triangle rearrangements (V=IR, B=Phi/A, H=FM/l) before progressing to 4-variable and squared equations (P=I^2R, Ek=1/2 mv^2, s=(Ns-Nr)/Ns).","Require students to circle the unknown variable and isolate it symbolically before substituting numbers."]},{"id":"INT-T2-GRAPH","tier":2,"tierLabel":"Tier 2: Topic-Specific Engineering Mathematics Support (Week 3–5)","title":"Engineering Diagrams, Circuit Topology & Graph Reading Studio","domains":["F"],"errorTags":["GRAPH_INTERPRETATION_ERROR","DIAGRAM_INTERPRETATION_ERROR"],"actions":["Use colour-coded node tracing on DC schematics to distinguish series paths from parallel junctions before computing RT.","Practise reading axis units and scale intervals on V-I and v-t graphs; explicitly pair gradient with rate/resistance and area with total displacement."]},{"id":"INT-T3-ENG","tier":3,"tierLabel":"Tier 3: Guided Engineering Problem-Solving (Ongoing DJJ20263)","title":"Scaffolded Multi-Step Circuit, Magnetic & Motor Problem Solving","domains":["G"],"errorTags":["CONCEPTUAL_ERROR","UNIT_OMISSION","INCOMPLETE_WORKING"],"actions":["Pair practical lab measurements (multimeter readings) with worked examples so students verify mathematical reasonableness against hands-on intuition.","Enforce mandatory unit writing at every final answer line and sanity-check estimates (e.g., parallel RT must be smaller than the smallest branch resistor).","Use peer-checked \"Redraw & Reduce\" templates for Topic 1 networks and Topic 2 magnetic circuits."]},{"id":"INT-T4-FOLLOWUP","tier":4,"tierLabel":"Tier 4: Follow-Up Re-Assessment & Monitoring (Week 5–6)","title":"Targeted 15-Minute Mini-Diagnostic Re-Check (Pre-Topic 2 & Pre-Test 1)","domains":["A","B","C","D","E","F","G"],"errorTags":[],"actions":["Re-assess only the weak domains identified per student after 2–3 weeks of targeted clinics (do not use as punitive grading).","Track reduction in specific error tags (especially UNIT_CONVERSION_ERROR, FRACTION_ERROR, FORMULA_REARRANGEMENT_ERROR) before DJJ20263 Topic 2 Electromagnetism."]}];
       var DURATION_SEC = 3600;
@@ -1701,6 +2068,55 @@
       var endTimeMs = 0;
       var scanDataByQ = {};
       var isReleased = false;
+      var currentIdx = 0;
+      var maxUnlockedIdx = 0;
+      var qTimeSec = {};
+      var unableByQ = {};
+      QUESTIONS.forEach(function(q) { qTimeSec[q.id] = 0; unableByQ[q.id] = false; });
+
+      function hasQuestionResponse(q) {
+        var anyVal = q.parts.some(function(p) {
+          var el = document.getElementById('inp-' + q.id + '-' + p.key);
+          return el && el.value.trim() !== '';
+        });
+        var wEl = document.getElementById('work-' + q.id);
+        return anyVal || !!(wEl && wEl.value.trim() !== '') || !!scanDataByQ[q.id];
+      }
+
+      function renderSeqNavigator() {
+        var dotsEl = document.getElementById('diag-seq-dots');
+        if (!dotsEl) return;
+        dotsEl.innerHTML = QUESTIONS.map(function(q, idx) {
+          var cls = 'diag-seq-dot';
+          if (idx === currentIdx) cls += ' active';
+          else if (unableByQ[q.id]) cls += ' unable';
+          else if (hasQuestionResponse(q)) cls += ' done';
+          var dis = idx > maxUnlockedIdx ? ' disabled' : '';
+          return '<button type="button" class="' + cls + '" data-idx="' + idx + '"' + dis + '>' + q.num + '</button>';
+        }).join('');
+        dotsEl.querySelectorAll('.diag-seq-dot').forEach(function(b) {
+          b.addEventListener('click', function() {
+            var target = parseInt(b.getAttribute('data-idx'), 10);
+            if (!isNaN(target) && target <= maxUnlockedIdx) showQuestion(target);
+          });
+        });
+      }
+
+      function showQuestion(idx) {
+        currentIdx = Math.max(0, Math.min(QUESTIONS.length - 1, idx));
+        if (currentIdx > maxUnlockedIdx) maxUnlockedIdx = currentIdx;
+        var activeQ = QUESTIONS[currentIdx];
+        document.querySelectorAll('.diag-q-card').forEach(function(c) {
+          var cIdx = parseInt(c.getAttribute('data-idx'), 10);
+          c.classList.toggle('seq-hidden', cIdx !== currentIdx);
+        });
+        var secA = document.querySelector('.diag-sec-a');
+        var secB = document.querySelector('.diag-sec-b');
+        if (secA) secA.classList.toggle('seq-hidden', activeQ.section !== 'A');
+        if (secB) secB.classList.toggle('seq-hidden', activeQ.section !== 'B');
+        renderSeqNavigator();
+        updateAnsweredCounter();
+      }
 
       function getDraftKey() {
         var id = (profile && (profile.matric || profile.email)) ? String(profile.matric || profile.email).toUpperCase() : 'ANON';
@@ -1726,18 +2142,14 @@
       function updateAnsweredCounter() {
         var answered = 0;
         QUESTIONS.forEach(function(q) {
-          var hasAny = q.parts.some(function(p) {
-            var el = document.getElementById('inp-' + q.id + '-' + p.key);
-            return el && el.value.trim() !== '';
-          });
-          if (hasAny) answered++;
+          if (hasQuestionResponse(q) || unableByQ[q.id]) answered++;
         });
         var el = document.getElementById('diag-progress-txt');
-        if (el) el.textContent = 'Answered: ' + answered + ' / ' + QUESTIONS.length + ' questions';
+        if (el) el.textContent = 'Question ' + (currentIdx + 1) + ' / ' + QUESTIONS.length + ' • Completed: ' + answered + ' / ' + QUESTIONS.length;
       }
 
       function saveDraft() {
-        var draft = { savedAt: Date.now(), endTimeMs: endTimeMs, answers: {}, workings: {} };
+        var draft = { savedAt: Date.now(), endTimeMs: endTimeMs, currentIdx: currentIdx, maxUnlockedIdx: maxUnlockedIdx, qTimeSec: qTimeSec, unableByQ: unableByQ, answers: {}, workings: {} };
         QUESTIONS.forEach(function(q) {
           draft.answers[q.id] = {};
           q.parts.forEach(function(p) {
@@ -1756,6 +2168,10 @@
           var raw = localStorage.getItem(getDraftKey());
           if (!raw) return null;
           var draft = JSON.parse(raw);
+          if (draft.qTimeSec) Object.assign(qTimeSec, draft.qTimeSec);
+          if (draft.unableByQ) Object.assign(unableByQ, draft.unableByQ);
+          if (typeof draft.maxUnlockedIdx === 'number') maxUnlockedIdx = Math.min(QUESTIONS.length - 1, Math.max(0, draft.maxUnlockedIdx));
+          if (typeof draft.currentIdx === 'number') currentIdx = Math.min(maxUnlockedIdx, Math.max(0, draft.currentIdx));
           QUESTIONS.forEach(function(q) {
             if (draft.answers && draft.answers[q.id]) {
               q.parts.forEach(function(p) {
@@ -1765,6 +2181,8 @@
             }
             var w = document.getElementById('work-' + q.id);
             if (w && draft.workings && draft.workings[q.id] !== undefined) w.value = draft.workings[q.id];
+            var ub = document.getElementById('unable-badge-' + q.id);
+            if (ub && unableByQ[q.id]) ub.style.display = 'block';
           });
           updateAnsweredCounter();
           return draft;
@@ -1783,6 +2201,15 @@
           if (clk) {
             clk.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
             if (rem <= 300) clk.classList.add('urgent');
+          }
+          // Per-question active timer (only when tab is visible)
+          if (document.visibilityState === 'visible' && document.getElementById('diag-test-workspace').style.display === 'block') {
+            var activeQ = QUESTIONS[currentIdx];
+            if (activeQ) {
+              qTimeSec[activeQ.id] = (qTimeSec[activeQ.id] || 0) + 1;
+              var qtEl = document.getElementById('qtime-' + activeQ.id);
+              if (qtEl) qtEl.textContent = 'Time on Q' + activeQ.num + ': ' + qTimeSec[activeQ.id] + 's';
+            }
           }
           if (rem === 0) {
             clearInterval(timerInterval);
@@ -1858,13 +2285,34 @@
           bloomScores[q.bloom].got += prelimScore;
           bloomScores[q.bloom].max += q.marks;
 
+          var actualSec = qTimeSec[q.id] || 0;
+          var expSec = q.expectedTimeSec || 90;
+          var isUnable = !!unableByQ[q.id] || (!anyEntered && combinedWork.length < 3);
+          var effPattern = 'ACCURATE_EFFICIENT';
+          if (isUnable) {
+            effPattern = 'UNABLE_TO_INITIATE';
+          } else if (partMatches === q.parts.length) {
+            if (combinedWork.length < 5 && q.marks >= 3) effPattern = 'UNSUPPORTED_WORKING';
+            else if (actualSec > expSec * 1.25) effPattern = 'ACCURATE_SLOW';
+            else effPattern = 'ACCURATE_EFFICIENT';
+          } else if (partMatches > 0 || combinedWork.length >= 12) {
+            effPattern = actualSec > expSec * 1.25 ? 'SLOW_INACCURATE' : 'METHOD_OK_CALC_ERR';
+          } else {
+            effPattern = actualSec < expSec * 0.6 ? 'FAST_INACCURATE' : 'SLOW_INACCURATE';
+          }
+
           qResults.push({
             qid: q.id,
             domain: q.domain,
             bloom: q.bloom,
+            layer: q.layer || 1,
             maxMarks: q.marks,
             prelimMarks: prelimScore,
             awardedMarks: prelimScore,
+            expectedTimeSec: expSec,
+            actualTimeSec: actualSec,
+            unableToAnswer: isUnable,
+            efficiencyPattern: effPattern,
             rawResponses: rawResponses,
             workingText: workingText,
             ocrText: scanInfo ? scanInfo.ocrText : '',
@@ -2066,9 +2514,56 @@
             document.getElementById('diag-briefing').style.display = 'none';
             document.getElementById('diag-test-workspace').style.display = 'block';
             var draft = loadDraft();
+            showQuestion(draft ? currentIdx : 0);
             startTimer(draft ? draft.endTimeMs : 0);
           });
         }
+
+        document.querySelectorAll('.btn-q-prev').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var idx = parseInt(btn.getAttribute('data-idx'), 10);
+            if (idx > 0) { saveDraft(); showQuestion(idx - 1); }
+          });
+        });
+
+        document.querySelectorAll('.btn-q-unable').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var qid = btn.getAttribute('data-qid');
+            var idx = parseInt(btn.getAttribute('data-idx'), 10);
+            unableByQ[qid] = true;
+            var ub = document.getElementById('unable-badge-' + qid);
+            if (ub) ub.style.display = 'block';
+            saveDraft();
+            if (idx + 1 < QUESTIONS.length) showQuestion(idx + 1);
+            else {
+              renderSeqNavigator();
+              document.getElementById('diag-submit-bar').scrollIntoView({ behavior: 'smooth' });
+            }
+          });
+        });
+
+        document.querySelectorAll('.btn-q-next').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var qid = btn.getAttribute('data-qid');
+            var idx = parseInt(btn.getAttribute('data-idx'), 10);
+            var q = QUESTIONS[idx];
+            if (!hasQuestionResponse(q) && !unableByQ[qid]) {
+              alert('Please enter an answer / working step, or click "Unable to Answer" before proceeding to the next question.');
+              return;
+            }
+            if (hasQuestionResponse(q)) {
+              unableByQ[qid] = false;
+              var ub = document.getElementById('unable-badge-' + qid);
+              if (ub) ub.style.display = 'none';
+            }
+            saveDraft();
+            if (idx + 1 < QUESTIONS.length) showQuestion(idx + 1);
+            else {
+              renderSeqNavigator();
+              document.getElementById('diag-submit-bar').scrollIntoView({ behavior: 'smooth' });
+            }
+          });
+        });
 
         var btnSave = document.getElementById('btn-save-draft');
         if (btnSave) {

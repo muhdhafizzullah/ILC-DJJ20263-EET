@@ -840,14 +840,109 @@ const DIAGNOSTIC_QUESTIONS = [
   }
 ];
 
+const EFFICIENCY_PATTERNS = [
+  { id: 'ACCURATE_EFFICIENT', label: 'Accurate and efficient', tone: 'ok', desc: 'Correct final answer with valid working within expected time (<= 1.25x target).' },
+  { id: 'ACCURATE_SLOW', label: 'Accurate but slow', tone: 'mid', desc: 'Correct final answer but took significantly longer than expected (> 1.25x target).' },
+  { id: 'FAST_INACCURATE', label: 'Fast but inaccurate', tone: 'weak', desc: 'Submitted rapidly (< 0.6x target time) with an incorrect answer (guessing or careless slip).' },
+  { id: 'SLOW_INACCURATE', label: 'Slow and inaccurate', tone: 'weak', desc: 'Spent substantial time (> 1.25x target) yet still reached an incorrect answer (procedural/conceptual barrier).' },
+  { id: 'UNABLE_TO_INITIATE', label: 'Unable to initiate the solution', tone: 'weak', desc: 'Selected "Unable to answer" or left blank with no working steps.' },
+  { id: 'METHOD_OK_CALC_ERR', label: 'Correct method but calculation error', tone: 'mid', desc: 'Valid formula/working present, partial marks awarded, but arithmetic/decimal slip affected final answer.' },
+  { id: 'UNSUPPORTED_WORKING', label: 'Correct numerical result but incomplete or unsupported working', tone: 'mid', desc: 'Numerical answer matches key but written/scanned working is missing or insufficient.' }
+];
+
+const PREREQUISITE_PATHWAYS = [
+  {
+    id: 'PATH-T1-CIRCUITS',
+    title: 'Topic 1.0: DC Ohm\'s Law & Series–Parallel Circuit Pathway',
+    topic: 'Topic 1.0',
+    chain: [
+      { step: 1, qids: ['D01', 'D03'], skill: 'Number Sense, Order of Operations & Ratios', why: 'Required for multi-step arithmetic and Voltage Divider ratios.' },
+      { step: 2, qids: ['D02', 'D09'], skill: 'Fractions, Reciprocals & Product-over-Sum', why: 'Directly underpins parallel resistance 1/RT = 1/R1 + 1/R2.' },
+      { step: 3, qids: ['D04', 'D07', 'D12'], skill: 'SI Prefixes (mA, kΩ) & Direct Conversion', why: 'Prevents 1000x errors when substituting mA and kΩ into V = IR.' },
+      { step: 4, qids: ['D10', 'D15'], skill: 'Formula Selection & Rearrangement (V = IR, P = I²R)', why: 'Enables solving for current, voltage drop, or resistance.' },
+      { step: 5, qids: ['D19', 'D20', 'D21', 'D22', 'D23'], skill: 'DJJ20263 DC Circuits, Power & Fault Analysis', why: 'Core CLO1 Topic 1 engineering application.' }
+    ]
+  },
+  {
+    id: 'PATH-T2-MAGNETIC',
+    title: 'Topic 2.0: Electromagnetism & Magnetic Circuit Pathway',
+    topic: 'Topic 2.0',
+    chain: [
+      { step: 1, qids: ['D04', 'D05', 'D06'], skill: 'SI Prefixes, Scientific Notation & Laws of Indices', why: 'Required to manipulate mWb (10^-3), mm^2 (10^-6), and μ0 (10^-7).' },
+      { step: 2, qids: ['D12', 'D14'], skill: 'Linear (mm→m) & Squared Area (mm²→m², cm²→m²) Conversion', why: 'Eliminates the #1 Topic 2 failure (forgetting squared area factor 10^-6).' },
+      { step: 3, qids: ['D10'], skill: 'Rearranging H = NI / l and B = Φ / A', why: 'Isolating target magnetic variables accurately.' },
+      { step: 4, qids: ['D24'], skill: 'DJJ20263 Magnetic Circuit Analysis (B, FM, H & Error Diagnosis)', why: 'Core CLO1 Topic 2 engineering application.' }
+    ]
+  },
+  {
+    id: 'PATH-T3-MOTOR',
+    title: 'Topic 3.0: Three-Phase Induction Motor Speed & Slip Pathway',
+    topic: 'Topic 3.0',
+    chain: [
+      { step: 1, qids: ['D01', 'D03'], skill: 'Order of Operations, Decimals & Percentages', why: 'Converting % slip (4% ↔ 0.04) accurately.' },
+      { step: 2, qids: ['D08', 'D11'], skill: 'Algebraic Manipulation & Slip Formula Rearrangement', why: 'Transposing s = (Ns - Nr)/Ns for Nr = Ns(1 - s).' },
+      { step: 3, qids: ['D25'], skill: 'DJJ20263 Synchronous Speed, Slip & Rotor Frequency', why: 'Core CLO1 Topic 3 engineering application.' }
+    ]
+  },
+  {
+    id: 'PATH-T5-LAB-SCI',
+    title: 'Topic 5.0 & Engineering Science: Graphs, Units, Energy & Hydraulics Pathway',
+    topic: 'Topic 5.0 / DBS10042',
+    chain: [
+      { step: 1, qids: ['D13', 'D14'], skill: 'Compound & Area Unit Conversions (km/h, g/cm³, cm²)', why: 'Required for kinematics, density, and fluid pressure.' },
+      { step: 2, qids: ['D16'], skill: 'Multi-Variable Formula Rearrangement & Unit Check (Q = mcΔθ)', why: 'Builds disciplined Given → Unit Check → Rearrange workflow.' },
+      { step: 3, qids: ['D17', 'D18'], skill: 'Reading Graph Axes, Scales & Gradient (R = ΔV/ΔI)', why: 'Directly required for Topic 5.2 V–I lab plots and v–t motion graphs.' },
+      { step: 4, qids: ['D26', 'D27', 'D28'], skill: 'Motion Graphs, Mechanical Energy & Hydraulic Lift Analysis', why: 'Synthesises graphical, algebraic, and dimensional reasoning.' }
+    ]
+  }
+];
+
+const QUESTION_META_UPGRADE = {
+  D01: { layer: 1, topicTag: 'Foundation (All Topics)', expectedTimeSec: 60, stepsCount: 3, prereqIds: [] },
+  D02: { layer: 1, topicTag: 'Topic 1.0 Prereq', expectedTimeSec: 90, stepsCount: 3, prereqIds: ['D01'] },
+  D03: { layer: 1, topicTag: 'Topic 1.0 Prereq', expectedTimeSec: 90, stepsCount: 3, prereqIds: ['D01'] },
+  D04: { layer: 1, topicTag: 'Topic 1.0 & 2.0 Prereq', expectedTimeSec: 60, stepsCount: 1, prereqIds: [] },
+  D05: { layer: 1, topicTag: 'Topic 2.0 Prereq', expectedTimeSec: 90, stepsCount: 2, prereqIds: ['D04'] },
+  D06: { layer: 1, topicTag: 'Topic 2.0 Prereq', expectedTimeSec: 120, stepsCount: 3, prereqIds: ['D04', 'D05'] },
+  D07: { layer: 1, topicTag: 'Topic 1.0 Prereq', expectedTimeSec: 90, stepsCount: 2, prereqIds: ['D04'] },
+  D08: { layer: 1, topicTag: 'Topic 3.0 Prereq', expectedTimeSec: 90, stepsCount: 2, prereqIds: ['D01'] },
+  D09: { layer: 1, topicTag: 'Topic 1.0 Prereq', expectedTimeSec: 90, stepsCount: 2, prereqIds: ['D01', 'D02'] },
+  D10: { layer: 1, topicTag: 'Topic 1.0 & 2.0 Prereq', expectedTimeSec: 120, stepsCount: 3, prereqIds: ['D08'] },
+  D11: { layer: 1, topicTag: 'Topic 3.0 Prereq', expectedTimeSec: 120, stepsCount: 3, prereqIds: ['D08'] },
+  D12: { layer: 1, topicTag: 'Topic 1.0 & 2.0 Prereq', expectedTimeSec: 60, stepsCount: 2, prereqIds: ['D04'] },
+  D13: { layer: 1, topicTag: 'DBS10042 Prereq', expectedTimeSec: 120, stepsCount: 3, prereqIds: ['D12'] },
+  D14: { layer: 1, topicTag: 'Topic 2.0 Prereq', expectedTimeSec: 90, stepsCount: 2, prereqIds: ['D05', 'D12'] },
+  D15: { layer: 2, topicTag: 'Topic 1.0 Concept', expectedTimeSec: 60, stepsCount: 2, prereqIds: ['D10'] },
+  D16: { layer: 2, topicTag: 'DBS10042 Concept', expectedTimeSec: 120, stepsCount: 3, prereqIds: ['D04', 'D10'] },
+  D17: { layer: 2, topicTag: 'Topic 5.0 Graph', expectedTimeSec: 60, stepsCount: 2, prereqIds: [] },
+  D18: { layer: 2, topicTag: 'Topic 5.0 Graph', expectedTimeSec: 90, stepsCount: 3, prereqIds: ['D17'] },
+  D19: { layer: 3, topicTag: 'Topic 1.0 Application', expectedTimeSec: 120, stepsCount: 3, prereqIds: ['D04', 'D07', 'D15'] },
+  D20: { layer: 3, topicTag: 'Topic 1.0 Application', expectedTimeSec: 150, stepsCount: 4, prereqIds: ['D01', 'D15'] },
+  D21: { layer: 3, topicTag: 'Topic 1.0 Application', expectedTimeSec: 150, stepsCount: 4, prereqIds: ['D02', 'D09', 'D15'] },
+  D22: { layer: 3, topicTag: 'Topic 1.0 Analysis', expectedTimeSec: 180, stepsCount: 5, prereqIds: ['D02', 'D09', 'D20', 'D21'] },
+  D23: { layer: 3, topicTag: 'Topic 1.0 Application', expectedTimeSec: 150, stepsCount: 4, prereqIds: ['D04', 'D12'] },
+  D24: { layer: 3, topicTag: 'Topic 2.0 Analysis', expectedTimeSec: 180, stepsCount: 5, prereqIds: ['D05', 'D06', 'D10', 'D14'] },
+  D25: { layer: 3, topicTag: 'Topic 3.0 Application', expectedTimeSec: 150, stepsCount: 4, prereqIds: ['D03', 'D11'] },
+  D26: { layer: 3, topicTag: 'DBS10042 Analysis', expectedTimeSec: 150, stepsCount: 4, prereqIds: ['D17', 'D18'] },
+  D27: { layer: 3, topicTag: 'DBS10042 Application', expectedTimeSec: 120, stepsCount: 3, prereqIds: ['D10'] },
+  D28: { layer: 3, topicTag: 'DBS10042 Analysis', expectedTimeSec: 150, stepsCount: 4, prereqIds: ['D13', 'D10'] }
+};
+
+DIAGNOSTIC_QUESTIONS.forEach(q => {
+  const m = QUESTION_META_UPGRADE[q.id];
+  if (m) Object.assign(q, m);
+});
+
 /* ================= INDEPENDENT MATHEMATICAL & BLUEPRINT VERIFIER ================= */
 
 function verifyDiagnosticBank() {
   const issues = [];
   const totalQ = DIAGNOSTIC_QUESTIONS.length;
   const totalMarks = DIAGNOSTIC_QUESTIONS.reduce((s, q) => s + q.marks, 0);
+  const totalExpectedTimeSec = DIAGNOSTIC_QUESTIONS.reduce((s, q) => s + (q.expectedTimeSec || 0), 0);
   const secA = DIAGNOSTIC_QUESTIONS.filter(q => q.section === 'A').length;
   const secB = DIAGNOSTIC_QUESTIONS.filter(q => q.section === 'B').length;
+  const qIdSet = new Set(DIAGNOSTIC_QUESTIONS.map(q => q.id));
 
   const bloom = { C1: 0, C2: 0, C3: 0, C4: 0 };
   const domains = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0 };
@@ -856,6 +951,11 @@ function verifyDiagnosticBank() {
   DIAGNOSTIC_QUESTIONS.forEach(q => {
     bloom[q.bloom] = (bloom[q.bloom] || 0) + 1;
     domains[q.domain] = (domains[q.domain] || 0) + 1;
+    if (!q.expectedTimeSec || q.expectedTimeSec < 30) issues.push(`${q.id}: invalid expectedTimeSec`);
+    if (![1, 2, 3].includes(q.layer)) issues.push(`${q.id}: missing layer (1/2/3)`);
+    (q.prereqIds || []).forEach(pid => {
+      if (!qIdSet.has(pid)) issues.push(`${q.id}: unknown prereqId ${pid}`);
+    });
     if (q.rubric.methodMarks + q.rubric.finalMarks !== q.marks) {
       issues.push(`${q.id}: rubric method(${q.rubric.methodMarks}) + final(${q.rubric.finalMarks}) != marks(${q.marks})`);
     }
@@ -866,6 +966,7 @@ function verifyDiagnosticBank() {
 
   if (totalQ !== 28) issues.push(`Expected 28 questions, got ${totalQ}`);
   if (totalMarks !== 100) issues.push(`Expected 100 marks, got ${totalMarks}`);
+  if (totalExpectedTimeSec !== 3120) issues.push(`Expected 3120s (52m + 8m review = 60m), got ${totalExpectedTimeSec}s`);
   if (secA !== 18 || secB !== 10) issues.push(`Expected 18:10 split, got ${secA}:${secB}`);
   if (bloom.C1 !== 4 || bloom.C2 !== 7 || bloom.C3 !== 13 || bloom.C4 !== 4) {
     issues.push(`Expected Bloom C1=4,C2=7,C3=13,C4=4, got ${JSON.stringify(bloom)}`);
@@ -949,12 +1050,14 @@ function verifyDiagnosticBank() {
     }
   });
 
-  return { ok: issues.length === 0, totalQ, totalMarks, secA, secB, bloom, domains, issues };
+  return { ok: issues.length === 0, totalQ, totalMarks, totalExpectedTimeSec, secA, secB, bloom, domains, issues };
 }
 
 module.exports = {
   DOMAINS,
   ERROR_TAGS,
+  EFFICIENCY_PATTERNS,
+  PREREQUISITE_PATHWAYS,
   INTERVENTIONS,
   DIAGNOSTIC_QUESTIONS,
   verifyDiagnosticBank

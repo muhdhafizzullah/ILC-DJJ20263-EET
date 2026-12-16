@@ -139,6 +139,7 @@
       <button type="button" class="da-tab-btn" data-tab="marking">3. Scan Marking &amp; Review Queue (Deliverable E)</button>
       <button type="button" class="da-tab-btn" data-tab="scheme">4. Answer Scheme &amp; Rubric (Deliverable D)</button>
       <button type="button" class="da-tab-btn" data-tab="intervention">5. Targeted Intervention Plan (Deliverable G)</button>
+      <button type="button" class="da-tab-btn" data-tab="matrix">6. Prerequisite Map &amp; Diagnostic Matrix (Outputs B &amp; F)</button>
     </nav>
 
     <!-- TAB 1: COHORT ANALYTICS -->
@@ -173,6 +174,17 @@
         <div class="da-card">
           <h2>Engineering Application Breakdown (Questions D19–D28)</h2>
           <div id="chart-apps"></div>
+        </div>
+      </div>
+
+      <div class="da-grid-2">
+        <div class="da-card">
+          <h2>Accuracy vs Completion Time (7 Efficiency Patterns)</h2>
+          <div id="chart-efficiency"></div>
+        </div>
+        <div class="da-card">
+          <h2>Prerequisite Dependency Breakdown Across Cohort</h2>
+          <div id="chart-pathways"></div>
         </div>
       </div>
 
@@ -938,6 +950,517 @@
         <div id="intervention-board"></div>
       </div>
     </section>
+
+    <!-- TAB 6: PREREQUISITE DEPENDENCY MAP & QUESTION-LEVEL DIAGNOSTIC MATRIX -->
+    <section id="tab-matrix" class="da-panel">
+      <div class="da-card">
+        <h2>🔗 Prerequisite Dependency Pathways (DJJ20263 Topics 1, 2, 3 &amp; 5 / Engineering Science)</h2>
+        <p style="font-size:0.86rem; color:#334155; margin-bottom:1rem;">
+          Each pathway shows the exact prerequisite chain tested before engineering application. When a student struggles on a Topic application question, inspect the earliest weak node in the chain below to pinpoint the root mathematical barrier.
+        </p>
+        
+          <div class="da-scheme-q">
+            <div style="font-weight:800; color:#0B2A4A; margin-bottom:0.55rem;">Topic 1.0: DC Ohm's Law & Series–Parallel Circuit Pathway <span class="da-pill da-pill-muted">Topic 1.0</span></div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 1: D01, D03</div>
+                  <div style="font-weight:700; color:#0B2A4A;">Number Sense, Order of Operations & Ratios</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Required for multi-step arithmetic and Voltage Divider ratios.</div>
+                </div>
+                <span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 2: D02, D09</div>
+                  <div style="font-weight:700; color:#0B2A4A;">Fractions, Reciprocals & Product-over-Sum</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Directly underpins parallel resistance 1/RT = 1/R1 + 1/R2.</div>
+                </div>
+                <span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 3: D04, D07, D12</div>
+                  <div style="font-weight:700; color:#0B2A4A;">SI Prefixes (mA, kΩ) & Direct Conversion</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Prevents 1000x errors when substituting mA and kΩ into V = IR.</div>
+                </div>
+                <span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 4: D10, D15</div>
+                  <div style="font-weight:700; color:#0B2A4A;">Formula Selection & Rearrangement (V = IR, P = I²R)</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Enables solving for current, voltage drop, or resistance.</div>
+                </div>
+                <span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 5: D19, D20, D21, D22, D23</div>
+                  <div style="font-weight:700; color:#0B2A4A;">DJJ20263 DC Circuits, Power & Fault Analysis</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Core CLO1 Topic 1 engineering application.</div>
+                </div>
+                
+              
+            </div>
+          </div>
+        
+          <div class="da-scheme-q">
+            <div style="font-weight:800; color:#0B2A4A; margin-bottom:0.55rem;">Topic 2.0: Electromagnetism & Magnetic Circuit Pathway <span class="da-pill da-pill-muted">Topic 2.0</span></div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 1: D04, D05, D06</div>
+                  <div style="font-weight:700; color:#0B2A4A;">SI Prefixes, Scientific Notation & Laws of Indices</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Required to manipulate mWb (10^-3), mm^2 (10^-6), and μ0 (10^-7).</div>
+                </div>
+                <span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 2: D12, D14</div>
+                  <div style="font-weight:700; color:#0B2A4A;">Linear (mm→m) & Squared Area (mm²→m², cm²→m²) Conversion</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Eliminates the #1 Topic 2 failure (forgetting squared area factor 10^-6).</div>
+                </div>
+                <span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 3: D10</div>
+                  <div style="font-weight:700; color:#0B2A4A;">Rearranging H = NI / l and B = Φ / A</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Isolating target magnetic variables accurately.</div>
+                </div>
+                <span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 4: D24</div>
+                  <div style="font-weight:700; color:#0B2A4A;">DJJ20263 Magnetic Circuit Analysis (B, FM, H & Error Diagnosis)</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Core CLO1 Topic 2 engineering application.</div>
+                </div>
+                
+              
+            </div>
+          </div>
+        
+          <div class="da-scheme-q">
+            <div style="font-weight:800; color:#0B2A4A; margin-bottom:0.55rem;">Topic 3.0: Three-Phase Induction Motor Speed & Slip Pathway <span class="da-pill da-pill-muted">Topic 3.0</span></div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 1: D01, D03</div>
+                  <div style="font-weight:700; color:#0B2A4A;">Order of Operations, Decimals & Percentages</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Converting % slip (4% ↔ 0.04) accurately.</div>
+                </div>
+                <span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 2: D08, D11</div>
+                  <div style="font-weight:700; color:#0B2A4A;">Algebraic Manipulation & Slip Formula Rearrangement</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Transposing s = (Ns - Nr)/Ns for Nr = Ns(1 - s).</div>
+                </div>
+                <span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 3: D25</div>
+                  <div style="font-weight:700; color:#0B2A4A;">DJJ20263 Synchronous Speed, Slip & Rotor Frequency</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Core CLO1 Topic 3 engineering application.</div>
+                </div>
+                
+              
+            </div>
+          </div>
+        
+          <div class="da-scheme-q">
+            <div style="font-weight:800; color:#0B2A4A; margin-bottom:0.55rem;">Topic 5.0 & Engineering Science: Graphs, Units, Energy & Hydraulics Pathway <span class="da-pill da-pill-muted">Topic 5.0 / DBS10042</span></div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 1: D13, D14</div>
+                  <div style="font-weight:700; color:#0B2A4A;">Compound & Area Unit Conversions (km/h, g/cm³, cm²)</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Required for kinematics, density, and fluid pressure.</div>
+                </div>
+                <span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 2: D16</div>
+                  <div style="font-weight:700; color:#0B2A4A;">Multi-Variable Formula Rearrangement & Unit Check (Q = mcΔθ)</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Builds disciplined Given → Unit Check → Rearrange workflow.</div>
+                </div>
+                <span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 3: D17, D18</div>
+                  <div style="font-weight:700; color:#0B2A4A;">Reading Graph Axes, Scales & Gradient (R = ΔV/ΔI)</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Directly required for Topic 5.2 V–I lab plots and v–t motion graphs.</div>
+                </div>
+                <span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>
+              
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step 4: D26, D27, D28</div>
+                  <div style="font-weight:700; color:#0B2A4A;">Motion Graphs, Mechanical Energy & Hydraulic Lift Analysis</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">Synthesises graphical, algebraic, and dimensional reasoning.</div>
+                </div>
+                
+              
+            </div>
+          </div>
+        
+      </div>
+
+      <div class="da-card">
+        <h2>📋 Question-Level Diagnostic Matrix (28 Qs &bull; 100 Marks &bull; 52 min Target + 8 min Review = 60 min)</h2>
+        <div style="overflow-x:auto;">
+          <table class="da-table">
+            <thead>
+              <tr>
+                <th>QID</th>
+                <th>Layer</th>
+                <th>Domain</th>
+                <th>Bloom</th>
+                <th>Marks</th>
+                <th>Target Time</th>
+                <th>Prerequisite QIDs</th>
+                <th>Topic / Skill Assessed</th>
+                <th>Primary Error Tags</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td><strong>D01</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>A</td>
+                  <td>C1</td>
+                  <td>2</td>
+                  <td>1 min</td>
+                  <td><em>Root</em></td>
+                  <td><strong>Foundation (All Topics)</strong>: Order of operations with integers and negative numbers</td>
+                  <td><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span><span class="da-tag-chip">SIGN_ERROR</span><span class="da-tag-chip">ARITHMETIC_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D02</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>A</td>
+                  <td>C2</td>
+                  <td>3</td>
+                  <td>1.5 min</td>
+                  <td>D01</td>
+                  <td><strong>Topic 1.0 Prereq</strong>: Fraction addition and reciprocal calculation (parallel resistance prerequisite)</td>
+                  <td><span class="da-tag-chip">FRACTION_ERROR</span><span class="da-tag-chip">ARITHMETIC_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D03</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>A</td>
+                  <td>C2</td>
+                  <td>3</td>
+                  <td>1.5 min</td>
+                  <td>D01</td>
+                  <td><strong>Topic 1.0 Prereq</strong>: Decimal division and proportional ratio sharing</td>
+                  <td><span class="da-tag-chip">DECIMAL_ERROR</span><span class="da-tag-chip">NUMBER_SENSE_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D04</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>B</td>
+                  <td>C1</td>
+                  <td>2</td>
+                  <td>1 min</td>
+                  <td><em>Root</em></td>
+                  <td><strong>Topic 1.0 & 2.0 Prereq</strong>: Identifying SI prefixes and their exact powers of ten</td>
+                  <td><span class="da-tag-chip">SI_PREFIX_ERROR</span><span class="da-tag-chip">SIGN_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D05</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>B</td>
+                  <td>C2</td>
+                  <td>3</td>
+                  <td>1.5 min</td>
+                  <td>D04</td>
+                  <td><strong>Topic 2.0 Prereq</strong>: Converting between ordinary numbers and scientific notation (standard form)</td>
+                  <td><span class="da-tag-chip">SCIENTIFIC_NOTATION_ERROR</span><span class="da-tag-chip">SIGN_ERROR</span><span class="da-tag-chip">DECIMAL_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D06</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>B</td>
+                  <td>C2</td>
+                  <td>3</td>
+                  <td>2 min</td>
+                  <td>D04, D05</td>
+                  <td><strong>Topic 2.0 Prereq</strong>: Applying laws of indices to powers of ten in multiplication and division</td>
+                  <td><span class="da-tag-chip">INDEX_ERROR</span><span class="da-tag-chip">SIGN_ERROR</span><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D07</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>B</td>
+                  <td>C3</td>
+                  <td>3</td>
+                  <td>1.5 min</td>
+                  <td>D04</td>
+                  <td><strong>Topic 1.0 Prereq</strong>: Combining electrical quantities with mixed SI prefixes</td>
+                  <td><span class="da-tag-chip">SI_PREFIX_ERROR</span><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D08</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>C</td>
+                  <td>C2</td>
+                  <td>3</td>
+                  <td>1.5 min</td>
+                  <td>D01</td>
+                  <td><strong>Topic 3.0 Prereq</strong>: Expanding brackets and simplifying linear algebraic expressions</td>
+                  <td><span class="da-tag-chip">SIGN_ERROR</span><span class="da-tag-chip">ALGEBRA_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D09</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>C</td>
+                  <td>C3</td>
+                  <td>3</td>
+                  <td>1.5 min</td>
+                  <td>D01, D02</td>
+                  <td><strong>Topic 1.0 Prereq</strong>: Substituting numerical values into an algebraic fraction (product-over-sum formula)</td>
+                  <td><span class="da-tag-chip">ALGEBRA_ERROR</span><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span><span class="da-tag-chip">SUBSTITUTION_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D10</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>C</td>
+                  <td>C3</td>
+                  <td>3</td>
+                  <td>2 min</td>
+                  <td>D08</td>
+                  <td><strong>Topic 1.0 & 2.0 Prereq</strong>: Rearranging engineering formulae to make a target variable the subject</td>
+                  <td><span class="da-tag-chip">FORMULA_REARRANGEMENT_ERROR</span><span class="da-tag-chip">ALGEBRA_ERROR</span><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D11</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>C</td>
+                  <td>C3</td>
+                  <td>3</td>
+                  <td>2 min</td>
+                  <td>D08</td>
+                  <td><strong>Topic 3.0 Prereq</strong>: Solving a linear equation and rearranging the induction motor slip equation</td>
+                  <td><span class="da-tag-chip">FORMULA_REARRANGEMENT_ERROR</span><span class="da-tag-chip">ALGEBRA_ERROR</span><span class="da-tag-chip">SIGN_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D12</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>D</td>
+                  <td>C1</td>
+                  <td>2</td>
+                  <td>1 min</td>
+                  <td>D04</td>
+                  <td><strong>Topic 1.0 & 2.0 Prereq</strong>: Direct SI unit conversion for length and resistance</td>
+                  <td><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">SI_PREFIX_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D13</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>D</td>
+                  <td>C3</td>
+                  <td>3</td>
+                  <td>2 min</td>
+                  <td>D12</td>
+                  <td><strong>DBS10042 Prereq</strong>: Compound unit conversion (velocity and density)</td>
+                  <td><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">INDEX_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D14</strong></td>
+                  <td><span class="da-pill da-pill-muted">L1</span></td>
+                  <td>D</td>
+                  <td>C3</td>
+                  <td>3</td>
+                  <td>1.5 min</td>
+                  <td>D05, D12</td>
+                  <td><strong>Topic 2.0 Prereq</strong>: Squared area unit conversions (critical for magnetic flux density B = Φ/A)</td>
+                  <td><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">INDEX_ERROR</span><span class="da-tag-chip">SCIENTIFIC_NOTATION_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D15</strong></td>
+                  <td><span class="da-pill da-pill-mid">L2</span></td>
+                  <td>E</td>
+                  <td>C1</td>
+                  <td>2</td>
+                  <td>1 min</td>
+                  <td>D10</td>
+                  <td><strong>Topic 1.0 Concept</strong>: Identifying knowns, unknown, and selecting the appropriate Ohm's Law formula</td>
+                  <td><span class="da-tag-chip">FORMULA_SELECTION_ERROR</span><span class="da-tag-chip">FORMULA_REARRANGEMENT_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D16</strong></td>
+                  <td><span class="da-pill da-pill-mid">L2</span></td>
+                  <td>E</td>
+                  <td>C3</td>
+                  <td>4</td>
+                  <td>2 min</td>
+                  <td>D04, D10</td>
+                  <td><strong>DBS10042 Concept</strong>: Rearranging a multi-variable formula with SI prefix unit check and substitution</td>
+                  <td><span class="da-tag-chip">SI_PREFIX_ERROR</span><span class="da-tag-chip">FORMULA_REARRANGEMENT_ERROR</span><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D17</strong></td>
+                  <td><span class="da-pill da-pill-mid">L2</span></td>
+                  <td>F</td>
+                  <td>C2</td>
+                  <td>2</td>
+                  <td>1 min</td>
+                  <td><em>Root</em></td>
+                  <td><strong>Topic 5.0 Graph</strong>: Reading coordinates and interpreting axes/scales on a linear engineering graph</td>
+                  <td><span class="da-tag-chip">GRAPH_INTERPRETATION_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D18</strong></td>
+                  <td><span class="da-pill da-pill-mid">L2</span></td>
+                  <td>F</td>
+                  <td>C3</td>
+                  <td>3</td>
+                  <td>1.5 min</td>
+                  <td>D17</td>
+                  <td><strong>Topic 5.0 Graph</strong>: Calculating gradient of a straight-line graph and interpreting its physical meaning</td>
+                  <td><span class="da-tag-chip">GRAPH_INTERPRETATION_ERROR</span><span class="da-tag-chip">CONCEPTUAL_ERROR</span><span class="da-tag-chip">DECIMAL_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D19</strong></td>
+                  <td><span class="da-pill da-pill-ok">L3</span></td>
+                  <td>G</td>
+                  <td>C2</td>
+                  <td>4</td>
+                  <td>2 min</td>
+                  <td>D04, D07, D15</td>
+                  <td><strong>Topic 1.0 Application</strong>: Ohm's Law application with milliampere prefix conversion and kΩ output</td>
+                  <td><span class="da-tag-chip">SI_PREFIX_ERROR</span><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">DECIMAL_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D20</strong></td>
+                  <td><span class="da-pill da-pill-ok">L3</span></td>
+                  <td>G</td>
+                  <td>C3</td>
+                  <td>5</td>
+                  <td>2.5 min</td>
+                  <td>D01, D15</td>
+                  <td><strong>Topic 1.0 Application</strong>: Series DC resistor circuit: RT, IT, voltage drop V2, and KVL verification</td>
+                  <td><span class="da-tag-chip">FORMULA_SELECTION_ERROR</span><span class="da-tag-chip">CONCEPTUAL_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D21</strong></td>
+                  <td><span class="da-pill da-pill-ok">L3</span></td>
+                  <td>G</td>
+                  <td>C3</td>
+                  <td>5</td>
+                  <td>2.5 min</td>
+                  <td>D02, D09, D15</td>
+                  <td><strong>Topic 1.0 Application</strong>: Parallel DC resistor circuit: reciprocal RT, branch currents, and total current</td>
+                  <td><span class="da-tag-chip">FRACTION_ERROR</span><span class="da-tag-chip">FORMULA_SELECTION_ERROR</span><span class="da-tag-chip">DIAGRAM_INTERPRETATION_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D22</strong></td>
+                  <td><span class="da-pill da-pill-ok">L3</span></td>
+                  <td>G</td>
+                  <td>C4</td>
+                  <td>6</td>
+                  <td>3 min</td>
+                  <td>D02, D09, D20, D21</td>
+                  <td><strong>Topic 1.0 Analysis</strong>: Series–parallel circuit reduction and open-circuit fault analysis</td>
+                  <td><span class="da-tag-chip">DIAGRAM_INTERPRETATION_ERROR</span><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span><span class="da-tag-chip">FRACTION_ERROR</span><span class="da-tag-chip">CONCEPTUAL_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D23</strong></td>
+                  <td><span class="da-pill da-pill-ok">L3</span></td>
+                  <td>G</td>
+                  <td>C3</td>
+                  <td>5</td>
+                  <td>2.5 min</td>
+                  <td>D04, D12</td>
+                  <td><strong>Topic 1.0 Application</strong>: Electrical power and energy calculations in W, kW, kWh, and MJ</td>
+                  <td><span class="da-tag-chip">SI_PREFIX_ERROR</span><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">DECIMAL_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D24</strong></td>
+                  <td><span class="da-pill da-pill-ok">L3</span></td>
+                  <td>G</td>
+                  <td>C4</td>
+                  <td>6</td>
+                  <td>3 min</td>
+                  <td>D05, D06, D10, D14</td>
+                  <td><strong>Topic 2.0 Analysis</strong>: Magnetic circuit calculations (B, FM, H) with mm/mm²/mWb conversions and error diagnosis</td>
+                  <td><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">SI_PREFIX_ERROR</span><span class="da-tag-chip">SCIENTIFIC_NOTATION_ERROR</span><span class="da-tag-chip">INDEX_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D25</strong></td>
+                  <td><span class="da-pill da-pill-ok">L3</span></td>
+                  <td>G</td>
+                  <td>C3</td>
+                  <td>5</td>
+                  <td>2.5 min</td>
+                  <td>D03, D11</td>
+                  <td><strong>Topic 3.0 Application</strong>: Three-phase induction motor synchronous speed, percentage slip, and rotor frequency</td>
+                  <td><span class="da-tag-chip">SUBSTITUTION_ERROR</span><span class="da-tag-chip">DECIMAL_ERROR</span><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D26</strong></td>
+                  <td><span class="da-pill da-pill-ok">L3</span></td>
+                  <td>G</td>
+                  <td>C4</td>
+                  <td>5</td>
+                  <td>2.5 min</td>
+                  <td>D17, D18</td>
+                  <td><strong>DBS10042 Analysis</strong>: Piecewise velocity–time graph analysis: acceleration, deceleration, total displacement, and comparison</td>
+                  <td><span class="da-tag-chip">GRAPH_INTERPRETATION_ERROR</span><span class="da-tag-chip">ARITHMETIC_ERROR</span><span class="da-tag-chip">SIGN_ERROR</span><span class="da-tag-chip">CONCEPTUAL_ERROR</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D27</strong></td>
+                  <td><span class="da-pill da-pill-ok">L3</span></td>
+                  <td>G</td>
+                  <td>C3</td>
+                  <td>4</td>
+                  <td>2 min</td>
+                  <td>D10</td>
+                  <td><strong>DBS10042 Application</strong>: Mechanical work, power, and rearranging kinetic energy formula for velocity</td>
+                  <td><span class="da-tag-chip">FORMULA_REARRANGEMENT_ERROR</span><span class="da-tag-chip">ALGEBRA_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></td>
+                </tr>
+              
+                <tr>
+                  <td><strong>D28</strong></td>
+                  <td><span class="da-pill da-pill-ok">L3</span></td>
+                  <td>G</td>
+                  <td>C4</td>
+                  <td>5</td>
+                  <td>2.5 min</td>
+                  <td>D13, D10</td>
+                  <td><strong>DBS10042 Analysis</strong>: Hydraulic lift proportion, density unit conversion, and formula-direction error diagnosis</td>
+                  <td><span class="da-tag-chip">FORMULA_REARRANGEMENT_ERROR</span><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">CONCEPTUAL_ERROR</span><span class="da-tag-chip">DIAGRAM_INTERPRETATION_ERROR</span></td>
+                </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   
@@ -971,9 +1494,11 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
     (function() {
-      var QUESTIONS = [{"id":"D01","num":1,"section":"A","domain":"A","bloom":"C1","marks":2,"skill":"Order of operations with integers and negative numbers","subject":"PBM1014 Basic Mathematics 1 / All Engineering Subjects","correctAnswerSummary":"33","likelyErrorTags":["CALCULATION_SEQUENCE_ERROR","SIGN_ERROR","ARITHMETIC_ERROR"]},{"id":"D02","num":2,"section":"A","domain":"A","bloom":"C2","marks":3,"skill":"Fraction addition and reciprocal calculation (parallel resistance prerequisite)","subject":"DJJ20263 Electrical & Electronic Technology (Parallel Circuits)","correctAnswerSummary":"(a) 1/4 (or 0.25); (b) 4","likelyErrorTags":["FRACTION_ERROR","ARITHMETIC_ERROR"]},{"id":"D03","num":3,"section":"A","domain":"A","bloom":"C2","marks":3,"skill":"Decimal division and proportional ratio sharing","subject":"DJJ20263 (Voltage Divider Law) / DBS10042","correctAnswerSummary":"(a) 315; (b) 15 V","likelyErrorTags":["DECIMAL_ERROR","NUMBER_SENSE_ERROR","UNIT_OMISSION"]},{"id":"D04","num":4,"section":"A","domain":"B","bloom":"C1","marks":2,"skill":"Identifying SI prefixes and their exact powers of ten","subject":"DJJ20263 / DBS10042","correctAnswerSummary":"k = 10^3, m = 10^-3, u = 10^-6, M = 10^6","likelyErrorTags":["SI_PREFIX_ERROR","SIGN_ERROR"]},{"id":"D05","num":5,"section":"A","domain":"B","bloom":"C2","marks":3,"skill":"Converting between ordinary numbers and scientific notation (standard form)","subject":"PBM1014 Basic Mathematics 1 / DJJ20263","correctAnswerSummary":"(a) 4.5 x 10^-4; (b) 32 000","likelyErrorTags":["SCIENTIFIC_NOTATION_ERROR","SIGN_ERROR","DECIMAL_ERROR"]},{"id":"D06","num":6,"section":"A","domain":"B","bloom":"C2","marks":3,"skill":"Applying laws of indices to powers of ten in multiplication and division","subject":"DBM20023 / DBM20173 / DJJ20263 Topic 2","correctAnswerSummary":"50 (or 5.0 x 10^1)","likelyErrorTags":["INDEX_ERROR","SIGN_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"D07","num":7,"section":"A","domain":"B","bloom":"C3","marks":3,"skill":"Combining electrical quantities with mixed SI prefixes","subject":"DJJ20263 Electrical & Electronic Technology","correctAnswerSummary":"(a) 1.0 kOhm; (b) 500 mA","likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","UNIT_OMISSION"]},{"id":"D08","num":8,"section":"A","domain":"C","bloom":"C2","marks":3,"skill":"Expanding brackets and simplifying linear algebraic expressions","subject":"DBM10013 Engineering Mathematics 1 / PBM1014","correctAnswerSummary":"4x - 2 (a = 4, b = -2)","likelyErrorTags":["SIGN_ERROR","ALGEBRA_ERROR"]},{"id":"D09","num":9,"section":"A","domain":"C","bloom":"C3","marks":3,"skill":"Substituting numerical values into an algebraic fraction (product-over-sum formula)","subject":"DBM10013 / DJJ20263 (Two-Resistor Parallel Formula)","correctAnswerSummary":"4","likelyErrorTags":["ALGEBRA_ERROR","CALCULATION_SEQUENCE_ERROR","SUBSTITUTION_ERROR"]},{"id":"D10","num":10,"section":"A","domain":"C","bloom":"C3","marks":3,"skill":"Rearranging engineering formulae to make a target variable the subject","subject":"PBM1014 / DJJ20263 (Power & Magnetic Field Strength)","correctAnswerSummary":"(a) l = NI/H = 0.5; (b) I = sqrt(P/R) = 5","likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"D11","num":11,"section":"A","domain":"C","bloom":"C3","marks":3,"skill":"Solving a linear equation and rearranging the induction motor slip equation","subject":"PBM1014 / DJJ20263 Topic 3 (Induction Motor Slip)","correctAnswerSummary":"(a) R = 6; (b) Nr = 1425","likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","SIGN_ERROR"]},{"id":"D12","num":12,"section":"A","domain":"D","bloom":"C1","marks":2,"skill":"Direct SI unit conversion for length and resistance","subject":"DBS10042 Engineering Science / DJJ20263","correctAnswerSummary":"(a) 0.45 m; (b) 2500 Ohm","likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR"]},{"id":"D13","num":13,"section":"A","domain":"D","bloom":"C3","marks":3,"skill":"Compound unit conversion (velocity and density)","subject":"DBS10042 Engineering Science","correctAnswerSummary":"(a) 20 m/s; (b) 2400 kg/m^3","likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR","UNIT_OMISSION"]},{"id":"D14","num":14,"section":"A","domain":"D","bloom":"C3","marks":3,"skill":"Squared area unit conversions (critical for magnetic flux density B = Φ/A)","subject":"DJJ20263 Topic 2 / DBS10042","correctAnswerSummary":"(a) 2.5 x 10^-4 m^2 (0.00025 m^2); (b) 4 x 10^-4 m^2 (0.0004 m^2)","likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR","SCIENTIFIC_NOTATION_ERROR"]},{"id":"D15","num":15,"section":"A","domain":"E","bloom":"C1","marks":2,"skill":"Identifying knowns, unknown, and selecting the appropriate Ohm's Law formula","subject":"DJJ20263 Electrical & Electronic Technology","correctAnswerSummary":"I = V/R = 4 A","likelyErrorTags":["FORMULA_SELECTION_ERROR","FORMULA_REARRANGEMENT_ERROR","UNIT_OMISSION"]},{"id":"D16","num":16,"section":"A","domain":"E","bloom":"C3","marks":4,"skill":"Rearranging a multi-variable formula with SI prefix unit check and substitution","subject":"DBS10042 Engineering Science (Thermal Energy)","correctAnswerSummary":"Q = 42 000 J; m = 0.5 kg","likelyErrorTags":["SI_PREFIX_ERROR","FORMULA_REARRANGEMENT_ERROR","CALCULATION_SEQUENCE_ERROR","UNIT_OMISSION"]},{"id":"D17","num":17,"section":"A","domain":"F","bloom":"C2","marks":2,"skill":"Reading coordinates and interpreting axes/scales on a linear engineering graph","subject":"DJJ20263 Topic 5 (Lab V–I Plot) / PBM1014 Q3","correctAnswerSummary":"(a) 15 V; (b) 0.4 A","likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","UNIT_OMISSION"]},{"id":"D18","num":18,"section":"A","domain":"F","bloom":"C3","marks":3,"skill":"Calculating gradient of a straight-line graph and interpreting its physical meaning","subject":"DJJ20263 Topic 5.2 / PBM1014 Q3 / DBS10042 Q2(c)","correctAnswerSummary":"(a) 25 Ohm; (b) Electrical Resistance (R) in ohms (Ohm)","likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","CONCEPTUAL_ERROR","DECIMAL_ERROR"]},{"id":"D19","num":19,"section":"B","domain":"G","bloom":"C2","marks":4,"skill":"Ohm's Law application with milliampere prefix conversion and kΩ output","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","correctAnswerSummary":"(a) 0.04 A; (b) 300 Ohm (0.3 kOhm)","likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","DECIMAL_ERROR","UNIT_OMISSION"]},{"id":"D20","num":20,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Series DC resistor circuit: RT, IT, voltage drop V2, and KVL verification","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","correctAnswerSummary":"RT = 24 Ohm; IT = 1 A; V2 = 8 V; KVL: 4 + 8 + 12 = 24 V","likelyErrorTags":["FORMULA_SELECTION_ERROR","CONCEPTUAL_ERROR","UNIT_OMISSION"]},{"id":"D21","num":21,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Parallel DC resistor circuit: reciprocal RT, branch currents, and total current","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","correctAnswerSummary":"RT = 4 Ohm; I1 = 2 A; I2 = 1 A; IT = 3 A","likelyErrorTags":["FRACTION_ERROR","FORMULA_SELECTION_ERROR","DIAGRAM_INTERPRETATION_ERROR","UNIT_OMISSION"]},{"id":"D22","num":22,"section":"B","domain":"G","bloom":"C4","marks":6,"skill":"Series–parallel circuit reduction and open-circuit fault analysis","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","correctAnswerSummary":"Rp = 4 Ohm, RT = 8 Ohm; IT = 3 A, Vp = 12 V; Open-circuit IT_new = 2.4 A (decreases)","likelyErrorTags":["DIAGRAM_INTERPRETATION_ERROR","CALCULATION_SEQUENCE_ERROR","FRACTION_ERROR","CONCEPTUAL_ERROR"]},{"id":"D23","num":23,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Electrical power and energy calculations in W, kW, kWh, and MJ","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1.4)","correctAnswerSummary":"P = 1150 W (1.15 kW); E = 3.45 kWh; E = 12.42 MJ","likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","DECIMAL_ERROR","UNIT_OMISSION"]},{"id":"D24","num":24,"section":"B","domain":"G","bloom":"C4","marks":6,"skill":"Magnetic circuit calculations (B, FM, H) with mm/mm²/mWb conversions and error diagnosis","subject":"DJJ20263 Electrical & Electronic Technology (Topic 2)","correctAnswerSummary":"B = 0.5 T; FM = 200 At; H = 1000 At/m; Error factor = 10^6 (missing mm^2 -> m^2 conversion)","likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR","SCIENTIFIC_NOTATION_ERROR","INDEX_ERROR"]},{"id":"D25","num":25,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Three-phase induction motor synchronous speed, percentage slip, and rotor frequency","subject":"DJJ20263 Electrical & Electronic Technology (Topic 3)","correctAnswerSummary":"Ns = 1500 rpm; %s = 4%; fr = 2 Hz","likelyErrorTags":["SUBSTITUTION_ERROR","DECIMAL_ERROR","CALCULATION_SEQUENCE_ERROR","UNIT_OMISSION"]},{"id":"D26","num":26,"section":"B","domain":"G","bloom":"C4","marks":5,"skill":"Piecewise velocity–time graph analysis: acceleration, deceleration, total displacement, and comparison","subject":"DBS10042 Engineering Science (Linear Motion)","correctAnswerSummary":"(a) 2 m/s^2; (b) 450 m; (c) 4 m/s^2 (Stage 3 is steeper)","likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","ARITHMETIC_ERROR","SIGN_ERROR","CONCEPTUAL_ERROR"]},{"id":"D27","num":27,"section":"B","domain":"G","bloom":"C3","marks":4,"skill":"Mechanical work, power, and rearranging kinetic energy formula for velocity","subject":"DBS10042 Engineering Science (Work, Energy & Power)","correctAnswerSummary":"W = 9600 J; P = 1600 W; v = 6 m/s","likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","UNIT_OMISSION"]},{"id":"D28","num":28,"section":"B","domain":"G","bloom":"C4","marks":5,"skill":"Hydraulic lift proportion, density unit conversion, and formula-direction error diagnosis","subject":"DBS10042 Engineering Science (Density & Hydraulics)","correctAnswerSummary":"F1 = 200 N; Density = 2700 kg/m^3; Inverted area ratio contradicts force multiplication","likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","UNIT_CONVERSION_ERROR","CONCEPTUAL_ERROR","DIAGRAM_INTERPRETATION_ERROR"]}];
+      var QUESTIONS = [{"id":"D01","num":1,"section":"A","domain":"A","bloom":"C1","layer":1,"expectedTimeSec":60,"prereqIds":[],"marks":2,"skill":"Order of operations with integers and negative numbers","subject":"PBM1014 Basic Mathematics 1 / All Engineering Subjects","correctAnswerSummary":"33","likelyErrorTags":["CALCULATION_SEQUENCE_ERROR","SIGN_ERROR","ARITHMETIC_ERROR"]},{"id":"D02","num":2,"section":"A","domain":"A","bloom":"C2","layer":1,"expectedTimeSec":90,"prereqIds":["D01"],"marks":3,"skill":"Fraction addition and reciprocal calculation (parallel resistance prerequisite)","subject":"DJJ20263 Electrical & Electronic Technology (Parallel Circuits)","correctAnswerSummary":"(a) 1/4 (or 0.25); (b) 4","likelyErrorTags":["FRACTION_ERROR","ARITHMETIC_ERROR"]},{"id":"D03","num":3,"section":"A","domain":"A","bloom":"C2","layer":1,"expectedTimeSec":90,"prereqIds":["D01"],"marks":3,"skill":"Decimal division and proportional ratio sharing","subject":"DJJ20263 (Voltage Divider Law) / DBS10042","correctAnswerSummary":"(a) 315; (b) 15 V","likelyErrorTags":["DECIMAL_ERROR","NUMBER_SENSE_ERROR","UNIT_OMISSION"]},{"id":"D04","num":4,"section":"A","domain":"B","bloom":"C1","layer":1,"expectedTimeSec":60,"prereqIds":[],"marks":2,"skill":"Identifying SI prefixes and their exact powers of ten","subject":"DJJ20263 / DBS10042","correctAnswerSummary":"k = 10^3, m = 10^-3, u = 10^-6, M = 10^6","likelyErrorTags":["SI_PREFIX_ERROR","SIGN_ERROR"]},{"id":"D05","num":5,"section":"A","domain":"B","bloom":"C2","layer":1,"expectedTimeSec":90,"prereqIds":["D04"],"marks":3,"skill":"Converting between ordinary numbers and scientific notation (standard form)","subject":"PBM1014 Basic Mathematics 1 / DJJ20263","correctAnswerSummary":"(a) 4.5 x 10^-4; (b) 32 000","likelyErrorTags":["SCIENTIFIC_NOTATION_ERROR","SIGN_ERROR","DECIMAL_ERROR"]},{"id":"D06","num":6,"section":"A","domain":"B","bloom":"C2","layer":1,"expectedTimeSec":120,"prereqIds":["D04","D05"],"marks":3,"skill":"Applying laws of indices to powers of ten in multiplication and division","subject":"DBM20023 / DBM20173 / DJJ20263 Topic 2","correctAnswerSummary":"50 (or 5.0 x 10^1)","likelyErrorTags":["INDEX_ERROR","SIGN_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"D07","num":7,"section":"A","domain":"B","bloom":"C3","layer":1,"expectedTimeSec":90,"prereqIds":["D04"],"marks":3,"skill":"Combining electrical quantities with mixed SI prefixes","subject":"DJJ20263 Electrical & Electronic Technology","correctAnswerSummary":"(a) 1.0 kOhm; (b) 500 mA","likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","UNIT_OMISSION"]},{"id":"D08","num":8,"section":"A","domain":"C","bloom":"C2","layer":1,"expectedTimeSec":90,"prereqIds":["D01"],"marks":3,"skill":"Expanding brackets and simplifying linear algebraic expressions","subject":"DBM10013 Engineering Mathematics 1 / PBM1014","correctAnswerSummary":"4x - 2 (a = 4, b = -2)","likelyErrorTags":["SIGN_ERROR","ALGEBRA_ERROR"]},{"id":"D09","num":9,"section":"A","domain":"C","bloom":"C3","layer":1,"expectedTimeSec":90,"prereqIds":["D01","D02"],"marks":3,"skill":"Substituting numerical values into an algebraic fraction (product-over-sum formula)","subject":"DBM10013 / DJJ20263 (Two-Resistor Parallel Formula)","correctAnswerSummary":"4","likelyErrorTags":["ALGEBRA_ERROR","CALCULATION_SEQUENCE_ERROR","SUBSTITUTION_ERROR"]},{"id":"D10","num":10,"section":"A","domain":"C","bloom":"C3","layer":1,"expectedTimeSec":120,"prereqIds":["D08"],"marks":3,"skill":"Rearranging engineering formulae to make a target variable the subject","subject":"PBM1014 / DJJ20263 (Power & Magnetic Field Strength)","correctAnswerSummary":"(a) l = NI/H = 0.5; (b) I = sqrt(P/R) = 5","likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"D11","num":11,"section":"A","domain":"C","bloom":"C3","layer":1,"expectedTimeSec":120,"prereqIds":["D08"],"marks":3,"skill":"Solving a linear equation and rearranging the induction motor slip equation","subject":"PBM1014 / DJJ20263 Topic 3 (Induction Motor Slip)","correctAnswerSummary":"(a) R = 6; (b) Nr = 1425","likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","SIGN_ERROR"]},{"id":"D12","num":12,"section":"A","domain":"D","bloom":"C1","layer":1,"expectedTimeSec":60,"prereqIds":["D04"],"marks":2,"skill":"Direct SI unit conversion for length and resistance","subject":"DBS10042 Engineering Science / DJJ20263","correctAnswerSummary":"(a) 0.45 m; (b) 2500 Ohm","likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR"]},{"id":"D13","num":13,"section":"A","domain":"D","bloom":"C3","layer":1,"expectedTimeSec":120,"prereqIds":["D12"],"marks":3,"skill":"Compound unit conversion (velocity and density)","subject":"DBS10042 Engineering Science","correctAnswerSummary":"(a) 20 m/s; (b) 2400 kg/m^3","likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR","UNIT_OMISSION"]},{"id":"D14","num":14,"section":"A","domain":"D","bloom":"C3","layer":1,"expectedTimeSec":90,"prereqIds":["D05","D12"],"marks":3,"skill":"Squared area unit conversions (critical for magnetic flux density B = Φ/A)","subject":"DJJ20263 Topic 2 / DBS10042","correctAnswerSummary":"(a) 2.5 x 10^-4 m^2 (0.00025 m^2); (b) 4 x 10^-4 m^2 (0.0004 m^2)","likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR","SCIENTIFIC_NOTATION_ERROR"]},{"id":"D15","num":15,"section":"A","domain":"E","bloom":"C1","layer":2,"expectedTimeSec":60,"prereqIds":["D10"],"marks":2,"skill":"Identifying knowns, unknown, and selecting the appropriate Ohm's Law formula","subject":"DJJ20263 Electrical & Electronic Technology","correctAnswerSummary":"I = V/R = 4 A","likelyErrorTags":["FORMULA_SELECTION_ERROR","FORMULA_REARRANGEMENT_ERROR","UNIT_OMISSION"]},{"id":"D16","num":16,"section":"A","domain":"E","bloom":"C3","layer":2,"expectedTimeSec":120,"prereqIds":["D04","D10"],"marks":4,"skill":"Rearranging a multi-variable formula with SI prefix unit check and substitution","subject":"DBS10042 Engineering Science (Thermal Energy)","correctAnswerSummary":"Q = 42 000 J; m = 0.5 kg","likelyErrorTags":["SI_PREFIX_ERROR","FORMULA_REARRANGEMENT_ERROR","CALCULATION_SEQUENCE_ERROR","UNIT_OMISSION"]},{"id":"D17","num":17,"section":"A","domain":"F","bloom":"C2","layer":2,"expectedTimeSec":60,"prereqIds":[],"marks":2,"skill":"Reading coordinates and interpreting axes/scales on a linear engineering graph","subject":"DJJ20263 Topic 5 (Lab V–I Plot) / PBM1014 Q3","correctAnswerSummary":"(a) 15 V; (b) 0.4 A","likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","UNIT_OMISSION"]},{"id":"D18","num":18,"section":"A","domain":"F","bloom":"C3","layer":2,"expectedTimeSec":90,"prereqIds":["D17"],"marks":3,"skill":"Calculating gradient of a straight-line graph and interpreting its physical meaning","subject":"DJJ20263 Topic 5.2 / PBM1014 Q3 / DBS10042 Q2(c)","correctAnswerSummary":"(a) 25 Ohm; (b) Electrical Resistance (R) in ohms (Ohm)","likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","CONCEPTUAL_ERROR","DECIMAL_ERROR"]},{"id":"D19","num":19,"section":"B","domain":"G","bloom":"C2","layer":3,"expectedTimeSec":120,"prereqIds":["D04","D07","D15"],"marks":4,"skill":"Ohm's Law application with milliampere prefix conversion and kΩ output","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","correctAnswerSummary":"(a) 0.04 A; (b) 300 Ohm (0.3 kOhm)","likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","DECIMAL_ERROR","UNIT_OMISSION"]},{"id":"D20","num":20,"section":"B","domain":"G","bloom":"C3","layer":3,"expectedTimeSec":150,"prereqIds":["D01","D15"],"marks":5,"skill":"Series DC resistor circuit: RT, IT, voltage drop V2, and KVL verification","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","correctAnswerSummary":"RT = 24 Ohm; IT = 1 A; V2 = 8 V; KVL: 4 + 8 + 12 = 24 V","likelyErrorTags":["FORMULA_SELECTION_ERROR","CONCEPTUAL_ERROR","UNIT_OMISSION"]},{"id":"D21","num":21,"section":"B","domain":"G","bloom":"C3","layer":3,"expectedTimeSec":150,"prereqIds":["D02","D09","D15"],"marks":5,"skill":"Parallel DC resistor circuit: reciprocal RT, branch currents, and total current","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","correctAnswerSummary":"RT = 4 Ohm; I1 = 2 A; I2 = 1 A; IT = 3 A","likelyErrorTags":["FRACTION_ERROR","FORMULA_SELECTION_ERROR","DIAGRAM_INTERPRETATION_ERROR","UNIT_OMISSION"]},{"id":"D22","num":22,"section":"B","domain":"G","bloom":"C4","layer":3,"expectedTimeSec":180,"prereqIds":["D02","D09","D20","D21"],"marks":6,"skill":"Series–parallel circuit reduction and open-circuit fault analysis","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","correctAnswerSummary":"Rp = 4 Ohm, RT = 8 Ohm; IT = 3 A, Vp = 12 V; Open-circuit IT_new = 2.4 A (decreases)","likelyErrorTags":["DIAGRAM_INTERPRETATION_ERROR","CALCULATION_SEQUENCE_ERROR","FRACTION_ERROR","CONCEPTUAL_ERROR"]},{"id":"D23","num":23,"section":"B","domain":"G","bloom":"C3","layer":3,"expectedTimeSec":150,"prereqIds":["D04","D12"],"marks":5,"skill":"Electrical power and energy calculations in W, kW, kWh, and MJ","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1.4)","correctAnswerSummary":"P = 1150 W (1.15 kW); E = 3.45 kWh; E = 12.42 MJ","likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","DECIMAL_ERROR","UNIT_OMISSION"]},{"id":"D24","num":24,"section":"B","domain":"G","bloom":"C4","layer":3,"expectedTimeSec":180,"prereqIds":["D05","D06","D10","D14"],"marks":6,"skill":"Magnetic circuit calculations (B, FM, H) with mm/mm²/mWb conversions and error diagnosis","subject":"DJJ20263 Electrical & Electronic Technology (Topic 2)","correctAnswerSummary":"B = 0.5 T; FM = 200 At; H = 1000 At/m; Error factor = 10^6 (missing mm^2 -> m^2 conversion)","likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR","SCIENTIFIC_NOTATION_ERROR","INDEX_ERROR"]},{"id":"D25","num":25,"section":"B","domain":"G","bloom":"C3","layer":3,"expectedTimeSec":150,"prereqIds":["D03","D11"],"marks":5,"skill":"Three-phase induction motor synchronous speed, percentage slip, and rotor frequency","subject":"DJJ20263 Electrical & Electronic Technology (Topic 3)","correctAnswerSummary":"Ns = 1500 rpm; %s = 4%; fr = 2 Hz","likelyErrorTags":["SUBSTITUTION_ERROR","DECIMAL_ERROR","CALCULATION_SEQUENCE_ERROR","UNIT_OMISSION"]},{"id":"D26","num":26,"section":"B","domain":"G","bloom":"C4","layer":3,"expectedTimeSec":150,"prereqIds":["D17","D18"],"marks":5,"skill":"Piecewise velocity–time graph analysis: acceleration, deceleration, total displacement, and comparison","subject":"DBS10042 Engineering Science (Linear Motion)","correctAnswerSummary":"(a) 2 m/s^2; (b) 450 m; (c) 4 m/s^2 (Stage 3 is steeper)","likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","ARITHMETIC_ERROR","SIGN_ERROR","CONCEPTUAL_ERROR"]},{"id":"D27","num":27,"section":"B","domain":"G","bloom":"C3","layer":3,"expectedTimeSec":120,"prereqIds":["D10"],"marks":4,"skill":"Mechanical work, power, and rearranging kinetic energy formula for velocity","subject":"DBS10042 Engineering Science (Work, Energy & Power)","correctAnswerSummary":"W = 9600 J; P = 1600 W; v = 6 m/s","likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","UNIT_OMISSION"]},{"id":"D28","num":28,"section":"B","domain":"G","bloom":"C4","layer":3,"expectedTimeSec":150,"prereqIds":["D13","D10"],"marks":5,"skill":"Hydraulic lift proportion, density unit conversion, and formula-direction error diagnosis","subject":"DBS10042 Engineering Science (Density & Hydraulics)","correctAnswerSummary":"F1 = 200 N; Density = 2700 kg/m^3; Inverted area ratio contradicts force multiplication","likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","UNIT_CONVERSION_ERROR","CONCEPTUAL_ERROR","DIAGRAM_INTERPRETATION_ERROR"]}];
       var DOMAINS = {"A":{"code":"A","name":"Number Sense & Numerical Fluency","priority":"Critical","description":"Signed integers, order of operations, fractions, reciprocals, decimals, ratios, and rounding."},"B":{"code":"B","name":"Powers, Scientific Notation & SI Prefixes","priority":"Critical","description":"Laws of indices, powers of ten, scientific notation, and SI prefix arithmetic."},"C":{"code":"C","name":"Algebraic Competency","priority":"Critical","description":"Simplifying expressions, algebraic fractions, substitution, solving linear equations, and rearranging formulae."},"D":{"code":"D","name":"Engineering Unit Conversion","priority":"Critical","description":"Direct SI conversions, compound units (km/h, g/cm3), and squared/cubed area conversions (mm2, cm2)."},"E":{"code":"E","name":"Formula Interpretation & Application","priority":"High","description":"Identifying known/unknown variables, selecting appropriate formulae, substituting, and checking units."},"F":{"code":"F","name":"Graphical & Spatial Interpretation","priority":"High","description":"Reading labelled axes/scales, computing straight-line gradients, and interpreting engineering diagrams."},"G":{"code":"G","name":"Engineering Mathematical Applications","priority":"Core","description":"Applying mathematics to Ohm's Law, series/parallel circuits, power/energy, magnetic circuits, induction motors, kinematics, work/energy, and hydraulics."}};
       var ERROR_TAGS = [{"tag":"NUMBER_SENSE_ERROR","label":"Number Sense Error","desc":"Basic numerical misunderstanding (magnitude, place value, or reasonableness)."},{"tag":"ARITHMETIC_ERROR","label":"Arithmetic Error","desc":"Incorrect basic addition, subtraction, multiplication, or division."},{"tag":"FRACTION_ERROR","label":"Fraction / Reciprocal Error","desc":"Incorrect fraction addition, common denominator, or reciprocal inversion (e.g., forgetting 1/RT)."},{"tag":"DECIMAL_ERROR","label":"Decimal Error","desc":"Incorrect decimal placement, division by decimals, or rounding."},{"tag":"SIGN_ERROR","label":"Sign Error","desc":"Positive/negative sign mishandling when expanding brackets or operating on negative numbers."},{"tag":"INDEX_ERROR","label":"Index / Power Error","desc":"Incorrect laws of indices (e.g., multiplying exponents instead of adding, or mishandling negative powers)."},{"tag":"SCIENTIFIC_NOTATION_ERROR","label":"Scientific Notation Error","desc":"Incorrect standard form a x 10^n conversion or exponent shift."},{"tag":"SI_PREFIX_ERROR","label":"SI Prefix Error","desc":"Incorrect SI prefix multiplier (k, m, u, M) or mixing un-converted prefixes."},{"tag":"UNIT_CONVERSION_ERROR","label":"Unit Conversion Error","desc":"Incorrect factor for length, area (mm2 -> m2), speed (km/h -> m/s), or density."},{"tag":"ALGEBRA_ERROR","label":"Algebraic Manipulation Error","desc":"Incorrect bracket expansion, combining unlike terms, or solving equations."},{"tag":"FORMULA_REARRANGEMENT_ERROR","label":"Formula Rearrangement Error","desc":"Unable to transpose a formula to make the target variable the subject."},{"tag":"FORMULA_SELECTION_ERROR","label":"Formula Selection Error","desc":"Selects an unsuitable or unrelated engineering formula for the problem."},{"tag":"SUBSTITUTION_ERROR","label":"Substitution Error","desc":"Substitutes values into the wrong variable positions in a formula."},{"tag":"CALCULATION_SEQUENCE_ERROR","label":"Calculation Sequence Error","desc":"Incorrect order of operations (BODMAS/PEMDAS) or multi-step reduction order."},{"tag":"GRAPH_INTERPRETATION_ERROR","label":"Graph Interpretation Error","desc":"Misreads graph axes, scale ticks, gradient triangle, or area under a curve."},{"tag":"DIAGRAM_INTERPRETATION_ERROR","label":"Diagram Interpretation Error","desc":"Misinterprets circuit series/parallel nodes, core geometry, or hydraulic piston layout."},{"tag":"CONCEPTUAL_ERROR","label":"Conceptual Error","desc":"Misunderstanding of the underlying electrical or mechanical engineering principle."},{"tag":"UNIT_OMISSION","label":"Unit Omission","desc":"Correct numerical result obtained but final SI unit is omitted."},{"tag":"INCOMPLETE_WORKING","label":"Incomplete Working","desc":"Insufficient written steps to identify the cause of the error or award method marks."}];
+      var EFFICIENCY_PATTERNS = [{"id":"ACCURATE_EFFICIENT","label":"Accurate and efficient","tone":"ok","desc":"Correct final answer with valid working within expected time (<= 1.25x target)."},{"id":"ACCURATE_SLOW","label":"Accurate but slow","tone":"mid","desc":"Correct final answer but took significantly longer than expected (> 1.25x target)."},{"id":"FAST_INACCURATE","label":"Fast but inaccurate","tone":"weak","desc":"Submitted rapidly (< 0.6x target time) with an incorrect answer (guessing or careless slip)."},{"id":"SLOW_INACCURATE","label":"Slow and inaccurate","tone":"weak","desc":"Spent substantial time (> 1.25x target) yet still reached an incorrect answer (procedural/conceptual barrier)."},{"id":"UNABLE_TO_INITIATE","label":"Unable to initiate the solution","tone":"weak","desc":"Selected \"Unable to answer\" or left blank with no working steps."},{"id":"METHOD_OK_CALC_ERR","label":"Correct method but calculation error","tone":"mid","desc":"Valid formula/working present, partial marks awarded, but arithmetic/decimal slip affected final answer."},{"id":"UNSUPPORTED_WORKING","label":"Correct numerical result but incomplete or unsupported working","tone":"mid","desc":"Numerical answer matches key but written/scanned working is missing or insufficient."}];
+      var PREREQUISITE_PATHWAYS = [{"id":"PATH-T1-CIRCUITS","title":"Topic 1.0: DC Ohm's Law & Series–Parallel Circuit Pathway","topic":"Topic 1.0","chain":[{"step":1,"qids":["D01","D03"],"skill":"Number Sense, Order of Operations & Ratios","why":"Required for multi-step arithmetic and Voltage Divider ratios."},{"step":2,"qids":["D02","D09"],"skill":"Fractions, Reciprocals & Product-over-Sum","why":"Directly underpins parallel resistance 1/RT = 1/R1 + 1/R2."},{"step":3,"qids":["D04","D07","D12"],"skill":"SI Prefixes (mA, kΩ) & Direct Conversion","why":"Prevents 1000x errors when substituting mA and kΩ into V = IR."},{"step":4,"qids":["D10","D15"],"skill":"Formula Selection & Rearrangement (V = IR, P = I²R)","why":"Enables solving for current, voltage drop, or resistance."},{"step":5,"qids":["D19","D20","D21","D22","D23"],"skill":"DJJ20263 DC Circuits, Power & Fault Analysis","why":"Core CLO1 Topic 1 engineering application."}]},{"id":"PATH-T2-MAGNETIC","title":"Topic 2.0: Electromagnetism & Magnetic Circuit Pathway","topic":"Topic 2.0","chain":[{"step":1,"qids":["D04","D05","D06"],"skill":"SI Prefixes, Scientific Notation & Laws of Indices","why":"Required to manipulate mWb (10^-3), mm^2 (10^-6), and μ0 (10^-7)."},{"step":2,"qids":["D12","D14"],"skill":"Linear (mm→m) & Squared Area (mm²→m², cm²→m²) Conversion","why":"Eliminates the #1 Topic 2 failure (forgetting squared area factor 10^-6)."},{"step":3,"qids":["D10"],"skill":"Rearranging H = NI / l and B = Φ / A","why":"Isolating target magnetic variables accurately."},{"step":4,"qids":["D24"],"skill":"DJJ20263 Magnetic Circuit Analysis (B, FM, H & Error Diagnosis)","why":"Core CLO1 Topic 2 engineering application."}]},{"id":"PATH-T3-MOTOR","title":"Topic 3.0: Three-Phase Induction Motor Speed & Slip Pathway","topic":"Topic 3.0","chain":[{"step":1,"qids":["D01","D03"],"skill":"Order of Operations, Decimals & Percentages","why":"Converting % slip (4% ↔ 0.04) accurately."},{"step":2,"qids":["D08","D11"],"skill":"Algebraic Manipulation & Slip Formula Rearrangement","why":"Transposing s = (Ns - Nr)/Ns for Nr = Ns(1 - s)."},{"step":3,"qids":["D25"],"skill":"DJJ20263 Synchronous Speed, Slip & Rotor Frequency","why":"Core CLO1 Topic 3 engineering application."}]},{"id":"PATH-T5-LAB-SCI","title":"Topic 5.0 & Engineering Science: Graphs, Units, Energy & Hydraulics Pathway","topic":"Topic 5.0 / DBS10042","chain":[{"step":1,"qids":["D13","D14"],"skill":"Compound & Area Unit Conversions (km/h, g/cm³, cm²)","why":"Required for kinematics, density, and fluid pressure."},{"step":2,"qids":["D16"],"skill":"Multi-Variable Formula Rearrangement & Unit Check (Q = mcΔθ)","why":"Builds disciplined Given → Unit Check → Rearrange workflow."},{"step":3,"qids":["D17","D18"],"skill":"Reading Graph Axes, Scales & Gradient (R = ΔV/ΔI)","why":"Directly required for Topic 5.2 V–I lab plots and v–t motion graphs."},{"step":4,"qids":["D26","D27","D28"],"skill":"Motion Graphs, Mechanical Energy & Hydraulic Lift Analysis","why":"Synthesises graphical, algebraic, and dimensional reasoning."}]}];
       var INTERVENTIONS = [{"id":"INT-T1-PREFIX","tier":1,"tierLabel":"Tier 1: Immediate Foundational Remediation (Week 1–2)","title":"SI Prefixes, Scientific Notation & Area Unit Conversion Drill","domains":["B","D"],"errorTags":["SI_PREFIX_ERROR","SCIENTIFIC_NOTATION_ERROR","INDEX_ERROR","UNIT_CONVERSION_ERROR"],"actions":["Provide laminated PMM SI Prefix & Power-of-10 Ladder card (M, k, base, m, u) for every tutorial.","Run a 20-minute calculator drill on the EXP / x10^x key (avoiding typing x 10 ^ separately in denominators).","Practise explicit 2-step area conversion boxes (mm -> 10^-3 m, therefore mm^2 -> 10^-6 m^2) before Topic 2 magnetic circuits."]},{"id":"INT-T1-NUM","tier":1,"tierLabel":"Tier 1: Immediate Foundational Remediation (Week 1–2)","title":"Fractions, Reciprocals, Signed Numbers & Order of Operations Clinic","domains":["A"],"errorTags":["NUMBER_SENSE_ERROR","ARITHMETIC_ERROR","FRACTION_ERROR","DECIMAL_ERROR","SIGN_ERROR","CALCULATION_SEQUENCE_ERROR"],"actions":["Deliver 15-minute structured micro-drills on BODMAS with negative integers and decimal division.","Teach the parallel-resistance \"invert-add-invert\" checklist using the calculator x^-1 key to eliminate forgotten reciprocals.","Use ratio bar diagrams to link ratio sharing directly to the Voltage Divider Law."]},{"id":"INT-T2-ALG","tier":2,"tierLabel":"Tier 2: Topic-Specific Engineering Mathematics Support (Week 2–4)","title":"Formula Transposition & Equation Rearrangement Workshop","domains":["C","E"],"errorTags":["ALGEBRA_ERROR","FORMULA_REARRANGEMENT_ERROR","SUBSTITUTION_ERROR","FORMULA_SELECTION_ERROR"],"actions":["Use the \"Given -> Required -> Unit Check -> Formula -> Rearrange -> Substitute\" 6-box scaffold on all DJJ20263 worksheets.","Drill 3-variable triangle rearrangements (V=IR, B=Phi/A, H=FM/l) before progressing to 4-variable and squared equations (P=I^2R, Ek=1/2 mv^2, s=(Ns-Nr)/Ns).","Require students to circle the unknown variable and isolate it symbolically before substituting numbers."]},{"id":"INT-T2-GRAPH","tier":2,"tierLabel":"Tier 2: Topic-Specific Engineering Mathematics Support (Week 3–5)","title":"Engineering Diagrams, Circuit Topology & Graph Reading Studio","domains":["F"],"errorTags":["GRAPH_INTERPRETATION_ERROR","DIAGRAM_INTERPRETATION_ERROR"],"actions":["Use colour-coded node tracing on DC schematics to distinguish series paths from parallel junctions before computing RT.","Practise reading axis units and scale intervals on V-I and v-t graphs; explicitly pair gradient with rate/resistance and area with total displacement."]},{"id":"INT-T3-ENG","tier":3,"tierLabel":"Tier 3: Guided Engineering Problem-Solving (Ongoing DJJ20263)","title":"Scaffolded Multi-Step Circuit, Magnetic & Motor Problem Solving","domains":["G"],"errorTags":["CONCEPTUAL_ERROR","UNIT_OMISSION","INCOMPLETE_WORKING"],"actions":["Pair practical lab measurements (multimeter readings) with worked examples so students verify mathematical reasonableness against hands-on intuition.","Enforce mandatory unit writing at every final answer line and sanity-check estimates (e.g., parallel RT must be smaller than the smallest branch resistor).","Use peer-checked \"Redraw & Reduce\" templates for Topic 1 networks and Topic 2 magnetic circuits."]},{"id":"INT-T4-FOLLOWUP","tier":4,"tierLabel":"Tier 4: Follow-Up Re-Assessment & Monitoring (Week 5–6)","title":"Targeted 15-Minute Mini-Diagnostic Re-Check (Pre-Topic 2 & Pre-Test 1)","domains":["A","B","C","D","E","F","G"],"errorTags":[],"actions":["Re-assess only the weak domains identified per student after 2–3 weeks of targeted clinics (do not use as punitive grading).","Track reduction in specific error tags (especially UNIT_CONVERSION_ERROR, FRACTION_ERROR, FORMULA_REARRANGEMENT_ERROR) before DJJ20263 Topic 2 Electromagnetism."]}];
       var LOCAL_STORE_KEY = 'djj20263_diagnostic_submissions_v1';
 
@@ -1102,6 +1627,8 @@
           document.getElementById('chart-dist').innerHTML = '';
           document.getElementById('chart-errors').innerHTML = '<p style="color:#64748B; font-size:0.88rem;">Awaiting submissions.</p>';
           document.getElementById('chart-apps').innerHTML = '<p style="color:#64748B; font-size:0.88rem;">Awaiting submissions.</p>';
+          document.getElementById('chart-efficiency').innerHTML = '<p style="color:#64748B; font-size:0.88rem;">Awaiting submissions.</p>';
+          document.getElementById('chart-pathways').innerHTML = '<p style="color:#64748B; font-size:0.88rem;">Awaiting submissions.</p>';
           document.getElementById('cohort-tbody').innerHTML = '<tr><td colspan="10" style="text-align:center; color:#64748B; padding:1.5rem;">No diagnostic records yet. Zero dummy records are seeded.</td></tr>';
           return;
         }
@@ -1181,6 +1708,46 @@
           return renderBar(q.id + ': ' + q.skill.slice(0, 44), pct, pct + '%', col);
         }).join('');
 
+        // 7 Efficiency Patterns across cohort
+        var effCounts = {};
+        var totalQInst = 0;
+        submissions.forEach(function(s) {
+          (s.questions || []).forEach(function(qr) {
+            if (qr.efficiencyPattern) {
+              effCounts[qr.efficiencyPattern] = (effCounts[qr.efficiencyPattern] || 0) + 1;
+              totalQInst++;
+            }
+          });
+        });
+        document.getElementById('chart-efficiency').innerHTML = totalQInst > 0
+          ? EFFICIENCY_PATTERNS.map(function(ep) {
+              var c = effCounts[ep.id] || 0;
+              var p = Math.round((c / totalQInst) * 100);
+              var col = ep.tone === 'ok' ? '#16A34A' : (ep.tone === 'mid' ? '#D97706' : '#DC2626');
+              return renderBar(ep.label, p, c + ' (' + p + '%)', col);
+            }).join('')
+          : '<p style="color:#64748B; font-size:0.86rem;">Question-level timing data will appear once students submit in digital timed mode.</p>';
+
+        // Prerequisite pathway breakdown across cohort
+        document.getElementById('chart-pathways').innerHTML = PREREQUISITE_PATHWAYS.map(function(pw) {
+          var weakAtEarliest = 0;
+          submissions.forEach(function(s) {
+            var broke = pw.chain.some(function(st, idx) {
+              if (idx === pw.chain.length - 1) return false;
+              var got = 0, mx = 0;
+              st.qids.forEach(function(qid) {
+                var qr = (s.questions || []).find(function(x) { return x.qid === qid; });
+                if (qr) { got += Number(qr.awardedMarks) || 0; mx += Number(qr.maxMarks) || 0; }
+              });
+              return mx > 0 && (got / mx) < 0.5;
+            });
+            if (broke) weakAtEarliest++;
+          });
+          var pct = Math.round((weakAtEarliest / n) * 100);
+          var col = pct >= 50 ? '#DC2626' : (pct >= 25 ? '#D97706' : '#16A34A');
+          return renderBar(pw.topic + ' Prerequisite Breakdown', pct, weakAtEarliest + '/' + n + ' students (' + pct + '%)', col);
+        }).join('');
+
         // Cohort table
         document.getElementById('cohort-tbody').innerHTML = submissions.map(function(s) {
           var topT = Object.entries(s.tagCounts || {}).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 2).map(function(x) { return x[0]; });
@@ -1254,6 +1821,27 @@
           evidenceBullets.push('<strong>Hidden-Gap Flag:</strong> Moderate overall score masks a critical prerequisite weakness that may impede DJJ20263 Topic 2 calculations.');
         }
 
+        // Earliest confirmed prerequisite breakdown per pathway
+        var pathwayHtml = PREREQUISITE_PATHWAYS.map(function(pw) {
+          var earliest = null;
+          pw.chain.forEach(function(st) {
+            if (earliest) return;
+            var got = 0, mx = 0;
+            st.qids.forEach(function(qid) {
+              var qr = (sub.questions || []).find(function(x) { return x.qid === qid; });
+              if (qr) { got += Number(qr.awardedMarks) || 0; mx += Number(qr.maxMarks) || 0; }
+            });
+            if (mx > 0 && (got / mx) < 0.5) {
+              earliest = { step: st.step, skill: st.skill, qids: st.qids.join(', '), pct: Math.round((got / mx) * 100) };
+            }
+          });
+          return '<div style="font-size:0.83rem; margin-bottom:0.35rem;"><strong>' + pw.topic + ':</strong> '
+            + (earliest
+                ? ('<span class="da-pill da-pill-weak">Breaks at Step ' + earliest.step + ' (' + earliest.qids + ' — ' + earliest.pct + '%)</span> ' + earliest.skill)
+                : '<span class="da-pill da-pill-ok">Pathway Intact (&ge;50% at every step)</span>')
+            + '</div>';
+        }).join('');
+
         var matchedInterventions = INTERVENTIONS.filter(function(iv) {
           if (iv.tier === 4) return true;
           var domHit = iv.domains.some(function(d) { return (sub.domainPct[d] || 0) < 65; });
@@ -1278,11 +1866,16 @@
           + '<h3 style="font-size:0.9rem; color:#0B2A4A; margin:0 0 0.45rem;">Identified Error Tags</h3>'
           + (topErrors.length ? topErrors.map(function(e) { return '<span class="da-tag-chip">' + e[0] + ' (&times;' + e[1] + ')</span>'; }).join('') : '<p style="color:#166534; font-size:0.86rem;">No recurring error tags recorded.</p>')
           + '</div></div>'
-          + '<div style="overflow-x:auto; margin-top:0.85rem;"><table class="da-table"><thead><tr><th>QID</th><th>Domain</th><th>Bloom</th><th>Marks</th><th>Student Response &amp; Working Evidence</th><th>Error Tags</th><th>Review</th></tr></thead><tbody>'
+          + '<div style="overflow-x:auto; margin-top:0.85rem;"><table class="da-table"><thead><tr><th>QID</th><th>Domain</th><th>Bloom</th><th>Marks</th><th>Time (Actual / Target) &amp; Efficiency</th><th>Student Response &amp; Working Evidence</th><th>Error Tags</th><th>Review</th></tr></thead><tbody>'
           + (sub.questions || []).map(function(qr) {
               var respStr = qr.rawResponses ? Object.entries(qr.rawResponses).map(function(p) { return p[0] + '=' + (p[1] || '-'); }).join(', ') : '';
+              var epMeta = EFFICIENCY_PATTERNS.find(function(e) { return e.id === qr.efficiencyPattern; });
+              var epCls = epMeta ? (epMeta.tone === 'ok' ? 'da-pill-ok' : (epMeta.tone === 'mid' ? 'da-pill-mid' : 'da-pill-weak')) : 'da-pill-muted';
+              var timeCell = (qr.actualTimeSec != null ? (qr.actualTimeSec + 's') : '—') + ' / ' + (qr.expectedTimeSec || '—') + 's'
+                + (epMeta ? ('<br><span class="da-pill ' + epCls + '">' + epMeta.label + '</span>') : '');
               return '<tr><td><strong>' + qr.qid + '</strong></td><td>' + qr.domain + '</td><td>' + qr.bloom + '</td><td><strong>' + qr.awardedMarks + '/' + qr.maxMarks + '</strong></td>'
-                + '<td style="font-size:0.79rem;"><div>' + escHtml(respStr) + '</div>' + (qr.workingText ? ('<div style="color:#475569;">Work: ' + escHtml(qr.workingText.slice(0, 140)) + '</div>') : '') + '</td>'
+                + '<td style="font-size:0.77rem;">' + timeCell + '</td>'
+                + '<td style="font-size:0.79rem;"><div>' + escHtml(respStr) + (qr.unableToAnswer ? ' <span class="da-pill da-pill-mid">Unable to Answer</span>' : '') + '</div>' + (qr.workingText ? ('<div style="color:#475569;">Work: ' + escHtml(qr.workingText.slice(0, 140)) + '</div>') : '') + '</td>'
                 + '<td>' + (qr.errorTags || []).map(function(t) { return '<span class="da-tag-chip">' + t + '</span>'; }).join('') + '</td>'
                 + '<td>' + (qr.needsReview ? '<span class="da-pill da-pill-mid">Review</span>' : '<span class="da-pill da-pill-ok">OK</span>') + '</td></tr>';
             }).join('')
@@ -1291,8 +1884,9 @@
           + '<div class="da-card"><h2>Report 2: Mathematical Competency Profile (Domains A–G)</h2>'
           + '<table class="da-table"><thead><tr><th>Domain</th><th>Competency Area</th><th>Score</th><th>Evidence</th><th>Competency Status</th></tr></thead><tbody>' + compRows + '</tbody></table></div>'
 
-          + '<div class="da-card"><h2>Report 3: Student Intervention &amp; Academic Support Analysis</h2>'
+          + '<div class="da-card"><h2>Report 3: Student Intervention, Earliest Prerequisite Breakdown &amp; Support Analysis</h2>'
           + '<p style="font-size:0.86rem; margin-bottom:0.6rem;"><strong>Support Priority:</strong> <span class="da-pill ' + (sub.priority === 'High Priority Support' ? 'da-pill-weak' : (sub.priority === 'Targeted Support' ? 'da-pill-mid' : 'da-pill-ok')) + '">' + sub.priority + '</span> &nbsp; <span style="color:#64748B;">(Diagnostic guidance only &mdash; NOT an official course grade; never displayed publicly.)</span></p>'
+          + '<div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.75rem 0.9rem; margin-bottom:0.75rem;"><div style="font-weight:800; color:#0B2A4A; font-size:0.86rem; margin-bottom:0.4rem;">🔗 Earliest Confirmed Prerequisite Breakdown by DJJ20263 Pathway:</div>' + pathwayHtml + '</div>'
           + '<ul style="margin-left:1.25rem; font-size:0.86rem; line-height:1.6;">' + evidenceBullets.map(function(b) { return '<li>' + b + '</li>'; }).join('') + '</ul>'
           + '<h3 style="font-size:0.92rem; color:#0B2A4A; margin:0.85rem 0 0.45rem;">Recommended Personalised Support Actions:</h3>'
           + matchedInterventions.map(function(iv) {

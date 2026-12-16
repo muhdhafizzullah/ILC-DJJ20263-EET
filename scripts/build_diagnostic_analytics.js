@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getHead, getHeader, getFooter, getCommonScripts } = require('./build_helpers');
-const { DOMAINS, ERROR_TAGS, INTERVENTIONS, DIAGNOSTIC_QUESTIONS } = require('./build_diagnostic_bank');
+const { DOMAINS, ERROR_TAGS, EFFICIENCY_PATTERNS, PREREQUISITE_PATHWAYS, INTERVENTIONS, DIAGNOSTIC_QUESTIONS } = require('./build_diagnostic_bank');
 
 const extraCss = `
   .da-wrap { max-width: 1320px; width: 100%; margin: 1.5rem auto; padding: 0 1.25rem; flex: 1; }
@@ -118,6 +118,7 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
       <button type="button" class="da-tab-btn" data-tab="marking">3. Scan Marking &amp; Review Queue (Deliverable E)</button>
       <button type="button" class="da-tab-btn" data-tab="scheme">4. Answer Scheme &amp; Rubric (Deliverable D)</button>
       <button type="button" class="da-tab-btn" data-tab="intervention">5. Targeted Intervention Plan (Deliverable G)</button>
+      <button type="button" class="da-tab-btn" data-tab="matrix">6. Prerequisite Map &amp; Diagnostic Matrix (Outputs B &amp; F)</button>
     </nav>
 
     <!-- TAB 1: COHORT ANALYTICS -->
@@ -152,6 +153,17 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
         <div class="da-card">
           <h2>Engineering Application Breakdown (Questions D19–D28)</h2>
           <div id="chart-apps"></div>
+        </div>
+      </div>
+
+      <div class="da-grid-2">
+        <div class="da-card">
+          <h2>Accuracy vs Completion Time (7 Efficiency Patterns)</h2>
+          <div id="chart-efficiency"></div>
+        </div>
+        <div class="da-card">
+          <h2>Prerequisite Dependency Breakdown Across Cohort</h2>
+          <div id="chart-pathways"></div>
         </div>
       </div>
 
@@ -246,6 +258,67 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
         <div id="intervention-board"></div>
       </div>
     </section>
+
+    <!-- TAB 6: PREREQUISITE DEPENDENCY MAP & QUESTION-LEVEL DIAGNOSTIC MATRIX -->
+    <section id="tab-matrix" class="da-panel">
+      <div class="da-card">
+        <h2>🔗 Prerequisite Dependency Pathways (DJJ20263 Topics 1, 2, 3 &amp; 5 / Engineering Science)</h2>
+        <p style="font-size:0.86rem; color:#334155; margin-bottom:1rem;">
+          Each pathway shows the exact prerequisite chain tested before engineering application. When a student struggles on a Topic application question, inspect the earliest weak node in the chain below to pinpoint the root mathematical barrier.
+        </p>
+        ${PREREQUISITE_PATHWAYS.map(pw => `
+          <div class="da-scheme-q">
+            <div style="font-weight:800; color:#0B2A4A; margin-bottom:0.55rem;">${pw.title} <span class="da-pill da-pill-muted">${pw.topic}</span></div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
+              ${pw.chain.map((st, idx) => `
+                <div style="background:#F8FAFC; border:1.5px solid #BFDBFE; border-radius:8px; padding:0.45rem 0.7rem; font-size:0.79rem; min-width:170px; flex:1;">
+                  <div style="font-weight:800; color:#1F5FA8;">Step ${st.step}: ${st.qids.join(', ')}</div>
+                  <div style="font-weight:700; color:#0B2A4A;">${st.skill}</div>
+                  <div style="color:#475569; font-size:0.74rem; margin-top:2px;">${st.why}</div>
+                </div>
+                ${idx < pw.chain.length - 1 ? '<span style="font-weight:800; color:#E0A526; font-size:1.1rem;">&rarr;</span>' : ''}
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="da-card">
+        <h2>📋 Question-Level Diagnostic Matrix (28 Qs &bull; 100 Marks &bull; 52 min Target + 8 min Review = 60 min)</h2>
+        <div style="overflow-x:auto;">
+          <table class="da-table">
+            <thead>
+              <tr>
+                <th>QID</th>
+                <th>Layer</th>
+                <th>Domain</th>
+                <th>Bloom</th>
+                <th>Marks</th>
+                <th>Target Time</th>
+                <th>Prerequisite QIDs</th>
+                <th>Topic / Skill Assessed</th>
+                <th>Primary Error Tags</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${DIAGNOSTIC_QUESTIONS.map(q => `
+                <tr>
+                  <td><strong>${q.id}</strong></td>
+                  <td><span class="da-pill ${q.layer === 1 ? 'da-pill-muted' : (q.layer === 2 ? 'da-pill-mid' : 'da-pill-ok')}">L${q.layer}</span></td>
+                  <td>${q.domain}</td>
+                  <td>${q.bloom}</td>
+                  <td>${q.marks}</td>
+                  <td>${(q.expectedTimeSec / 60).toFixed(1).replace(/\.0$/, '')} min</td>
+                  <td>${(q.prereqIds && q.prereqIds.length) ? q.prereqIds.join(', ') : '<em>Root</em>'}</td>
+                  <td><strong>${q.topicTag || ''}</strong>: ${q.skill}</td>
+                  <td>${q.likelyErrorTags.map(t => `<span class="da-tag-chip">${t}</span>`).join('')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   ${getFooter()}
@@ -255,11 +328,14 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
     (function() {
       var QUESTIONS = ${JSON.stringify(DIAGNOSTIC_QUESTIONS.map(q => ({
         id: q.id, num: q.num, section: q.section, domain: q.domain, bloom: q.bloom,
+        layer: q.layer || 1, expectedTimeSec: q.expectedTimeSec || 90, prereqIds: q.prereqIds || [],
         marks: q.marks, skill: q.skill, subject: q.subject, correctAnswerSummary: q.correctAnswerSummary,
         likelyErrorTags: q.likelyErrorTags
       })))};
       var DOMAINS = ${JSON.stringify(DOMAINS)};
       var ERROR_TAGS = ${JSON.stringify(ERROR_TAGS)};
+      var EFFICIENCY_PATTERNS = ${JSON.stringify(EFFICIENCY_PATTERNS)};
+      var PREREQUISITE_PATHWAYS = ${JSON.stringify(PREREQUISITE_PATHWAYS)};
       var INTERVENTIONS = ${JSON.stringify(INTERVENTIONS)};
       var LOCAL_STORE_KEY = 'djj20263_diagnostic_submissions_v1';
 
@@ -388,6 +464,8 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
           document.getElementById('chart-dist').innerHTML = '';
           document.getElementById('chart-errors').innerHTML = '<p style="color:#64748B; font-size:0.88rem;">Awaiting submissions.</p>';
           document.getElementById('chart-apps').innerHTML = '<p style="color:#64748B; font-size:0.88rem;">Awaiting submissions.</p>';
+          document.getElementById('chart-efficiency').innerHTML = '<p style="color:#64748B; font-size:0.88rem;">Awaiting submissions.</p>';
+          document.getElementById('chart-pathways').innerHTML = '<p style="color:#64748B; font-size:0.88rem;">Awaiting submissions.</p>';
           document.getElementById('cohort-tbody').innerHTML = '<tr><td colspan="10" style="text-align:center; color:#64748B; padding:1.5rem;">No diagnostic records yet. Zero dummy records are seeded.</td></tr>';
           return;
         }
@@ -467,6 +545,46 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
           return renderBar(q.id + ': ' + q.skill.slice(0, 44), pct, pct + '%', col);
         }).join('');
 
+        // 7 Efficiency Patterns across cohort
+        var effCounts = {};
+        var totalQInst = 0;
+        submissions.forEach(function(s) {
+          (s.questions || []).forEach(function(qr) {
+            if (qr.efficiencyPattern) {
+              effCounts[qr.efficiencyPattern] = (effCounts[qr.efficiencyPattern] || 0) + 1;
+              totalQInst++;
+            }
+          });
+        });
+        document.getElementById('chart-efficiency').innerHTML = totalQInst > 0
+          ? EFFICIENCY_PATTERNS.map(function(ep) {
+              var c = effCounts[ep.id] || 0;
+              var p = Math.round((c / totalQInst) * 100);
+              var col = ep.tone === 'ok' ? '#16A34A' : (ep.tone === 'mid' ? '#D97706' : '#DC2626');
+              return renderBar(ep.label, p, c + ' (' + p + '%)', col);
+            }).join('')
+          : '<p style="color:#64748B; font-size:0.86rem;">Question-level timing data will appear once students submit in digital timed mode.</p>';
+
+        // Prerequisite pathway breakdown across cohort
+        document.getElementById('chart-pathways').innerHTML = PREREQUISITE_PATHWAYS.map(function(pw) {
+          var weakAtEarliest = 0;
+          submissions.forEach(function(s) {
+            var broke = pw.chain.some(function(st, idx) {
+              if (idx === pw.chain.length - 1) return false;
+              var got = 0, mx = 0;
+              st.qids.forEach(function(qid) {
+                var qr = (s.questions || []).find(function(x) { return x.qid === qid; });
+                if (qr) { got += Number(qr.awardedMarks) || 0; mx += Number(qr.maxMarks) || 0; }
+              });
+              return mx > 0 && (got / mx) < 0.5;
+            });
+            if (broke) weakAtEarliest++;
+          });
+          var pct = Math.round((weakAtEarliest / n) * 100);
+          var col = pct >= 50 ? '#DC2626' : (pct >= 25 ? '#D97706' : '#16A34A');
+          return renderBar(pw.topic + ' Prerequisite Breakdown', pct, weakAtEarliest + '/' + n + ' students (' + pct + '%)', col);
+        }).join('');
+
         // Cohort table
         document.getElementById('cohort-tbody').innerHTML = submissions.map(function(s) {
           var topT = Object.entries(s.tagCounts || {}).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 2).map(function(x) { return x[0]; });
@@ -540,6 +658,27 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
           evidenceBullets.push('<strong>Hidden-Gap Flag:</strong> Moderate overall score masks a critical prerequisite weakness that may impede DJJ20263 Topic 2 calculations.');
         }
 
+        // Earliest confirmed prerequisite breakdown per pathway
+        var pathwayHtml = PREREQUISITE_PATHWAYS.map(function(pw) {
+          var earliest = null;
+          pw.chain.forEach(function(st) {
+            if (earliest) return;
+            var got = 0, mx = 0;
+            st.qids.forEach(function(qid) {
+              var qr = (sub.questions || []).find(function(x) { return x.qid === qid; });
+              if (qr) { got += Number(qr.awardedMarks) || 0; mx += Number(qr.maxMarks) || 0; }
+            });
+            if (mx > 0 && (got / mx) < 0.5) {
+              earliest = { step: st.step, skill: st.skill, qids: st.qids.join(', '), pct: Math.round((got / mx) * 100) };
+            }
+          });
+          return '<div style="font-size:0.83rem; margin-bottom:0.35rem;"><strong>' + pw.topic + ':</strong> '
+            + (earliest
+                ? ('<span class="da-pill da-pill-weak">Breaks at Step ' + earliest.step + ' (' + earliest.qids + ' — ' + earliest.pct + '%)</span> ' + earliest.skill)
+                : '<span class="da-pill da-pill-ok">Pathway Intact (&ge;50% at every step)</span>')
+            + '</div>';
+        }).join('');
+
         var matchedInterventions = INTERVENTIONS.filter(function(iv) {
           if (iv.tier === 4) return true;
           var domHit = iv.domains.some(function(d) { return (sub.domainPct[d] || 0) < 65; });
@@ -564,11 +703,16 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
           + '<h3 style="font-size:0.9rem; color:#0B2A4A; margin:0 0 0.45rem;">Identified Error Tags</h3>'
           + (topErrors.length ? topErrors.map(function(e) { return '<span class="da-tag-chip">' + e[0] + ' (&times;' + e[1] + ')</span>'; }).join('') : '<p style="color:#166534; font-size:0.86rem;">No recurring error tags recorded.</p>')
           + '</div></div>'
-          + '<div style="overflow-x:auto; margin-top:0.85rem;"><table class="da-table"><thead><tr><th>QID</th><th>Domain</th><th>Bloom</th><th>Marks</th><th>Student Response &amp; Working Evidence</th><th>Error Tags</th><th>Review</th></tr></thead><tbody>'
+          + '<div style="overflow-x:auto; margin-top:0.85rem;"><table class="da-table"><thead><tr><th>QID</th><th>Domain</th><th>Bloom</th><th>Marks</th><th>Time (Actual / Target) &amp; Efficiency</th><th>Student Response &amp; Working Evidence</th><th>Error Tags</th><th>Review</th></tr></thead><tbody>'
           + (sub.questions || []).map(function(qr) {
               var respStr = qr.rawResponses ? Object.entries(qr.rawResponses).map(function(p) { return p[0] + '=' + (p[1] || '-'); }).join(', ') : '';
+              var epMeta = EFFICIENCY_PATTERNS.find(function(e) { return e.id === qr.efficiencyPattern; });
+              var epCls = epMeta ? (epMeta.tone === 'ok' ? 'da-pill-ok' : (epMeta.tone === 'mid' ? 'da-pill-mid' : 'da-pill-weak')) : 'da-pill-muted';
+              var timeCell = (qr.actualTimeSec != null ? (qr.actualTimeSec + 's') : '—') + ' / ' + (qr.expectedTimeSec || '—') + 's'
+                + (epMeta ? ('<br><span class="da-pill ' + epCls + '">' + epMeta.label + '</span>') : '');
               return '<tr><td><strong>' + qr.qid + '</strong></td><td>' + qr.domain + '</td><td>' + qr.bloom + '</td><td><strong>' + qr.awardedMarks + '/' + qr.maxMarks + '</strong></td>'
-                + '<td style="font-size:0.79rem;"><div>' + escHtml(respStr) + '</div>' + (qr.workingText ? ('<div style="color:#475569;">Work: ' + escHtml(qr.workingText.slice(0, 140)) + '</div>') : '') + '</td>'
+                + '<td style="font-size:0.77rem;">' + timeCell + '</td>'
+                + '<td style="font-size:0.79rem;"><div>' + escHtml(respStr) + (qr.unableToAnswer ? ' <span class="da-pill da-pill-mid">Unable to Answer</span>' : '') + '</div>' + (qr.workingText ? ('<div style="color:#475569;">Work: ' + escHtml(qr.workingText.slice(0, 140)) + '</div>') : '') + '</td>'
                 + '<td>' + (qr.errorTags || []).map(function(t) { return '<span class="da-tag-chip">' + t + '</span>'; }).join('') + '</td>'
                 + '<td>' + (qr.needsReview ? '<span class="da-pill da-pill-mid">Review</span>' : '<span class="da-pill da-pill-ok">OK</span>') + '</td></tr>';
             }).join('')
@@ -577,8 +721,9 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
           + '<div class="da-card"><h2>Report 2: Mathematical Competency Profile (Domains A–G)</h2>'
           + '<table class="da-table"><thead><tr><th>Domain</th><th>Competency Area</th><th>Score</th><th>Evidence</th><th>Competency Status</th></tr></thead><tbody>' + compRows + '</tbody></table></div>'
 
-          + '<div class="da-card"><h2>Report 3: Student Intervention &amp; Academic Support Analysis</h2>'
+          + '<div class="da-card"><h2>Report 3: Student Intervention, Earliest Prerequisite Breakdown &amp; Support Analysis</h2>'
           + '<p style="font-size:0.86rem; margin-bottom:0.6rem;"><strong>Support Priority:</strong> <span class="da-pill ' + (sub.priority === 'High Priority Support' ? 'da-pill-weak' : (sub.priority === 'Targeted Support' ? 'da-pill-mid' : 'da-pill-ok')) + '">' + sub.priority + '</span> &nbsp; <span style="color:#64748B;">(Diagnostic guidance only &mdash; NOT an official course grade; never displayed publicly.)</span></p>'
+          + '<div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.75rem 0.9rem; margin-bottom:0.75rem;"><div style="font-weight:800; color:#0B2A4A; font-size:0.86rem; margin-bottom:0.4rem;">🔗 Earliest Confirmed Prerequisite Breakdown by DJJ20263 Pathway:</div>' + pathwayHtml + '</div>'
           + '<ul style="margin-left:1.25rem; font-size:0.86rem; line-height:1.6;">' + evidenceBullets.map(function(b) { return '<li>' + b + '</li>'; }).join('') + '</ul>'
           + '<h3 style="font-size:0.92rem; color:#0B2A4A; margin:0.85rem 0 0.45rem;">Recommended Personalised Support Actions:</h3>'
           + matchedInterventions.map(function(iv) {

@@ -46,6 +46,7 @@ function getHeader(activePage = '') {
         <li><a href="topic3.html" class="${activePage === 'topic3' ? 'active' : ''}">Topic 3: Motor &amp; Gen</a></li>
         <li><a href="topic4.html" class="${activePage === 'topic4' ? 'active' : ''}">Topic 4: Automation</a></li>
         <li><a href="topic5.html" class="${activePage === 'topic5' ? 'active' : ''}">Topic 5: Practical</a></li>
+        <li><a href="diagnostic.html" class="${activePage === 'diagnostic' ? 'active' : ''}" style="color:#86EFAC; font-weight:700;">🧭 Diagnostic</a></li>
         <li><a href="interactive_slides.html" style="color:#E1AB37; font-weight:700;">📡 Live Slides</a></li>
         <li><a href="glossary.html" class="${activePage === 'glossary' ? 'active' : ''}">Glossary</a></li>
         <li><a href="login.html" style="color:#93C5FD; font-weight:700;">🔐 Login Portal</a></li>

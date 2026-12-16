@@ -8,6 +8,8 @@ const scripts = [
   'build_topic3.js',
   'build_topic4.js',
   'build_topic5.js',
+  'build_diagnostic.js',
+  'build_diagnostic_analytics.js',
   'build_circuits_lab.js',
   'build_glossary.js',
   'build_login.js',

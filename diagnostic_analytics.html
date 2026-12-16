@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecturer Diagnostic Analytics, Marking & Answer Scheme | DJJ20263 – Electrical &amp; Electronic Technology</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/eet-extras.css">
+  <script src="assets/js/auth-config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <style>
+  .da-wrap { max-width: 1320px; width: 100%; margin: 1.5rem auto; padding: 0 1.25rem; flex: 1; }
+  .da-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; border-bottom: 2px solid #C9D3E0; padding-bottom: 0.6rem; }
+  .da-tab-btn {
+    padding: 0.6rem 1.05rem; border: 1.5px solid #C9D3E0; background: #F8FAFC; color: #0B2A4A;
+    border-radius: 8px; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: all 0.15s ease;
+  }
+  .da-tab-btn:hover { border-color: #1F5FA8; background: #EFF6FB; }
+  .da-tab-btn.active { background: #0B2A4A; color: #FFE6A8; border-color: #0B2A4A; }
+  .da-panel { display: none; }
+  .da-panel.active { display: block; }
+  .da-card {
+    background: #FFFFFF; border: 1px solid #C9D3E0; border-radius: 12px;
+    padding: 1.25rem 1.4rem; margin-bottom: 1.25rem; box-shadow: var(--shadow-sm);
+  }
+  .da-card h2 {
+    color: #0B2A4A; font-size: 1.12rem; margin: 0 0 0.85rem;
+    border-bottom: 2px solid #E0A526; padding-bottom: 0.35rem;
+  }
+  .da-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+  .da-kpi {
+    background: linear-gradient(135deg, #0B2A4A 0%, #1F5FA8 100%);
+    color: #FFFFFF; border-radius: 12px; padding: 1rem 1.15rem;
+    border-bottom: 4px solid #E0A526; box-shadow: var(--shadow-sm);
+  }
+  .da-kpi-val { font-size: 1.7rem; font-weight: 800; color: #FFE6A8; }
+  .da-kpi-lbl { font-size: 0.84rem; font-weight: 700; margin-top: 0.2rem; }
+  .da-kpi-sub { font-size: 0.76rem; color: #CBDDF2; margin-top: 0.2rem; }
+  .da-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  @media (max-width: 900px) { .da-grid-2 { grid-template-columns: 1fr; } }
+  .da-bar-row { margin-bottom: 0.72rem; }
+  .da-bar-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; color: #0B2A4A; margin-bottom: 0.22rem; gap: 0.5rem; }
+  .da-bar-track { background: #E8EEF5; border-radius: 999px; height: 12px; overflow: hidden; }
+  .da-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0B2A4A, #1F5FA8); transition: width 0.3s ease; }
+  .da-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  .da-table th { background: #0B2A4A; color: #FFFFFF; padding: 0.6rem 0.55rem; text-align: left; font-weight: 700; }
+  .da-table td { padding: 0.55rem; border-bottom: 1px solid #E2E8F0; vertical-align: top; }
+  .da-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+  .da-pill-ok { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+  .da-pill-mid { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+  .da-pill-weak { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+  .da-pill-muted { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+  .da-tag-chip { display: inline-block; background: #EFF6FB; color: #1F5FA8; border: 1px solid #BFDBFE; border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; margin: 2px 3px 2px 0; }
+  .da-scheme-q { border: 1px solid #CBD5E1; border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 0.9rem; background: #FFFFFF; page-break-inside: avoid; }
+  .da-scheme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.65rem; margin: 0.6rem 0; }
+  .da-scheme-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.6rem 0.75rem; font-size: 0.83rem; }
+  .da-review-row { border: 1px solid #CBD5E1; border-radius: 10px; padding: 0.9rem 1rem; margin-bottom: 0.75rem; background: #F8FAFC; }
+  .da-review-row.flagged { border-left: 5px solid #D97706; background: #FFFBEB; }
+  .da-ctrl-bar { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; margin-bottom: 1rem; }
+  .da-input { padding: 0.45rem 0.65rem; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 0.86rem; font-weight: 600; }
+
+  @media print {
+    .site-header, .nav-bar, .student-bar-wrapper, .site-footer, #search-modal, .da-tabs, .no-print { display: none !important; }
+    .da-wrap { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .da-card { box-shadow: none !important; border: 1px solid #94A3B8 !important; }
+  }
+</style>
+</head>
+<body>
+  
+  <a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:0;background:#14304E;color:#FFF;padding:8px 14px;z-index:9999;" onfocus="this.style.left='8px'" onblur="this.style.left='-9999px'">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="header-brand">
+        <div class="header-title-box">
+          <h1>DJJ20263 – Electrical &amp; Electronic Technology</h1>
+          <div class="header-subtitle">Interactive Learning Course • Department of Mechanical Engineering • Politeknik Merlimau Melaka</div>
+        </div>
+      </a>
+      <div class="header-right">
+        <div class="header-search">
+          <input type="text" id="global-search-input" class="search-input" placeholder="Search notes (Press /)..." aria-label="Search notes">
+          <span class="search-icon">🔍</span>
+        </div>
+        <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="header-logo">
+      </div>
+    </div>
+  </header>
+  <nav class="nav-bar">
+    <div class="nav-container">
+      <ul class="nav-links">
+        <li><a href="index.html" class="">Overview</a></li>
+        <li><a href="topic1.html" class="">Topic 1: Intro E&amp;E</a></li>
+        <li><a href="topic2.html" class="">Topic 2: Electromagnetism</a></li>
+        <li><a href="topic3.html" class="">Topic 3: Motor &amp; Gen</a></li>
+        <li><a href="topic4.html" class="">Topic 4: Automation</a></li>
+        <li><a href="topic5.html" class="">Topic 5: Practical</a></li>
+        <li><a href="diagnostic.html" class="active" style="color:#86EFAC; font-weight:700;">🧭 Diagnostic</a></li>
+        <li><a href="interactive_slides.html" style="color:#E1AB37; font-weight:700;">📡 Live Slides</a></li>
+        <li><a href="glossary.html" class="">Glossary</a></li>
+        <li><a href="login.html" style="color:#93C5FD; font-weight:700;">🔐 Login Portal</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- User Session Status Bar -->
+  <div class="student-bar-wrapper">
+    <div class="student-bar-container" id="student-status-bar">
+      <div class="student-info">
+        <span>👤 Checking user session...</span>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content" class="da-wrap">
+    <div class="no-print" style="margin-bottom:0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <a href="diagnostic.html" style="font-size:0.88rem; font-weight:700; color:#1F5FA8; text-decoration:none;">&larr; Back to Diagnostic Test Page</a>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" id="btn-refresh-cloud" class="sim-btn" style="background:#0B2A4A; color:#FFF; font-size:0.83rem;">🔄 Refresh Cloud Data</button>
+        <button type="button" id="btn-export-csv" class="sim-btn" style="background:#16A34A; color:#FFF; font-size:0.83rem;">📥 Export Cohort CSV (Excel)</button>
+        <button type="button" id="btn-export-json" class="sim-btn" style="background:#1F5FA8; color:#FFF; font-size:0.83rem;">💾 Export Audit JSON</button>
+        <button type="button" id="btn-print-active" class="sim-btn" style="background:#E0A526; color:#0B2A4A; font-size:0.83rem; font-weight:800;">🖨️ Print Current View</button>
+      </div>
+    </div>
+
+    <div class="topic-header">
+      <span class="topic-badge">🛡️ LECTURER PORTAL (ADMIN &amp; STAFF ONLY) &bull; DJJ20263 DIAGNOSTIC SYSTEM</span>
+      <h1 class="topic-title">📊 Diagnostic Analytics, Scan-Based Marking, Answer Scheme &amp; Intervention</h1>
+      <p class="topic-meta">Complete lecturer workspace for the 28-question (100-mark) Engineering Mathematics Readiness Diagnostic: Cohort Analytics (34-student DKM Pembuatan cohort), Individual Diagnostic Reports (Reports 1–3), Scan-Based Marking &amp; Audit Trail, Full Marking Rubric, and 4-Tier Targeted Intervention.</p>
+    </div>
+
+    <div id="da-status-bar" class="no-print" style="margin-bottom:0.9rem; font-size:0.86rem; font-weight:700; color:#1F5FA8;">⏳ Loading diagnostic submissions...</div>
+
+    <!-- 5-TAB NAVIGATION -->
+    <nav class="da-tabs no-print" aria-label="Diagnostic portal tabs">
+      <button type="button" class="da-tab-btn active" data-tab="cohort">1. Cohort Analytics (Deliverable F)</button>
+      <button type="button" class="da-tab-btn" data-tab="individual">2. Individual Reports 1–3 (Deliverable F)</button>
+      <button type="button" class="da-tab-btn" data-tab="marking">3. Scan Marking &amp; Review Queue (Deliverable E)</button>
+      <button type="button" class="da-tab-btn" data-tab="scheme">4. Answer Scheme &amp; Rubric (Deliverable D)</button>
+      <button type="button" class="da-tab-btn" data-tab="intervention">5. Targeted Intervention Plan (Deliverable G)</button>
+    </nav>
+
+    <!-- TAB 1: COHORT ANALYTICS -->
+    <section id="tab-cohort" class="da-panel active">
+      <div class="da-kpi-grid">
+        <div class="da-kpi"><div class="da-kpi-val" id="kpi-count">0</div><div class="da-kpi-lbl">Diagnostic Scripts Recorded</div><div class="da-kpi-sub">Target Cohort: 34 DKM (Pembuatan)</div></div>
+        <div class="da-kpi"><div class="da-kpi-val" id="kpi-mean-med">&mdash;</div><div class="da-kpi-lbl">Mean / Median Marks</div><div class="da-kpi-sub">Out of 100 Marks (Diagnostic Only)</div></div>
+        <div class="da-kpi"><div class="da-kpi-val" id="kpi-attention">0</div><div class="da-kpi-lbl">Requiring Serious Attention</div><div class="da-kpi-sub">High-priority or hidden critical gap</div></div>
+        <div class="da-kpi"><div class="da-kpi-val" id="kpi-flags">0</div><div class="da-kpi-lbl">Pending Human Review Flags</div><div class="da-kpi-sub">Low OCR confidence or method check</div></div>
+      </div>
+
+      <div id="cohort-hidden-alert" class="da-card" style="display:none; border-left:5px solid #D97706; background:#FFFBEB;"></div>
+
+      <div class="da-grid-2">
+        <div class="da-card">
+          <h2>Performance by Mathematical Domain (Domains A–G)</h2>
+          <div id="chart-domains"></div>
+        </div>
+        <div class="da-card">
+          <h2>Bloom&rsquo;s Taxonomy &amp; Score Distribution</h2>
+          <div id="chart-bloom" style="margin-bottom:1.1rem;"></div>
+          <h3 style="font-size:0.92rem; color:#0B2A4A; margin:0 0 0.5rem;">Score Band Distribution</h3>
+          <div id="chart-dist"></div>
+        </div>
+      </div>
+
+      <div class="da-grid-2">
+        <div class="da-card">
+          <h2>Most Frequent Error Types (19-Tag Framework)</h2>
+          <div id="chart-errors"></div>
+        </div>
+        <div class="da-card">
+          <h2>Engineering Application Breakdown (Questions D19–D28)</h2>
+          <div id="chart-apps"></div>
+        </div>
+      </div>
+
+      <div class="da-card">
+        <h2>Cohort Student Readiness Table (Click any student to open Individual Reports 1–3)</h2>
+        <div style="overflow-x:auto;">
+          <table class="da-table">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Class</th>
+                <th>Total / 100</th>
+                <th>Foundation / 50</th>
+                <th>Application / 50</th>
+                <th>Top Error Tags</th>
+                <th>Support Priority</th>
+                <th>Review Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="cohort-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INDIVIDUAL STUDENT REPORTS (REPORTS 1, 2, 3) -->
+    <section id="tab-individual" class="da-panel">
+      <div class="da-card no-print">
+        <div class="da-ctrl-bar">
+          <label for="sel-ind-student" style="font-weight:800; color:#0B2A4A;">Select Student:</label>
+          <select id="sel-ind-student" class="da-input" style="min-width:280px;"></select>
+        </div>
+      </div>
+      <div id="ind-report-container"></div>
+    </section>
+
+    <!-- TAB 3: SCAN-BASED MARKING, HUMAN REVIEW & AUDIT TRAIL -->
+    <section id="tab-marking" class="da-panel">
+      <div class="da-card">
+        <h2>📷 Register / Upload Scanned Student Answer Script (Manual or OCR-Assisted)</h2>
+        <p style="font-size:0.85rem; color:#475569; margin-bottom:0.85rem;">
+          Use this form to record a printed examination paper or scanned script. Original student responses are never overwritten; low-confidence OCR (&lt;75%) is automatically flagged for human verification.
+        </p>
+        <div class="da-ctrl-bar">
+          <input type="text" id="new-sid" class="da-input" placeholder="Student ID / Matric No." style="text-transform:uppercase;">
+          <input type="text" id="new-sname" class="da-input" placeholder="Student Full Name" style="text-transform:uppercase; min-width:220px;">
+          <input type="text" id="new-sclass" class="da-input" placeholder="Class (e.g. DKM2A)" style="text-transform:uppercase; width:140px;">
+          <input type="file" id="new-scan-file" accept="image/*" class="da-input">
+          <button type="button" id="btn-create-script" class="sim-btn" style="background:#1F5FA8; color:#FFF;">➕ Open Marking Sheet</button>
+        </div>
+        <div id="new-scan-status" style="font-size:0.84rem; font-weight:700; color:#1F5FA8;"></div>
+      </div>
+
+      <div class="da-card">
+        <h2>🔍 Question-Level Marking, Error Tagging &amp; Human Review Audit Trail</h2>
+        <div class="da-ctrl-bar">
+          <label for="sel-rev-student" style="font-weight:800; color:#0B2A4A;">Reviewing Script:</label>
+          <select id="sel-rev-student" class="da-input" style="min-width:280px;"></select>
+          <label style="font-size:0.84rem; font-weight:700; display:flex; align-items:center; gap:0.35rem;">
+            <input type="checkbox" id="chk-flagged-only"> Show flagged questions only
+          </label>
+          <button type="button" id="btn-save-review" class="sim-btn" style="background:#16A34A; color:#FFF; font-weight:800;">💾 Save Reviewed Marks &amp; Audit Trail</button>
+        </div>
+        <div id="rev-save-msg" style="margin-bottom:0.75rem; font-size:0.86rem; font-weight:700;"></div>
+        <div id="rev-questions-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ANSWER SCHEME & MARKING RUBRIC (DELIVERABLE D) -->
+    <section id="tab-scheme" class="da-panel">
+      <div class="da-card">
+        <h2>📘 Official Marking Policy (Positive Marking &amp; Follow-Through)</h2>
+        <ul style="margin-left:1.25rem; font-size:0.88rem; line-height:1.6;">
+          <li><strong>Positive Marking:</strong> Award method marks (<strong>M</strong>) wherever the mathematical approach is valid, even if a subsequent arithmetic slip occurs.</li>
+          <li><strong>Follow-Through Marking:</strong> Do not penalise the same underlying error repeatedly across sub-parts (e.g., an incorrect R<sub>T</sub> carried accurately into I<sub>T</sub> = V<sub>T</sub> / R<sub>T</sub>).</li>
+          <li><strong>Distinguishable Errors:</strong> Record missing units (<code>UNIT_OMISSION</code>), unit conversion failures (<code>UNIT_CONVERSION_ERROR</code>), sign errors (<code>SIGN_ERROR</code>), and wrong formula selection (<code>FORMULA_SELECTION_ERROR</code>) separately.</li>
+          <li><strong>Blueprint Verification:</strong> 28 Questions (18 Foundation + 10 Application) &bull; 100 Marks &bull; Bloom&rsquo;s C1=4, C2=7, C3=13, C4=4 &bull; Zero fabricated psychometric statistics (reliability/validity require live pilot data).</li>
+        </ul>
+      </div>
+      
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D01 (Q1) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain A: Number Sense & Numerical Fluency</span>
+          <span class="da-pill da-pill-mid">C1</span>
+          <span class="da-pill da-pill-muted">PBM1014 Basic Mathematics 1 / All Engineering Subjects</span>
+        </div>
+        <span class="da-pill da-pill-ok">2 Marks (1M + 1A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Evaluate the following expression without skipping intermediate steps:</p><p class="diag-math">18 &minus; 4 &times; (5 &minus; 8) + 6 &divide; 2</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>BODMAS / PEMDAS (Brackets &rarr; Division &amp; Multiplication &rarr; Addition &amp; Subtraction)</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Not applicable (pure numerical expression).</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">33</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>Evaluate bracket first: 5 &minus; 8 = &minus;3.</li><li>Multiply and divide: &minus;4 &times; (&minus;3) = +12, and 6 &divide; 2 = 3.</li><li>Add from left to right: 18 + 12 + 3 = <strong>33</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct bracket evaluation (-3) and sign handling (+12)</li><li>1A: Correct final value 33</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Computing 18 - (-12) + 3 = 30 + 3 = 33.<br><br><strong>Common Mistakes:</strong><br>Computing 18 - 4 = 14 first (ignoring order of operations), or writing -4 x (-3) = -12 (sign error).</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span><span class="da-tag-chip">SIGN_ERROR</span><span class="da-tag-chip">ARITHMETIC_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D02 (Q2) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain A: Number Sense & Numerical Fluency</span>
+          <span class="da-pill da-pill-mid">C2</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Electrical & Electronic Technology (Parallel Circuits)</span>
+        </div>
+        <span class="da-pill da-pill-ok">3 Marks (1M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Consider the fraction sum <span class="frac"><span class="num">1</span><span class="den">6</span></span> + <span class="frac"><span class="num">1</span><span class="den">12</span></span>.</p><p>(a) Express the sum as a single simplified fraction (or exact decimal).<br>(b) Find the <strong>reciprocal</strong> of your answer in (a).</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>Common denominator addition; reciprocal of a/b is b/a</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Not applicable.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) 1/4 (or 0.25); (b) 4</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>Common denominator is 12: <span class="frac"><span class="num">1</span><span class="den">6</span></span> + <span class="frac"><span class="num">1</span><span class="den">12</span></span> = <span class="frac"><span class="num">2</span><span class="den">12</span></span> + <span class="frac"><span class="num">1</span><span class="den">12</span></span> = <span class="frac"><span class="num">3</span><span class="den">12</span></span> = <strong><span class="frac"><span class="num">1</span><span class="den">4</span></span> (0.25)</strong>.</li><li>Reciprocal = <span class="frac"><span class="num">1</span><span class="den">0.25</span></span> = <strong>4</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct common denominator (2/12 + 1/12)</li><li>1A: Correct sum 1/4 or 0.25</li><li>1A: Correct reciprocal 4 (follow-through allowed from (a))</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Using decimal equivalents 0.1667 + 0.0833 = 0.25, then 1 / 0.25 = 4.<br><br><strong>Common Mistakes:</strong><br>Adding denominators directly (1/6 + 1/12 = 2/18) or stopping at 0.25 without inverting for the reciprocal.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">FRACTION_ERROR</span><span class="da-tag-chip">ARITHMETIC_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D03 (Q3) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain A: Number Sense & Numerical Fluency</span>
+          <span class="da-pill da-pill-mid">C2</span>
+          <span class="da-pill da-pill-muted">DJJ20263 (Voltage Divider Law) / DBS10042</span>
+        </div>
+        <span class="da-pill da-pill-ok">3 Marks (1M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>(a) Calculate <var>12.6 &divide; 0.04</var>.<br>(b) A total supply of <strong>24 V</strong> is shared between two resistors in the ratio <strong>3 : 5</strong>. Calculate the voltage across the larger part.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>Ratio share = (Part / Total Parts) &times; Total Quantity</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Not applicable.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) 315; (b) 15 V</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) 12.6 &divide; 0.04 = 1260 &divide; 4 = <strong>315</strong>.</li><li>(b) Total parts = 3 + 5 = 8. Larger share = <span class="frac"><span class="num">5</span><span class="den">8</span></span> &times; 24 V = <strong>15 V</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1A: Correct decimal division 315</li><li>1M: Correct total ratio parts (8) and fraction (5/8) x 24</li><li>1A: Correct larger share 15 V</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>1 part = 24 / 8 = 3 V; larger share = 5 x 3 V = 15 V.<br><br><strong>Common Mistakes:</strong><br>Misplacing decimal point (31.5 or 3.15); dividing 24 by 5 instead of 8.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">DECIMAL_ERROR</span><span class="da-tag-chip">NUMBER_SENSE_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D04 (Q4) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain B: Powers, Scientific Notation & SI Prefixes</span>
+          <span class="da-pill da-pill-mid">C1</span>
+          <span class="da-pill da-pill-muted">DJJ20263 / DBS10042</span>
+        </div>
+        <span class="da-pill da-pill-ok">2 Marks (0M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>State the power of ten (exponent <var>n</var> in 10<sup><var>n</var></sup>) for each of the following SI prefixes:</p><p>(a) kilo (k) &nbsp;&nbsp; (b) milli (m) &nbsp;&nbsp; (c) micro (&mu;) &nbsp;&nbsp; (d) mega (M)</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>Standard SI prefix table: k = 10^3, m = 10^-3, u = 10^-6, M = 10^6</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Prefix multiplier recall.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">k = 10^3, m = 10^-3, u = 10^-6, M = 10^6</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><p>(a) kilo (k) = <strong>10<sup>3</sup></strong> (n = 3); (b) milli (m) = <strong>10<sup>&minus;3</sup></strong> (n = &minus;3); (c) micro (&mu;) = <strong>10<sup>&minus;6</sup></strong> (n = &minus;6); (d) mega (M) = <strong>10<sup>6</sup></strong> (n = 6).</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>0.5A each for k (10^3), m (10^-3), u (10^-6), M (10^6) — total 2 marks</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Writing 1000, 0.001, 0.000001, 1000000 is equivalent if power of 10 is also clear.<br><br><strong>Common Mistakes:</strong><br>Confusing milli (m = 10^-3) with Mega (M = 10^6), or writing micro as 10^-3.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">SI_PREFIX_ERROR</span><span class="da-tag-chip">SIGN_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D05 (Q5) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain B: Powers, Scientific Notation & SI Prefixes</span>
+          <span class="da-pill da-pill-mid">C2</span>
+          <span class="da-pill da-pill-muted">PBM1014 Basic Mathematics 1 / DJJ20263</span>
+        </div>
+        <span class="da-pill da-pill-ok">3 Marks (1M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>(a) Write <strong>0.00045</strong> in scientific notation (<var>a &times; 10<sup>n</sup></var>, where 1 &le; <var>a</var> &lt; 10).<br>(b) Write <strong>3.2 &times; 10<sup>4</sup></strong> as an ordinary number.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>Standard form: a &times; 10^n with 1 &le; a &lt; 10</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Not applicable.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) 4.5 x 10^-4; (b) 32 000</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) Shift decimal point 4 places to the right: 0.00045 = <strong>4.5 &times; 10<sup>&minus;4</sup></strong>.</li><li>(b) Shift decimal point 4 places to the right: 3.2 &times; 10<sup>4</sup> = <strong>32 000</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct mantissa 4.5 in (a)</li><li>1A: Correct negative exponent -4 in (a)</li><li>1A: Correct ordinary number 32000 in (b)</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Direct place-value counting.<br><br><strong>Common Mistakes:</strong><br>Writing 45 x 10^-5 (not standard form), positive exponent 4.5 x 10^4, or 320000 (adding 4 zeros instead of shifting 4 places).</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">SCIENTIFIC_NOTATION_ERROR</span><span class="da-tag-chip">SIGN_ERROR</span><span class="da-tag-chip">DECIMAL_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D06 (Q6) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain B: Powers, Scientific Notation & SI Prefixes</span>
+          <span class="da-pill da-pill-mid">C2</span>
+          <span class="da-pill da-pill-muted">DBM20023 / DBM20173 / DJJ20263 Topic 2</span>
+        </div>
+        <span class="da-pill da-pill-ok">3 Marks (2M + 1A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Evaluate the following expression and give your answer as a single number:</p><p class="diag-math"><span class="frac"><span class="num">(4 &times; 10<sup>3</sup>) &times; (2.5 &times; 10<sup>&minus;6</sup>)</span><span class="den">2 &times; 10<sup>&minus;4</sup></span></span></p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>10^a &times; 10^b = 10^(a+b); 10^a &divide; 10^b = 10^(a&minus;b)</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Not applicable.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">50 (or 5.0 x 10^1)</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>Numerator: (4 &times; 2.5) &times; 10<sup>3 + (&minus;6)</sup> = 10 &times; 10<sup>&minus;3</sup> = 1 &times; 10<sup>&minus;2</sup>.</li><li>Divide by denominator: <span class="frac"><span class="num">10</span><span class="den">2</span></span> &times; 10<sup>&minus;3 &minus; (&minus;4)</sup> = 5 &times; 10<sup>1</sup> = <strong>50</strong> (or 5.0 &times; 10<sup>1</sup>).</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct numerator 10 x 10^-3 (or 0.01)</li><li>1M: Correct exponent subtraction (-3 - (-4) = +1)</li><li>1A: Correct final value 50</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Direct decimal evaluation: (4000 x 0.0000025) / 0.0002 = 0.01 / 0.0002 = 50.<br><br><strong>Common Mistakes:</strong><br>Computing -3 - 4 = -7 instead of -3 - (-4) = +1; calculator entry error dividing by 2 then multiplying by 10^-4.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">INDEX_ERROR</span><span class="da-tag-chip">SIGN_ERROR</span><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D07 (Q7) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain B: Powers, Scientific Notation & SI Prefixes</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Electrical & Electronic Technology</span>
+        </div>
+        <span class="da-pill da-pill-ok">3 Marks (1M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Convert to matching units and calculate:</p><p>(a) <strong>0.25 k&Omega; + 750 &Omega;</strong> (give answer in <strong>k&Omega;</strong>)<br>(b) <strong>150 mA + 0.35 A</strong> (give answer in <strong>mA</strong>)</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>1 k&Omega; = 1000 &Omega;; 1 A = 1000 mA</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>750 &Omega; = 0.75 k&Omega;; 0.35 A = 350 mA</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) 1.0 kOhm; (b) 500 mA</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) 750 &Omega; = 0.75 k&Omega;. Total = 0.25 k&Omega; + 0.75 k&Omega; = <strong>1.0 k&Omega;</strong>.</li><li>(b) 0.35 A = 350 mA. Total = 150 mA + 350 mA = <strong>500 mA</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct prefix conversion to matching units</li><li>1A: 1.0 kOhm</li><li>1A: 500 mA</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>(a) 250 Ohm + 750 Ohm = 1000 Ohm = 1 kOhm; (b) 0.15 A + 0.35 A = 0.50 A = 500 mA.<br><br><strong>Common Mistakes:</strong><br>Adding raw numbers without converting (0.25 + 750 = 750.25 kOhm; 150 + 0.35 = 150.35 mA).</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">SI_PREFIX_ERROR</span><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D08 (Q8) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain C: Algebraic Competency</span>
+          <span class="da-pill da-pill-mid">C2</span>
+          <span class="da-pill da-pill-muted">DBM10013 Engineering Mathematics 1 / PBM1014</span>
+        </div>
+        <span class="da-pill da-pill-ok">3 Marks (2M + 1A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Expand and simplify the algebraic expression:</p><p class="diag-math">3(2<var>x</var> &minus; 4) &minus; 2(<var>x</var> &minus; 5)</p><p>Give your simplified answer in the form <var>ax + b</var> (enter <var>a</var> and <var>b</var>).</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>Distributive law: k(u &minus; v) = ku &minus; kv</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Not applicable.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">4x - 2 (a = 4, b = -2)</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>Expand both brackets: 6<var>x</var> &minus; 12 &minus; 2<var>x</var> + 10.</li><li>Collect like terms: (6 &minus; 2)<var>x</var> + (&minus;12 + 10) = <strong>4<var>x</var> &minus; 2</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct first expansion 6x - 12</li><li>1M: Correct second expansion -2x + 10 (sign handled)</li><li>1A: Final simplified expression 4x - 2</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Factoring after simplification: 2(2x - 1) is equivalent to 4x - 2.<br><br><strong>Common Mistakes:</strong><br>Sign error expanding -2(x - 5) as -2x - 10, giving 4x - 22.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">SIGN_ERROR</span><span class="da-tag-chip">ALGEBRA_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D09 (Q9) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain C: Algebraic Competency</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">DBM10013 / DJJ20263 (Two-Resistor Parallel Formula)</span>
+        </div>
+        <span class="da-pill da-pill-ok">3 Marks (2M + 1A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Given the algebraic formula <var>R</var> = <span class="frac"><span class="num"><var>a</var> &times; <var>b</var></span><span class="den"><var>a</var> + <var>b</var></span></span>, calculate the value of <var>R</var> when <var>a</var> = 6 and <var>b</var> = 12.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>R = (a &times; b) / (a + b)</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Not applicable.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">4</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>Substitute a = 6 and b = 12: <var>R</var> = <span class="frac"><span class="num">6 &times; 12</span><span class="den">6 + 12</span></span>.</li><li>Evaluate numerator and denominator separately: <var>R</var> = <span class="frac"><span class="num">72</span><span class="den">18</span></span> = <strong>4</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct substitution (6 x 12) / (6 + 12)</li><li>1M: Correct intermediate numerator 72 and denominator 18</li><li>1A: Final answer 4</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Cancelling common factor 6: (6 x 12) / 18 = 12 / 3 = 4.<br><br><strong>Common Mistakes:</strong><br>Cancelling the 6 in numerator with the 6 in denominator (6+12), or typing 6 x 12 / 6 + 12 = 24 on a calculator without brackets.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">ALGEBRA_ERROR</span><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span><span class="da-tag-chip">SUBSTITUTION_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D10 (Q10) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain C: Algebraic Competency</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">PBM1014 / DJJ20263 (Power & Magnetic Field Strength)</span>
+        </div>
+        <span class="da-pill da-pill-ok">3 Marks (1M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>(a) Make <var>l</var> the subject of the magnetic field formula <var>H</var> = <span class="frac"><span class="num"><var>N I</var></span><span class="den"><var>l</var></span></span>, then evaluate <var>l</var> when <var>N</var> = 200, <var>I</var> = 2, and <var>H</var> = 800.<br>(b) Make positive <var>I</var> the subject of <var>P</var> = <var>I</var><sup>2</sup><var>R</var>, then evaluate <var>I</var> when <var>P</var> = 100 and <var>R</var> = 4.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>l = (N I) / H; I = &radic;(P / R)</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Not applicable (pure formula rearrangement & evaluation).</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) l = NI/H = 0.5; (b) I = sqrt(P/R) = 5</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) Multiply both sides by <var>l</var> and divide by <var>H</var>: <var>l</var> = <span class="frac"><span class="num"><var>N I</var></span><span class="den"><var>H</var></span></span> = <span class="frac"><span class="num">200 &times; 2</span><span class="den">800</span></span> = <span class="frac"><span class="num">400</span><span class="den">800</span></span> = <strong>0.5</strong>.</li><li>(b) Divide by <var>R</var>, then take square root: <var>I</var> = &radic;(<span class="frac"><span class="num"><var>P</var></span><span class="den"><var>R</var></span></span>) = &radic;(<span class="frac"><span class="num">100</span><span class="den">4</span></span>) = &radic;25 = <strong>5</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct symbolic rearrangement for l = NI/H and I = sqrt(P/R)</li><li>1A: Correct value l = 0.5</li><li>1A: Correct value I = 5</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Substituting first: 800 = 400 / l -> l = 0.5; 100 = 4 I^2 -> I^2 = 25 -> I = 5.<br><br><strong>Common Mistakes:</strong><br>Writing l = H / (NI) = 2; forgetting the square root in (b) and answering I = 25.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">FORMULA_REARRANGEMENT_ERROR</span><span class="da-tag-chip">ALGEBRA_ERROR</span><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D11 (Q11) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain C: Algebraic Competency</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">PBM1014 / DJJ20263 Topic 3 (Induction Motor Slip)</span>
+        </div>
+        <span class="da-pill da-pill-ok">3 Marks (1M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>(a) Solve for <var>R</var>: &nbsp; 4<var>R</var> + 12 = 36.<br>(b) Given the slip equation <var>s</var> = <span class="frac"><span class="num"><var>N<sub>s</sub></var> &minus; <var>N<sub>r</sub></var></span><span class="den"><var>N<sub>s</sub></var></span></span>, find <var>N<sub>r</sub></var> when <var>N<sub>s</sub></var> = 1500 and <var>s</var> = 0.05.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>N_r = N_s(1 &minus; s)</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Not applicable.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) R = 6; (b) Nr = 1425</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) 4<var>R</var> = 36 &minus; 12 = 24 &rArr; <var>R</var> = 24 / 4 = <strong>6</strong>.</li><li>(b) <var>s N<sub>s</sub></var> = <var>N<sub>s</sub></var> &minus; <var>N<sub>r</sub></var> &rArr; <var>N<sub>r</sub></var> = <var>N<sub>s</sub></var>(1 &minus; <var>s</var>) = 1500 &times; (1 &minus; 0.05) = 1500 &times; 0.95 = <strong>1425</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1A: Correct linear solution R = 6</li><li>1M: Correct rearrangement Nr = Ns(1 - s) or 0.05 x 1500 = 1500 - Nr</li><li>1A: Correct value Nr = 1425</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Slip speed = 0.05 x 1500 = 75; Nr = 1500 - 75 = 1425.<br><br><strong>Common Mistakes:</strong><br>Adding 12 instead of subtracting (4R = 48 -> R = 12); computing Nr = 1500 x 0.05 = 75 (stopping at slip speed) or 1500 + 75 = 1575.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">FORMULA_REARRANGEMENT_ERROR</span><span class="da-tag-chip">ALGEBRA_ERROR</span><span class="da-tag-chip">SIGN_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D12 (Q12) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain D: Engineering Unit Conversion</span>
+          <span class="da-pill da-pill-mid">C1</span>
+          <span class="da-pill da-pill-muted">DBS10042 Engineering Science / DJJ20263</span>
+        </div>
+        <span class="da-pill da-pill-ok">2 Marks (0M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Convert the following measurements into the stated SI base or derived units:</p><p>(a) <strong>450 mm</strong> to metres (<strong>m</strong>)<br>(b) <strong>2.5 k&Omega;</strong> to ohms (<strong>&Omega;</strong>)</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>1 m = 1000 mm; 1 k&Omega; = 1000 &Omega;</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>450 / 1000 = 0.45 m; 2.5 x 1000 = 2500 Ohm</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) 0.45 m; (b) 2500 Ohm</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) 450 mm = 450 &divide; 1000 = <strong>0.45 m</strong>.</li><li>(b) 2.5 k&Omega; = 2.5 &times; 1000 = <strong>2500 &Omega;</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1A: 0.45 m</li><li>1A: 2500 Ohm</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>450 x 10^-3 = 0.45 m; 2.5 x 10^3 = 2500 Ohm.<br><br><strong>Common Mistakes:</strong><br>Dividing by 100 instead of 1000 (getting 4.5 m), or dividing instead of multiplying for kOhm (0.0025 Ohm).</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">SI_PREFIX_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D13 (Q13) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain D: Engineering Unit Conversion</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">DBS10042 Engineering Science</span>
+        </div>
+        <span class="da-pill da-pill-ok">3 Marks (1M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Perform the following compound engineering unit conversions:</p><p>(a) Convert <strong>72 km/h</strong> to <strong>m/s</strong>.<br>(b) Convert <strong>2.4 g/cm<sup>3</sup></strong> to <strong>kg/m<sup>3</sup></strong>.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>1 km = 1000 m, 1 h = 3600 s; 1 g/cm^3 = 1000 kg/m^3</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>72 x (1000 / 3600) = 20 m/s; 2.4 x (10^-3 / 10^-6) = 2400 kg/m^3</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) 20 m/s; (b) 2400 kg/m^3</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) 72 km/h = <span class="frac"><span class="num">72 &times; 1000 m</span><span class="den">3600 s</span></span> = <strong>20 m/s</strong>.</li><li>(b) 2.4 g/cm<sup>3</sup> = <span class="frac"><span class="num">2.4 &times; 10<sup>&minus;3</sup> kg</span><span class="den">10<sup>&minus;6</sup> m<sup>3</sup></span></span> = 2.4 &times; 1000 = <strong>2400 kg/m<sup>3</sup></strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct conversion factors (1000/3600 or /3.6; x1000 for g/cm^3)</li><li>1A: 20 m/s</li><li>1A: 2400 kg/m^3</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>(a) Divide km/h by 3.6: 72 / 3.6 = 20 m/s.<br><br><strong>Common Mistakes:</strong><br>Dividing by 60 instead of 3600; multiplying 2.4 by 100 instead of 1000 or dividing by 1000.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">INDEX_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D14 (Q14) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain D: Engineering Unit Conversion</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Topic 2 / DBS10042</span>
+        </div>
+        <span class="da-pill da-pill-ok">3 Marks (1M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Convert the following cross-sectional areas to square metres (<strong>m<sup>2</sup></strong>):</p><p>(a) <strong>250 mm<sup>2</sup></strong> &nbsp;(express as decimal or scientific notation, e.g. 0.00025)<br>(b) <strong>4 cm<sup>2</sup></strong> &nbsp;(express as decimal or scientific notation, e.g. 0.0004)</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>1 mm^2 = (10^-3 m)^2 = 10^-6 m^2; 1 cm^2 = (10^-2 m)^2 = 10^-4 m^2</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>250 x 10^-6 = 2.5 x 10^-4 m^2; 4 x 10^-4 = 0.0004 m^2</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) 2.5 x 10^-4 m^2 (0.00025 m^2); (b) 4 x 10^-4 m^2 (0.0004 m^2)</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) 250 mm<sup>2</sup> = 250 &times; (10<sup>&minus;3</sup>)<sup>2</sup> m<sup>2</sup> = 250 &times; 10<sup>&minus;6</sup> m<sup>2</sup> = <strong>2.5 &times; 10<sup>&minus;4</sup> m<sup>2</sup></strong> (0.00025 m<sup>2</sup>).</li><li>(b) 4 cm<sup>2</sup> = 4 &times; (10<sup>&minus;2</sup>)<sup>2</sup> m<sup>2</sup> = <strong>4 &times; 10<sup>&minus;4</sup> m<sup>2</sup></strong> (0.0004 m<sup>2</sup>).</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Squaring the linear conversion factor (10^-6 for mm^2, 10^-4 for cm^2)</li><li>1A: 2.5 x 10^-4 m^2</li><li>1A: 4 x 10^-4 m^2</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Dividing 250 by 1,000,000 and 4 by 10,000.<br><br><strong>Common Mistakes:</strong><br>Using linear factor instead of squared factor (250 / 1000 = 0.25 m^2 or 4 / 100 = 0.04 m^2) — the #1 error in DJJ20263 Topic 2.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">INDEX_ERROR</span><span class="da-tag-chip">SCIENTIFIC_NOTATION_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D15 (Q15) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain E: Formula Interpretation & Application</span>
+          <span class="da-pill da-pill-mid">C1</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Electrical & Electronic Technology</span>
+        </div>
+        <span class="da-pill da-pill-ok">2 Marks (1M + 1A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>A DC solenoid coil of resistance <strong>6 &Omega;</strong> is connected to a <strong>24 V</strong> battery.</p><p>Select the correct form of Ohm&rsquo;s Law to find the current <var>I</var>, and calculate <var>I</var> in amperes (A).</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>I = V / R</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Both V (volts) and R (ohms) are already in base SI units.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">I = V/R = 4 A</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>Known: <var>V</var> = 24 V, <var>R</var> = 6 &Omega;. Unknown: <var>I</var>.</li><li>Formula: <var>I</var> = <span class="frac"><span class="num"><var>V</var></span><span class="den"><var>R</var></span></span> = <span class="frac"><span class="num">24</span><span class="den">6</span></span> = <strong>4 A</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct formula selection I = V / R and substitution 24 / 6</li><li>1A: Correct answer 4 A with unit</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>V = IR -> 24 = 6I -> I = 4 A.<br><br><strong>Common Mistakes:</strong><br>Multiplying instead of dividing (24 x 6 = 144 A) or inverting (6 / 24 = 0.25 A).</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">FORMULA_SELECTION_ERROR</span><span class="da-tag-chip">FORMULA_REARRANGEMENT_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D16 (Q16) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain E: Formula Interpretation & Application</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">DBS10042 Engineering Science (Thermal Energy)</span>
+        </div>
+        <span class="da-pill da-pill-ok">4 Marks (2M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>The heat energy absorbed by water is given by <var>Q</var> = <var>m c &Delta;&theta;</var>.</p><p>Given <var>Q</var> = <strong>42 kJ</strong>, specific heat capacity <var>c</var> = <strong>4200 J/(kg&middot;&deg;C)</strong>, and temperature rise <var>&Delta;&theta;</var> = <strong>20 &deg;C</strong>, convert <var>Q</var> to Joules, rearrange the formula for mass <var>m</var>, and calculate <var>m</var> in <strong>kg</strong>.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>m = Q / (c &Delta;&theta;)</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Q = 42 kJ = 42 &times; 1000 = 42 000 J</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">Q = 42 000 J; m = 0.5 kg</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>Unit conversion: <var>Q</var> = 42 kJ = <strong>42 000 J</strong>.</li><li>Rearrange: <var>m</var> = <span class="frac"><span class="num"><var>Q</var></span><span class="den"><var>c &Delta;&theta;</var></span></span>.</li><li>Substitute: <var>m</var> = <span class="frac"><span class="num">42 000</span><span class="den">4200 &times; 20</span></span> = <span class="frac"><span class="num">42 000</span><span class="den">84 000</span></span> = <strong>0.5 kg</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1A: Unit conversion Q = 42 000 J</li><li>1M: Correct rearrangement m = Q / (c dT)</li><li>1M: Correct substitution 42000 / (4200 x 20)</li><li>1A: Correct answer 0.5 kg</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Converting c = 4.2 kJ/(kg C), then m = 42 / (4.2 x 20) = 0.5 kg.<br><br><strong>Common Mistakes:</strong><br>Forgetting to convert 42 kJ to J (getting 0.0005 kg); typing 42000 / 4200 x 20 = 200 kg without brackets around the denominator.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">SI_PREFIX_ERROR</span><span class="da-tag-chip">FORMULA_REARRANGEMENT_ERROR</span><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D17 (Q17) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain F: Graphical & Spatial Interpretation</span>
+          <span class="da-pill da-pill-mid">C2</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Topic 5 (Lab V–I Plot) / PBM1014 Q3</span>
+        </div>
+        <span class="da-pill da-pill-ok">2 Marks (0M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Refer to <strong>Figure 1</strong> above (Voltage vs Current graph):</p><p>(a) Read the voltage <var>V</var> when the current <var>I</var> = <strong>0.6 A</strong>.<br>(b) Read the current <var>I</var> when the voltage <var>V</var> = <strong>10 V</strong>.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>Direct coordinate reading from orthogonal grid ticks</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Not applicable.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) 15 V; (b) 0.4 A</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) Locate I = 0.6 A on horizontal axis, move up to line, read horizontal level: <strong>15 V</strong>.</li><li>(b) Locate V = 10 V on vertical axis, move right to line, read vertical drop: <strong>0.4 A</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1A: Voltage = 15 V</li><li>1A: Current = 0.4 A</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Using linear proportionality from origin.<br><br><strong>Common Mistakes:</strong><br>Swapping x-axis and y-axis values, or misreading scale step (e.g. 0.45 A).</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">GRAPH_INTERPRETATION_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D18 (Q18) &bull; Section A</strong>
+          <span class="da-tag-chip">Domain F: Graphical & Spatial Interpretation</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Topic 5.2 / PBM1014 Q3 / DBS10042 Q2(c)</span>
+        </div>
+        <span class="da-pill da-pill-ok">3 Marks (1M + 2A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Using <strong>Figure 1</strong> (from Question D17):</p><p>(a) Calculate the <strong>gradient</strong> of the straight line using two points on the line.<br>(b) What electrical quantity (with its SI unit) does this gradient represent?</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>Gradient = &Delta;y / &Delta;x = (V_2 &minus; V_1) / (I_2 &minus; I_1) = R</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Not applicable.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) 25 Ohm; (b) Electrical Resistance (R) in ohms (Ohm)</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) Using (0.2, 5) and (0.8, 20): Gradient = <span class="frac"><span class="num">20 &minus; 5</span><span class="den">0.8 &minus; 0.2</span></span> = <span class="frac"><span class="num">15</span><span class="den">0.6</span></span> = <strong>25 V/A = 25 &Omega;</strong>.</li><li>(b) The gradient represents the electrical <strong>Resistance (<var>R</var>)</strong> in <strong>ohms (&Omega;)</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct gradient setup (y2 - y1) / (x2 - x1)</li><li>1A: Correct gradient value 25</li><li>1A: Identifies Resistance (R) in ohms</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Using (0, 0) and (0.4, 10): 10 / 0.4 = 25 Ohm.<br><br><strong>Common Mistakes:</strong><br>Inverting gradient as dx/dy = 0.6/15 = 0.04; naming the quantity "power" or "voltage" instead of resistance.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">GRAPH_INTERPRETATION_ERROR</span><span class="da-tag-chip">CONCEPTUAL_ERROR</span><span class="da-tag-chip">DECIMAL_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D19 (Q19) &bull; Section B</strong>
+          <span class="da-tag-chip">Domain G: Engineering Mathematical Applications</span>
+          <span class="da-pill da-pill-mid">C2</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Electrical & Electronic Technology (Topic 1)</span>
+        </div>
+        <span class="da-pill da-pill-ok">4 Marks (1M + 3A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>A sensor indicator circuit operates from a <strong>12 V</strong> DC supply and draws a measured current of <strong>40 mA</strong>.</p><p>(a) Convert the current to amperes (<strong>A</strong>).<br>(b) Calculate the circuit resistance <var>R</var> in ohms (<strong>&Omega;</strong>) and express it in kilohms (<strong>k&Omega;</strong>).</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>R = V / I</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>40 mA = 40 &times; 10^-3 A = 0.04 A; 300 &Omega; = 0.3 k&Omega;</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) 0.04 A; (b) 300 Ohm (0.3 kOhm)</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) <var>I</var> = 40 mA = 40 &times; 10<sup>&minus;3</sup> = <strong>0.04 A</strong>.</li><li>(b) <var>R</var> = <span class="frac"><span class="num"><var>V</var></span><span class="den"><var>I</var></span></span> = <span class="frac"><span class="num">12</span><span class="den">0.04</span></span> = <strong>300 &Omega;</strong> = <strong>0.3 k&Omega;</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1A: Correct conversion 0.04 A</li><li>1M: Correct formula R = V / I with substitution 12 / 0.04</li><li>1A: Correct R = 300 Ohm</li><li>1A: Correct conversion 0.3 kOhm</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Direct kOhm shortcut: V / mA = kOhm -> 12 V / 40 mA = 0.3 kOhm = 300 Ohm.<br><br><strong>Common Mistakes:</strong><br>Computing 12 / 40 = 0.3 Ohm (forgetting mA -> A conversion, off by 1000x).</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">SI_PREFIX_ERROR</span><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">DECIMAL_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D20 (Q20) &bull; Section B</strong>
+          <span class="da-tag-chip">Domain G: Engineering Mathematical Applications</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Electrical & Electronic Technology (Topic 1)</span>
+        </div>
+        <span class="da-pill da-pill-ok">5 Marks (2M + 3A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Refer to the series DC circuit above (<var>V<sub>T</sub></var> = 24 V, <var>R<sub>1</sub></var> = 4 &Omega;, <var>R<sub>2</sub></var> = 8 &Omega;, <var>R<sub>3</sub></var> = 12 &Omega;). Calculate:</p><p>(a) Total resistance <var>R<sub>T</sub></var><br>(b) Total circuit current <var>I<sub>T</sub></var><br>(c) Voltage drop across <var>R<sub>2</sub></var> (<var>V<sub>2</sub></var>)<br>(d) Verify your working by showing <var>V<sub>1</sub> + V<sub>2</sub> + V<sub>3</sub> = V<sub>T</sub></var>.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>R_T = R_1 + R_2 + R_3; I_T = V_T / R_T; V_2 = I_T &times; R_2</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>All quantities are in base SI units.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">RT = 24 Ohm; IT = 1 A; V2 = 8 V; KVL: 4 + 8 + 12 = 24 V</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) <var>R<sub>T</sub></var> = 4 + 8 + 12 = <strong>24 &Omega;</strong>.</li><li>(b) <var>I<sub>T</sub></var> = <span class="frac"><span class="num">24</span><span class="den">24</span></span> = <strong>1 A</strong>.</li><li>(c) <var>V<sub>2</sub></var> = 1 A &times; 8 &Omega; = <strong>8 V</strong>.</li><li>(d) Check: <var>V<sub>1</sub></var> = 4 V, <var>V<sub>2</sub></var> = 8 V, <var>V<sub>3</sub></var> = 12 V &rArr; 4 + 8 + 12 = <strong>24 V = <var>V<sub>T</sub></var></strong> (verified).</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1A: RT = 24 Ohm</li><li>1M: IT = VT / RT</li><li>1A: IT = 1 A</li><li>1A: V2 = 8 V (follow-through allowed)</li><li>1M: KVL verification 4 + 8 + 12 = 24 V</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Voltage Divider Law: V2 = 24 x (8 / 24) = 8 V.<br><br><strong>Common Mistakes:</strong><br>Using reciprocal formula for series resistors; dividing VT by R2 alone (24 / 8 = 3 A) instead of RT.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">FORMULA_SELECTION_ERROR</span><span class="da-tag-chip">CONCEPTUAL_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D21 (Q21) &bull; Section B</strong>
+          <span class="da-tag-chip">Domain G: Engineering Mathematical Applications</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Electrical & Electronic Technology (Topic 1)</span>
+        </div>
+        <span class="da-pill da-pill-ok">5 Marks (1M + 4A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Refer to the parallel DC circuit above (<var>V<sub>T</sub></var> = 12 V, <var>R<sub>1</sub></var> = 6 &Omega;, <var>R<sub>2</sub></var> = 12 &Omega;). Calculate:</p><p>(a) Total equivalent resistance <var>R<sub>T</sub></var><br>(b) Branch currents <var>I<sub>1</sub></var> and <var>I<sub>2</sub></var><br>(c) Total supply current <var>I<sub>T</sub></var></p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>1/R_T = 1/R_1 + 1/R_2; I_1 = V_T / R_1; I_2 = V_T / R_2; I_T = I_1 + I_2</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>All quantities are in base SI units.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">RT = 4 Ohm; I1 = 2 A; I2 = 1 A; IT = 3 A</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) <span class="frac"><span class="num">1</span><span class="den"><var>R<sub>T</sub></var></span></span> = <span class="frac"><span class="num">1</span><span class="den">6</span></span> + <span class="frac"><span class="num">1</span><span class="den">12</span></span> = <span class="frac"><span class="num">3</span><span class="den">12</span></span> = <span class="frac"><span class="num">1</span><span class="den">4</span></span> &rArr; <var>R<sub>T</sub></var> = <strong>4 &Omega;</strong>.</li><li>(b) <var>I<sub>1</sub></var> = 12 / 6 = <strong>2 A</strong>; <var>I<sub>2</sub></var> = 12 / 12 = <strong>1 A</strong>.</li><li>(c) <var>I<sub>T</sub></var> = <var>I<sub>1</sub> + I<sub>2</sub></var> = 2 + 1 = <strong>3 A</strong> (check: 12 / 4 = 3 A).</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct parallel resistance setup</li><li>1A: RT = 4 Ohm</li><li>1A: I1 = 2 A</li><li>1A: I2 = 1 A</li><li>1A: IT = 3 A</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Product-over-sum: RT = (6 x 12) / (6 + 12) = 72 / 18 = 4 Ohm; IT = VT / RT = 12 / 4 = 3 A.<br><br><strong>Common Mistakes:</strong><br>Adding 6 + 12 = 18 Ohm (treating parallel as series); forgetting final reciprocal and reporting RT = 0.25 Ohm.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">FRACTION_ERROR</span><span class="da-tag-chip">FORMULA_SELECTION_ERROR</span><span class="da-tag-chip">DIAGRAM_INTERPRETATION_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D22 (Q22) &bull; Section B</strong>
+          <span class="da-tag-chip">Domain G: Engineering Mathematical Applications</span>
+          <span class="da-pill da-pill-mid">C4</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Electrical & Electronic Technology (Topic 1)</span>
+        </div>
+        <span class="da-pill da-pill-ok">6 Marks (2M + 4A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Refer to the series&ndash;parallel circuit above (<var>V<sub>T</sub></var> = 24 V, <var>R<sub>1</sub></var> = 4 &Omega;, <var>R<sub>2</sub></var> = 6 &Omega;, <var>R<sub>3</sub></var> = 12 &Omega;).</p><p>(a) Calculate the combined parallel resistance <var>R<sub>p</sub></var> of <var>R<sub>2</sub></var> and <var>R<sub>3</sub></var>, and the total circuit resistance <var>R<sub>T</sub></var>.<br>(b) Calculate total current <var>I<sub>T</sub></var> and voltage across the parallel block <var>V<sub>p</sub></var>.<br>(c) <strong>Analysis:</strong> If resistor <var>R<sub>3</sub></var> burns out (becomes an open circuit), calculate the new total current <var>I<sub>T,new</sub></var> and state whether total current <em>increases</em> or <em>decreases</em>.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>R_p = (R_2 R_3)/(R_2 + R_3); R_T = R_1 + R_p; I_T = V_T / R_T; V_p = I_T R_p</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>All quantities are in base SI units.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">Rp = 4 Ohm, RT = 8 Ohm; IT = 3 A, Vp = 12 V; Open-circuit IT_new = 2.4 A (decreases)</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) <var>R<sub>p</sub></var> = (6 &times; 12)/(6 + 12) = 4 &Omega;. <var>R<sub>T</sub></var> = 4 + 4 = <strong>8 &Omega;</strong>.</li><li>(b) <var>I<sub>T</sub></var> = 24 / 8 = <strong>3 A</strong>. <var>V<sub>p</sub></var> = 3 A &times; 4 &Omega; = <strong>12 V</strong>.</li><li>(c) If <var>R<sub>3</sub></var> opens, only <var>R<sub>1</sub></var> and <var>R<sub>2</sub></var> remain in series: <var>R<sub>T,new</sub></var> = 4 + 6 = 10 &Omega;. <var>I<sub>T,new</sub></var> = 24 / 10 = <strong>2.4 A</strong>. Total current <strong>decreases</strong> (from 3 A to 2.4 A) because removing a parallel path increases total resistance.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct parallel reduction Rp = 4 Ohm</li><li>1A: RT = 8 Ohm</li><li>1A: IT = 3 A</li><li>1A: Vp = 12 V</li><li>1M: Identifies open-circuit series loop RT_new = 4 + 6 = 10 Ohm</li><li>1A: IT_new = 2.4 A and states current decreases</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Voltage Divider for Vp: Vp = 24 x (4 / 8) = 12 V.<br><br><strong>Common Mistakes:</strong><br>Adding all three resistors in series (4+6+12=22 Ohm); assuming Vp = 24 V; thinking removing a resistor always decreases total resistance.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">DIAGRAM_INTERPRETATION_ERROR</span><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span><span class="da-tag-chip">FRACTION_ERROR</span><span class="da-tag-chip">CONCEPTUAL_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D23 (Q23) &bull; Section B</strong>
+          <span class="da-tag-chip">Domain G: Engineering Mathematical Applications</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Electrical & Electronic Technology (Topic 1.4)</span>
+        </div>
+        <span class="da-pill da-pill-ok">5 Marks (1M + 4A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>A workshop electric heater connected to Malaysia&rsquo;s <strong>230 V</strong> supply draws a steady current of <strong>5 A</strong> for <strong>3 hours</strong>.</p><p>(a) Calculate the electrical power <var>P</var> in watts (<strong>W</strong>) and kilowatts (<strong>kW</strong>).<br>(b) Calculate the electrical energy consumed in kilowatt-hours (<strong>kWh</strong>).<br>(c) Convert this energy to megajoules (<strong>MJ</strong>), given 1 kWh = 3.6 MJ.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>P = V I; E(kWh) = P(kW) &times; t(h); E(MJ) = E(kWh) &times; 3.6</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>1150 W = 1.15 kW; 3.45 kWh &times; 3.6 MJ/kWh = 12.42 MJ</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">P = 1150 W (1.15 kW); E = 3.45 kWh; E = 12.42 MJ</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) <var>P</var> = 230 V &times; 5 A = <strong>1150 W</strong> = <strong>1.15 kW</strong>.</li><li>(b) <var>E</var> = 1.15 kW &times; 3 h = <strong>3.45 kWh</strong>.</li><li>(c) <var>E</var> = 3.45 &times; 3.6 = <strong>12.42 MJ</strong> (check: 1150 W &times; 10 800 s = 12 420 000 J = 12.42 MJ).</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct P = VI setup</li><li>1A: 1150 W</li><li>1A: 1.15 kW</li><li>1A: 3.45 kWh</li><li>1A: 12.42 MJ (follow-through allowed)</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>E(J) = P(W) x t(s) = 1150 x (3 x 3600) = 12,420,000 J = 12.42 MJ.<br><br><strong>Common Mistakes:</strong><br>Computing 1150 x 3 = 3450 kWh (forgetting W -> kW); multiplying by 3 hours instead of 10800 s when computing Joules.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">SI_PREFIX_ERROR</span><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">DECIMAL_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D24 (Q24) &bull; Section B</strong>
+          <span class="da-tag-chip">Domain G: Engineering Mathematical Applications</span>
+          <span class="da-pill da-pill-mid">C4</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Electrical & Electronic Technology (Topic 2)</span>
+        </div>
+        <span class="da-pill da-pill-ok">6 Marks (2M + 4A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Refer to the closed iron magnetic core above: mean length <var>l</var> = <strong>200 mm</strong>, cross-sectional area <var>A</var> = <strong>500 mm<sup>2</sup></strong>, coil turns <var>N</var> = <strong>400</strong>, current <var>I</var> = <strong>0.5 A</strong>, and magnetic flux <var>&Phi;</var> = <strong>0.25 mWb</strong>.</p><p>(a) Calculate the magnetic flux density <var>B</var> = <var>&Phi; / A</var> in tesla (<strong>T</strong>).<br>(b) Calculate the magnetomotive force <var>F<sub>M</sub></var> = <var>N I</var> in ampere-turns (<strong>At</strong>) and magnetic field intensity <var>H</var> = <var>F<sub>M</sub> / l</var> in <strong>At/m</strong>.<br>(c) <strong>Error Diagnosis:</strong> Another student forgot to convert <var>A</var> from mm<sup>2</sup> to m<sup>2</sup> and wrote <var>B</var> = (0.25 &times; 10<sup>&minus;3</sup>) / 500 = 5 &times; 10<sup>&minus;7</sup> T. By what factor is their answer too small, and why?</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>B = &Phi; / A; F_M = N I; H = F_M / l</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>l = 200 mm = 0.2 m; A = 500 mm^2 = 500 &times; 10^-6 m^2 = 5 &times; 10^-4 m^2; &Phi; = 0.25 mWb = 0.25 &times; 10^-3 Wb</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">B = 0.5 T; FM = 200 At; H = 1000 At/m; Error factor = 10^6 (missing mm^2 -> m^2 conversion)</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>Unit conversions: <var>l</var> = 0.2 m; <var>A</var> = 500 &times; 10<sup>&minus;6</sup> = 5 &times; 10<sup>&minus;4</sup> m<sup>2</sup>; <var>&Phi;</var> = 0.25 &times; 10<sup>&minus;3</sup> Wb.</li><li>(a) <var>B</var> = <span class="frac"><span class="num">0.25 &times; 10<sup>&minus;3</sup></span><span class="den">5 &times; 10<sup>&minus;4</sup></span></span> = <strong>0.5 T</strong>.</li><li>(b) <var>F<sub>M</sub></var> = 400 &times; 0.5 = <strong>200 At</strong>; <var>H</var> = <span class="frac"><span class="num">200</span><span class="den">0.2</span></span> = <strong>1000 At/m</strong>.</li><li>(c) Their answer is too small by a factor of <strong>10<sup>6</sup> (1 000 000)</strong> because 1 m<sup>2</sup> = (1000 mm)<sup>2</sup> = 10<sup>6</sup> mm<sup>2</sup>; dividing by mm<sup>2</sup> instead of m<sup>2</sup> makes the denominator 10<sup>6</sup> times too large.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct SI conversions (l=0.2 m, A=5x10^-4 m^2, Phi=2.5x10^-4 Wb)</li><li>1A: B = 0.5 T</li><li>1A: FM = 200 At</li><li>1A: H = 1000 At/m</li><li>1M + 1A: Identifies factor 10^6 and explains squared area conversion</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Using A = 0.0005 m^2 and Phi = 0.00025 Wb directly: 0.00025 / 0.0005 = 0.5 T.<br><br><strong>Common Mistakes:</strong><br>Using A = 0.5 m^2 (dividing by 1000 instead of 10^6); forgetting to convert l = 200 mm to 0.2 m (giving H = 1 At/m).</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">SI_PREFIX_ERROR</span><span class="da-tag-chip">SCIENTIFIC_NOTATION_ERROR</span><span class="da-tag-chip">INDEX_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D25 (Q25) &bull; Section B</strong>
+          <span class="da-tag-chip">Domain G: Engineering Mathematical Applications</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">DJJ20263 Electrical & Electronic Technology (Topic 3)</span>
+        </div>
+        <span class="da-pill da-pill-ok">5 Marks (2M + 3A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>A <strong>4-pole</strong> three-phase induction motor is connected to a <strong>50 Hz</strong> supply and runs at a full-load rotor speed of <strong>1440 rpm</strong>. Calculate:</p><p>(a) Synchronous speed <var>N<sub>s</sub></var> = <span class="frac"><span class="num">120 <var>f</var></span><span class="den"><var>P</var></span></span> (in rpm)<br>(b) Percentage slip <var>%s</var> = <span class="frac"><span class="num"><var>N<sub>s</sub></var> &minus; <var>N<sub>r</sub></var></span><span class="den"><var>N<sub>s</sub></var></span></span> &times; 100%<br>(c) Rotor frequency <var>f<sub>r</sub></var> = <var>s &times; f</var> (in Hz)</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>N_s = 120f / P; %s = ((N_s &minus; N_r) / N_s) &times; 100%; f_r = s &times; f</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>Convert %s = 4% to decimal s = 0.04 before multiplying by f = 50 Hz.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">Ns = 1500 rpm; %s = 4%; fr = 2 Hz</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) <var>N<sub>s</sub></var> = <span class="frac"><span class="num">120 &times; 50</span><span class="den">4</span></span> = <strong>1500 rpm</strong>.</li><li>(b) <var>%s</var> = <span class="frac"><span class="num">1500 &minus; 1440</span><span class="den">1500</span></span> &times; 100% = <span class="frac"><span class="num">60</span><span class="den">1500</span></span> &times; 100% = <strong>4%</strong> (or <var>s</var> = 0.04).</li><li>(c) <var>f<sub>r</sub></var> = 0.04 &times; 50 Hz = <strong>2 Hz</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Substitution into Ns = 120(50)/4</li><li>1A: Ns = 1500 rpm</li><li>1M: Slip setup (1500 - 1440)/1500 x 100%</li><li>1A: %s = 4%</li><li>1A: fr = 2 Hz (using decimal s = 0.04)</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>fr = (4 / 100) x 50 = 2 Hz.<br><br><strong>Common Mistakes:</strong><br>Dividing by Nr (1440) instead of Ns (1500) in slip formula; multiplying 4 x 50 = 200 Hz instead of 0.04 x 50 = 2 Hz.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">SUBSTITUTION_ERROR</span><span class="da-tag-chip">DECIMAL_ERROR</span><span class="da-tag-chip">CALCULATION_SEQUENCE_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D26 (Q26) &bull; Section B</strong>
+          <span class="da-tag-chip">Domain G: Engineering Mathematical Applications</span>
+          <span class="da-pill da-pill-mid">C4</span>
+          <span class="da-pill da-pill-muted">DBS10042 Engineering Science (Linear Motion)</span>
+        </div>
+        <span class="da-pill da-pill-ok">5 Marks (2M + 3A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>Refer to the velocity&ndash;time graph above for an automated factory trolley (0 to 30 s):</p><p>(a) Calculate the acceleration during <strong>Stage 1</strong> (0 to 10 s).<br>(b) Calculate the total displacement covered during the full <strong>30 s</strong> journey (area under the graph).<br>(c) <strong>Analysis:</strong> Calculate the magnitude of deceleration in <strong>Stage 3</strong> (25 to 30 s) and state which stage (Stage 1 or Stage 3) has the greater rate of speed change.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>a = (v &minus; u) / t; Displacement = Trapezium Area = &frac12;(a + b)h</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>All quantities are in SI units (m/s, s).</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">(a) 2 m/s^2; (b) 450 m; (c) 4 m/s^2 (Stage 3 is steeper)</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) Stage 1: <var>a<sub>1</sub></var> = <span class="frac"><span class="num">20 &minus; 0</span><span class="den">10 &minus; 0</span></span> = <strong>2 m/s<sup>2</sup></strong>.</li><li>(b) Area = Triangle 1 + Rectangle + Triangle 3 = &frac12;(10)(20) + (15)(20) + &frac12;(5)(20) = 100 + 300 + 50 = <strong>450 m</strong>. (Or trapezium: &frac12;(30 + 15)(20) = 450 m.)</li><li>(c) Stage 3: <var>a<sub>3</sub></var> = <span class="frac"><span class="num">0 &minus; 20</span><span class="den">30 &minus; 25</span></span> = &minus;4 m/s<sup>2</sup> (magnitude <strong>4 m/s<sup>2</sup></strong>). <strong>Stage 3</strong> has twice the rate of speed change because the same 20 m/s change occurs in half the time (5 s vs 10 s).</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1A: a1 = 2 m/s^2</li><li>1M: Area decomposition (100 + 300 + 50) or trapezium formula</li><li>1A: Total displacement = 450 m</li><li>1M: Stage 3 gradient (0 - 20)/(30 - 25)</li><li>1A: Magnitude 4 m/s^2 and identifies Stage 3</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Using s = ut + 1/2 at^2 for each stage separately and summing.<br><br><strong>Common Mistakes:</strong><br>Computing total area as a single rectangle 30 x 20 = 600 m; using t = 25 s instead of dt = 5 s in Stage 3.</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">GRAPH_INTERPRETATION_ERROR</span><span class="da-tag-chip">ARITHMETIC_ERROR</span><span class="da-tag-chip">SIGN_ERROR</span><span class="da-tag-chip">CONCEPTUAL_ERROR</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D27 (Q27) &bull; Section B</strong>
+          <span class="da-tag-chip">Domain G: Engineering Mathematical Applications</span>
+          <span class="da-pill da-pill-mid">C3</span>
+          <span class="da-pill da-pill-muted">DBS10042 Engineering Science (Work, Energy & Power)</span>
+        </div>
+        <span class="da-pill da-pill-ok">4 Marks (1M + 3A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>(a) A workshop hoist exerts a steady vertical force of <strong>1200 N</strong> to lift a gearbox through a height of <strong>8 m</strong> in <strong>6 s</strong>. Calculate the work done <var>W</var> (in <strong>J</strong>) and mechanical power <var>P</var> (in <strong>W</strong>).<br>(b) A moving machine part of mass <var>m</var> = <strong>4 kg</strong> has kinetic energy <var>E<sub>k</sub></var> = <strong>72 J</strong>. Rearrange <var>E<sub>k</sub></var> = &frac12;<var>m v</var><sup>2</sup> to calculate its velocity <var>v</var> in <strong>m/s</strong>.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>W = F d; P = W / t; v = &radic;(2 E_k / m)</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>All quantities are in SI units.</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">W = 9600 J; P = 1600 W; v = 6 m/s</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) <var>W</var> = 1200 N &times; 8 m = <strong>9600 J</strong>; <var>P</var> = <span class="frac"><span class="num">9600</span><span class="den">6</span></span> = <strong>1600 W</strong>.</li><li>(b) <var>v</var> = &radic;(<span class="frac"><span class="num">2 &times; 72</span><span class="den">4</span></span>) = &radic;36 = <strong>6 m/s</strong>.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1A: W = 9600 J</li><li>1A: P = 1600 W (follow-through allowed)</li><li>1M: Correct rearrangement v = sqrt(2 Ek / m)</li><li>1A: v = 6 m/s</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Substituting into 72 = 0.5(4)v^2 -> 72 = 2v^2 -> v^2 = 36 -> v = 6 m/s.<br><br><strong>Common Mistakes:</strong><br>Forgetting the factor 2 (computing sqrt(72/4) = 4.24 m/s); forgetting the square root (answering 36 m/s).</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">FORMULA_REARRANGEMENT_ERROR</span><span class="da-tag-chip">ALGEBRA_ERROR</span><span class="da-tag-chip">UNIT_OMISSION</span></div>
+      </div>
+    </div>
+
+    <div class="da-scheme-q">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:1.5px solid #E2E8F0; padding-bottom:0.45rem; margin-bottom:0.65rem;">
+        <div>
+          <strong style="color:#0B2A4A; font-size:0.98rem;">D28 (Q28) &bull; Section B</strong>
+          <span class="da-tag-chip">Domain G: Engineering Mathematical Applications</span>
+          <span class="da-pill da-pill-mid">C4</span>
+          <span class="da-pill da-pill-muted">DBS10042 Engineering Science (Density & Hydraulics)</span>
+        </div>
+        <span class="da-pill da-pill-ok">5 Marks (2M + 3A)</span>
+      </div>
+      <div style="font-size:0.87rem; margin-bottom:0.55rem;"><strong>Question:</strong> <p>(a) Refer to the hydraulic lift diagram above (<var>A<sub>1</sub></var> = <strong>0.02 m<sup>2</sup></strong>, <var>A<sub>2</sub></var> = <strong>0.50 m<sup>2</sup></strong>, output load <var>F<sub>2</sub></var> = <strong>5000 N</strong>). Using Pascal&rsquo;s Principle <span class="frac"><span class="num"><var>F<sub>1</sub></var></span><span class="den"><var>A<sub>1</sub></var></span></span> = <span class="frac"><span class="num"><var>F<sub>2</sub></var></span><span class="den"><var>A<sub>2</sub></var></span></span>, calculate the required input force <var>F<sub>1</sub></var> in newtons (<strong>N</strong>).<br>(b) An aluminium block has mass <strong>2700 g</strong> and volume <strong>1000 cm<sup>3</sup></strong>. Calculate its density <var>&rho;</var> = <var>m / V</var> in <strong>kg/m<sup>3</sup></strong>.<br>(c) <strong>Error Diagnosis:</strong> A student rearranged Pascal&rsquo;s equation as <var>F<sub>1</sub></var> = <var>F<sub>2</sub></var> &times; (<var>A<sub>2</sub> / A<sub>1</sub></var>) and obtained 125 000 N. Explain mathematically and physically why this answer must be wrong.</p></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Formula / Principle:</strong><br>F_1 = F_2 &times; (A_1 / A_2); &rho; = m / V</div>
+        <div class="da-scheme-box"><strong>Unit Conversion:</strong><br>2700 g = 2.7 kg; 1000 cm^3 = 1000 &times; 10^-6 m^3 = 0.001 m^3</div>
+        <div class="da-scheme-box"><strong>Correct Answer:</strong><br><strong style="color:#166534;">F1 = 200 N; Density = 2700 kg/m^3; Inverted area ratio contradicts force multiplication</strong></div>
+      </div>
+      <div class="da-scheme-box" style="margin-bottom:0.55rem;"><strong>Step-by-Step Worked Solution:</strong><ol><li>(a) <var>F<sub>1</sub></var> = 5000 &times; <span class="frac"><span class="num">0.02</span><span class="den">0.50</span></span> = 5000 &times; 0.04 = <strong>200 N</strong>.</li><li>(b) <var>m</var> = 2.7 kg, <var>V</var> = 0.001 m<sup>3</sup> &rArr; <var>&rho;</var> = <span class="frac"><span class="num">2.7</span><span class="den">0.001</span></span> = <strong>2700 kg/m<sup>3</sup></strong> (or 2.7 g/cm<sup>3</sup> &times; 1000 = 2700 kg/m<sup>3</sup>).</li><li>(c) Mathematically, multiplying both sides of F<sub>1</sub>/A<sub>1</sub> = F<sub>2</sub>/A<sub>2</sub> by A<sub>1</sub> gives F<sub>1</sub> = F<sub>2</sub>(A<sub>1</sub>/A<sub>2</sub>), not A<sub>2</sub>/A<sub>1</sub>. Physically, a hydraulic lift applies a <em>smaller</em> force on the smaller piston to lift a <em>larger</em> load, so F<sub>1</sub> must be much smaller than 5000 N.</li></ol></div>
+      <div class="da-scheme-grid">
+        <div class="da-scheme-box"><strong>Marking Allocation (Positive Marking):</strong><ul style="margin:0.3rem 0 0 1.1rem;"><li>1M: Correct rearrangement F1 = F2(A1/A2)</li><li>1A: F1 = 200 N</li><li>1M: Correct g->kg and cm^3->m^3 conversion</li><li>1A: Density = 2700 kg/m^3</li><li>1A: Valid mathematical/physical diagnosis of inverted ratio</li></ul></div>
+        <div class="da-scheme-box"><strong>Acceptable Alternative Methods:</strong><br>Calculate pressure P = F2 / A2 = 5000 / 0.50 = 10 000 Pa; then F1 = P x A1 = 10 000 x 0.02 = 200 N.<br><br><strong>Common Mistakes:</strong><br>Inverting the area ratio A2/A1; converting 1000 cm^3 as 10 m^3 (dividing by 100 instead of 10^6).</div>
+        <div class="da-scheme-box"><strong>Expected Error Tags:</strong><br><span class="da-tag-chip">FORMULA_REARRANGEMENT_ERROR</span><span class="da-tag-chip">UNIT_CONVERSION_ERROR</span><span class="da-tag-chip">CONCEPTUAL_ERROR</span><span class="da-tag-chip">DIAGRAM_INTERPRETATION_ERROR</span></div>
+      </div>
+    </div>
+    </section>
+
+    <!-- TAB 5: TARGETED INTERVENTION FRAMEWORK (DELIVERABLE G) -->
+    <section id="tab-intervention" class="da-panel">
+      <div class="da-card">
+        <h2>🎯 4-Tier Evidence-Linked Academic Intervention Plan</h2>
+        <p style="font-size:0.88rem; color:#334155; margin-bottom:1rem;">
+          Interventions below are matched dynamically to the actual error tags and weak domains recorded in your cohort. Students are assigned only to clinics matching their evidenced barriers &mdash; never one-size-fits-all remediation.
+        </p>
+        <div id="intervention-board"></div>
+      </div>
+    </section>
+  </main>
+
+  
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-code">DJJ20263 – Electrical and Electronic Technology | Politeknik Merlimau Melaka</div>
+      <div>Department of Mechanical Engineering (JKM) • Signed Course Outline Dated 04.08.2025 • Credit Value: 3</div>
+      <div class="footer-sub">Interactive Learning Course • Mobile-First • Google Sites Embed Ready</div>
+    </div>
+  </footer>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="search-modal">
+    <div class="search-modal-box">
+      <div class="search-modal-header">
+        <span>🔍</span>
+        <input type="text" id="modal-search-input" class="search-modal-input" placeholder="Type keyword to search topics, formulas, symbols, and glossary...">
+        <button id="modal-search-close" class="search-modal-close" aria-label="Close search">&times;</button>
+      </div>
+      <ul id="modal-search-results" class="search-results-list"></ul>
+    </div>
+  </div>
+  
+  <script src="assets/js/search-data.js"></script>
+  <script src="assets/js/tracker.js"></script>
+  <script src="assets/js/quiz.js"></script>
+  <script src="assets/js/simulators.js"></script>
+  <script src="assets/js/labs-canvas.js"></script>
+  <script src="assets/js/calc-checker.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script>
+    (function() {
+      var QUESTIONS = [{"id":"D01","num":1,"section":"A","domain":"A","bloom":"C1","marks":2,"skill":"Order of operations with integers and negative numbers","subject":"PBM1014 Basic Mathematics 1 / All Engineering Subjects","correctAnswerSummary":"33","likelyErrorTags":["CALCULATION_SEQUENCE_ERROR","SIGN_ERROR","ARITHMETIC_ERROR"]},{"id":"D02","num":2,"section":"A","domain":"A","bloom":"C2","marks":3,"skill":"Fraction addition and reciprocal calculation (parallel resistance prerequisite)","subject":"DJJ20263 Electrical & Electronic Technology (Parallel Circuits)","correctAnswerSummary":"(a) 1/4 (or 0.25); (b) 4","likelyErrorTags":["FRACTION_ERROR","ARITHMETIC_ERROR"]},{"id":"D03","num":3,"section":"A","domain":"A","bloom":"C2","marks":3,"skill":"Decimal division and proportional ratio sharing","subject":"DJJ20263 (Voltage Divider Law) / DBS10042","correctAnswerSummary":"(a) 315; (b) 15 V","likelyErrorTags":["DECIMAL_ERROR","NUMBER_SENSE_ERROR","UNIT_OMISSION"]},{"id":"D04","num":4,"section":"A","domain":"B","bloom":"C1","marks":2,"skill":"Identifying SI prefixes and their exact powers of ten","subject":"DJJ20263 / DBS10042","correctAnswerSummary":"k = 10^3, m = 10^-3, u = 10^-6, M = 10^6","likelyErrorTags":["SI_PREFIX_ERROR","SIGN_ERROR"]},{"id":"D05","num":5,"section":"A","domain":"B","bloom":"C2","marks":3,"skill":"Converting between ordinary numbers and scientific notation (standard form)","subject":"PBM1014 Basic Mathematics 1 / DJJ20263","correctAnswerSummary":"(a) 4.5 x 10^-4; (b) 32 000","likelyErrorTags":["SCIENTIFIC_NOTATION_ERROR","SIGN_ERROR","DECIMAL_ERROR"]},{"id":"D06","num":6,"section":"A","domain":"B","bloom":"C2","marks":3,"skill":"Applying laws of indices to powers of ten in multiplication and division","subject":"DBM20023 / DBM20173 / DJJ20263 Topic 2","correctAnswerSummary":"50 (or 5.0 x 10^1)","likelyErrorTags":["INDEX_ERROR","SIGN_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"D07","num":7,"section":"A","domain":"B","bloom":"C3","marks":3,"skill":"Combining electrical quantities with mixed SI prefixes","subject":"DJJ20263 Electrical & Electronic Technology","correctAnswerSummary":"(a) 1.0 kOhm; (b) 500 mA","likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","UNIT_OMISSION"]},{"id":"D08","num":8,"section":"A","domain":"C","bloom":"C2","marks":3,"skill":"Expanding brackets and simplifying linear algebraic expressions","subject":"DBM10013 Engineering Mathematics 1 / PBM1014","correctAnswerSummary":"4x - 2 (a = 4, b = -2)","likelyErrorTags":["SIGN_ERROR","ALGEBRA_ERROR"]},{"id":"D09","num":9,"section":"A","domain":"C","bloom":"C3","marks":3,"skill":"Substituting numerical values into an algebraic fraction (product-over-sum formula)","subject":"DBM10013 / DJJ20263 (Two-Resistor Parallel Formula)","correctAnswerSummary":"4","likelyErrorTags":["ALGEBRA_ERROR","CALCULATION_SEQUENCE_ERROR","SUBSTITUTION_ERROR"]},{"id":"D10","num":10,"section":"A","domain":"C","bloom":"C3","marks":3,"skill":"Rearranging engineering formulae to make a target variable the subject","subject":"PBM1014 / DJJ20263 (Power & Magnetic Field Strength)","correctAnswerSummary":"(a) l = NI/H = 0.5; (b) I = sqrt(P/R) = 5","likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"D11","num":11,"section":"A","domain":"C","bloom":"C3","marks":3,"skill":"Solving a linear equation and rearranging the induction motor slip equation","subject":"PBM1014 / DJJ20263 Topic 3 (Induction Motor Slip)","correctAnswerSummary":"(a) R = 6; (b) Nr = 1425","likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","SIGN_ERROR"]},{"id":"D12","num":12,"section":"A","domain":"D","bloom":"C1","marks":2,"skill":"Direct SI unit conversion for length and resistance","subject":"DBS10042 Engineering Science / DJJ20263","correctAnswerSummary":"(a) 0.45 m; (b) 2500 Ohm","likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR"]},{"id":"D13","num":13,"section":"A","domain":"D","bloom":"C3","marks":3,"skill":"Compound unit conversion (velocity and density)","subject":"DBS10042 Engineering Science","correctAnswerSummary":"(a) 20 m/s; (b) 2400 kg/m^3","likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR","UNIT_OMISSION"]},{"id":"D14","num":14,"section":"A","domain":"D","bloom":"C3","marks":3,"skill":"Squared area unit conversions (critical for magnetic flux density B = Φ/A)","subject":"DJJ20263 Topic 2 / DBS10042","correctAnswerSummary":"(a) 2.5 x 10^-4 m^2 (0.00025 m^2); (b) 4 x 10^-4 m^2 (0.0004 m^2)","likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR","SCIENTIFIC_NOTATION_ERROR"]},{"id":"D15","num":15,"section":"A","domain":"E","bloom":"C1","marks":2,"skill":"Identifying knowns, unknown, and selecting the appropriate Ohm's Law formula","subject":"DJJ20263 Electrical & Electronic Technology","correctAnswerSummary":"I = V/R = 4 A","likelyErrorTags":["FORMULA_SELECTION_ERROR","FORMULA_REARRANGEMENT_ERROR","UNIT_OMISSION"]},{"id":"D16","num":16,"section":"A","domain":"E","bloom":"C3","marks":4,"skill":"Rearranging a multi-variable formula with SI prefix unit check and substitution","subject":"DBS10042 Engineering Science (Thermal Energy)","correctAnswerSummary":"Q = 42 000 J; m = 0.5 kg","likelyErrorTags":["SI_PREFIX_ERROR","FORMULA_REARRANGEMENT_ERROR","CALCULATION_SEQUENCE_ERROR","UNIT_OMISSION"]},{"id":"D17","num":17,"section":"A","domain":"F","bloom":"C2","marks":2,"skill":"Reading coordinates and interpreting axes/scales on a linear engineering graph","subject":"DJJ20263 Topic 5 (Lab V–I Plot) / PBM1014 Q3","correctAnswerSummary":"(a) 15 V; (b) 0.4 A","likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","UNIT_OMISSION"]},{"id":"D18","num":18,"section":"A","domain":"F","bloom":"C3","marks":3,"skill":"Calculating gradient of a straight-line graph and interpreting its physical meaning","subject":"DJJ20263 Topic 5.2 / PBM1014 Q3 / DBS10042 Q2(c)","correctAnswerSummary":"(a) 25 Ohm; (b) Electrical Resistance (R) in ohms (Ohm)","likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","CONCEPTUAL_ERROR","DECIMAL_ERROR"]},{"id":"D19","num":19,"section":"B","domain":"G","bloom":"C2","marks":4,"skill":"Ohm's Law application with milliampere prefix conversion and kΩ output","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","correctAnswerSummary":"(a) 0.04 A; (b) 300 Ohm (0.3 kOhm)","likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","DECIMAL_ERROR","UNIT_OMISSION"]},{"id":"D20","num":20,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Series DC resistor circuit: RT, IT, voltage drop V2, and KVL verification","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","correctAnswerSummary":"RT = 24 Ohm; IT = 1 A; V2 = 8 V; KVL: 4 + 8 + 12 = 24 V","likelyErrorTags":["FORMULA_SELECTION_ERROR","CONCEPTUAL_ERROR","UNIT_OMISSION"]},{"id":"D21","num":21,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Parallel DC resistor circuit: reciprocal RT, branch currents, and total current","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","correctAnswerSummary":"RT = 4 Ohm; I1 = 2 A; I2 = 1 A; IT = 3 A","likelyErrorTags":["FRACTION_ERROR","FORMULA_SELECTION_ERROR","DIAGRAM_INTERPRETATION_ERROR","UNIT_OMISSION"]},{"id":"D22","num":22,"section":"B","domain":"G","bloom":"C4","marks":6,"skill":"Series–parallel circuit reduction and open-circuit fault analysis","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","correctAnswerSummary":"Rp = 4 Ohm, RT = 8 Ohm; IT = 3 A, Vp = 12 V; Open-circuit IT_new = 2.4 A (decreases)","likelyErrorTags":["DIAGRAM_INTERPRETATION_ERROR","CALCULATION_SEQUENCE_ERROR","FRACTION_ERROR","CONCEPTUAL_ERROR"]},{"id":"D23","num":23,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Electrical power and energy calculations in W, kW, kWh, and MJ","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1.4)","correctAnswerSummary":"P = 1150 W (1.15 kW); E = 3.45 kWh; E = 12.42 MJ","likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","DECIMAL_ERROR","UNIT_OMISSION"]},{"id":"D24","num":24,"section":"B","domain":"G","bloom":"C4","marks":6,"skill":"Magnetic circuit calculations (B, FM, H) with mm/mm²/mWb conversions and error diagnosis","subject":"DJJ20263 Electrical & Electronic Technology (Topic 2)","correctAnswerSummary":"B = 0.5 T; FM = 200 At; H = 1000 At/m; Error factor = 10^6 (missing mm^2 -> m^2 conversion)","likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR","SCIENTIFIC_NOTATION_ERROR","INDEX_ERROR"]},{"id":"D25","num":25,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Three-phase induction motor synchronous speed, percentage slip, and rotor frequency","subject":"DJJ20263 Electrical & Electronic Technology (Topic 3)","correctAnswerSummary":"Ns = 1500 rpm; %s = 4%; fr = 2 Hz","likelyErrorTags":["SUBSTITUTION_ERROR","DECIMAL_ERROR","CALCULATION_SEQUENCE_ERROR","UNIT_OMISSION"]},{"id":"D26","num":26,"section":"B","domain":"G","bloom":"C4","marks":5,"skill":"Piecewise velocity–time graph analysis: acceleration, deceleration, total displacement, and comparison","subject":"DBS10042 Engineering Science (Linear Motion)","correctAnswerSummary":"(a) 2 m/s^2; (b) 450 m; (c) 4 m/s^2 (Stage 3 is steeper)","likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","ARITHMETIC_ERROR","SIGN_ERROR","CONCEPTUAL_ERROR"]},{"id":"D27","num":27,"section":"B","domain":"G","bloom":"C3","marks":4,"skill":"Mechanical work, power, and rearranging kinetic energy formula for velocity","subject":"DBS10042 Engineering Science (Work, Energy & Power)","correctAnswerSummary":"W = 9600 J; P = 1600 W; v = 6 m/s","likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","UNIT_OMISSION"]},{"id":"D28","num":28,"section":"B","domain":"G","bloom":"C4","marks":5,"skill":"Hydraulic lift proportion, density unit conversion, and formula-direction error diagnosis","subject":"DBS10042 Engineering Science (Density & Hydraulics)","correctAnswerSummary":"F1 = 200 N; Density = 2700 kg/m^3; Inverted area ratio contradicts force multiplication","likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","UNIT_CONVERSION_ERROR","CONCEPTUAL_ERROR","DIAGRAM_INTERPRETATION_ERROR"]}];
+      var DOMAINS = {"A":{"code":"A","name":"Number Sense & Numerical Fluency","priority":"Critical","description":"Signed integers, order of operations, fractions, reciprocals, decimals, ratios, and rounding."},"B":{"code":"B","name":"Powers, Scientific Notation & SI Prefixes","priority":"Critical","description":"Laws of indices, powers of ten, scientific notation, and SI prefix arithmetic."},"C":{"code":"C","name":"Algebraic Competency","priority":"Critical","description":"Simplifying expressions, algebraic fractions, substitution, solving linear equations, and rearranging formulae."},"D":{"code":"D","name":"Engineering Unit Conversion","priority":"Critical","description":"Direct SI conversions, compound units (km/h, g/cm3), and squared/cubed area conversions (mm2, cm2)."},"E":{"code":"E","name":"Formula Interpretation & Application","priority":"High","description":"Identifying known/unknown variables, selecting appropriate formulae, substituting, and checking units."},"F":{"code":"F","name":"Graphical & Spatial Interpretation","priority":"High","description":"Reading labelled axes/scales, computing straight-line gradients, and interpreting engineering diagrams."},"G":{"code":"G","name":"Engineering Mathematical Applications","priority":"Core","description":"Applying mathematics to Ohm's Law, series/parallel circuits, power/energy, magnetic circuits, induction motors, kinematics, work/energy, and hydraulics."}};
+      var ERROR_TAGS = [{"tag":"NUMBER_SENSE_ERROR","label":"Number Sense Error","desc":"Basic numerical misunderstanding (magnitude, place value, or reasonableness)."},{"tag":"ARITHMETIC_ERROR","label":"Arithmetic Error","desc":"Incorrect basic addition, subtraction, multiplication, or division."},{"tag":"FRACTION_ERROR","label":"Fraction / Reciprocal Error","desc":"Incorrect fraction addition, common denominator, or reciprocal inversion (e.g., forgetting 1/RT)."},{"tag":"DECIMAL_ERROR","label":"Decimal Error","desc":"Incorrect decimal placement, division by decimals, or rounding."},{"tag":"SIGN_ERROR","label":"Sign Error","desc":"Positive/negative sign mishandling when expanding brackets or operating on negative numbers."},{"tag":"INDEX_ERROR","label":"Index / Power Error","desc":"Incorrect laws of indices (e.g., multiplying exponents instead of adding, or mishandling negative powers)."},{"tag":"SCIENTIFIC_NOTATION_ERROR","label":"Scientific Notation Error","desc":"Incorrect standard form a x 10^n conversion or exponent shift."},{"tag":"SI_PREFIX_ERROR","label":"SI Prefix Error","desc":"Incorrect SI prefix multiplier (k, m, u, M) or mixing un-converted prefixes."},{"tag":"UNIT_CONVERSION_ERROR","label":"Unit Conversion Error","desc":"Incorrect factor for length, area (mm2 -> m2), speed (km/h -> m/s), or density."},{"tag":"ALGEBRA_ERROR","label":"Algebraic Manipulation Error","desc":"Incorrect bracket expansion, combining unlike terms, or solving equations."},{"tag":"FORMULA_REARRANGEMENT_ERROR","label":"Formula Rearrangement Error","desc":"Unable to transpose a formula to make the target variable the subject."},{"tag":"FORMULA_SELECTION_ERROR","label":"Formula Selection Error","desc":"Selects an unsuitable or unrelated engineering formula for the problem."},{"tag":"SUBSTITUTION_ERROR","label":"Substitution Error","desc":"Substitutes values into the wrong variable positions in a formula."},{"tag":"CALCULATION_SEQUENCE_ERROR","label":"Calculation Sequence Error","desc":"Incorrect order of operations (BODMAS/PEMDAS) or multi-step reduction order."},{"tag":"GRAPH_INTERPRETATION_ERROR","label":"Graph Interpretation Error","desc":"Misreads graph axes, scale ticks, gradient triangle, or area under a curve."},{"tag":"DIAGRAM_INTERPRETATION_ERROR","label":"Diagram Interpretation Error","desc":"Misinterprets circuit series/parallel nodes, core geometry, or hydraulic piston layout."},{"tag":"CONCEPTUAL_ERROR","label":"Conceptual Error","desc":"Misunderstanding of the underlying electrical or mechanical engineering principle."},{"tag":"UNIT_OMISSION","label":"Unit Omission","desc":"Correct numerical result obtained but final SI unit is omitted."},{"tag":"INCOMPLETE_WORKING","label":"Incomplete Working","desc":"Insufficient written steps to identify the cause of the error or award method marks."}];
+      var INTERVENTIONS = [{"id":"INT-T1-PREFIX","tier":1,"tierLabel":"Tier 1: Immediate Foundational Remediation (Week 1–2)","title":"SI Prefixes, Scientific Notation & Area Unit Conversion Drill","domains":["B","D"],"errorTags":["SI_PREFIX_ERROR","SCIENTIFIC_NOTATION_ERROR","INDEX_ERROR","UNIT_CONVERSION_ERROR"],"actions":["Provide laminated PMM SI Prefix & Power-of-10 Ladder card (M, k, base, m, u) for every tutorial.","Run a 20-minute calculator drill on the EXP / x10^x key (avoiding typing x 10 ^ separately in denominators).","Practise explicit 2-step area conversion boxes (mm -> 10^-3 m, therefore mm^2 -> 10^-6 m^2) before Topic 2 magnetic circuits."]},{"id":"INT-T1-NUM","tier":1,"tierLabel":"Tier 1: Immediate Foundational Remediation (Week 1–2)","title":"Fractions, Reciprocals, Signed Numbers & Order of Operations Clinic","domains":["A"],"errorTags":["NUMBER_SENSE_ERROR","ARITHMETIC_ERROR","FRACTION_ERROR","DECIMAL_ERROR","SIGN_ERROR","CALCULATION_SEQUENCE_ERROR"],"actions":["Deliver 15-minute structured micro-drills on BODMAS with negative integers and decimal division.","Teach the parallel-resistance \"invert-add-invert\" checklist using the calculator x^-1 key to eliminate forgotten reciprocals.","Use ratio bar diagrams to link ratio sharing directly to the Voltage Divider Law."]},{"id":"INT-T2-ALG","tier":2,"tierLabel":"Tier 2: Topic-Specific Engineering Mathematics Support (Week 2–4)","title":"Formula Transposition & Equation Rearrangement Workshop","domains":["C","E"],"errorTags":["ALGEBRA_ERROR","FORMULA_REARRANGEMENT_ERROR","SUBSTITUTION_ERROR","FORMULA_SELECTION_ERROR"],"actions":["Use the \"Given -> Required -> Unit Check -> Formula -> Rearrange -> Substitute\" 6-box scaffold on all DJJ20263 worksheets.","Drill 3-variable triangle rearrangements (V=IR, B=Phi/A, H=FM/l) before progressing to 4-variable and squared equations (P=I^2R, Ek=1/2 mv^2, s=(Ns-Nr)/Ns).","Require students to circle the unknown variable and isolate it symbolically before substituting numbers."]},{"id":"INT-T2-GRAPH","tier":2,"tierLabel":"Tier 2: Topic-Specific Engineering Mathematics Support (Week 3–5)","title":"Engineering Diagrams, Circuit Topology & Graph Reading Studio","domains":["F"],"errorTags":["GRAPH_INTERPRETATION_ERROR","DIAGRAM_INTERPRETATION_ERROR"],"actions":["Use colour-coded node tracing on DC schematics to distinguish series paths from parallel junctions before computing RT.","Practise reading axis units and scale intervals on V-I and v-t graphs; explicitly pair gradient with rate/resistance and area with total displacement."]},{"id":"INT-T3-ENG","tier":3,"tierLabel":"Tier 3: Guided Engineering Problem-Solving (Ongoing DJJ20263)","title":"Scaffolded Multi-Step Circuit, Magnetic & Motor Problem Solving","domains":["G"],"errorTags":["CONCEPTUAL_ERROR","UNIT_OMISSION","INCOMPLETE_WORKING"],"actions":["Pair practical lab measurements (multimeter readings) with worked examples so students verify mathematical reasonableness against hands-on intuition.","Enforce mandatory unit writing at every final answer line and sanity-check estimates (e.g., parallel RT must be smaller than the smallest branch resistor).","Use peer-checked \"Redraw & Reduce\" templates for Topic 1 networks and Topic 2 magnetic circuits."]},{"id":"INT-T4-FOLLOWUP","tier":4,"tierLabel":"Tier 4: Follow-Up Re-Assessment & Monitoring (Week 5–6)","title":"Targeted 15-Minute Mini-Diagnostic Re-Check (Pre-Topic 2 & Pre-Test 1)","domains":["A","B","C","D","E","F","G"],"errorTags":[],"actions":["Re-assess only the weak domains identified per student after 2–3 weeks of targeted clinics (do not use as punitive grading).","Track reduction in specific error tags (especially UNIT_CONVERSION_ERROR, FRACTION_ERROR, FORMULA_REARRANGEMENT_ERROR) before DJJ20263 Topic 2 Electromagnetism."]}];
+      var LOCAL_STORE_KEY = 'djj20263_diagnostic_submissions_v1';
+
+      var submissions = [];
+      var profile = (window.EETAuth && window.EETAuth.getSession()) || null;
+
+      function escHtml(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function computeStats(sub) {
+        var dom = {};
+        var bloom = { C1: { got: 0, max: 0 }, C2: { got: 0, max: 0 }, C3: { got: 0, max: 0 }, C4: { got: 0, max: 0 } };
+        Object.keys(DOMAINS).forEach(function(k) { dom[k] = { got: 0, max: 0, qCount: 0, attempted: 0 }; });
+        var foundGot = 0, appGot = 0, totalGot = 0, flags = 0;
+        var tagCounts = {};
+
+        (sub.questions || []).forEach(function(qr) {
+          var qMeta = QUESTIONS.find(function(x) { return x.id === qr.qid; }) || {};
+          var m = Number(qr.awardedMarks) || 0;
+          var mx = Number(qr.maxMarks || qMeta.marks) || 0;
+          var d = qr.domain || qMeta.domain || 'G';
+          var b = qr.bloom || qMeta.bloom || 'C3';
+          totalGot += m;
+          if (qMeta.section === 'A') foundGot += m; else appGot += m;
+          if (dom[d]) {
+            dom[d].got += m; dom[d].max += mx; dom[d].qCount += 1;
+            var hasResp = (qr.workingText && qr.workingText.trim().length > 0) ||
+              (qr.rawResponses && Object.values(qr.rawResponses).some(function(v) { return String(v || '').trim() !== ''; })) ||
+              m > 0;
+            if (hasResp) dom[d].attempted += 1;
+          }
+          if (bloom[b]) { bloom[b].got += m; bloom[b].max += mx; }
+          if (qr.needsReview) flags++;
+          (qr.errorTags || []).forEach(function(t) { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+        });
+
+        var domPct = {};
+        Object.keys(dom).forEach(function(k) {
+          domPct[k] = dom[k].max > 0 ? Math.round((dom[k].got / dom[k].max) * 100) : 0;
+        });
+
+        // Risk & hidden-weakness evaluation (never relies on total marks alone)
+        var criticalWeakDomains = ['A', 'B', 'C', 'D'].filter(function(k) { return domPct[k] < 50; });
+        var hiddenGap = (totalGot >= 50 && criticalWeakDomains.length > 0);
+        var priority = 'Monitor & Reinforce';
+        if (totalGot < 45 || criticalWeakDomains.length >= 2) priority = 'High Priority Support';
+        else if (totalGot < 65 || hiddenGap || domPct.G < 50) priority = 'Targeted Support';
+
+        sub.totalMarks = Math.round(totalGot * 10) / 10;
+        sub.pct = sub.totalMarks;
+        sub.foundMarks = Math.round(foundGot * 10) / 10;
+        sub.appMarks = Math.round(appGot * 10) / 10;
+        sub.domainScores = dom;
+        sub.domainPct = domPct;
+        sub.bloomScores = bloom;
+        sub.tagCounts = tagCounts;
+        sub.reviewFlags = flags;
+        sub.criticalWeakDomains = criticalWeakDomains;
+        sub.hiddenGap = hiddenGap;
+        sub.priority = priority;
+        return sub;
+      }
+
+      function loadAllSubmissions() {
+        var statusEl = document.getElementById('da-status-bar');
+        var localList = [];
+        try { localList = JSON.parse(localStorage.getItem(LOCAL_STORE_KEY) || '[]'); } catch (e) {}
+
+        var apiUrl = (window.EETAuth && window.EETAuth.getApiUrl()) || '';
+        if (!apiUrl || !profile || !profile.token) {
+          submissions = localList.map(computeStats);
+          if (statusEl) statusEl.textContent = 'Loaded ' + submissions.length + ' diagnostic script(s) from local device storage.';
+          renderAllViews();
+          return;
+        }
+
+        if (statusEl) statusEl.textContent = '⏳ Syncing diagnostic submissions from Google Sheets...';
+        fetch(apiUrl + '?action=list_diagnostics&token=' + encodeURIComponent(profile.token))
+          .then(function(r) { return r.json(); })
+          .then(function(res) {
+            var merged = {};
+            localList.forEach(function(s) { merged[s.studentId] = s; });
+            if (res && res.ok && Array.isArray(res.diagnostics)) {
+              res.diagnostics.forEach(function(row) {
+                try {
+                  var parsed = typeof row.payloadJson === 'string' ? JSON.parse(row.payloadJson) : row;
+                  if (parsed && parsed.studentId) merged[parsed.studentId] = parsed;
+                } catch (e) {}
+              });
+            }
+            submissions = Object.values(merged).map(computeStats);
+            submissions.sort(function(a, b) { return String(a.studentId).localeCompare(String(b.studentId)); });
+            if (statusEl) statusEl.textContent = '✓ Loaded ' + submissions.length + ' diagnostic script(s) (Cloud + Local synced).';
+            renderAllViews();
+          })
+          .catch(function() {
+            submissions = localList.map(computeStats);
+            if (statusEl) statusEl.textContent = 'Loaded ' + submissions.length + ' diagnostic script(s) from local storage (cloud endpoint unavailable).';
+            renderAllViews();
+          });
+      }
+
+      function saveLocalList() {
+        try { localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(submissions)); } catch (e) {}
+      }
+
+      function renderBar(label, pct, subText, color) {
+        var fillStyle = color ? ('width:' + pct + '%; background:' + color + ';') : ('width:' + pct + '%;');
+        return '<div class="da-bar-row">'
+          + '<div class="da-bar-head"><span>' + label + '</span><span>' + subText + '</span></div>'
+          + '<div class="da-bar-track"><div class="da-bar-fill" style="' + fillStyle + '"></div></div>'
+          + '</div>';
+      }
+
+      function renderCohortTab() {
+        var n = submissions.length;
+        document.getElementById('kpi-count').textContent = String(n);
+        if (n === 0) {
+          document.getElementById('kpi-mean-med').textContent = '0 / 0';
+          document.getElementById('kpi-attention').textContent = '0';
+          document.getElementById('kpi-flags').textContent = '0';
+          document.getElementById('cohort-hidden-alert').style.display = 'none';
+          document.getElementById('chart-domains').innerHTML = '<p style="color:#64748B; font-size:0.88rem;">No diagnostic scripts recorded yet. Students can submit via <strong>diagnostic.html</strong>, or lecturers can enter scanned papers in Tab 3.</p>';
+          document.getElementById('chart-bloom').innerHTML = '<p style="color:#64748B; font-size:0.88rem;">Awaiting submissions.</p>';
+          document.getElementById('chart-dist').innerHTML = '';
+          document.getElementById('chart-errors').innerHTML = '<p style="color:#64748B; font-size:0.88rem;">Awaiting submissions.</p>';
+          document.getElementById('chart-apps').innerHTML = '<p style="color:#64748B; font-size:0.88rem;">Awaiting submissions.</p>';
+          document.getElementById('cohort-tbody').innerHTML = '<tr><td colspan="10" style="text-align:center; color:#64748B; padding:1.5rem;">No diagnostic records yet. Zero dummy records are seeded.</td></tr>';
+          return;
+        }
+
+        var scores = submissions.map(function(s) { return s.totalMarks; }).sort(function(a, b) { return a - b; });
+        var mean = Math.round((scores.reduce(function(a, b) { return a + b; }, 0) / n) * 10) / 10;
+        var mid = Math.floor(n / 2);
+        var median = n % 2 === 1 ? scores[mid] : Math.round(((scores[mid - 1] + scores[mid]) / 2) * 10) / 10;
+        var attnCount = submissions.filter(function(s) { return s.priority === 'High Priority Support' || s.hiddenGap; }).length;
+        var totalFlags = submissions.reduce(function(s, x) { return s + (x.reviewFlags || 0); }, 0);
+
+        document.getElementById('kpi-mean-med').textContent = mean + ' / ' + median;
+        document.getElementById('kpi-attention').textContent = String(attnCount);
+        document.getElementById('kpi-flags').textContent = String(totalFlags);
+
+        // Hidden-weakness callout
+        var hiddenList = submissions.filter(function(s) { return s.hiddenGap; });
+        var alertEl = document.getElementById('cohort-hidden-alert');
+        if (hiddenList.length > 0) {
+          alertEl.style.display = 'block';
+          alertEl.innerHTML = '<strong>⚠️ Hidden Critical Weakness Alert (' + hiddenList.length + ' student(s)):</strong> '
+            + 'These students achieved &ge;50% overall yet scored &lt;50% in critical prerequisite domains (Units, SI Prefixes, Algebra, or Number Sense): '
+            + hiddenList.map(function(s) { return '<strong>' + escHtml(s.studentId) + '</strong> (Weak: Domain ' + s.criticalWeakDomains.join(', ') + ')'; }).join('; ') + '.';
+        } else {
+          alertEl.style.display = 'none';
+        }
+
+        // Domain A-G chart
+        document.getElementById('chart-domains').innerHTML = Object.keys(DOMAINS).map(function(dKey) {
+          var avg = Math.round(submissions.reduce(function(s, x) { return s + (x.domainPct[dKey] || 0); }, 0) / n);
+          var col = avg >= 75 ? '#16A34A' : (avg >= 50 ? '#D97706' : '#DC2626');
+          return renderBar('Domain ' + dKey + ': ' + DOMAINS[dKey].name, avg, avg + '%', col);
+        }).join('');
+
+        // Bloom C1-C4 chart
+        document.getElementById('chart-bloom').innerHTML = ['C1', 'C2', 'C3', 'C4'].map(function(b) {
+          var got = submissions.reduce(function(s, x) { return s + (x.bloomScores[b] ? x.bloomScores[b].got : 0); }, 0);
+          var mx = submissions.reduce(function(s, x) { return s + (x.bloomScores[b] ? x.bloomScores[b].max : 0); }, 0);
+          var pct = mx > 0 ? Math.round((got / mx) * 100) : 0;
+          return renderBar('Bloom ' + b, pct, pct + '%', '#1F5FA8');
+        }).join('');
+
+        // Score distribution
+        var bands = [
+          { lbl: '75–100 (Strong Readiness)', count: submissions.filter(function(s) { return s.totalMarks >= 75; }).length, col: '#16A34A' },
+          { lbl: '50–74 (Developing Readiness)', count: submissions.filter(function(s) { return s.totalMarks >= 50 && s.totalMarks < 75; }).length, col: '#D97706' },
+          { lbl: '0–49 (Serious Support Needed)', count: submissions.filter(function(s) { return s.totalMarks < 50; }).length, col: '#DC2626' }
+        ];
+        document.getElementById('chart-dist').innerHTML = bands.map(function(bd) {
+          var pct = Math.round((bd.count / n) * 100);
+          return renderBar(bd.lbl, pct, bd.count + ' student(s) (' + pct + '%)', bd.col);
+        }).join('');
+
+        // Most frequent error tags
+        var globalTags = {};
+        submissions.forEach(function(s) {
+          Object.keys(s.tagCounts || {}).forEach(function(t) { globalTags[t] = (globalTags[t] || 0) + s.tagCounts[t]; });
+        });
+        var sortedTags = Object.entries(globalTags).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 8);
+        var maxTag = sortedTags.length ? sortedTags[0][1] : 1;
+        document.getElementById('chart-errors').innerHTML = sortedTags.length
+          ? sortedTags.map(function(pair) {
+              return renderBar(pair[0], Math.round((pair[1] / maxTag) * 100), pair[1] + ' occurrence(s)', '#B45309');
+            }).join('')
+          : '<p style="color:#64748B; font-size:0.86rem;">No error tags recorded yet.</p>';
+
+        // Application questions D19-D28
+        var appQs = QUESTIONS.filter(function(q) { return q.section === 'B'; });
+        document.getElementById('chart-apps').innerHTML = appQs.map(function(q) {
+          var got = 0, mx = 0;
+          submissions.forEach(function(s) {
+            var qr = (s.questions || []).find(function(x) { return x.qid === q.id; });
+            if (qr) { got += Number(qr.awardedMarks) || 0; mx += q.marks; }
+          });
+          var pct = mx > 0 ? Math.round((got / mx) * 100) : 0;
+          var col = pct >= 70 ? '#16A34A' : (pct >= 45 ? '#D97706' : '#DC2626');
+          return renderBar(q.id + ': ' + q.skill.slice(0, 44), pct, pct + '%', col);
+        }).join('');
+
+        // Cohort table
+        document.getElementById('cohort-tbody').innerHTML = submissions.map(function(s) {
+          var topT = Object.entries(s.tagCounts || {}).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 2).map(function(x) { return x[0]; });
+          var pCls = s.priority === 'High Priority Support' ? 'da-pill-weak' : (s.priority === 'Targeted Support' ? 'da-pill-mid' : 'da-pill-ok');
+          return '<tr>'
+            + '<td><strong>' + escHtml(s.studentId) + '</strong></td>'
+            + '<td>' + escHtml(s.studentName) + '</td>'
+            + '<td>' + escHtml(s.studentClass) + '</td>'
+            + '<td><strong>' + s.totalMarks + '</strong></td>'
+            + '<td>' + s.foundMarks + ' / 50</td>'
+            + '<td>' + s.appMarks + ' / 50</td>'
+            + '<td>' + (topT.length ? topT.map(function(t) { return '<span class="da-tag-chip">' + t + '</span>'; }).join('') : '&mdash;') + '</td>'
+            + '<td><span class="da-pill ' + pCls + '">' + s.priority + (s.hiddenGap ? ' (Hidden Gap)' : '') + '</span></td>'
+            + '<td>' + (s.reviewFlags > 0 ? ('<span class="da-pill da-pill-mid">' + s.reviewFlags + ' flag(s)</span>') : '<span class="da-pill da-pill-ok">Verified</span>') + '</td>'
+            + '<td><button type="button" class="sim-btn btn-open-ind" data-sid="' + escHtml(s.studentId) + '" style="padding:3px 9px; font-size:0.76rem; background:#1F5FA8; color:#FFF;">View Reports</button></td>'
+            + '</tr>';
+        }).join('');
+
+        document.querySelectorAll('.btn-open-ind').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var sid = btn.getAttribute('data-sid');
+            document.getElementById('sel-ind-student').value = sid;
+            renderIndividualTab(sid);
+            switchTab('individual');
+          });
+        });
+      }
+
+      function populateSelectors() {
+        ['sel-ind-student', 'sel-rev-student'].forEach(function(id) {
+          var sel = document.getElementById(id);
+          if (!sel) return;
+          var prev = sel.value;
+          sel.innerHTML = submissions.length
+            ? submissions.map(function(s) {
+                return '<option value="' + escHtml(s.studentId) + '">' + escHtml(s.studentId + ' — ' + s.studentName + ' (' + s.totalMarks + '/100)') + '</option>';
+              }).join('')
+            : '<option value="">No scripts available</option>';
+          if (prev && submissions.some(function(s) { return s.studentId === prev; })) sel.value = prev;
+        });
+      }
+
+      function renderIndividualTab(sid) {
+        var wrap = document.getElementById('ind-report-container');
+        var sub = submissions.find(function(s) { return s.studentId === sid; }) || submissions[0];
+        if (!sub) {
+          wrap.innerHTML = '<div class="da-card"><p style="color:#64748B;">No student scripts available yet. Submit a test or create a scanned marking sheet in Tab 3.</p></div>';
+          return;
+        }
+
+        // Report 2: Competency Profile A-G
+        var compRows = Object.keys(DOMAINS).map(function(dKey) {
+          var ds = sub.domainScores[dKey];
+          var pct = sub.domainPct[dKey];
+          var status = ds.attempted < 2 ? 'Insufficient evidence' : (pct >= 75 ? 'Demonstrated competency' : (pct >= 50 ? 'Developing competency' : 'Weak competency'));
+          var cls = status === 'Demonstrated competency' ? 'da-pill-ok' : (status === 'Developing competency' ? 'da-pill-mid' : (status === 'Weak competency' ? 'da-pill-weak' : 'da-pill-muted'));
+          return '<tr><td><strong>Domain ' + dKey + '</strong></td><td>' + DOMAINS[dKey].name + '</td><td>' + ds.got + ' / ' + ds.max + ' (' + pct + '%)</td><td>' + ds.attempted + ' / ' + ds.qCount + ' Qs</td><td><span class="da-pill ' + cls + '">' + status + '</span></td></tr>';
+        }).join('');
+
+        // Report 3: Evidence-based Risk & Intervention
+        var evidenceBullets = [];
+        evidenceBullets.push('Overall diagnostic performance: <strong>' + sub.totalMarks + ' / 100</strong> (Foundation ' + sub.foundMarks + '/50, Engineering Application ' + sub.appMarks + '/50).');
+        if (sub.criticalWeakDomains.length) {
+          evidenceBullets.push('Critical prerequisite weakness (&lt;50%) in: <strong>' + sub.criticalWeakDomains.map(function(k) { return 'Domain ' + k + ' (' + DOMAINS[k].name + ': ' + sub.domainPct[k] + '%)'; }).join(', ') + '</strong>.');
+        }
+        var topErrors = Object.entries(sub.tagCounts || {}).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 5);
+        if (topErrors.length) {
+          evidenceBullets.push('Repeated error patterns: ' + topErrors.map(function(e) { return '<code>' + e[0] + '</code> (&times;' + e[1] + ')'; }).join(', ') + '.');
+        }
+        if (sub.hiddenGap) {
+          evidenceBullets.push('<strong>Hidden-Gap Flag:</strong> Moderate overall score masks a critical prerequisite weakness that may impede DJJ20263 Topic 2 calculations.');
+        }
+
+        var matchedInterventions = INTERVENTIONS.filter(function(iv) {
+          if (iv.tier === 4) return true;
+          var domHit = iv.domains.some(function(d) { return (sub.domainPct[d] || 0) < 65; });
+          var tagHit = iv.errorTags.some(function(t) { return (sub.tagCounts[t] || 0) > 0; });
+          return domHit || tagHit;
+        });
+
+        wrap.innerHTML = ''
+          + '<div class="da-card">'
+          + '<h2>Report 1: Individual Diagnostic Report &mdash; ' + escHtml(sub.studentId) + ' (' + escHtml(sub.studentName) + ')</h2>'
+          + '<p style="font-size:0.84rem; color:#475569; margin-bottom:0.8rem;">Class: <strong>' + escHtml(sub.studentClass) + '</strong> &bull; Submitted: ' + escHtml(sub.submittedAt || '-') + ' &bull; Avg OCR Confidence: <strong>' + (sub.ocrAvgConfidence != null ? sub.ocrAvgConfidence + '%' : 'N/A (Typed)') + '</strong> &bull; Review Flags: <strong>' + sub.reviewFlags + '</strong></p>'
+          + '<div class="da-grid-2">'
+          + '<div>'
+          + '<h3 style="font-size:0.9rem; color:#0B2A4A; margin:0 0 0.45rem;">Bloom&rsquo;s Cognitive-Level Performance</h3>'
+          + ['C1', 'C2', 'C3', 'C4'].map(function(b) {
+              var bs = sub.bloomScores[b];
+              var p = bs.max > 0 ? Math.round((bs.got / bs.max) * 100) : 0;
+              return renderBar('Bloom ' + b, p, bs.got + ' / ' + bs.max + ' (' + p + '%)', '#1F5FA8');
+            }).join('')
+          + '</div>'
+          + '<div>'
+          + '<h3 style="font-size:0.9rem; color:#0B2A4A; margin:0 0 0.45rem;">Identified Error Tags</h3>'
+          + (topErrors.length ? topErrors.map(function(e) { return '<span class="da-tag-chip">' + e[0] + ' (&times;' + e[1] + ')</span>'; }).join('') : '<p style="color:#166534; font-size:0.86rem;">No recurring error tags recorded.</p>')
+          + '</div></div>'
+          + '<div style="overflow-x:auto; margin-top:0.85rem;"><table class="da-table"><thead><tr><th>QID</th><th>Domain</th><th>Bloom</th><th>Marks</th><th>Student Response &amp; Working Evidence</th><th>Error Tags</th><th>Review</th></tr></thead><tbody>'
+          + (sub.questions || []).map(function(qr) {
+              var respStr = qr.rawResponses ? Object.entries(qr.rawResponses).map(function(p) { return p[0] + '=' + (p[1] || '-'); }).join(', ') : '';
+              return '<tr><td><strong>' + qr.qid + '</strong></td><td>' + qr.domain + '</td><td>' + qr.bloom + '</td><td><strong>' + qr.awardedMarks + '/' + qr.maxMarks + '</strong></td>'
+                + '<td style="font-size:0.79rem;"><div>' + escHtml(respStr) + '</div>' + (qr.workingText ? ('<div style="color:#475569;">Work: ' + escHtml(qr.workingText.slice(0, 140)) + '</div>') : '') + '</td>'
+                + '<td>' + (qr.errorTags || []).map(function(t) { return '<span class="da-tag-chip">' + t + '</span>'; }).join('') + '</td>'
+                + '<td>' + (qr.needsReview ? '<span class="da-pill da-pill-mid">Review</span>' : '<span class="da-pill da-pill-ok">OK</span>') + '</td></tr>';
+            }).join('')
+          + '</tbody></table></div></div>'
+
+          + '<div class="da-card"><h2>Report 2: Mathematical Competency Profile (Domains A–G)</h2>'
+          + '<table class="da-table"><thead><tr><th>Domain</th><th>Competency Area</th><th>Score</th><th>Evidence</th><th>Competency Status</th></tr></thead><tbody>' + compRows + '</tbody></table></div>'
+
+          + '<div class="da-card"><h2>Report 3: Student Intervention &amp; Academic Support Analysis</h2>'
+          + '<p style="font-size:0.86rem; margin-bottom:0.6rem;"><strong>Support Priority:</strong> <span class="da-pill ' + (sub.priority === 'High Priority Support' ? 'da-pill-weak' : (sub.priority === 'Targeted Support' ? 'da-pill-mid' : 'da-pill-ok')) + '">' + sub.priority + '</span> &nbsp; <span style="color:#64748B;">(Diagnostic guidance only &mdash; NOT an official course grade; never displayed publicly.)</span></p>'
+          + '<ul style="margin-left:1.25rem; font-size:0.86rem; line-height:1.6;">' + evidenceBullets.map(function(b) { return '<li>' + b + '</li>'; }).join('') + '</ul>'
+          + '<h3 style="font-size:0.92rem; color:#0B2A4A; margin:0.85rem 0 0.45rem;">Recommended Personalised Support Actions:</h3>'
+          + matchedInterventions.map(function(iv) {
+              return '<div style="background:#F8FAFC; border-left:4px solid #1F5FA8; padding:0.65rem 0.9rem; border-radius:6px; margin-bottom:0.55rem; font-size:0.84rem;">'
+                + '<strong>' + iv.tierLabel + ' &mdash; ' + iv.title + '</strong>'
+                + '<ul style="margin:0.3rem 0 0 1.1rem;">' + iv.actions.map(function(a) { return '<li>' + a + '</li>'; }).join('') + '</ul></div>';
+            }).join('')
+          + '</div>';
+      }
+
+      function renderMarkingTab(sid) {
+        var wrap = document.getElementById('rev-questions-wrap');
+        var sub = submissions.find(function(s) { return s.studentId === sid; }) || submissions[0];
+        if (!sub) {
+          wrap.innerHTML = '<p style="color:#64748B; font-size:0.88rem;">Select or create a student script above to begin question-level marking and error tagging.</p>';
+          return;
+        }
+        var flaggedOnly = document.getElementById('chk-flagged-only').checked;
+        var list = (sub.questions || []).filter(function(qr) { return !flaggedOnly || qr.needsReview; });
+
+        wrap.innerHTML = list.map(function(qr) {
+          var qMeta = QUESTIONS.find(function(x) { return x.id === qr.qid; }) || {};
+          var respStr = qr.rawResponses ? Object.entries(qr.rawResponses).map(function(p) { return p[0] + ': ' + (p[1] || '(blank)'); }).join(' | ') : '(Paper script)';
+          var tagChecks = ERROR_TAGS.map(function(et) {
+            var checked = (qr.errorTags || []).indexOf(et.tag) !== -1 ? ' checked' : '';
+            return '<label style="display:inline-flex; align-items:center; gap:3px; font-size:0.74rem; margin:2px 6px 2px 0; cursor:pointer;">'
+              + '<input type="checkbox" class="rev-tag-chk" data-qid="' + qr.qid + '" value="' + et.tag + '"' + checked + '> ' + et.tag + '</label>';
+          }).join('');
+
+          return '<div class="da-review-row' + (qr.needsReview ? ' flagged' : '') + '" data-qid="' + qr.qid + '">'
+            + '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">'
+            + '<div><strong>' + qr.qid + ' (Q' + (qMeta.num || '') + ')</strong> &bull; Domain ' + qr.domain + ' &bull; ' + qr.bloom + ' &bull; <span style="color:#166534; font-weight:700;">Key: ' + escHtml(qMeta.correctAnswerSummary || '') + '</span></div>'
+            + '<div style="display:flex; align-items:center; gap:0.5rem;">'
+            + '<label style="font-size:0.8rem; font-weight:800;">Marks (0–' + qr.maxMarks + '):</label>'
+            + '<input type="number" step="0.5" min="0" max="' + qr.maxMarks + '" class="da-input rev-marks-inp" data-qid="' + qr.qid + '" value="' + qr.awardedMarks + '" style="width:78px;">'
+            + '<label style="font-size:0.78rem; font-weight:700;"><input type="checkbox" class="rev-flag-chk" data-qid="' + qr.qid + '"' + (qr.needsReview ? ' checked' : '') + '> Needs Review</label>'
+            + '</div></div>'
+            + '<div style="font-size:0.81rem; color:#334155; margin-bottom:0.45rem;">'
+            + '<strong>Original Response (Preserved):</strong> ' + escHtml(respStr)
+            + (qr.workingText ? ('<br><strong>Written Working:</strong> ' + escHtml(qr.workingText)) : '')
+            + (qr.ocrText ? ('<br><strong>Extracted OCR (' + (qr.ocrConfidence != null ? qr.ocrConfidence + '%' : 'N/A') + '):</strong> ' + escHtml(qr.ocrText)) : '')
+            + '</div>'
+            + '<div style="margin-bottom:0.4rem;">' + tagChecks + '</div>'
+            + '<input type="text" class="da-input rev-note-inp" data-qid="' + qr.qid + '" value="' + escHtml(qr.reviewerNote || '') + '" placeholder="Lecturer marking rationale / follow-through note..." style="width:100%; font-size:0.8rem;">'
+            + (qr.reviewedBy ? ('<div style="font-size:0.74rem; color:#475569; margin-top:0.3rem;">Audit: Reviewed by ' + escHtml(qr.reviewedBy) + '</div>') : '')
+            + '</div>';
+        }).join('');
+      }
+
+      function renderInterventionTab() {
+        var board = document.getElementById('intervention-board');
+        board.innerHTML = INTERVENTIONS.map(function(iv) {
+          var matchedStudents = submissions.filter(function(s) {
+            if (iv.tier === 4) return s.priority !== 'Monitor & Reinforce';
+            var dHit = iv.domains.some(function(d) { return (s.domainPct[d] || 0) < 60; });
+            var tHit = iv.errorTags.some(function(t) { return (s.tagCounts[t] || 0) > 0; });
+            return dHit || tHit;
+          });
+          return '<div class="da-scheme-q">'
+            + '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">'
+            + '<div><span class="da-pill da-pill-mid">' + iv.tierLabel + '</span> <strong style="color:#0B2A4A; margin-left:0.35rem;">' + iv.title + '</strong></div>'
+            + '<span class="da-pill ' + (matchedStudents.length > 0 ? 'da-pill-weak' : 'da-pill-ok') + '">' + matchedStudents.length + ' student(s) matched</span>'
+            + '</div>'
+            + '<div style="font-size:0.8rem; color:#475569; margin-bottom:0.45rem;"><strong>Target Domains:</strong> ' + iv.domains.join(', ') + (iv.errorTags.length ? (' &bull; <strong>Triggered by Error Tags:</strong> ' + iv.errorTags.join(', ')) : '') + '</div>'
+            + '<ul style="margin:0.3rem 0 0.6rem 1.2rem; font-size:0.85rem; line-height:1.55;">' + iv.actions.map(function(a) { return '<li>' + a + '</li>'; }).join('') + '</ul>'
+            + (matchedStudents.length
+                ? ('<div style="font-size:0.81rem; background:#FFFBEB; padding:0.5rem 0.75rem; border-radius:6px;"><strong>Recommended Students (Confidential Lecturer View):</strong> ' + matchedStudents.map(function(s) { return escHtml(s.studentId + ' (' + s.totalMarks + '%)'); }).join(', ') + '</div>')
+                : '<div style="font-size:0.8rem; color:#64748B;">No students currently flagged for this clinic.</div>')
+            + '</div>';
+        }).join('');
+      }
+
+      function renderAllViews() {
+        populateSelectors();
+        renderCohortTab();
+        renderIndividualTab(document.getElementById('sel-ind-student').value);
+        renderMarkingTab(document.getElementById('sel-rev-student').value);
+        renderInterventionTab();
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.da-tab-btn').forEach(function(b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.da-panel').forEach(function(p) {
+          p.classList.toggle('active', p.id === 'tab-' + tabName);
+        });
+      }
+
+      function exportCsv() {
+        var headers = ['StudentID', 'Name', 'Class', 'TotalMarks', 'Foundation50', 'Application50', 'DomA%', 'DomB%', 'DomC%', 'DomD%', 'DomE%', 'DomF%', 'DomG%', 'SupportPriority', 'HiddenGap', 'ReviewFlags', 'TopErrorTags'];
+        var rows = [headers.join(',')];
+        submissions.forEach(function(s) {
+          var tags = Object.entries(s.tagCounts || {}).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 4).map(function(x) { return x[0] + ':' + x[1]; }).join('; ');
+          var cols = [
+            s.studentId, s.studentName, s.studentClass, s.totalMarks, s.foundMarks, s.appMarks,
+            s.domainPct.A, s.domainPct.B, s.domainPct.C, s.domainPct.D, s.domainPct.E, s.domainPct.F, s.domainPct.G,
+            s.priority, s.hiddenGap ? 'YES' : 'NO', s.reviewFlags, tags
+          ].map(function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; });
+          rows.push(cols.join(','));
+        });
+        var blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'DJJ20263_Diagnostic_Cohort_Analytics.csv';
+        a.click();
+      }
+
+      function exportJson() {
+        var blob = new Blob([JSON.stringify(submissions, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'DJJ20263_Diagnostic_Audit_Trail.json';
+        a.click();
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        if (window.EETTracker) window.EETTracker.init();
+
+        document.querySelectorAll('.da-tab-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() { switchTab(btn.getAttribute('data-tab')); });
+        });
+
+        document.getElementById('sel-ind-student').addEventListener('change', function(e) { renderIndividualTab(e.target.value); });
+        document.getElementById('sel-rev-student').addEventListener('change', function(e) { renderMarkingTab(e.target.value); });
+        document.getElementById('chk-flagged-only').addEventListener('change', function() { renderMarkingTab(document.getElementById('sel-rev-student').value); });
+
+        document.getElementById('btn-refresh-cloud').addEventListener('click', loadAllSubmissions);
+        document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
+        document.getElementById('btn-export-json').addEventListener('click', exportJson);
+        document.getElementById('btn-print-active').addEventListener('click', function() { window.print(); });
+
+        // Create blank / OCR-scanned script for printed paper marking
+        document.getElementById('btn-create-script').addEventListener('click', function() {
+          var sid = document.getElementById('new-sid').value.trim().toUpperCase();
+          var sname = document.getElementById('new-sname').value.trim().toUpperCase() || 'STUDENT';
+          var sclass = document.getElementById('new-sclass').value.trim().toUpperCase() || 'DKM';
+          var statEl = document.getElementById('new-scan-status');
+          if (!sid) { statEl.textContent = '⚠️ Please enter Student ID / Matric No. first.'; statEl.style.color = '#DC2626'; return; }
+
+          var scanFile = document.getElementById('new-scan-file').files && document.getElementById('new-scan-file').files[0];
+          function finalizeCreate(ocrText, ocrConf) {
+            var existing = submissions.find(function(x) { return x.studentId === sid; });
+            if (!existing) {
+              existing = {
+                id: 'SCAN-' + Date.now(),
+                submittedAt: new Date().toISOString(),
+                studentId: sid,
+                studentName: sname,
+                studentClass: sclass,
+                ocrAvgConfidence: ocrConf,
+                questions: QUESTIONS.map(function(q) {
+                  return {
+                    qid: q.id, domain: q.domain, bloom: q.bloom, maxMarks: q.marks,
+                    prelimMarks: 0, awardedMarks: 0, rawResponses: {},
+                    workingText: '', ocrText: ocrText || '', ocrConfidence: ocrConf,
+                    errorTags: [], needsReview: true, reviewedBy: '', reviewerNote: ''
+                  };
+                })
+              };
+              submissions.push(computeStats(existing));
+              saveLocalList();
+            }
+            renderAllViews();
+            document.getElementById('sel-rev-student').value = sid;
+            renderMarkingTab(sid);
+            statEl.textContent = '✓ Opened marking sheet for ' + sid + (ocrConf !== null ? (' (OCR confidence: ' + ocrConf + '%)') : '');
+            statEl.style.color = '#166534';
+          }
+
+          if (scanFile && typeof Tesseract !== 'undefined') {
+            statEl.textContent = '⏳ Running OCR on uploaded answer script...';
+            statEl.style.color = '#1F5FA8';
+            Tesseract.recognize(scanFile, 'eng')
+              .then(function(res) {
+                var c = Math.round((res && res.data && res.data.confidence) || 0);
+                var t = ((res && res.data && res.data.text) || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+                finalizeCreate(t, c);
+              })
+              .catch(function() { finalizeCreate('[OCR unreadable - manual grading required]', 0); });
+          } else {
+            finalizeCreate('', null);
+          }
+        });
+
+        // Save reviewed marks & audit trail
+        document.getElementById('btn-save-review').addEventListener('click', function() {
+          var sid = document.getElementById('sel-rev-student').value;
+          var sub = submissions.find(function(x) { return x.studentId === sid; });
+          var msgEl = document.getElementById('rev-save-msg');
+          if (!sub) return;
+          var reviewer = (profile && (profile.name || profile.matric)) ? (profile.name + ' (' + new Date().toLocaleString() + ')') : 'LECTURER';
+
+          document.querySelectorAll('.da-review-row').forEach(function(row) {
+            var qid = row.getAttribute('data-qid');
+            var qr = (sub.questions || []).find(function(x) { return x.qid === qid; });
+            if (!qr) return;
+            var mInp = row.querySelector('.rev-marks-inp');
+            var fChk = row.querySelector('.rev-flag-chk');
+            var nInp = row.querySelector('.rev-note-inp');
+            if (mInp) qr.awardedMarks = Math.max(0, Math.min(qr.maxMarks, parseFloat(mInp.value) || 0));
+            if (fChk) qr.needsReview = !!fChk.checked;
+            if (nInp) qr.reviewerNote = nInp.value.trim();
+            var checkedTags = [];
+            row.querySelectorAll('.rev-tag-chk:checked').forEach(function(c) { checkedTags.push(c.value); });
+            qr.errorTags = checkedTags;
+            qr.reviewedBy = reviewer;
+          });
+
+          computeStats(sub);
+          saveLocalList();
+          renderAllViews();
+          if (msgEl) { msgEl.textContent = '✓ Saved reviewed marks & audit trail for ' + sub.studentId + ' (' + sub.totalMarks + '/100).'; msgEl.style.color = '#166534'; }
+
+          // Sync review update to Google Sheets if staff token available
+          var apiUrl = (window.EETAuth && window.EETAuth.getApiUrl()) || '';
+          if (apiUrl && profile && profile.token) {
+            fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+              body: JSON.stringify({
+                action: 'staff_save_diagnostic_review',
+                token: profile.token,
+                matric: sub.studentId,
+                name: sub.studentName,
+                studentClass: sub.studentClass,
+                score: sub.totalMarks + '/100 (' + sub.priority + ')',
+                payloadJson: JSON.stringify(sub)
+              })
+            }).catch(function() {});
+          }
+        });
+
+        loadAllSubmissions();
+      });
+    })();
+  </script>
+</body>
+</html>

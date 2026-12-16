@@ -1,0 +1,749 @@
+const fs = require('fs');
+const path = require('path');
+const { getHead, getHeader, getFooter, getCommonScripts } = require('./build_helpers');
+const { DOMAINS, ERROR_TAGS, DIAGNOSTIC_QUESTIONS, INTERVENTIONS } = require('./build_diagnostic_bank');
+
+// Strip answer keys from the student-facing embedded metadata? We keep expectedNum + tolerance
+// for preliminary client-side diagnostic tagging (matching tutorial1_1.html pattern), while
+// keeping full worked solutions & marking rubrics exclusively in diagnostic_analytics.html (staff/admin gated).
+const STUDENT_QUESTIONS = DIAGNOSTIC_QUESTIONS.map(q => ({
+  id: q.id,
+  num: q.num,
+  section: q.section,
+  domain: q.domain,
+  bloom: q.bloom,
+  marks: q.marks,
+  skill: q.skill,
+  subject: q.subject,
+  promptHtml: q.promptHtml,
+  diagramSvg: q.diagramSvg || '',
+  parts: q.parts,
+  likelyErrorTags: q.likelyErrorTags
+}));
+
+const extraCss = `
+  .diag-wrap { max-width: 1120px; width: 100%; margin: 1.5rem auto; padding: 0 1.25rem; flex: 1; }
+  .diag-card {
+    background: #FFFFFF; border: 1px solid #C9D3E0; border-radius: 12px;
+    padding: 1.3rem 1.45rem; margin-bottom: 1.35rem; box-shadow: var(--shadow-sm);
+  }
+  .diag-card h2 {
+    color: #0B2A4A; font-size: 1.15rem; margin: 0 0 0.75rem;
+    border-bottom: 2px solid #E0A526; padding-bottom: 0.35rem;
+  }
+  .diag-staff-bar {
+    background: linear-gradient(135deg, #0B2A4A, #163C6B); color: #FFFFFF;
+    border-radius: 12px; padding: 1.1rem 1.35rem; margin-bottom: 1.35rem;
+    border-left: 5px solid #E0A526; display: none;
+  }
+  .diag-staff-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+  .diag-lock-box {
+    background: #FFFBEB; border: 2px dashed #D97706; border-radius: 14px;
+    padding: 2.2rem 1.5rem; text-align: center; margin: 1.5rem 0;
+  }
+  .diag-timer-bar {
+    position: sticky; top: 68px; z-index: 95;
+    background: #0B2A4A; color: #FFFFFF; border-radius: 10px;
+    padding: 0.75rem 1.15rem; margin-bottom: 1.25rem;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+    box-shadow: 0 6px 18px rgba(11,42,74,0.22); border-bottom: 3px solid #E0A526;
+  }
+  .diag-timer-clock { font-size: 1.35rem; font-weight: 800; color: #FFE6A8; font-variant-numeric: tabular-nums; }
+  .diag-timer-clock.urgent { color: #FCA5A5; }
+  .diag-sec-banner {
+    background: linear-gradient(135deg, #0B2A4A 0%, #1F5FA8 100%);
+    color: #FFFFFF; border-radius: 10px; padding: 0.95rem 1.25rem;
+    margin: 1.5rem 0 1rem; border-left: 5px solid #E0A526;
+  }
+  .diag-sec-banner h2 { color: #FFFFFF; margin: 0 0 0.2rem; font-size: 1.18rem; border: none; padding: 0; }
+  .diag-sec-banner p { margin: 0; font-size: 0.86rem; color: #DCE9F7; }
+  .diag-q-card {
+    background: #FFFFFF; border: 1.5px solid #C9D3E0; border-radius: 12px;
+    padding: 1.2rem 1.35rem; margin-bottom: 1.15rem; box-shadow: var(--shadow-sm);
+    page-break-inside: avoid;
+  }
+  .diag-q-head {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    border-bottom: 1.5px solid #E2E8F0; padding-bottom: 0.5rem; margin-bottom: 0.8rem;
+  }
+  .diag-q-id { background: #0B2A4A; color: #FFE6A8; font-weight: 800; font-size: 0.82rem; padding: 3px 10px; border-radius: 999px; }
+  .diag-tag { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #EFF6FB; color: #1F5FA8; border: 1px solid #BFDBFE; }
+  .diag-tag-bloom { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+  .diag-tag-marks { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+  .diag-math { font-size: 1.08rem; font-weight: 700; color: #0B2A4A; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.65rem 1rem; display: inline-block; margin: 0.4rem 0; }
+  .diag-parts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.7rem; margin: 0.8rem 0; }
+  .diag-part-box { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0.6rem 0.75rem; }
+  .diag-part-box label { display: block; font-size: 0.8rem; font-weight: 700; color: #0B2A4A; margin-bottom: 0.3rem; }
+  .diag-part-row { display: flex; align-items: center; gap: 0.45rem; }
+  .diag-part-row input { flex: 1; padding: 0.45rem 0.6rem; border: 1.5px solid #94A3B8; border-radius: 6px; font-size: 0.92rem; font-weight: 600; }
+  .diag-unit-pill { font-size: 0.82rem; font-weight: 800; color: #1F5FA8; background: #E0F2FE; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+  .diag-work-area { width: 100%; min-height: 62px; padding: 0.55rem 0.75rem; border: 1.5px solid #CBD5E1; border-radius: 8px; font-family: inherit; font-size: 0.88rem; margin-top: 0.4rem; }
+  .diag-ocr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.55rem; padding: 0.55rem 0.75rem; background: #F8FAFC; border: 1px dashed #94A3B8; border-radius: 8px; font-size: 0.8rem; }
+  .diag-rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin: 0.85rem 0 1rem; }
+  .diag-rule-pill { background: #F8FAFC; border: 1px solid #D8E2EE; border-left: 4px solid #1F5FA8; border-radius: 8px; padding: 0.65rem 0.85rem; font-size: 0.84rem; color: #1E293B; }
+  .diag-result-box { background: #FFFFFF; border: 2px solid #1F5FA8; border-radius: 14px; padding: 1.4rem; margin-top: 1.5rem; display: none; }
+  .diag-dom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.8rem; margin: 1rem 0; }
+  .diag-dom-card { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0.8rem 0.95rem; }
+  .print-only-header { display: none; }
+  .print-work-lines { display: none; }
+
+  @media print {
+    .site-header, .nav-bar, .student-bar-wrapper, .site-footer, #search-modal,
+    .diag-staff-bar, .diag-timer-bar, .diag-ocr-row, .no-print, #diag-submit-bar { display: none !important; }
+    body { background: #FFFFFF !important; color: #000000 !important; font-size: 10.5pt; }
+    .diag-wrap { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .print-only-header { display: block !important; border: 2px solid #0B2A4A; padding: 12px 16px; margin-bottom: 14px; border-radius: 6px; }
+    .print-work-lines { display: block !important; height: 74px; border: 1px dashed #94A3B8; border-radius: 6px; margin-top: 8px; padding: 4px 8px; font-size: 9pt; color: #64748B; }
+    .diag-parts-grid, .diag-work-area { display: none !important; }
+    .diag-q-card { border: 1px solid #64748B !important; box-shadow: none !important; margin-bottom: 10px !important; }
+    .diag-sec-banner { background: #E2E8F0 !important; color: #0B2A4A !important; border-left: 4px solid #0B2A4A !important; }
+    .diag-sec-banner h2, .diag-sec-banner p { color: #0B2A4A !important; }
+    #diag-test-workspace { display: block !important; }
+    #student-locked-view, #diag-briefing { display: none !important; }
+  }
+`;
+
+function renderQuestionCards() {
+  const secA = STUDENT_QUESTIONS.filter(q => q.section === 'A');
+  const secB = STUDENT_QUESTIONS.filter(q => q.section === 'B');
+
+  const renderOne = q => {
+    const domName = DOMAINS[q.domain] ? DOMAINS[q.domain].name : q.domain;
+    const partsHtml = q.parts.map(p => `
+      <div class="diag-part-box">
+        <label for="inp-${q.id}-${p.key}">${p.label}</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-${q.id}-${p.key}" data-qid="${q.id}" data-part="${p.key}" placeholder="Enter value...">
+          ${p.unit ? `<span class="diag-unit-pill">${p.unit}</span>` : ''}
+        </div>
+      </div>`).join('');
+
+    return `
+      <article class="diag-q-card" id="card-${q.id}" data-qid="${q.id}" data-domain="${q.domain}" data-bloom="${q.bloom}" data-marks="${q.marks}">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question ${q.num} (${q.id})</span>
+            <span class="diag-tag">Domain ${q.domain}: ${domName}</span>
+            <span class="diag-tag diag-tag-bloom">${q.bloom}</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">${q.marks} Marks</span>
+        </div>
+        <div class="diag-q-prompt">${q.promptHtml}</div>
+        ${q.diagramSvg}
+        <div class="diag-parts-grid">${partsHtml}</div>
+        <div class="no-print">
+          <label for="work-${q.id}" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-${q.id}" class="diag-work-area" data-qid="${q.id}" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-${q.id}" data-qid="${q.id}" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-${q.id}" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>`;
+  };
+
+  return `
+    <div class="diag-sec-banner">
+      <h2>SECTION A: MATHEMATICAL FOUNDATION (Questions 1–18 &bull; 50 Marks)</h2>
+      <p>Domains A–F: Number Sense, Powers &amp; SI Prefixes, Algebra &amp; Formula Rearrangement, Engineering Unit Conversion, Formula Application, and Graph Reading.</p>
+    </div>
+    ${secA.map(renderOne).join('\n')}
+    <div class="diag-sec-banner">
+      <h2>SECTION B: ENGINEERING MATHEMATICAL APPLICATIONS (Questions 19–28 &bull; 50 Marks)</h2>
+      <p>Domain G: Authentic calculations across DJJ20263 Electrical &amp; Electronic Technology and DBS10042 Engineering Science.</p>
+    </div>
+    ${secB.map(renderOne).join('\n')}
+  `;
+}
+
+const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment', extraCss)}
+<body>
+  ${getHeader('diagnostic')}
+
+  <main id="main-content" class="diag-wrap">
+    <!-- PRINT-ONLY OFFICIAL EXAM PAPER HEADER (DELIVERABLE C) -->
+    <div class="print-only-header">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0B2A4A; padding-bottom:8px; margin-bottom:8px;">
+        <div>
+          <div style="font-size:12pt; font-weight:800; color:#0B2A4A;">POLITEKNIK MERLIMAU MELAKA &bull; DEPARTMENT OF MECHANICAL ENGINEERING (JKM)</div>
+          <div style="font-size:11pt; font-weight:700;">DJJ20263 – ELECTRICAL AND ELECTRONIC TECHNOLOGY</div>
+          <div style="font-size:10pt; font-weight:700; color:#1F5FA8;">ENGINEERING MATHEMATICS COMPETENCY &amp; READINESS DIAGNOSTIC ASSESSMENT</div>
+        </div>
+        <div style="text-align:right; font-size:9.5pt;">
+          <div><strong>Duration:</strong> 60 Minutes</div>
+          <div><strong>Questions:</strong> 28 (18 + 10)</div>
+          <div><strong>Total Marks:</strong> 100</div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:2fr 1.2fr 1fr; gap:10px; font-size:9.5pt; margin-bottom:8px;">
+        <div><strong>Student Name:</strong> ____________________________________</div>
+        <div><strong>Matric No.:</strong> ___________________</div>
+        <div><strong>Class:</strong> ____________</div>
+      </div>
+      <div style="font-size:9pt; color:#334155;">
+        <strong>Instructions:</strong> Answer ALL 28 questions. Show ALL working steps, unit conversions, and SI units clearly. Method marks are awarded for valid mathematical approaches. This diagnostic is NOT an official course grade; it identifies specific mathematical skills where targeted support will help you succeed in DJJ20263.
+      </div>
+    </div>
+
+    <div class="no-print" style="margin-bottom:0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <a href="index.html" style="font-size:0.88rem; font-weight:700; color:#1F5FA8; text-decoration:none;">&larr; Back to Course Overview</a>
+      <button type="button" id="btn-print-paper" class="sim-btn" style="background:#0B2A4A; color:#FFFFFF; font-size:0.84rem;">🖨️ Print Official Exam Paper (28 Qs)</button>
+    </div>
+
+    <div class="topic-header no-print">
+      <span class="topic-badge">🧭 ENGINEERING READINESS DIAGNOSTIC &bull; DJJ20263</span>
+      <h1 class="topic-title">Engineering Mathematics Competency &amp; Readiness Diagnostic</h1>
+      <p class="topic-meta">28 structured questions (18 Mathematical Foundation + 10 Engineering Application) &bull; 100 Marks &bull; 50–60 Minutes &bull; Designed to identify specific mathematical barriers and provide targeted support (not a pass/fail course grade).</p>
+    </div>
+
+    <!-- STAFF / ADMIN RELEASE & ANALYTICS BAR -->
+    <section id="staff-release-panel" class="diag-staff-bar no-print" aria-label="Lecturer diagnostic controls">
+      <div class="diag-staff-row">
+        <div>
+          <div style="font-size:0.8rem; font-weight:800; color:#FFE6A8; letter-spacing:0.04em;">🛡️ LECTURER / ADMIN DIAGNOSTIC CONTROL (STAFF &amp; ADMIN ONLY)</div>
+          <div id="staff-release-status" style="font-size:0.98rem; font-weight:700; margin-top:0.2rem;">⏳ Checking diagnostic release status...</div>
+        </div>
+        <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+          <button type="button" id="btn-toggle-release" class="sim-btn" style="background:#E0A526; color:#0B2A4A; font-weight:800;">🔓 Unlock for Students</button>
+          <a href="diagnostic_analytics.html" class="sim-btn" style="background:#16A34A; color:#FFFFFF; text-decoration:none; font-weight:800;">📊 Open Lecturer Analytics, Marking &amp; Answer Scheme</a>
+        </div>
+      </div>
+      <div id="staff-release-msg" style="margin-top:0.5rem; font-size:0.84rem; font-weight:700; color:#FFE6A8;"></div>
+    </section>
+
+    <!-- STUDENT LOCKED VIEW -->
+    <section id="student-locked-view" class="diag-lock-box no-print" style="display:none;">
+      <div style="font-size:2.5rem; margin-bottom:0.5rem;">🔒</div>
+      <h2 style="color:#92400E; margin:0 0 0.5rem; font-size:1.3rem;">Diagnostic Assessment Is Currently Locked</h2>
+      <p style="color:#78350F; max-width:560px; margin:0 auto 1rem; font-size:0.93rem;">
+        Your lecturer has not opened the <strong>Engineering Mathematics Readiness Diagnostic</strong> yet. Please wait for your lecturer&rsquo;s instruction, then click Refresh Status below.
+      </p>
+      <button type="button" id="btn-recheck-lock" class="sim-btn" style="background:#0B2A4A; color:#FFF;">🔄 Check Release Status</button>
+    </section>
+
+    <!-- PRE-START BRIEFING -->
+    <section id="diag-briefing" class="diag-card no-print" style="display:none;">
+      <h2>📋 Diagnostic Briefing &amp; Instructions</h2>
+      <div id="student-id-banner" style="font-size:0.92rem; color:#0B2A4A; font-weight:700; margin-bottom:0.65rem;"></div>
+      <div class="diag-rules-grid">
+        <div class="diag-rule-pill"><strong>📐 28 Questions (100 Marks):</strong> Section A has <strong>18 Mathematical Foundation</strong> questions (50 marks); Section B has <strong>10 Engineering Application</strong> questions (50 marks).</div>
+        <div class="diag-rule-pill"><strong>⏱️ 60-Minute Duration:</strong> Recommended 50–60 minutes. Show your working steps clearly so your lecturer can award method marks and identify exact difficulties.</div>
+        <div class="diag-rule-pill"><strong>📷 Typed or Handwritten Scan:</strong> Enter your final answers and working steps, or upload clear photos of your handwritten working (OCR-assisted with lecturer verification).</div>
+        <div class="diag-rule-pill" style="border-left-color:#16A34A;"><strong>💚 Supportive Purpose:</strong> This is <strong>NOT</strong> an official pass/fail exam grade. It helps your lecturer provide targeted workshops in SI prefixes, algebra, and circuits.</div>
+      </div>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="btn-start-diag" class="sim-btn" style="background:#1F5FA8; color:#FFFFFF; font-size:1rem; padding:0.75rem 1.4rem; font-weight:800;">▶️ Start 60-Minute Diagnostic Assessment</button>
+        <span style="font-size:0.84rem; color:#475569;">Scientific calculator allowed. Standard SI units required.</span>
+      </div>
+    </section>
+
+    <!-- ACTIVE WORKSPACE -->
+    <section id="diag-test-workspace" style="display:none;">
+      <div class="diag-timer-bar no-print">
+        <div>
+          <div style="font-size:0.76rem; color:#CBDDF2; font-weight:700;">ENGINEERING MATHEMATICS READINESS DIAGNOSTIC</div>
+          <div id="diag-progress-txt" style="font-size:0.9rem; font-weight:700;">Answered: 0 / 28 questions</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+          <div id="diag-timer-clock" class="diag-timer-clock">60:00</div>
+          <button type="button" id="btn-save-draft" class="sim-btn" style="background:#1F5FA8; color:#FFF; font-size:0.82rem;">💾 Save Draft</button>
+        </div>
+      </div>
+
+      ${renderQuestionCards()}
+
+      <div id="diag-submit-bar" class="diag-card no-print" style="border:2px solid #0B2A4A; background:#EFF6FB;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <strong style="color:#0B2A4A; font-size:1.05rem;">Ready to Submit Your Diagnostic Script?</strong>
+            <div style="font-size:0.85rem; color:#334155;">Your original responses, working steps, and any scanned working images are preserved for lecturer review (low-confidence OCR entries are automatically flagged for human verification).</div>
+          </div>
+          <button type="button" id="btn-submit-diag" class="sim-btn" style="background:#16A34A; color:#FFFFFF; font-size:1rem; padding:0.75rem 1.5rem; font-weight:800;">📤 Submit Diagnostic Assessment</button>
+        </div>
+        <div id="diag-submit-msg" style="margin-top:0.65rem; font-size:0.88rem; font-weight:700;"></div>
+      </div>
+
+      <!-- PERSONAL SUPPORTIVE FEEDBACK (NON-HUMILIATING) -->
+      <section id="diag-result-box" class="diag-result-box no-print">
+        <h2 style="color:#0B2A4A; margin:0 0 0.5rem;">✅ Diagnostic Submission Recorded — Preliminary Readiness Profile</h2>
+        <p style="font-size:0.88rem; color:#334155; margin-bottom:1rem;">
+          Thank you for completing the diagnostic. Remember: this is <strong>not a course grade</strong>. Your lecturer will review your written working for method marks and any flagged OCR scans before finalizing your support plan.
+        </p>
+        <div id="diag-result-summary"></div>
+        <div id="diag-result-domains" class="diag-dom-grid"></div>
+        <div id="diag-result-next" style="margin-top:1rem; padding:0.9rem 1rem; background:#EFF6FB; border-left:4px solid #1F5FA8; border-radius:8px; font-size:0.88rem;"></div>
+      </section>
+    </section>
+  </main>
+
+  ${getFooter()}
+  ${getCommonScripts()}
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script>
+    (function() {
+      var QUESTIONS = ${JSON.stringify(STUDENT_QUESTIONS)};
+      var DOMAINS = ${JSON.stringify(DOMAINS)};
+      var INTERVENTIONS = ${JSON.stringify(INTERVENTIONS)};
+      var DURATION_SEC = 3600;
+      var LOCAL_STORE_KEY = 'djj20263_diagnostic_submissions_v1';
+      var DRAFT_KEY_PREFIX = 'djj20263_diagnostic_draft_';
+      var OCR_CONFIDENCE_THRESHOLD = 75;
+
+      var profile = (window.EETAuth && window.EETAuth.getSession()) || null;
+      var isStaff = !!(window.EETAuth && window.EETAuth.isStaffOrAdmin(profile));
+      var timerInterval = null;
+      var endTimeMs = 0;
+      var scanDataByQ = {};
+      var isReleased = false;
+
+      function getDraftKey() {
+        var id = (profile && (profile.matric || profile.email)) ? String(profile.matric || profile.email).toUpperCase() : 'ANON';
+        return DRAFT_KEY_PREFIX + id;
+      }
+
+      function parseNumericInput(raw) {
+        if (raw === null || raw === undefined) return NaN;
+        var s = String(raw).trim().replace(/,/g, '').replace(/\\s+/g, '');
+        if (!s) return NaN;
+        // Support simple fraction like 1/4
+        if (/^-?\\d+(\\.\\d+)?\\/-?\\d+(\\.\\d+)?$/.test(s)) {
+          var fp = s.split('/');
+          var den = parseFloat(fp[1]);
+          return den !== 0 ? parseFloat(fp[0]) / den : NaN;
+        }
+        // Support 4.5x10^-4 or 4.5*10^-4
+        s = s.replace(/[xX*]10\\^[()]?(-?\\d+)[()]?/g, 'e$1');
+        var v = parseFloat(s);
+        return isNaN(v) ? NaN : v;
+      }
+
+      function updateAnsweredCounter() {
+        var answered = 0;
+        QUESTIONS.forEach(function(q) {
+          var hasAny = q.parts.some(function(p) {
+            var el = document.getElementById('inp-' + q.id + '-' + p.key);
+            return el && el.value.trim() !== '';
+          });
+          if (hasAny) answered++;
+        });
+        var el = document.getElementById('diag-progress-txt');
+        if (el) el.textContent = 'Answered: ' + answered + ' / ' + QUESTIONS.length + ' questions';
+      }
+
+      function saveDraft() {
+        var draft = { savedAt: Date.now(), endTimeMs: endTimeMs, answers: {}, workings: {} };
+        QUESTIONS.forEach(function(q) {
+          draft.answers[q.id] = {};
+          q.parts.forEach(function(p) {
+            var el = document.getElementById('inp-' + q.id + '-' + p.key);
+            if (el) draft.answers[q.id][p.key] = el.value;
+          });
+          var w = document.getElementById('work-' + q.id);
+          if (w) draft.workings[q.id] = w.value;
+        });
+        try { localStorage.setItem(getDraftKey(), JSON.stringify(draft)); } catch (e) {}
+        updateAnsweredCounter();
+      }
+
+      function loadDraft() {
+        try {
+          var raw = localStorage.getItem(getDraftKey());
+          if (!raw) return null;
+          var draft = JSON.parse(raw);
+          QUESTIONS.forEach(function(q) {
+            if (draft.answers && draft.answers[q.id]) {
+              q.parts.forEach(function(p) {
+                var el = document.getElementById('inp-' + q.id + '-' + p.key);
+                if (el && draft.answers[q.id][p.key] !== undefined) el.value = draft.answers[q.id][p.key];
+              });
+            }
+            var w = document.getElementById('work-' + q.id);
+            if (w && draft.workings && draft.workings[q.id] !== undefined) w.value = draft.workings[q.id];
+          });
+          updateAnsweredCounter();
+          return draft;
+        } catch (e) { return null; }
+      }
+
+      function startTimer(existingEnd) {
+        endTimeMs = (existingEnd && existingEnd > Date.now()) ? existingEnd : (Date.now() + DURATION_SEC * 1000);
+        saveDraft();
+        if (timerInterval) clearInterval(timerInterval);
+        function tick() {
+          var rem = Math.max(0, Math.floor((endTimeMs - Date.now()) / 1000));
+          var m = Math.floor(rem / 60);
+          var s = rem % 60;
+          var clk = document.getElementById('diag-timer-clock');
+          if (clk) {
+            clk.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+            if (rem <= 300) clk.classList.add('urgent');
+          }
+          if (rem === 0) {
+            clearInterval(timerInterval);
+            var msg = document.getElementById('diag-submit-msg');
+            if (msg) { msg.textContent = '⏰ Time is up (60:00). Please click Submit Diagnostic Assessment now.'; msg.style.color = '#DC2626'; }
+          }
+        }
+        tick();
+        timerInterval = setInterval(tick, 1000);
+      }
+
+      function evaluatePreliminary() {
+        var qResults = [];
+        var domainScores = {};
+        var bloomScores = { C1: { got: 0, max: 0 }, C2: { got: 0, max: 0 }, C3: { got: 0, max: 0 }, C4: { got: 0, max: 0 } };
+        Object.keys(DOMAINS).forEach(function(d) { domainScores[d] = { got: 0, max: 0, qCount: 0, answered: 0 }; });
+
+        var totalGot = 0;
+        var reviewFlags = 0;
+        var tagCounts = {};
+
+        QUESTIONS.forEach(function(q) {
+          var partMatches = 0;
+          var rawResponses = {};
+          var inferredTags = [];
+          var wEl = document.getElementById('work-' + q.id);
+          var workingText = wEl ? wEl.value.trim() : '';
+          var scanInfo = scanDataByQ[q.id] || null;
+          var combinedWork = workingText + (scanInfo && scanInfo.ocrText ? (' [OCR: ' + scanInfo.ocrText + ']') : '');
+
+          var anyEntered = false;
+          q.parts.forEach(function(p) {
+            var el = document.getElementById('inp-' + q.id + '-' + p.key);
+            var rawVal = el ? el.value.trim() : '';
+            rawResponses[p.key] = rawVal;
+            if (rawVal !== '') anyEntered = true;
+            var numVal = parseNumericInput(rawVal);
+            if (!isNaN(numVal)) {
+              var exp = p.expectedNum;
+              var tol = Math.max(Math.abs(exp) * ((p.tolPct || 1) / 100), 1e-6);
+              if (Math.abs(numVal - exp) <= tol) {
+                partMatches++;
+              } else {
+                // Evidence-based preliminary error tagging (never guesses without numeric pattern)
+                if (exp !== 0 && Math.abs(numVal + exp) <= tol) {
+                  inferredTags.push('SIGN_ERROR');
+                } else if (exp !== 0 && (Math.abs(numVal / exp - 1000) < 1 || Math.abs(exp / numVal - 1000) < 1 || Math.abs(numVal / exp - 1e6) < 10 || Math.abs(exp / numVal - 1e6) < 10)) {
+                  inferredTags.push(q.domain === 'D' ? 'UNIT_CONVERSION_ERROR' : 'SI_PREFIX_ERROR');
+                } else if (exp !== 0 && Math.abs(numVal - (1 / exp)) <= Math.max(Math.abs(1 / exp) * 0.02, 1e-4)) {
+                  inferredTags.push('FRACTION_ERROR');
+                }
+              }
+            }
+          });
+
+          var prelimScore = q.parts.length > 0 ? Math.round((partMatches / q.parts.length) * q.marks * 2) / 2 : 0;
+          var ocrLowConf = !!(scanInfo && scanInfo.confidence < OCR_CONFIDENCE_THRESHOLD);
+          var needsReview = ocrLowConf || (q.bloom === 'C4') || (partMatches < q.parts.length && combinedWork.length > 10);
+          if (!anyEntered || (partMatches < q.parts.length && combinedWork.length < 5)) {
+            inferredTags.push('INCOMPLETE_WORKING');
+          }
+          // Deduplicate tags
+          var uniqueTags = [];
+          inferredTags.forEach(function(t) { if (uniqueTags.indexOf(t) === -1) uniqueTags.push(t); });
+          uniqueTags.forEach(function(t) { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+
+          if (needsReview) reviewFlags++;
+          totalGot += prelimScore;
+          domainScores[q.domain].got += prelimScore;
+          domainScores[q.domain].max += q.marks;
+          domainScores[q.domain].qCount += 1;
+          if (anyEntered) domainScores[q.domain].answered += 1;
+          bloomScores[q.bloom].got += prelimScore;
+          bloomScores[q.bloom].max += q.marks;
+
+          qResults.push({
+            qid: q.id,
+            domain: q.domain,
+            bloom: q.bloom,
+            maxMarks: q.marks,
+            prelimMarks: prelimScore,
+            awardedMarks: prelimScore,
+            rawResponses: rawResponses,
+            workingText: workingText,
+            ocrText: scanInfo ? scanInfo.ocrText : '',
+            ocrConfidence: scanInfo ? scanInfo.confidence : null,
+            errorTags: uniqueTags,
+            needsReview: needsReview,
+            reviewedBy: '',
+            reviewerNote: ''
+          });
+        });
+
+        var avgConf = 100;
+        var scanList = qResults.filter(function(r) { return r.ocrConfidence !== null; });
+        if (scanList.length > 0) {
+          avgConf = Math.round(scanList.reduce(function(s, r) { return s + r.ocrConfidence; }, 0) / scanList.length);
+        }
+
+        return {
+          id: 'DIAG-' + Date.now(),
+          submittedAt: new Date().toISOString(),
+          studentId: profile ? String(profile.matric || 'UNKNOWN').toUpperCase() : 'UNKNOWN',
+          studentName: profile ? String(profile.name || 'STUDENT').toUpperCase() : 'STUDENT',
+          studentClass: profile ? String(profile.studentClass || 'DKM').toUpperCase() : 'DKM',
+          studentEmail: profile ? String(profile.email || '') : '',
+          totalMarks: Math.round(totalGot * 10) / 10,
+          maxMarks: 100,
+          pct: Math.round(totalGot * 10) / 10,
+          domainScores: domainScores,
+          bloomScores: bloomScores,
+          tagCounts: tagCounts,
+          reviewFlags: reviewFlags,
+          ocrAvgConfidence: avgConf,
+          status: reviewFlags > 0 ? 'PENDING_LECTURER_REVIEW' : 'PRELIMINARY_AUTO_CHECKED',
+          questions: qResults
+        };
+      }
+
+      function renderStudentFeedback(sub) {
+        var box = document.getElementById('diag-result-box');
+        var sumEl = document.getElementById('diag-result-summary');
+        var domEl = document.getElementById('diag-result-domains');
+        var nextEl = document.getElementById('diag-result-next');
+        if (!box) return;
+
+        sumEl.innerHTML = '<div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:0.8rem;">'
+          + '<div style="background:#0B2A4A; color:#FFE6A8; padding:0.7rem 1.1rem; border-radius:10px; font-weight:800;">Preliminary Score: ' + sub.totalMarks + ' / 100 (' + sub.pct + '%)</div>'
+          + '<div style="background:#EFF6FB; color:#0B2A4A; padding:0.7rem 1.1rem; border-radius:10px; font-weight:700;">Questions Flagged for Lecturer Method-Mark Review: ' + sub.reviewFlags + '</div>'
+          + '</div>';
+
+        var weakDomains = [];
+        domEl.innerHTML = Object.keys(DOMAINS).map(function(dKey) {
+          var ds = sub.domainScores[dKey];
+          var dPct = ds.max > 0 ? Math.round((ds.got / ds.max) * 100) : 0;
+          var statusLbl = ds.answered < 2 ? 'Insufficient Evidence' : (dPct >= 75 ? 'Demonstrated' : (dPct >= 50 ? 'Developing' : 'Needs Support'));
+          var col = statusLbl === 'Demonstrated' ? '#166534' : (statusLbl === 'Developing' ? '#92400E' : '#991B1B');
+          if (statusLbl === 'Needs Support') weakDomains.push('Domain ' + dKey + ': ' + DOMAINS[dKey].name);
+          return '<div class="diag-dom-card">'
+            + '<div style="font-size:0.78rem; font-weight:800; color:#1F5FA8;">DOMAIN ' + dKey + '</div>'
+            + '<div style="font-size:0.9rem; font-weight:800; color:#0B2A4A; margin:0.15rem 0;">' + DOMAINS[dKey].name + '</div>'
+            + '<div style="font-size:0.84rem; font-weight:700; color:' + col + ';">' + ds.got + ' / ' + ds.max + ' (' + dPct + '%) &bull; ' + statusLbl + '</div>'
+            + '</div>';
+        }).join('');
+
+        if (weakDomains.length > 0) {
+          nextEl.innerHTML = '<strong>🎯 Recommended Focus Areas Before Topic 2:</strong> ' + weakDomains.join('; ') + '. Your lecturer will use this profile to provide guided step-by-step practice.';
+        } else {
+          nextEl.innerHTML = '<strong>🌟 Good Mathematical Readiness:</strong> You demonstrated solid foundations across core domains. Your lecturer will review your written working for full confirmation.';
+        }
+        box.style.display = 'block';
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function saveSubmissionLocal(sub) {
+        try {
+          var arr = JSON.parse(localStorage.getItem(LOCAL_STORE_KEY) || '[]');
+          arr = arr.filter(function(x) { return x.studentId !== sub.studentId; });
+          arr.push(sub);
+          localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(arr));
+        } catch (e) {}
+      }
+
+      function syncSubmissionCloud(sub) {
+        var apiUrl = (window.EETAuth && window.EETAuth.getApiUrl()) || '';
+        if (!apiUrl || apiUrl.indexOf('https://script.google.com/') !== 0) {
+          return Promise.resolve({ ok: true, local: true });
+        }
+        return fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          body: JSON.stringify({
+            action: 'submit_diagnostic',
+            matric: sub.studentId,
+            name: sub.studentName,
+            studentClass: sub.studentClass,
+            topic: 'Diagnostic Assessment (28 Qs)',
+            progress: '100% (Diagnostic)',
+            score: sub.totalMarks + '/100 (' + sub.pct + '%) | Flags: ' + sub.reviewFlags,
+            payloadJson: JSON.stringify(sub)
+          })
+        }).then(function(r) { return r.json(); }).catch(function() { return { ok: false, local: true }; });
+      }
+
+      function checkReleaseStatus() {
+        var apiUrl = (window.EETAuth && window.EETAuth.getApiUrl()) || '';
+        var staffStatus = document.getElementById('staff-release-status');
+        var toggleBtn = document.getElementById('btn-toggle-release');
+
+        function applyState(enabled) {
+          isReleased = !!enabled;
+          if (staffStatus) {
+            staffStatus.textContent = isReleased
+              ? '✅ UNLOCKED — Students can currently access the Diagnostic Assessment.'
+              : '🔒 LOCKED — Students cannot open the Diagnostic Assessment yet.';
+          }
+          if (toggleBtn) {
+            toggleBtn.textContent = isReleased ? '🔒 Lock for Students' : '🔓 Unlock for Students';
+          }
+          if (isStaff || isReleased) {
+            document.getElementById('student-locked-view').style.display = 'none';
+            if (document.getElementById('diag-test-workspace').style.display !== 'block') {
+              document.getElementById('diag-briefing').style.display = 'block';
+            }
+          } else {
+            document.getElementById('student-locked-view').style.display = 'block';
+            document.getElementById('diag-briefing').style.display = 'none';
+            document.getElementById('diag-test-workspace').style.display = 'none';
+          }
+        }
+
+        if (!apiUrl || apiUrl.indexOf('https://script.google.com/') !== 0) {
+          applyState(true);
+          return;
+        }
+        fetch(apiUrl + '?action=get_settings')
+          .then(function(r) { return r.json(); })
+          .then(function(res) {
+            if (res && res.ok && typeof res.diagnostic_1_enabled !== 'undefined') {
+              applyState(res.diagnostic_1_enabled);
+            } else {
+              // If Code.gs has not yet been redeployed with diagnostic_1_enabled, default open for pilot
+              applyState(true);
+            }
+          })
+          .catch(function() { applyState(true); });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        if (window.EETTracker) window.EETTracker.init();
+
+        var idBanner = document.getElementById('student-id-banner');
+        if (idBanner && profile) {
+          idBanner.textContent = 'Candidate: ' + (profile.name || 'STUDENT') + ' (' + (profile.matric || 'PMM') + ') • Class: ' + (profile.studentClass || 'DKM');
+        }
+
+        if (isStaff) {
+          var sp = document.getElementById('staff-release-panel');
+          if (sp) sp.style.display = 'block';
+        }
+
+        var btnToggle = document.getElementById('btn-toggle-release');
+        if (btnToggle) {
+          btnToggle.addEventListener('click', function() {
+            var apiUrl = (window.EETAuth && window.EETAuth.getApiUrl()) || '';
+            var msgEl = document.getElementById('staff-release-msg');
+            if (!apiUrl || !profile || !profile.token) {
+              if (msgEl) msgEl.textContent = '⚠️ Staff cloud token required to toggle remote lock. Redeploy Code.gs to enable cloud lock.';
+              return;
+            }
+            var nextState = !isReleased;
+            btnToggle.disabled = true;
+            fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+              body: JSON.stringify({ action: 'staff_set_tutorial_access', token: profile.token, tutorial: 'diagnostic_1', enabled: nextState })
+            })
+              .then(function(r) { return r.json(); })
+              .then(function(res) {
+                btnToggle.disabled = false;
+                if (res && res.ok) {
+                  if (msgEl) msgEl.textContent = nextState ? '✓ Diagnostic Assessment unlocked for students.' : '✓ Diagnostic Assessment locked for students.';
+                  checkReleaseStatus();
+                } else {
+                  if (msgEl) msgEl.textContent = '✗ ' + ((res && res.error) || 'Could not update release state.');
+                }
+              })
+              .catch(function() { btnToggle.disabled = false; });
+          });
+        }
+
+        var btnRecheck = document.getElementById('btn-recheck-lock');
+        if (btnRecheck) btnRecheck.addEventListener('click', checkReleaseStatus);
+
+        var btnPrint = document.getElementById('btn-print-paper');
+        if (btnPrint) btnPrint.addEventListener('click', function() { window.print(); });
+
+        var btnStart = document.getElementById('btn-start-diag');
+        if (btnStart) {
+          btnStart.addEventListener('click', function() {
+            document.getElementById('diag-briefing').style.display = 'none';
+            document.getElementById('diag-test-workspace').style.display = 'block';
+            var draft = loadDraft();
+            startTimer(draft ? draft.endTimeMs : 0);
+          });
+        }
+
+        var btnSave = document.getElementById('btn-save-draft');
+        if (btnSave) {
+          btnSave.addEventListener('click', function() {
+            saveDraft();
+            btnSave.textContent = '✓ Saved';
+            setTimeout(function() { btnSave.textContent = '💾 Save Draft'; }, 1500);
+          });
+        }
+
+        document.querySelectorAll('.diag-part-row input, .diag-work-area').forEach(function(el) {
+          el.addEventListener('input', updateAnsweredCounter);
+        });
+
+        // Optional handwritten scan OCR with strict confidence gating
+        document.querySelectorAll('.diag-scan-input').forEach(function(inp) {
+          inp.addEventListener('change', function() {
+            var qid = inp.getAttribute('data-qid');
+            var statEl = document.getElementById('ocr-stat-' + qid);
+            var file = inp.files && inp.files[0];
+            if (!file) return;
+            if (statEl) { statEl.textContent = '⏳ Running OCR scan...'; statEl.style.color = '#1F5FA8'; }
+            if (typeof Tesseract === 'undefined') {
+              scanDataByQ[qid] = { ocrText: '[Image attached - OCR offline]', confidence: 0 };
+              if (statEl) { statEl.textContent = '⚠️ Photo saved (OCR offline — flagged for lecturer review)'; statEl.style.color = '#B45309'; }
+              return;
+            }
+            Tesseract.recognize(file, 'eng')
+              .then(function(res) {
+                var conf = Math.round((res && res.data && res.data.confidence) || 0);
+                var txt = ((res && res.data && res.data.text) || '').replace(/\\s+/g, ' ').trim().slice(0, 400);
+                scanDataByQ[qid] = { ocrText: txt, confidence: conf };
+                if (statEl) {
+                  if (conf < OCR_CONFIDENCE_THRESHOLD) {
+                    statEl.textContent = '⚠️ OCR Confidence ' + conf + '% (<' + OCR_CONFIDENCE_THRESHOLD + '%) — Automatically flagged for Lecturer Human Review';
+                    statEl.style.color = '#B45309';
+                  } else {
+                    statEl.textContent = '✓ OCR Extracted (' + conf + '% confidence)';
+                    statEl.style.color = '#166534';
+                  }
+                }
+              })
+              .catch(function() {
+                scanDataByQ[qid] = { ocrText: '[OCR failed]', confidence: 0 };
+                if (statEl) { statEl.textContent = '⚠️ OCR unreadable — Flagged for Lecturer Human Review'; statEl.style.color = '#DC2626'; }
+              });
+          });
+        });
+
+        var btnSubmit = document.getElementById('btn-submit-diag');
+        if (btnSubmit) {
+          btnSubmit.addEventListener('click', function() {
+            if (!confirm('Submit your Diagnostic Assessment now? Your original answers and working steps will be saved for lecturer review.')) return;
+            saveDraft();
+            var sub = evaluatePreliminary();
+            saveSubmissionLocal(sub);
+            var msg = document.getElementById('diag-submit-msg');
+            btnSubmit.disabled = true;
+            btnSubmit.textContent = '⏳ Submitting...';
+            syncSubmissionCloud(sub).then(function(res) {
+              btnSubmit.disabled = false;
+              btnSubmit.textContent = '✓ Submitted';
+              if (msg) {
+                msg.textContent = (res && !res.local)
+                  ? '✓ Diagnostic script saved to Google Sheets and local device!'
+                  : '✓ Diagnostic script saved locally on this device (connect Google Sheets for cloud sync).';
+                msg.style.color = '#166534';
+              }
+              renderStudentFeedback(sub);
+            });
+          });
+        }
+
+        checkReleaseStatus();
+      });
+    })();
+  </script>
+</body>
+</html>`;
+
+fs.writeFileSync(path.join(__dirname, '..', 'diagnostic.html'), html, 'utf8');
+console.log('Generated diagnostic.html successfully.');

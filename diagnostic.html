@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engineering Mathematics Readiness Diagnostic Assessment | DJJ20263 – Electrical &amp; Electronic Technology</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/eet-extras.css">
+  <script src="assets/js/auth-config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <style>
+  .diag-wrap { max-width: 1120px; width: 100%; margin: 1.5rem auto; padding: 0 1.25rem; flex: 1; }
+  .diag-card {
+    background: #FFFFFF; border: 1px solid #C9D3E0; border-radius: 12px;
+    padding: 1.3rem 1.45rem; margin-bottom: 1.35rem; box-shadow: var(--shadow-sm);
+  }
+  .diag-card h2 {
+    color: #0B2A4A; font-size: 1.15rem; margin: 0 0 0.75rem;
+    border-bottom: 2px solid #E0A526; padding-bottom: 0.35rem;
+  }
+  .diag-staff-bar {
+    background: linear-gradient(135deg, #0B2A4A, #163C6B); color: #FFFFFF;
+    border-radius: 12px; padding: 1.1rem 1.35rem; margin-bottom: 1.35rem;
+    border-left: 5px solid #E0A526; display: none;
+  }
+  .diag-staff-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+  .diag-lock-box {
+    background: #FFFBEB; border: 2px dashed #D97706; border-radius: 14px;
+    padding: 2.2rem 1.5rem; text-align: center; margin: 1.5rem 0;
+  }
+  .diag-timer-bar {
+    position: sticky; top: 68px; z-index: 95;
+    background: #0B2A4A; color: #FFFFFF; border-radius: 10px;
+    padding: 0.75rem 1.15rem; margin-bottom: 1.25rem;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+    box-shadow: 0 6px 18px rgba(11,42,74,0.22); border-bottom: 3px solid #E0A526;
+  }
+  .diag-timer-clock { font-size: 1.35rem; font-weight: 800; color: #FFE6A8; font-variant-numeric: tabular-nums; }
+  .diag-timer-clock.urgent { color: #FCA5A5; }
+  .diag-sec-banner {
+    background: linear-gradient(135deg, #0B2A4A 0%, #1F5FA8 100%);
+    color: #FFFFFF; border-radius: 10px; padding: 0.95rem 1.25rem;
+    margin: 1.5rem 0 1rem; border-left: 5px solid #E0A526;
+  }
+  .diag-sec-banner h2 { color: #FFFFFF; margin: 0 0 0.2rem; font-size: 1.18rem; border: none; padding: 0; }
+  .diag-sec-banner p { margin: 0; font-size: 0.86rem; color: #DCE9F7; }
+  .diag-q-card {
+    background: #FFFFFF; border: 1.5px solid #C9D3E0; border-radius: 12px;
+    padding: 1.2rem 1.35rem; margin-bottom: 1.15rem; box-shadow: var(--shadow-sm);
+    page-break-inside: avoid;
+  }
+  .diag-q-head {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    border-bottom: 1.5px solid #E2E8F0; padding-bottom: 0.5rem; margin-bottom: 0.8rem;
+  }
+  .diag-q-id { background: #0B2A4A; color: #FFE6A8; font-weight: 800; font-size: 0.82rem; padding: 3px 10px; border-radius: 999px; }
+  .diag-tag { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #EFF6FB; color: #1F5FA8; border: 1px solid #BFDBFE; }
+  .diag-tag-bloom { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+  .diag-tag-marks { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+  .diag-math { font-size: 1.08rem; font-weight: 700; color: #0B2A4A; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.65rem 1rem; display: inline-block; margin: 0.4rem 0; }
+  .diag-parts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.7rem; margin: 0.8rem 0; }
+  .diag-part-box { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0.6rem 0.75rem; }
+  .diag-part-box label { display: block; font-size: 0.8rem; font-weight: 700; color: #0B2A4A; margin-bottom: 0.3rem; }
+  .diag-part-row { display: flex; align-items: center; gap: 0.45rem; }
+  .diag-part-row input { flex: 1; padding: 0.45rem 0.6rem; border: 1.5px solid #94A3B8; border-radius: 6px; font-size: 0.92rem; font-weight: 600; }
+  .diag-unit-pill { font-size: 0.82rem; font-weight: 800; color: #1F5FA8; background: #E0F2FE; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+  .diag-work-area { width: 100%; min-height: 62px; padding: 0.55rem 0.75rem; border: 1.5px solid #CBD5E1; border-radius: 8px; font-family: inherit; font-size: 0.88rem; margin-top: 0.4rem; }
+  .diag-ocr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.55rem; padding: 0.55rem 0.75rem; background: #F8FAFC; border: 1px dashed #94A3B8; border-radius: 8px; font-size: 0.8rem; }
+  .diag-rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin: 0.85rem 0 1rem; }
+  .diag-rule-pill { background: #F8FAFC; border: 1px solid #D8E2EE; border-left: 4px solid #1F5FA8; border-radius: 8px; padding: 0.65rem 0.85rem; font-size: 0.84rem; color: #1E293B; }
+  .diag-result-box { background: #FFFFFF; border: 2px solid #1F5FA8; border-radius: 14px; padding: 1.4rem; margin-top: 1.5rem; display: none; }
+  .diag-dom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.8rem; margin: 1rem 0; }
+  .diag-dom-card { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0.8rem 0.95rem; }
+  .print-only-header { display: none; }
+  .print-work-lines { display: none; }
+
+  @media print {
+    .site-header, .nav-bar, .student-bar-wrapper, .site-footer, #search-modal,
+    .diag-staff-bar, .diag-timer-bar, .diag-ocr-row, .no-print, #diag-submit-bar { display: none !important; }
+    body { background: #FFFFFF !important; color: #000000 !important; font-size: 10.5pt; }
+    .diag-wrap { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .print-only-header { display: block !important; border: 2px solid #0B2A4A; padding: 12px 16px; margin-bottom: 14px; border-radius: 6px; }
+    .print-work-lines { display: block !important; height: 74px; border: 1px dashed #94A3B8; border-radius: 6px; margin-top: 8px; padding: 4px 8px; font-size: 9pt; color: #64748B; }
+    .diag-parts-grid, .diag-work-area { display: none !important; }
+    .diag-q-card { border: 1px solid #64748B !important; box-shadow: none !important; margin-bottom: 10px !important; }
+    .diag-sec-banner { background: #E2E8F0 !important; color: #0B2A4A !important; border-left: 4px solid #0B2A4A !important; }
+    .diag-sec-banner h2, .diag-sec-banner p { color: #0B2A4A !important; }
+    #diag-test-workspace { display: block !important; }
+    #student-locked-view, #diag-briefing { display: none !important; }
+  }
+</style>
+</head>
+<body>
+  
+  <a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:0;background:#14304E;color:#FFF;padding:8px 14px;z-index:9999;" onfocus="this.style.left='8px'" onblur="this.style.left='-9999px'">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="header-brand">
+        <div class="header-title-box">
+          <h1>DJJ20263 – Electrical &amp; Electronic Technology</h1>
+          <div class="header-subtitle">Interactive Learning Course • Department of Mechanical Engineering • Politeknik Merlimau Melaka</div>
+        </div>
+      </a>
+      <div class="header-right">
+        <div class="header-search">
+          <input type="text" id="global-search-input" class="search-input" placeholder="Search notes (Press /)..." aria-label="Search notes">
+          <span class="search-icon">🔍</span>
+        </div>
+        <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="header-logo">
+      </div>
+    </div>
+  </header>
+  <nav class="nav-bar">
+    <div class="nav-container">
+      <ul class="nav-links">
+        <li><a href="index.html" class="">Overview</a></li>
+        <li><a href="topic1.html" class="">Topic 1: Intro E&amp;E</a></li>
+        <li><a href="topic2.html" class="">Topic 2: Electromagnetism</a></li>
+        <li><a href="topic3.html" class="">Topic 3: Motor &amp; Gen</a></li>
+        <li><a href="topic4.html" class="">Topic 4: Automation</a></li>
+        <li><a href="topic5.html" class="">Topic 5: Practical</a></li>
+        <li><a href="diagnostic.html" class="active" style="color:#86EFAC; font-weight:700;">🧭 Diagnostic</a></li>
+        <li><a href="interactive_slides.html" style="color:#E1AB37; font-weight:700;">📡 Live Slides</a></li>
+        <li><a href="glossary.html" class="">Glossary</a></li>
+        <li><a href="login.html" style="color:#93C5FD; font-weight:700;">🔐 Login Portal</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- User Session Status Bar -->
+  <div class="student-bar-wrapper">
+    <div class="student-bar-container" id="student-status-bar">
+      <div class="student-info">
+        <span>👤 Checking user session...</span>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content" class="diag-wrap">
+    <!-- PRINT-ONLY OFFICIAL EXAM PAPER HEADER (DELIVERABLE C) -->
+    <div class="print-only-header">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0B2A4A; padding-bottom:8px; margin-bottom:8px;">
+        <div>
+          <div style="font-size:12pt; font-weight:800; color:#0B2A4A;">POLITEKNIK MERLIMAU MELAKA &bull; DEPARTMENT OF MECHANICAL ENGINEERING (JKM)</div>
+          <div style="font-size:11pt; font-weight:700;">DJJ20263 – ELECTRICAL AND ELECTRONIC TECHNOLOGY</div>
+          <div style="font-size:10pt; font-weight:700; color:#1F5FA8;">ENGINEERING MATHEMATICS COMPETENCY &amp; READINESS DIAGNOSTIC ASSESSMENT</div>
+        </div>
+        <div style="text-align:right; font-size:9.5pt;">
+          <div><strong>Duration:</strong> 60 Minutes</div>
+          <div><strong>Questions:</strong> 28 (18 + 10)</div>
+          <div><strong>Total Marks:</strong> 100</div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:2fr 1.2fr 1fr; gap:10px; font-size:9.5pt; margin-bottom:8px;">
+        <div><strong>Student Name:</strong> ____________________________________</div>
+        <div><strong>Matric No.:</strong> ___________________</div>
+        <div><strong>Class:</strong> ____________</div>
+      </div>
+      <div style="font-size:9pt; color:#334155;">
+        <strong>Instructions:</strong> Answer ALL 28 questions. Show ALL working steps, unit conversions, and SI units clearly. Method marks are awarded for valid mathematical approaches. This diagnostic is NOT an official course grade; it identifies specific mathematical skills where targeted support will help you succeed in DJJ20263.
+      </div>
+    </div>
+
+    <div class="no-print" style="margin-bottom:0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <a href="index.html" style="font-size:0.88rem; font-weight:700; color:#1F5FA8; text-decoration:none;">&larr; Back to Course Overview</a>
+      <button type="button" id="btn-print-paper" class="sim-btn" style="background:#0B2A4A; color:#FFFFFF; font-size:0.84rem;">🖨️ Print Official Exam Paper (28 Qs)</button>
+    </div>
+
+    <div class="topic-header no-print">
+      <span class="topic-badge">🧭 ENGINEERING READINESS DIAGNOSTIC &bull; DJJ20263</span>
+      <h1 class="topic-title">Engineering Mathematics Competency &amp; Readiness Diagnostic</h1>
+      <p class="topic-meta">28 structured questions (18 Mathematical Foundation + 10 Engineering Application) &bull; 100 Marks &bull; 50–60 Minutes &bull; Designed to identify specific mathematical barriers and provide targeted support (not a pass/fail course grade).</p>
+    </div>
+
+    <!-- STAFF / ADMIN RELEASE & ANALYTICS BAR -->
+    <section id="staff-release-panel" class="diag-staff-bar no-print" aria-label="Lecturer diagnostic controls">
+      <div class="diag-staff-row">
+        <div>
+          <div style="font-size:0.8rem; font-weight:800; color:#FFE6A8; letter-spacing:0.04em;">🛡️ LECTURER / ADMIN DIAGNOSTIC CONTROL (STAFF &amp; ADMIN ONLY)</div>
+          <div id="staff-release-status" style="font-size:0.98rem; font-weight:700; margin-top:0.2rem;">⏳ Checking diagnostic release status...</div>
+        </div>
+        <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+          <button type="button" id="btn-toggle-release" class="sim-btn" style="background:#E0A526; color:#0B2A4A; font-weight:800;">🔓 Unlock for Students</button>
+          <a href="diagnostic_analytics.html" class="sim-btn" style="background:#16A34A; color:#FFFFFF; text-decoration:none; font-weight:800;">📊 Open Lecturer Analytics, Marking &amp; Answer Scheme</a>
+        </div>
+      </div>
+      <div id="staff-release-msg" style="margin-top:0.5rem; font-size:0.84rem; font-weight:700; color:#FFE6A8;"></div>
+    </section>
+
+    <!-- STUDENT LOCKED VIEW -->
+    <section id="student-locked-view" class="diag-lock-box no-print" style="display:none;">
+      <div style="font-size:2.5rem; margin-bottom:0.5rem;">🔒</div>
+      <h2 style="color:#92400E; margin:0 0 0.5rem; font-size:1.3rem;">Diagnostic Assessment Is Currently Locked</h2>
+      <p style="color:#78350F; max-width:560px; margin:0 auto 1rem; font-size:0.93rem;">
+        Your lecturer has not opened the <strong>Engineering Mathematics Readiness Diagnostic</strong> yet. Please wait for your lecturer&rsquo;s instruction, then click Refresh Status below.
+      </p>
+      <button type="button" id="btn-recheck-lock" class="sim-btn" style="background:#0B2A4A; color:#FFF;">🔄 Check Release Status</button>
+    </section>
+
+    <!-- PRE-START BRIEFING -->
+    <section id="diag-briefing" class="diag-card no-print" style="display:none;">
+      <h2>📋 Diagnostic Briefing &amp; Instructions</h2>
+      <div id="student-id-banner" style="font-size:0.92rem; color:#0B2A4A; font-weight:700; margin-bottom:0.65rem;"></div>
+      <div class="diag-rules-grid">
+        <div class="diag-rule-pill"><strong>📐 28 Questions (100 Marks):</strong> Section A has <strong>18 Mathematical Foundation</strong> questions (50 marks); Section B has <strong>10 Engineering Application</strong> questions (50 marks).</div>
+        <div class="diag-rule-pill"><strong>⏱️ 60-Minute Duration:</strong> Recommended 50–60 minutes. Show your working steps clearly so your lecturer can award method marks and identify exact difficulties.</div>
+        <div class="diag-rule-pill"><strong>📷 Typed or Handwritten Scan:</strong> Enter your final answers and working steps, or upload clear photos of your handwritten working (OCR-assisted with lecturer verification).</div>
+        <div class="diag-rule-pill" style="border-left-color:#16A34A;"><strong>💚 Supportive Purpose:</strong> This is <strong>NOT</strong> an official pass/fail exam grade. It helps your lecturer provide targeted workshops in SI prefixes, algebra, and circuits.</div>
+      </div>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="btn-start-diag" class="sim-btn" style="background:#1F5FA8; color:#FFFFFF; font-size:1rem; padding:0.75rem 1.4rem; font-weight:800;">▶️ Start 60-Minute Diagnostic Assessment</button>
+        <span style="font-size:0.84rem; color:#475569;">Scientific calculator allowed. Standard SI units required.</span>
+      </div>
+    </section>
+
+    <!-- ACTIVE WORKSPACE -->
+    <section id="diag-test-workspace" style="display:none;">
+      <div class="diag-timer-bar no-print">
+        <div>
+          <div style="font-size:0.76rem; color:#CBDDF2; font-weight:700;">ENGINEERING MATHEMATICS READINESS DIAGNOSTIC</div>
+          <div id="diag-progress-txt" style="font-size:0.9rem; font-weight:700;">Answered: 0 / 28 questions</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+          <div id="diag-timer-clock" class="diag-timer-clock">60:00</div>
+          <button type="button" id="btn-save-draft" class="sim-btn" style="background:#1F5FA8; color:#FFF; font-size:0.82rem;">💾 Save Draft</button>
+        </div>
+      </div>
+
+      
+    <div class="diag-sec-banner">
+      <h2>SECTION A: MATHEMATICAL FOUNDATION (Questions 1–18 &bull; 50 Marks)</h2>
+      <p>Domains A–F: Number Sense, Powers &amp; SI Prefixes, Algebra &amp; Formula Rearrangement, Engineering Unit Conversion, Formula Application, and Graph Reading.</p>
+    </div>
+    
+      <article class="diag-q-card" id="card-D01" data-qid="D01" data-domain="A" data-bloom="C1" data-marks="2">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 1 (D01)</span>
+            <span class="diag-tag">Domain A: Number Sense & Numerical Fluency</span>
+            <span class="diag-tag diag-tag-bloom">C1</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">2 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Evaluate the following expression without skipping intermediate steps:</p><p class="diag-math">18 &minus; 4 &times; (5 &minus; 8) + 6 &divide; 2</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D01-ans">Final value</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D01-ans" data-qid="D01" data-part="ans" placeholder="Enter value...">
+          
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D01" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D01" class="diag-work-area" data-qid="D01" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D01" data-qid="D01" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D01" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D02" data-qid="D02" data-domain="A" data-bloom="C2" data-marks="3">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 2 (D02)</span>
+            <span class="diag-tag">Domain A: Number Sense & Numerical Fluency</span>
+            <span class="diag-tag diag-tag-bloom">C2</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">3 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Consider the fraction sum <span class="frac"><span class="num">1</span><span class="den">6</span></span> + <span class="frac"><span class="num">1</span><span class="den">12</span></span>.</p><p>(a) Express the sum as a single simplified fraction (or exact decimal).<br>(b) Find the <strong>reciprocal</strong> of your answer in (a).</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D02-a">(a) Sum as decimal (or 1/4 = 0.25)</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D02-a" data-qid="D02" data-part="a" placeholder="Enter value...">
+          
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D02-b">(b) Reciprocal value</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D02-b" data-qid="D02" data-part="b" placeholder="Enter value...">
+          
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D02" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D02" class="diag-work-area" data-qid="D02" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D02" data-qid="D02" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D02" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D03" data-qid="D03" data-domain="A" data-bloom="C2" data-marks="3">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 3 (D03)</span>
+            <span class="diag-tag">Domain A: Number Sense & Numerical Fluency</span>
+            <span class="diag-tag diag-tag-bloom">C2</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">3 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>(a) Calculate <var>12.6 &divide; 0.04</var>.<br>(b) A total supply of <strong>24 V</strong> is shared between two resistors in the ratio <strong>3 : 5</strong>. Calculate the voltage across the larger part.</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D03-a">(a) 12.6 ÷ 0.04</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D03-a" data-qid="D03" data-part="a" placeholder="Enter value...">
+          
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D03-b">(b) Larger share</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D03-b" data-qid="D03" data-part="b" placeholder="Enter value...">
+          <span class="diag-unit-pill">V</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D03" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D03" class="diag-work-area" data-qid="D03" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D03" data-qid="D03" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D03" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D04" data-qid="D04" data-domain="B" data-bloom="C1" data-marks="2">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 4 (D04)</span>
+            <span class="diag-tag">Domain B: Powers, Scientific Notation & SI Prefixes</span>
+            <span class="diag-tag diag-tag-bloom">C1</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">2 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>State the power of ten (exponent <var>n</var> in 10<sup><var>n</var></sup>) for each of the following SI prefixes:</p><p>(a) kilo (k) &nbsp;&nbsp; (b) milli (m) &nbsp;&nbsp; (c) micro (&mu;) &nbsp;&nbsp; (d) mega (M)</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D04-k">(a) kilo (k): exponent n in 10^n</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D04-k" data-qid="D04" data-part="k" placeholder="Enter value...">
+          
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D04-m">(b) milli (m): exponent n in 10^n</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D04-m" data-qid="D04" data-part="m" placeholder="Enter value...">
+          
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D04-u">(c) micro (µ): exponent n in 10^n</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D04-u" data-qid="D04" data-part="u" placeholder="Enter value...">
+          
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D04-M">(d) mega (M): exponent n in 10^n</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D04-M" data-qid="D04" data-part="M" placeholder="Enter value...">
+          
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D04" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D04" class="diag-work-area" data-qid="D04" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D04" data-qid="D04" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D04" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D05" data-qid="D05" data-domain="B" data-bloom="C2" data-marks="3">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 5 (D05)</span>
+            <span class="diag-tag">Domain B: Powers, Scientific Notation & SI Prefixes</span>
+            <span class="diag-tag diag-tag-bloom">C2</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">3 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>(a) Write <strong>0.00045</strong> in scientific notation (<var>a &times; 10<sup>n</sup></var>, where 1 &le; <var>a</var> &lt; 10).<br>(b) Write <strong>3.2 &times; 10<sup>4</sup></strong> as an ordinary number.</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D05-a_mantissa">(a) Coefficient a (for a × 10^n)</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D05-a_mantissa" data-qid="D05" data-part="a_mantissa" placeholder="Enter value...">
+          
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D05-a_exp">(a) Exponent n</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D05-a_exp" data-qid="D05" data-part="a_exp" placeholder="Enter value...">
+          
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D05-b">(b) Ordinary number</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D05-b" data-qid="D05" data-part="b" placeholder="Enter value...">
+          
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D05" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D05" class="diag-work-area" data-qid="D05" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D05" data-qid="D05" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D05" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D06" data-qid="D06" data-domain="B" data-bloom="C2" data-marks="3">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 6 (D06)</span>
+            <span class="diag-tag">Domain B: Powers, Scientific Notation & SI Prefixes</span>
+            <span class="diag-tag diag-tag-bloom">C2</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">3 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Evaluate the following expression and give your answer as a single number:</p><p class="diag-math"><span class="frac"><span class="num">(4 &times; 10<sup>3</sup>) &times; (2.5 &times; 10<sup>&minus;6</sup>)</span><span class="den">2 &times; 10<sup>&minus;4</sup></span></span></p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D06-ans">Final value</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D06-ans" data-qid="D06" data-part="ans" placeholder="Enter value...">
+          
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D06" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D06" class="diag-work-area" data-qid="D06" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D06" data-qid="D06" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D06" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D07" data-qid="D07" data-domain="B" data-bloom="C3" data-marks="3">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 7 (D07)</span>
+            <span class="diag-tag">Domain B: Powers, Scientific Notation & SI Prefixes</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">3 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Convert to matching units and calculate:</p><p>(a) <strong>0.25 k&Omega; + 750 &Omega;</strong> (give answer in <strong>k&Omega;</strong>)<br>(b) <strong>150 mA + 0.35 A</strong> (give answer in <strong>mA</strong>)</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D07-a">(a) Total resistance</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D07-a" data-qid="D07" data-part="a" placeholder="Enter value...">
+          <span class="diag-unit-pill">kΩ</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D07-b">(b) Total current</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D07-b" data-qid="D07" data-part="b" placeholder="Enter value...">
+          <span class="diag-unit-pill">mA</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D07" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D07" class="diag-work-area" data-qid="D07" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D07" data-qid="D07" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D07" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D08" data-qid="D08" data-domain="C" data-bloom="C2" data-marks="3">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 8 (D08)</span>
+            <span class="diag-tag">Domain C: Algebraic Competency</span>
+            <span class="diag-tag diag-tag-bloom">C2</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">3 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Expand and simplify the algebraic expression:</p><p class="diag-math">3(2<var>x</var> &minus; 4) &minus; 2(<var>x</var> &minus; 5)</p><p>Give your simplified answer in the form <var>ax + b</var> (enter <var>a</var> and <var>b</var>).</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D08-a">Coefficient of x (a)</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D08-a" data-qid="D08" data-part="a" placeholder="Enter value...">
+          
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D08-b">Constant term (b)</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D08-b" data-qid="D08" data-part="b" placeholder="Enter value...">
+          
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D08" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D08" class="diag-work-area" data-qid="D08" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D08" data-qid="D08" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D08" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D09" data-qid="D09" data-domain="C" data-bloom="C3" data-marks="3">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 9 (D09)</span>
+            <span class="diag-tag">Domain C: Algebraic Competency</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">3 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Given the algebraic formula <var>R</var> = <span class="frac"><span class="num"><var>a</var> &times; <var>b</var></span><span class="den"><var>a</var> + <var>b</var></span></span>, calculate the value of <var>R</var> when <var>a</var> = 6 and <var>b</var> = 12.</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D09-R">Value of R</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D09-R" data-qid="D09" data-part="R" placeholder="Enter value...">
+          
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D09" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D09" class="diag-work-area" data-qid="D09" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D09" data-qid="D09" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D09" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D10" data-qid="D10" data-domain="C" data-bloom="C3" data-marks="3">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 10 (D10)</span>
+            <span class="diag-tag">Domain C: Algebraic Competency</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">3 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>(a) Make <var>l</var> the subject of the magnetic field formula <var>H</var> = <span class="frac"><span class="num"><var>N I</var></span><span class="den"><var>l</var></span></span>, then evaluate <var>l</var> when <var>N</var> = 200, <var>I</var> = 2, and <var>H</var> = 800.<br>(b) Make positive <var>I</var> the subject of <var>P</var> = <var>I</var><sup>2</sup><var>R</var>, then evaluate <var>I</var> when <var>P</var> = 100 and <var>R</var> = 4.</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D10-l">(a) Value of l</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D10-l" data-qid="D10" data-part="l" placeholder="Enter value...">
+          
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D10-I">(b) Value of I</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D10-I" data-qid="D10" data-part="I" placeholder="Enter value...">
+          
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D10" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D10" class="diag-work-area" data-qid="D10" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D10" data-qid="D10" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D10" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D11" data-qid="D11" data-domain="C" data-bloom="C3" data-marks="3">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 11 (D11)</span>
+            <span class="diag-tag">Domain C: Algebraic Competency</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">3 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>(a) Solve for <var>R</var>: &nbsp; 4<var>R</var> + 12 = 36.<br>(b) Given the slip equation <var>s</var> = <span class="frac"><span class="num"><var>N<sub>s</sub></var> &minus; <var>N<sub>r</sub></var></span><span class="den"><var>N<sub>s</sub></var></span></span>, find <var>N<sub>r</sub></var> when <var>N<sub>s</sub></var> = 1500 and <var>s</var> = 0.05.</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D11-R">(a) Value of R</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D11-R" data-qid="D11" data-part="R" placeholder="Enter value...">
+          
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D11-Nr">(b) Value of Nr</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D11-Nr" data-qid="D11" data-part="Nr" placeholder="Enter value...">
+          
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D11" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D11" class="diag-work-area" data-qid="D11" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D11" data-qid="D11" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D11" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D12" data-qid="D12" data-domain="D" data-bloom="C1" data-marks="2">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 12 (D12)</span>
+            <span class="diag-tag">Domain D: Engineering Unit Conversion</span>
+            <span class="diag-tag diag-tag-bloom">C1</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">2 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Convert the following measurements into the stated SI base or derived units:</p><p>(a) <strong>450 mm</strong> to metres (<strong>m</strong>)<br>(b) <strong>2.5 k&Omega;</strong> to ohms (<strong>&Omega;</strong>)</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D12-a">(a) Length in m</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D12-a" data-qid="D12" data-part="a" placeholder="Enter value...">
+          <span class="diag-unit-pill">m</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D12-b">(b) Resistance in Ω</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D12-b" data-qid="D12" data-part="b" placeholder="Enter value...">
+          <span class="diag-unit-pill">Ω</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D12" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D12" class="diag-work-area" data-qid="D12" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D12" data-qid="D12" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D12" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D13" data-qid="D13" data-domain="D" data-bloom="C3" data-marks="3">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 13 (D13)</span>
+            <span class="diag-tag">Domain D: Engineering Unit Conversion</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">3 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Perform the following compound engineering unit conversions:</p><p>(a) Convert <strong>72 km/h</strong> to <strong>m/s</strong>.<br>(b) Convert <strong>2.4 g/cm<sup>3</sup></strong> to <strong>kg/m<sup>3</sup></strong>.</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D13-a">(a) Speed in m/s</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D13-a" data-qid="D13" data-part="a" placeholder="Enter value...">
+          <span class="diag-unit-pill">m/s</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D13-b">(b) Density in kg/m³</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D13-b" data-qid="D13" data-part="b" placeholder="Enter value...">
+          <span class="diag-unit-pill">kg/m³</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D13" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D13" class="diag-work-area" data-qid="D13" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D13" data-qid="D13" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D13" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D14" data-qid="D14" data-domain="D" data-bloom="C3" data-marks="3">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 14 (D14)</span>
+            <span class="diag-tag">Domain D: Engineering Unit Conversion</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">3 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Convert the following cross-sectional areas to square metres (<strong>m<sup>2</sup></strong>):</p><p>(a) <strong>250 mm<sup>2</sup></strong> &nbsp;(express as decimal or scientific notation, e.g. 0.00025)<br>(b) <strong>4 cm<sup>2</sup></strong> &nbsp;(express as decimal or scientific notation, e.g. 0.0004)</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D14-a">(a) 250 mm² in m²</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D14-a" data-qid="D14" data-part="a" placeholder="Enter value...">
+          <span class="diag-unit-pill">m²</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D14-b">(b) 4 cm² in m²</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D14-b" data-qid="D14" data-part="b" placeholder="Enter value...">
+          <span class="diag-unit-pill">m²</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D14" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D14" class="diag-work-area" data-qid="D14" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D14" data-qid="D14" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D14" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D15" data-qid="D15" data-domain="E" data-bloom="C1" data-marks="2">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 15 (D15)</span>
+            <span class="diag-tag">Domain E: Formula Interpretation & Application</span>
+            <span class="diag-tag diag-tag-bloom">C1</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">2 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>A DC solenoid coil of resistance <strong>6 &Omega;</strong> is connected to a <strong>24 V</strong> battery.</p><p>Select the correct form of Ohm&rsquo;s Law to find the current <var>I</var>, and calculate <var>I</var> in amperes (A).</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D15-I">Current I</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D15-I" data-qid="D15" data-part="I" placeholder="Enter value...">
+          <span class="diag-unit-pill">A</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D15" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D15" class="diag-work-area" data-qid="D15" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D15" data-qid="D15" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D15" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D16" data-qid="D16" data-domain="E" data-bloom="C3" data-marks="4">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 16 (D16)</span>
+            <span class="diag-tag">Domain E: Formula Interpretation & Application</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">4 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>The heat energy absorbed by water is given by <var>Q</var> = <var>m c &Delta;&theta;</var>.</p><p>Given <var>Q</var> = <strong>42 kJ</strong>, specific heat capacity <var>c</var> = <strong>4200 J/(kg&middot;&deg;C)</strong>, and temperature rise <var>&Delta;&theta;</var> = <strong>20 &deg;C</strong>, convert <var>Q</var> to Joules, rearrange the formula for mass <var>m</var>, and calculate <var>m</var> in <strong>kg</strong>.</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D16-Q">Heat energy Q in Joules</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D16-Q" data-qid="D16" data-part="Q" placeholder="Enter value...">
+          <span class="diag-unit-pill">J</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D16-m">Mass m in kg</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D16-m" data-qid="D16" data-part="m" placeholder="Enter value...">
+          <span class="diag-unit-pill">kg</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D16" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D16" class="diag-work-area" data-qid="D16" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D16" data-qid="D16" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D16" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D17" data-qid="D17" data-domain="F" data-bloom="C2" data-marks="2">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 17 (D17)</span>
+            <span class="diag-tag">Domain F: Graphical & Spatial Interpretation</span>
+            <span class="diag-tag diag-tag-bloom">C2</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">2 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Refer to <strong>Figure 1</strong> above (Voltage vs Current graph):</p><p>(a) Read the voltage <var>V</var> when the current <var>I</var> = <strong>0.6 A</strong>.<br>(b) Read the current <var>I</var> when the voltage <var>V</var> = <strong>10 V</strong>.</p></div>
+        <div class="diagram-frame" style="margin:0.7rem 0; padding:0.75rem;">
+    <svg viewBox="0 0 520 260" width="520" height="260" role="img" aria-label="Voltage versus Current linear graph for resistor test" style="max-width:100%; height:auto;">
+      <rect x="0" y="0" width="520" height="260" rx="8" fill="#FFFFFF"/>
+      <text x="260" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A">Voltage (V) vs Current (I) Graph for a Linear Resistor</text>
+      <line x1="170.0" y1="35" x2="170.0" y2="210" stroke="#E2E8F0" stroke-width="1"/><text x="170.0" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">0.2</text><line x1="265.0" y1="35" x2="265.0" y2="210" stroke="#E2E8F0" stroke-width="1"/><text x="265.0" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">0.4</text><line x1="360.0" y1="35" x2="360.0" y2="210" stroke="#E2E8F0" stroke-width="1"/><text x="360.0" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">0.6</text><line x1="455.0" y1="35" x2="455.0" y2="210" stroke="#E2E8F0" stroke-width="1"/><text x="455.0" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">0.8</text><line x1="75" y1="166.3" x2="455" y2="166.3" stroke="#E2E8F0" stroke-width="1"/><text x="65" y="170.3" text-anchor="end" font-size="11" font-weight="700" fill="#334155">5</text><line x1="75" y1="122.5" x2="455" y2="122.5" stroke="#E2E8F0" stroke-width="1"/><text x="65" y="126.5" text-anchor="end" font-size="11" font-weight="700" fill="#334155">10</text><line x1="75" y1="78.8" x2="455" y2="78.8" stroke="#E2E8F0" stroke-width="1"/><text x="65" y="82.8" text-anchor="end" font-size="11" font-weight="700" fill="#334155">15</text><line x1="75" y1="35.0" x2="455" y2="35.0" stroke="#E2E8F0" stroke-width="1"/><text x="65" y="39" text-anchor="end" font-size="11" font-weight="700" fill="#334155">20</text>
+      <line x1="75" y1="210" x2="467" y2="210" stroke="#0B2A4A" stroke-width="2.2"/>
+      <line x1="75" y1="210" x2="75" y2="23" stroke="#0B2A4A" stroke-width="2.2"/>
+      <text x="65" y="226" text-anchor="end" font-size="11" font-weight="700" fill="#334155">0</text>
+      <text x="265" y="250" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A">Current, I (A)</text>
+      <text x="22" y="122.5" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A" transform="rotate(-90 22 122.5)">Voltage, V (V)</text>
+      <line x1="75.0" y1="210.0" x2="455.0" y2="35.0" stroke="#1F5FA8" stroke-width="3"/>
+      <circle cx="170.0" cy="166.3" r="4.5" fill="#C92A2A"/>
+      <circle cx="265.0" cy="122.5" r="4.5" fill="#C92A2A"/>
+      <circle cx="360.0" cy="78.8" r="4.5" fill="#C92A2A"/>
+      <circle cx="455.0" cy="35.0" r="4.5" fill="#C92A2A"/>
+    </svg>
+    <div class="diagram-caption">Figure 1: Experimental Voltage (V) vs Current (I) plot (used for Questions D17 and D18).</div>
+  </div>
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D17-V">(a) Voltage at I = 0.6 A</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D17-V" data-qid="D17" data-part="V" placeholder="Enter value...">
+          <span class="diag-unit-pill">V</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D17-I">(b) Current at V = 10 V</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D17-I" data-qid="D17" data-part="I" placeholder="Enter value...">
+          <span class="diag-unit-pill">A</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D17" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D17" class="diag-work-area" data-qid="D17" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D17" data-qid="D17" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D17" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D18" data-qid="D18" data-domain="F" data-bloom="C3" data-marks="3">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 18 (D18)</span>
+            <span class="diag-tag">Domain F: Graphical & Spatial Interpretation</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">3 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Using <strong>Figure 1</strong> (from Question D17):</p><p>(a) Calculate the <strong>gradient</strong> of the straight line using two points on the line.<br>(b) What electrical quantity (with its SI unit) does this gradient represent?</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D18-grad">(a) Gradient (ΔV / ΔI)</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D18-grad" data-qid="D18" data-part="grad" placeholder="Enter value...">
+          <span class="diag-unit-pill">Ω</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D18" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D18" class="diag-work-area" data-qid="D18" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D18" data-qid="D18" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D18" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+    <div class="diag-sec-banner">
+      <h2>SECTION B: ENGINEERING MATHEMATICAL APPLICATIONS (Questions 19–28 &bull; 50 Marks)</h2>
+      <p>Domain G: Authentic calculations across DJJ20263 Electrical &amp; Electronic Technology and DBS10042 Engineering Science.</p>
+    </div>
+    
+      <article class="diag-q-card" id="card-D19" data-qid="D19" data-domain="G" data-bloom="C2" data-marks="4">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 19 (D19)</span>
+            <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="diag-tag diag-tag-bloom">C2</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">4 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>A sensor indicator circuit operates from a <strong>12 V</strong> DC supply and draws a measured current of <strong>40 mA</strong>.</p><p>(a) Convert the current to amperes (<strong>A</strong>).<br>(b) Calculate the circuit resistance <var>R</var> in ohms (<strong>&Omega;</strong>) and express it in kilohms (<strong>k&Omega;</strong>).</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D19-I">(a) Current I in A</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D19-I" data-qid="D19" data-part="I" placeholder="Enter value...">
+          <span class="diag-unit-pill">A</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D19-R_ohm">(b) Resistance R in Ω</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D19-R_ohm" data-qid="D19" data-part="R_ohm" placeholder="Enter value...">
+          <span class="diag-unit-pill">Ω</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D19-R_kohm">(b) Resistance R in kΩ</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D19-R_kohm" data-qid="D19" data-part="R_kohm" placeholder="Enter value...">
+          <span class="diag-unit-pill">kΩ</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D19" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D19" class="diag-work-area" data-qid="D19" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D19" data-qid="D19" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D19" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D20" data-qid="D20" data-domain="G" data-bloom="C3" data-marks="5">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 20 (D20)</span>
+            <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">5 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Refer to the series DC circuit above (<var>V<sub>T</sub></var> = 24 V, <var>R<sub>1</sub></var> = 4 &Omega;, <var>R<sub>2</sub></var> = 8 &Omega;, <var>R<sub>3</sub></var> = 12 &Omega;). Calculate:</p><p>(a) Total resistance <var>R<sub>T</sub></var><br>(b) Total circuit current <var>I<sub>T</sub></var><br>(c) Voltage drop across <var>R<sub>2</sub></var> (<var>V<sub>2</sub></var>)<br>(d) Verify your working by showing <var>V<sub>1</sub> + V<sub>2</sub> + V<sub>3</sub> = V<sub>T</sub></var>.</p></div>
+        
+  <div class="diagram-frame" style="margin:0.75rem 0 0.9rem 0; padding:0.75rem 0.85rem;">
+    <svg viewBox="0 0 600 200" width="600" height="200" role="img" aria-label="SERIES DC CIRCUIT (D20)" style="max-width:100%; height:auto;">
+      <rect x="0" y="0" width="600" height="200" rx="8" fill="#FFFFFF"/>
+      
+    <text x="300" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="#1F5FA8">SERIES DC CIRCUIT (D20)</text>
+    
+      <line x1="105" y1="56" x2="105" y2="103" stroke="#0B2A4A" stroke-width="2.2"/>
+      <line x1="89" y1="103" x2="121" y2="103" stroke="#C92A2A" stroke-width="2.6"/>
+      <line x1="96" y1="119" x2="114" y2="119" stroke="#0B2A4A" stroke-width="3.6"/>
+      <line x1="105" y1="119" x2="105" y2="166" stroke="#0B2A4A" stroke-width="2.2"/>
+      <text x="125" y="107" text-anchor="start" font-size="13" font-weight="800" fill="#C92A2A">+</text>
+      <text x="125" y="128" text-anchor="start" font-size="14" font-weight="800" fill="#1F5FA8">&minus;</text>
+      <text x="83" y="109" text-anchor="end" font-size="11" font-weight="800" fill="#0B2A4A">V_T = 24 V</text>
+      <text x="83" y="122" text-anchor="end" font-size="9.5" font-weight="600" fill="#5B6675">DC Supply</text>
+    <line x1="105" y1="56" x2="158" y2="56" stroke="#0B2A4A" stroke-width="2.2"/>
+    <line x1="533" y1="56" x2="545" y2="56" stroke="#0B2A4A" stroke-width="2.2"/>
+    <line x1="545" y1="56" x2="545" y2="166" stroke="#0B2A4A" stroke-width="2.2"/>
+    <line x1="105" y1="166" x2="545" y2="166" stroke="#0B2A4A" stroke-width="2.2"/>
+      <line x1="158" y1="56" x2="193.5" y2="56" stroke="#0B2A4A" stroke-width="2.2"/>
+      <rect x="193.5" y="47" width="54" height="18" rx="2" fill="#DCE9F7" stroke="#0B2A4A" stroke-width="2"/>
+      <line x1="247.5" y1="56" x2="283" y2="56" stroke="#0B2A4A" stroke-width="2.2"/>
+    <text x="220.5" y="38" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">R1</text>
+    <text x="220.5" y="86" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0B2A4A">4 Ω</text>
+    
+      <line x1="283" y1="56" x2="318.5" y2="56" stroke="#0B2A4A" stroke-width="2.2"/>
+      <rect x="318.5" y="47" width="54" height="18" rx="2" fill="#DCE9F7" stroke="#0B2A4A" stroke-width="2"/>
+      <line x1="372.5" y1="56" x2="408" y2="56" stroke="#0B2A4A" stroke-width="2.2"/>
+    <text x="345.5" y="38" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">R2</text>
+    <text x="345.5" y="86" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0B2A4A">8 Ω</text>
+    
+      <line x1="408" y1="56" x2="443.5" y2="56" stroke="#0B2A4A" stroke-width="2.2"/>
+      <rect x="443.5" y="47" width="54" height="18" rx="2" fill="#DCE9F7" stroke="#0B2A4A" stroke-width="2"/>
+      <line x1="497.5" y1="56" x2="533" y2="56" stroke="#0B2A4A" stroke-width="2.2"/>
+    <text x="470.5" y="38" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">R3</text>
+    <text x="470.5" y="86" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0B2A4A">12 Ω</text>
+    
+    <line x1="113" y1="43" x2="144" y2="43" stroke="#C92A2A" stroke-width="2"/>
+    <polygon points="152,43 144,39.2 144,46.8" fill="#C92A2A"/>
+    <text x="132.5" y="38" text-anchor="middle" font-size="10.5" font-weight="800" fill="#C92A2A">I_T</text>
+    </svg>
+    
+  </div>
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D20-RT">(a) Total resistance RT</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D20-RT" data-qid="D20" data-part="RT" placeholder="Enter value...">
+          <span class="diag-unit-pill">Ω</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D20-IT">(b) Total current IT</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D20-IT" data-qid="D20" data-part="IT" placeholder="Enter value...">
+          <span class="diag-unit-pill">A</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D20-V2">(c) Voltage drop V2</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D20-V2" data-qid="D20" data-part="V2" placeholder="Enter value...">
+          <span class="diag-unit-pill">V</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D20" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D20" class="diag-work-area" data-qid="D20" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D20" data-qid="D20" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D20" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D21" data-qid="D21" data-domain="G" data-bloom="C3" data-marks="5">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 21 (D21)</span>
+            <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">5 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Refer to the parallel DC circuit above (<var>V<sub>T</sub></var> = 12 V, <var>R<sub>1</sub></var> = 6 &Omega;, <var>R<sub>2</sub></var> = 12 &Omega;). Calculate:</p><p>(a) Total equivalent resistance <var>R<sub>T</sub></var><br>(b) Branch currents <var>I<sub>1</sub></var> and <var>I<sub>2</sub></var><br>(c) Total supply current <var>I<sub>T</sub></var></p></div>
+        
+  <div class="diagram-frame" style="margin:0.75rem 0 0.9rem 0; padding:0.75rem 0.85rem;">
+    <svg viewBox="0 0 620 215" width="620" height="215" role="img" aria-label="PARALLEL DC CIRCUIT (D21)" style="max-width:100%; height:auto;">
+      <rect x="0" y="0" width="620" height="215" rx="8" fill="#FFFFFF"/>
+      
+    <text x="310" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="#1F5FA8">PARALLEL DC CIRCUIT (D21)</text>
+    
+      <line x1="105" y1="48" x2="105" y2="109" stroke="#0B2A4A" stroke-width="2.2"/>
+      <line x1="89" y1="109" x2="121" y2="109" stroke="#C92A2A" stroke-width="2.6"/>
+      <line x1="96" y1="125" x2="114" y2="125" stroke="#0B2A4A" stroke-width="3.6"/>
+      <line x1="105" y1="125" x2="105" y2="186" stroke="#0B2A4A" stroke-width="2.2"/>
+      <text x="125" y="113" text-anchor="start" font-size="13" font-weight="800" fill="#C92A2A">+</text>
+      <text x="125" y="134" text-anchor="start" font-size="14" font-weight="800" fill="#1F5FA8">&minus;</text>
+      <text x="83" y="115" text-anchor="end" font-size="11" font-weight="800" fill="#0B2A4A">V_T = 12 V</text>
+      <text x="83" y="128" text-anchor="end" font-size="9.5" font-weight="600" fill="#5B6675">DC Supply</text>
+    <line x1="105" y1="48" x2="455" y2="48" stroke="#0B2A4A" stroke-width="2.2"/>
+    <line x1="105" y1="186" x2="455" y2="186" stroke="#0B2A4A" stroke-width="2.2"/>
+    <line x1="119" y1="36" x2="249" y2="36" stroke="#C92A2A" stroke-width="2"/>
+    <polygon points="257,36 249,32.2 249,39.8" fill="#C92A2A"/>
+    <text x="188" y="31" text-anchor="middle" font-size="10.5" font-weight="800" fill="#C92A2A">I_T</text>
+      <line x1="275" y1="48" x2="275" y2="95" stroke="#0B2A4A" stroke-width="2.2"/>
+      <rect x="266" y="95" width="18" height="44" rx="2" fill="#FFF4D6" stroke="#0B2A4A" stroke-width="2"/>
+      <line x1="275" y1="139" x2="275" y2="186" stroke="#0B2A4A" stroke-width="2.2"/>
+    <text x="291" y="115" text-anchor="start" font-size="10.5" font-weight="800" fill="#0B2A4A">R1</text>
+    <text x="291" y="128" text-anchor="start" font-size="9.6" font-weight="700" fill="#0B2A4A">6 Ω</text><circle cx="275" cy="48" r="3.6" fill="#0B2A4A"/><circle cx="275" cy="186" r="3.6" fill="#0B2A4A"/>
+    <line x1="263" y1="58" x2="263" y2="78" stroke="#C92A2A" stroke-width="2"/>
+    <polygon points="263,86 259.4,78 266.6,78" fill="#C92A2A"/>
+    <text x="256" y="75" text-anchor="end" font-size="10" font-weight="800" fill="#C92A2A">I1</text>
+      <line x1="455" y1="48" x2="455" y2="95" stroke="#0B2A4A" stroke-width="2.2"/>
+      <rect x="446" y="95" width="18" height="44" rx="2" fill="#FFF4D6" stroke="#0B2A4A" stroke-width="2"/>
+      <line x1="455" y1="139" x2="455" y2="186" stroke="#0B2A4A" stroke-width="2.2"/>
+    <text x="471" y="115" text-anchor="start" font-size="10.5" font-weight="800" fill="#0B2A4A">R2</text>
+    <text x="471" y="128" text-anchor="start" font-size="9.6" font-weight="700" fill="#0B2A4A">12 Ω</text>
+    <line x1="443" y1="58" x2="443" y2="78" stroke="#C92A2A" stroke-width="2"/>
+    <polygon points="443,86 439.4,78 446.6,78" fill="#C92A2A"/>
+    <text x="436" y="75" text-anchor="end" font-size="10" font-weight="800" fill="#C92A2A">I2</text>
+    </svg>
+    
+  </div>
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D21-RT">(a) Total resistance RT</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D21-RT" data-qid="D21" data-part="RT" placeholder="Enter value...">
+          <span class="diag-unit-pill">Ω</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D21-I1">(b) Branch current I1</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D21-I1" data-qid="D21" data-part="I1" placeholder="Enter value...">
+          <span class="diag-unit-pill">A</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D21-I2">(b) Branch current I2</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D21-I2" data-qid="D21" data-part="I2" placeholder="Enter value...">
+          <span class="diag-unit-pill">A</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D21-IT">(c) Total current IT</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D21-IT" data-qid="D21" data-part="IT" placeholder="Enter value...">
+          <span class="diag-unit-pill">A</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D21" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D21" class="diag-work-area" data-qid="D21" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D21" data-qid="D21" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D21" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D22" data-qid="D22" data-domain="G" data-bloom="C4" data-marks="6">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 22 (D22)</span>
+            <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="diag-tag diag-tag-bloom">C4</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">6 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Refer to the series&ndash;parallel circuit above (<var>V<sub>T</sub></var> = 24 V, <var>R<sub>1</sub></var> = 4 &Omega;, <var>R<sub>2</sub></var> = 6 &Omega;, <var>R<sub>3</sub></var> = 12 &Omega;).</p><p>(a) Calculate the combined parallel resistance <var>R<sub>p</sub></var> of <var>R<sub>2</sub></var> and <var>R<sub>3</sub></var>, and the total circuit resistance <var>R<sub>T</sub></var>.<br>(b) Calculate total current <var>I<sub>T</sub></var> and voltage across the parallel block <var>V<sub>p</sub></var>.<br>(c) <strong>Analysis:</strong> If resistor <var>R<sub>3</sub></var> burns out (becomes an open circuit), calculate the new total current <var>I<sub>T,new</sub></var> and state whether total current <em>increases</em> or <em>decreases</em>.</p></div>
+        
+  <div class="diagram-frame" style="margin:0.75rem 0 0.9rem 0; padding:0.75rem 0.85rem;">
+    <svg viewBox="0 0 620 215" width="620" height="215" role="img" aria-label="SERIES–PARALLEL DC CIRCUIT (D22)" style="max-width:100%; height:auto;">
+      <rect x="0" y="0" width="620" height="215" rx="8" fill="#FFFFFF"/>
+      
+    <text x="310" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="#1F5FA8">SERIES–PARALLEL DC CIRCUIT (D22)</text>
+    
+      <line x1="105" y1="54" x2="105" y2="113" stroke="#0B2A4A" stroke-width="2.2"/>
+      <line x1="89" y1="113" x2="121" y2="113" stroke="#C92A2A" stroke-width="2.6"/>
+      <line x1="96" y1="129" x2="114" y2="129" stroke="#0B2A4A" stroke-width="3.6"/>
+      <line x1="105" y1="129" x2="105" y2="188" stroke="#0B2A4A" stroke-width="2.2"/>
+      <text x="125" y="117" text-anchor="start" font-size="13" font-weight="800" fill="#C92A2A">+</text>
+      <text x="125" y="138" text-anchor="start" font-size="14" font-weight="800" fill="#1F5FA8">&minus;</text>
+      <text x="83" y="119" text-anchor="end" font-size="11" font-weight="800" fill="#0B2A4A">V_T = 24 V</text>
+      <text x="83" y="132" text-anchor="end" font-size="9.5" font-weight="600" fill="#5B6675">DC Supply</text>
+    <line x1="105" y1="54" x2="148" y2="54" stroke="#0B2A4A" stroke-width="2.2"/>
+    <line x1="284" y1="54" x2="485" y2="54" stroke="#0B2A4A" stroke-width="2.2"/>
+    <line x1="105" y1="188" x2="485" y2="188" stroke="#0B2A4A" stroke-width="2.2"/>
+      <line x1="148" y1="54" x2="189" y2="54" stroke="#0B2A4A" stroke-width="2.2"/>
+      <rect x="189" y="45" width="54" height="18" rx="2" fill="#DCE9F7" stroke="#0B2A4A" stroke-width="2"/>
+      <line x1="243" y1="54" x2="284" y2="54" stroke="#0B2A4A" stroke-width="2.2"/>
+    <text x="216" y="36" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">R1</text>
+    <text x="216" y="84" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0B2A4A">4 Ω</text>
+    
+    <line x1="111" y1="41" x2="134" y2="41" stroke="#C92A2A" stroke-width="2"/>
+    <polygon points="142,41 134,37.2 134,44.8" fill="#C92A2A"/>
+    <text x="126.5" y="36" text-anchor="middle" font-size="10.5" font-weight="800" fill="#C92A2A">I_T</text>
+      <line x1="345" y1="54" x2="345" y2="99" stroke="#0B2A4A" stroke-width="2.2"/>
+      <rect x="336" y="99" width="18" height="44" rx="2" fill="#FFF4D6" stroke="#0B2A4A" stroke-width="2"/>
+      <line x1="345" y1="143" x2="345" y2="188" stroke="#0B2A4A" stroke-width="2.2"/>
+    <text x="361" y="119" text-anchor="start" font-size="10.5" font-weight="800" fill="#0B2A4A">R2</text>
+    <text x="361" y="132" text-anchor="start" font-size="9.6" font-weight="700" fill="#0B2A4A">6 Ω</text><circle cx="345" cy="54" r="3.6" fill="#0B2A4A"/><circle cx="345" cy="188" r="3.6" fill="#0B2A4A"/>
+    <line x1="333" y1="64" x2="333" y2="84" stroke="#C92A2A" stroke-width="2"/>
+    <polygon points="333,92 329.4,84 336.6,84" fill="#C92A2A"/>
+    <text x="326" y="81" text-anchor="end" font-size="10" font-weight="800" fill="#C92A2A">I2</text>
+      <line x1="485" y1="54" x2="485" y2="99" stroke="#0B2A4A" stroke-width="2.2"/>
+      <rect x="476" y="99" width="18" height="44" rx="2" fill="#FFF4D6" stroke="#0B2A4A" stroke-width="2"/>
+      <line x1="485" y1="143" x2="485" y2="188" stroke="#0B2A4A" stroke-width="2.2"/>
+    <text x="501" y="119" text-anchor="start" font-size="10.5" font-weight="800" fill="#0B2A4A">R3</text>
+    <text x="501" y="132" text-anchor="start" font-size="9.6" font-weight="700" fill="#0B2A4A">12 Ω</text>
+    <line x1="473" y1="64" x2="473" y2="84" stroke="#C92A2A" stroke-width="2"/>
+    <polygon points="473,92 469.4,84 476.6,84" fill="#C92A2A"/>
+    <text x="466" y="81" text-anchor="end" font-size="10" font-weight="800" fill="#C92A2A">I3</text>
+    </svg>
+    
+  </div>
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D22-RT">(a) Total resistance RT</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D22-RT" data-qid="D22" data-part="RT" placeholder="Enter value...">
+          <span class="diag-unit-pill">Ω</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D22-IT">(b) Total current IT</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D22-IT" data-qid="D22" data-part="IT" placeholder="Enter value...">
+          <span class="diag-unit-pill">A</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D22-Vp">(b) Parallel voltage Vp</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D22-Vp" data-qid="D22" data-part="Vp" placeholder="Enter value...">
+          <span class="diag-unit-pill">V</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D22-IT_new">(c) New total current if R3 opens</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D22-IT_new" data-qid="D22" data-part="IT_new" placeholder="Enter value...">
+          <span class="diag-unit-pill">A</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D22" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D22" class="diag-work-area" data-qid="D22" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D22" data-qid="D22" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D22" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D23" data-qid="D23" data-domain="G" data-bloom="C3" data-marks="5">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 23 (D23)</span>
+            <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">5 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>A workshop electric heater connected to Malaysia&rsquo;s <strong>230 V</strong> supply draws a steady current of <strong>5 A</strong> for <strong>3 hours</strong>.</p><p>(a) Calculate the electrical power <var>P</var> in watts (<strong>W</strong>) and kilowatts (<strong>kW</strong>).<br>(b) Calculate the electrical energy consumed in kilowatt-hours (<strong>kWh</strong>).<br>(c) Convert this energy to megajoules (<strong>MJ</strong>), given 1 kWh = 3.6 MJ.</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D23-P_W">(a) Power P in W</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D23-P_W" data-qid="D23" data-part="P_W" placeholder="Enter value...">
+          <span class="diag-unit-pill">W</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D23-P_kW">(a) Power P in kW</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D23-P_kW" data-qid="D23" data-part="P_kW" placeholder="Enter value...">
+          <span class="diag-unit-pill">kW</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D23-E_kWh">(b) Energy in kWh</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D23-E_kWh" data-qid="D23" data-part="E_kWh" placeholder="Enter value...">
+          <span class="diag-unit-pill">kWh</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D23-E_MJ">(c) Energy in MJ</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D23-E_MJ" data-qid="D23" data-part="E_MJ" placeholder="Enter value...">
+          <span class="diag-unit-pill">MJ</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D23" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D23" class="diag-work-area" data-qid="D23" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D23" data-qid="D23" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D23" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D24" data-qid="D24" data-domain="G" data-bloom="C4" data-marks="6">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 24 (D24)</span>
+            <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="diag-tag diag-tag-bloom">C4</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">6 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Refer to the closed iron magnetic core above: mean length <var>l</var> = <strong>200 mm</strong>, cross-sectional area <var>A</var> = <strong>500 mm<sup>2</sup></strong>, coil turns <var>N</var> = <strong>400</strong>, current <var>I</var> = <strong>0.5 A</strong>, and magnetic flux <var>&Phi;</var> = <strong>0.25 mWb</strong>.</p><p>(a) Calculate the magnetic flux density <var>B</var> = <var>&Phi; / A</var> in tesla (<strong>T</strong>).<br>(b) Calculate the magnetomotive force <var>F<sub>M</sub></var> = <var>N I</var> in ampere-turns (<strong>At</strong>) and magnetic field intensity <var>H</var> = <var>F<sub>M</sub> / l</var> in <strong>At/m</strong>.<br>(c) <strong>Error Diagnosis:</strong> Another student forgot to convert <var>A</var> from mm<sup>2</sup> to m<sup>2</sup> and wrote <var>B</var> = (0.25 &times; 10<sup>&minus;3</sup>) / 500 = 5 &times; 10<sup>&minus;7</sup> T. By what factor is their answer too small, and why?</p></div>
+        <div class="diagram-frame" style="margin:0.7rem 0; padding:0.75rem;">
+    <svg viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="Closed rectangular iron magnetic core with 400-turn coil" style="max-width:100%; height:auto;">
+      <rect x="0" y="0" width="520" height="220" rx="8" fill="#FFFFFF"/>
+      <text x="260" y="20" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B2A4A">CLOSED IRON MAGNETIC CORE (D24)</text>
+      <rect x="130" y="42" width="260" height="135" rx="6" fill="#DCE9F7" stroke="#0B2A4A" stroke-width="2.5"/>
+      <rect x="172" y="76" width="176" height="67" rx="3" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="2"/>
+      <rect x="151" y="59" width="218" height="101" rx="4" fill="none" stroke="#1F5FA8" stroke-width="1.6" stroke-dasharray="6,4"/>
+      <!-- Coil windings on left limb -->
+      <rect x="118" y="72" width="66" height="14" rx="4" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+      <rect x="118" y="92" width="66" height="14" rx="4" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+      <rect x="118" y="112" width="66" height="14" rx="4" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+      <rect x="118" y="132" width="66" height="14" rx="4" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+      <!-- Coil leads -->
+      <line x1="65" y1="79" x2="118" y2="79" stroke="#C92A2A" stroke-width="2.2"/>
+      <line x1="65" y1="139" x2="118" y2="139" stroke="#0B2A4A" stroke-width="2.2"/>
+      <text x="58" y="75" text-anchor="end" font-size="11" font-weight="800" fill="#C92A2A">I = 0.5 A</text>
+      <text x="58" y="112" text-anchor="end" font-size="11" font-weight="800" fill="#B45309">N = 400</text>
+      <text x="58" y="126" text-anchor="end" font-size="10" font-weight="700" fill="#B45309">turns</text>
+      <!-- Flux and dimension labels -->
+      <text x="260" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#1F5FA8">Mean path l = 200 mm</text>
+      <text x="260" y="124" text-anchor="middle" font-size="11" font-weight="800" fill="#0B2A4A">Flux &Phi; = 0.25 mWb</text>
+      <text x="405" y="106" text-anchor="start" font-size="11" font-weight="800" fill="#0B2A4A">Area A =</text>
+      <text x="405" y="122" text-anchor="start" font-size="11" font-weight="800" fill="#1F5FA8">500 mm&sup2;</text>
+      <text x="260" y="200" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">Dashed line represents mean magnetic path length l around the core.</text>
+    </svg>
+  </div>
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D24-B">(a) Flux density B</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D24-B" data-qid="D24" data-part="B" placeholder="Enter value...">
+          <span class="diag-unit-pill">T</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D24-FM">(b) Magnetomotive force FM</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D24-FM" data-qid="D24" data-part="FM" placeholder="Enter value...">
+          <span class="diag-unit-pill">At</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D24-H">(b) Field intensity H</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D24-H" data-qid="D24" data-part="H" placeholder="Enter value...">
+          <span class="diag-unit-pill">At/m</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D24" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D24" class="diag-work-area" data-qid="D24" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D24" data-qid="D24" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D24" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D25" data-qid="D25" data-domain="G" data-bloom="C3" data-marks="5">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 25 (D25)</span>
+            <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">5 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>A <strong>4-pole</strong> three-phase induction motor is connected to a <strong>50 Hz</strong> supply and runs at a full-load rotor speed of <strong>1440 rpm</strong>. Calculate:</p><p>(a) Synchronous speed <var>N<sub>s</sub></var> = <span class="frac"><span class="num">120 <var>f</var></span><span class="den"><var>P</var></span></span> (in rpm)<br>(b) Percentage slip <var>%s</var> = <span class="frac"><span class="num"><var>N<sub>s</sub></var> &minus; <var>N<sub>r</sub></var></span><span class="den"><var>N<sub>s</sub></var></span></span> &times; 100%<br>(c) Rotor frequency <var>f<sub>r</sub></var> = <var>s &times; f</var> (in Hz)</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D25-Ns">(a) Synchronous speed Ns</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D25-Ns" data-qid="D25" data-part="Ns" placeholder="Enter value...">
+          <span class="diag-unit-pill">rpm</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D25-slipPct">(b) Percentage slip %s</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D25-slipPct" data-qid="D25" data-part="slipPct" placeholder="Enter value...">
+          <span class="diag-unit-pill">%</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D25-fr">(c) Rotor frequency fr</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D25-fr" data-qid="D25" data-part="fr" placeholder="Enter value...">
+          <span class="diag-unit-pill">Hz</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D25" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D25" class="diag-work-area" data-qid="D25" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D25" data-qid="D25" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D25" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D26" data-qid="D26" data-domain="G" data-bloom="C4" data-marks="5">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 26 (D26)</span>
+            <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="diag-tag diag-tag-bloom">C4</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">5 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>Refer to the velocity&ndash;time graph above for an automated factory trolley (0 to 30 s):</p><p>(a) Calculate the acceleration during <strong>Stage 1</strong> (0 to 10 s).<br>(b) Calculate the total displacement covered during the full <strong>30 s</strong> journey (area under the graph).<br>(c) <strong>Analysis:</strong> Calculate the magnitude of deceleration in <strong>Stage 3</strong> (25 to 30 s) and state which stage (Stage 1 or Stage 3) has the greater rate of speed change.</p></div>
+        <div class="diagram-frame" style="margin:0.7rem 0; padding:0.75rem;">
+    <svg viewBox="0 0 540 260" width="540" height="260" role="img" aria-label="Piecewise linear velocity versus time graph for factory conveyor trolley" style="max-width:100%; height:auto;">
+      <rect x="0" y="0" width="540" height="260" rx="8" fill="#FFFFFF"/>
+      <text x="270" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A">Velocity (m/s) vs Time (s) Graph — Automated Trolley (D26)</text>
+      <line x1="141.7" y1="38" x2="141.7" y2="208" stroke="#E2E8F0" stroke-width="1"/><text x="141.7" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">5</text><line x1="208.3" y1="38" x2="208.3" y2="208" stroke="#E2E8F0" stroke-width="1"/><text x="208.3" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">10</text><line x1="275.0" y1="38" x2="275.0" y2="208" stroke="#E2E8F0" stroke-width="1"/><text x="275.0" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">15</text><line x1="341.7" y1="38" x2="341.7" y2="208" stroke="#E2E8F0" stroke-width="1"/><text x="341.7" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">20</text><line x1="408.3" y1="38" x2="408.3" y2="208" stroke="#E2E8F0" stroke-width="1"/><text x="408.3" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">25</text><line x1="475.0" y1="38" x2="475.0" y2="208" stroke="#E2E8F0" stroke-width="1"/><text x="475.0" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">30</text><line x1="75" y1="174.0" x2="475" y2="174.0" stroke="#E2E8F0" stroke-width="1"/><text x="65" y="178" text-anchor="end" font-size="11" font-weight="700" fill="#334155">5</text><line x1="75" y1="140.0" x2="475" y2="140.0" stroke="#E2E8F0" stroke-width="1"/><text x="65" y="144" text-anchor="end" font-size="11" font-weight="700" fill="#334155">10</text><line x1="75" y1="106.0" x2="475" y2="106.0" stroke="#E2E8F0" stroke-width="1"/><text x="65" y="110" text-anchor="end" font-size="11" font-weight="700" fill="#334155">15</text><line x1="75" y1="72.0" x2="475" y2="72.0" stroke="#E2E8F0" stroke-width="1"/><text x="65" y="76" text-anchor="end" font-size="11" font-weight="700" fill="#334155">20</text><line x1="75" y1="38.0" x2="475" y2="38.0" stroke="#E2E8F0" stroke-width="1"/><text x="65" y="42" text-anchor="end" font-size="11" font-weight="700" fill="#334155">25</text>
+      <polygon points="75.0,208.0 208.3,72.0 408.3,72.0 475.0,208.0" fill="rgba(31,95,168,0.12)"/>
+      <line x1="75" y1="208" x2="489" y2="208" stroke="#0B2A4A" stroke-width="2.2"/>
+      <line x1="75" y1="208" x2="75" y2="26" stroke="#0B2A4A" stroke-width="2.2"/>
+      <text x="65" y="224" text-anchor="end" font-size="11" font-weight="700" fill="#334155">0</text>
+      <text x="275" y="250" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A">Time, t (s)</text>
+      <text x="22" y="123" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A" transform="rotate(-90 22 123)">Velocity, v (m/s)</text>
+      <polyline points="75.0,208.0 208.3,72.0 408.3,72.0 475.0,208.0" fill="none" stroke="#1F5FA8" stroke-width="3"/>
+      <circle cx="208.3" cy="72.0" r="4.5" fill="#C92A2A"/>
+      <circle cx="408.3" cy="72.0" r="4.5" fill="#C92A2A"/>
+      <circle cx="475.0" cy="208.0" r="4.5" fill="#C92A2A"/>
+      <text x="141.7" y="119.6" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">Stage 1</text>
+      <text x="308.3" y="61.8" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">Stage 2 (Constant)</text>
+      <text x="455.0" y="119.6" text-anchor="start" font-size="10.5" font-weight="800" fill="#C92A2A">Stage 3</text>
+    </svg>
+  </div>
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D26-a1">(a) Stage 1 acceleration</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D26-a1" data-qid="D26" data-part="a1" placeholder="Enter value...">
+          <span class="diag-unit-pill">m/s²</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D26-disp">(b) Total displacement (0–30 s)</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D26-disp" data-qid="D26" data-part="disp" placeholder="Enter value...">
+          <span class="diag-unit-pill">m</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D26-a3">(c) Stage 3 deceleration magnitude</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D26-a3" data-qid="D26" data-part="a3" placeholder="Enter value...">
+          <span class="diag-unit-pill">m/s²</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D26" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D26" class="diag-work-area" data-qid="D26" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D26" data-qid="D26" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D26" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D27" data-qid="D27" data-domain="G" data-bloom="C3" data-marks="4">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 27 (D27)</span>
+            <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="diag-tag diag-tag-bloom">C3</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">4 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>(a) A workshop hoist exerts a steady vertical force of <strong>1200 N</strong> to lift a gearbox through a height of <strong>8 m</strong> in <strong>6 s</strong>. Calculate the work done <var>W</var> (in <strong>J</strong>) and mechanical power <var>P</var> (in <strong>W</strong>).<br>(b) A moving machine part of mass <var>m</var> = <strong>4 kg</strong> has kinetic energy <var>E<sub>k</sub></var> = <strong>72 J</strong>. Rearrange <var>E<sub>k</sub></var> = &frac12;<var>m v</var><sup>2</sup> to calculate its velocity <var>v</var> in <strong>m/s</strong>.</p></div>
+        
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D27-W">(a) Work done W</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D27-W" data-qid="D27" data-part="W" placeholder="Enter value...">
+          <span class="diag-unit-pill">J</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D27-P">(a) Mechanical power P</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D27-P" data-qid="D27" data-part="P" placeholder="Enter value...">
+          <span class="diag-unit-pill">W</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D27-v">(b) Velocity v</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D27-v" data-qid="D27" data-part="v" placeholder="Enter value...">
+          <span class="diag-unit-pill">m/s</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D27" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D27" class="diag-work-area" data-qid="D27" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D27" data-qid="D27" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D27" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+
+      <article class="diag-q-card" id="card-D28" data-qid="D28" data-domain="G" data-bloom="C4" data-marks="5">
+        <div class="diag-q-head">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="diag-q-id">Question 28 (D28)</span>
+            <span class="diag-tag">Domain G: Engineering Mathematical Applications</span>
+            <span class="diag-tag diag-tag-bloom">C4</span>
+          </div>
+          <span class="diag-tag diag-tag-marks">5 Marks</span>
+        </div>
+        <div class="diag-q-prompt"><p>(a) Refer to the hydraulic lift diagram above (<var>A<sub>1</sub></var> = <strong>0.02 m<sup>2</sup></strong>, <var>A<sub>2</sub></var> = <strong>0.50 m<sup>2</sup></strong>, output load <var>F<sub>2</sub></var> = <strong>5000 N</strong>). Using Pascal&rsquo;s Principle <span class="frac"><span class="num"><var>F<sub>1</sub></var></span><span class="den"><var>A<sub>1</sub></var></span></span> = <span class="frac"><span class="num"><var>F<sub>2</sub></var></span><span class="den"><var>A<sub>2</sub></var></span></span>, calculate the required input force <var>F<sub>1</sub></var> in newtons (<strong>N</strong>).<br>(b) An aluminium block has mass <strong>2700 g</strong> and volume <strong>1000 cm<sup>3</sup></strong>. Calculate its density <var>&rho;</var> = <var>m / V</var> in <strong>kg/m<sup>3</sup></strong>.<br>(c) <strong>Error Diagnosis:</strong> A student rearranged Pascal&rsquo;s equation as <var>F<sub>1</sub></var> = <var>F<sub>2</sub></var> &times; (<var>A<sub>2</sub> / A<sub>1</sub></var>) and obtained 125 000 N. Explain mathematically and physically why this answer must be wrong.</p></div>
+        <div class="diagram-frame" style="margin:0.7rem 0; padding:0.75rem;">
+    <svg viewBox="0 0 520 225" width="520" height="225" role="img" aria-label="Hydraulic lift system with small input piston A1 and large output piston A2" style="max-width:100%; height:auto;">
+      <rect x="0" y="0" width="520" height="225" rx="8" fill="#FFFFFF"/>
+      <text x="260" y="20" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B2A4A">HYDRAULIC LIFT SYSTEM (D28)</text>
+      <!-- Hydraulic fluid body -->
+      <path d="M120,95 L120,185 L390,185 L390,95 L300,95 L300,152 L166,152 L166,95 Z" fill="#DCE9F7" stroke="#0B2A4A" stroke-width="2.4"/>
+      <!-- Small piston -->
+      <rect x="122" y="82" width="42" height="14" fill="#94A3B8" stroke="#0B2A4A" stroke-width="2"/>
+      <line x1="143" y1="45" x2="143" y2="78" stroke="#C92A2A" stroke-width="3"/>
+      <polygon points="143,82 137,71 149,71" fill="#C92A2A"/>
+      <text x="143" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#C92A2A">F&#8321; = ?</text>
+      <text x="143" y="122" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">A&#8321; = 0.02 m&sup2;</text>
+      <!-- Large piston & load -->
+      <rect x="302" y="82" width="86" height="14" fill="#94A3B8" stroke="#0B2A4A" stroke-width="2"/>
+      <rect x="315" y="42" width="60" height="40" rx="4" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+      <text x="345" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="#78350F">Load</text>
+      <text x="345" y="74" text-anchor="middle" font-size="10.5" font-weight="800" fill="#78350F">F&#8322; = 5000 N</text>
+      <text x="345" y="122" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">A&#8322; = 0.50 m&sup2;</text>
+      <text x="255" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1F5FA8">Incompressible Hydraulic Oil (P&#8321; = P&#8322;)</text>
+    </svg>
+  </div>
+        <div class="diag-parts-grid">
+      <div class="diag-part-box">
+        <label for="inp-D28-F1">(a) Required input force F1</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D28-F1" data-qid="D28" data-part="F1" placeholder="Enter value...">
+          <span class="diag-unit-pill">N</span>
+        </div>
+      </div>
+      <div class="diag-part-box">
+        <label for="inp-D28-rho">(b) Density ρ in kg/m³</label>
+        <div class="diag-part-row">
+          <input type="text" inputmode="decimal" id="inp-D28-rho" data-qid="D28" data-part="rho" placeholder="Enter value...">
+          <span class="diag-unit-pill">kg/m³</span>
+        </div>
+      </div></div>
+        <div class="no-print">
+          <label for="work-D28" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
+          <textarea id="work-D28" class="diag-work-area" data-qid="D28" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
+          <div class="diag-ocr-row">
+            <strong>📷 Optional Handwritten Working Scan:</strong>
+            <input type="file" accept="image/*" id="scan-D28" data-qid="D28" class="diag-scan-input" style="font-size:0.78rem;">
+            <span id="ocr-stat-D28" style="color:#475569; font-weight:600;">No photo attached</span>
+          </div>
+        </div>
+        <div class="print-work-lines">Working &amp; Final Answer (show formula, unit conversion, and SI unit):</div>
+      </article>
+  
+
+      <div id="diag-submit-bar" class="diag-card no-print" style="border:2px solid #0B2A4A; background:#EFF6FB;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <strong style="color:#0B2A4A; font-size:1.05rem;">Ready to Submit Your Diagnostic Script?</strong>
+            <div style="font-size:0.85rem; color:#334155;">Your original responses, working steps, and any scanned working images are preserved for lecturer review (low-confidence OCR entries are automatically flagged for human verification).</div>
+          </div>
+          <button type="button" id="btn-submit-diag" class="sim-btn" style="background:#16A34A; color:#FFFFFF; font-size:1rem; padding:0.75rem 1.5rem; font-weight:800;">📤 Submit Diagnostic Assessment</button>
+        </div>
+        <div id="diag-submit-msg" style="margin-top:0.65rem; font-size:0.88rem; font-weight:700;"></div>
+      </div>
+
+      <!-- PERSONAL SUPPORTIVE FEEDBACK (NON-HUMILIATING) -->
+      <section id="diag-result-box" class="diag-result-box no-print">
+        <h2 style="color:#0B2A4A; margin:0 0 0.5rem;">✅ Diagnostic Submission Recorded — Preliminary Readiness Profile</h2>
+        <p style="font-size:0.88rem; color:#334155; margin-bottom:1rem;">
+          Thank you for completing the diagnostic. Remember: this is <strong>not a course grade</strong>. Your lecturer will review your written working for method marks and any flagged OCR scans before finalizing your support plan.
+        </p>
+        <div id="diag-result-summary"></div>
+        <div id="diag-result-domains" class="diag-dom-grid"></div>
+        <div id="diag-result-next" style="margin-top:1rem; padding:0.9rem 1rem; background:#EFF6FB; border-left:4px solid #1F5FA8; border-radius:8px; font-size:0.88rem;"></div>
+      </section>
+    </section>
+  </main>
+
+  
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-code">DJJ20263 – Electrical and Electronic Technology | Politeknik Merlimau Melaka</div>
+      <div>Department of Mechanical Engineering (JKM) • Signed Course Outline Dated 04.08.2025 • Credit Value: 3</div>
+      <div class="footer-sub">Interactive Learning Course • Mobile-First • Google Sites Embed Ready</div>
+    </div>
+  </footer>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="search-modal">
+    <div class="search-modal-box">
+      <div class="search-modal-header">
+        <span>🔍</span>
+        <input type="text" id="modal-search-input" class="search-modal-input" placeholder="Type keyword to search topics, formulas, symbols, and glossary...">
+        <button id="modal-search-close" class="search-modal-close" aria-label="Close search">&times;</button>
+      </div>
+      <ul id="modal-search-results" class="search-results-list"></ul>
+    </div>
+  </div>
+  
+  <script src="assets/js/search-data.js"></script>
+  <script src="assets/js/tracker.js"></script>
+  <script src="assets/js/quiz.js"></script>
+  <script src="assets/js/simulators.js"></script>
+  <script src="assets/js/labs-canvas.js"></script>
+  <script src="assets/js/calc-checker.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script>
+    (function() {
+      var QUESTIONS = [{"id":"D01","num":1,"section":"A","domain":"A","bloom":"C1","marks":2,"skill":"Order of operations with integers and negative numbers","subject":"PBM1014 Basic Mathematics 1 / All Engineering Subjects","promptHtml":"<p>Evaluate the following expression without skipping intermediate steps:</p><p class=\"diag-math\">18 &minus; 4 &times; (5 &minus; 8) + 6 &divide; 2</p>","diagramSvg":"","parts":[{"key":"ans","label":"Final value","unit":"","expectedNum":33,"tolPct":0.5}],"likelyErrorTags":["CALCULATION_SEQUENCE_ERROR","SIGN_ERROR","ARITHMETIC_ERROR"]},{"id":"D02","num":2,"section":"A","domain":"A","bloom":"C2","marks":3,"skill":"Fraction addition and reciprocal calculation (parallel resistance prerequisite)","subject":"DJJ20263 Electrical & Electronic Technology (Parallel Circuits)","promptHtml":"<p>Consider the fraction sum <span class=\"frac\"><span class=\"num\">1</span><span class=\"den\">6</span></span> + <span class=\"frac\"><span class=\"num\">1</span><span class=\"den\">12</span></span>.</p><p>(a) Express the sum as a single simplified fraction (or exact decimal).<br>(b) Find the <strong>reciprocal</strong> of your answer in (a).</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) Sum as decimal (or 1/4 = 0.25)","unit":"","expectedNum":0.25,"tolPct":1},{"key":"b","label":"(b) Reciprocal value","unit":"","expectedNum":4,"tolPct":1}],"likelyErrorTags":["FRACTION_ERROR","ARITHMETIC_ERROR"]},{"id":"D03","num":3,"section":"A","domain":"A","bloom":"C2","marks":3,"skill":"Decimal division and proportional ratio sharing","subject":"DJJ20263 (Voltage Divider Law) / DBS10042","promptHtml":"<p>(a) Calculate <var>12.6 &divide; 0.04</var>.<br>(b) A total supply of <strong>24 V</strong> is shared between two resistors in the ratio <strong>3 : 5</strong>. Calculate the voltage across the larger part.</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) 12.6 ÷ 0.04","unit":"","expectedNum":315,"tolPct":0.5},{"key":"b","label":"(b) Larger share","unit":"V","expectedNum":15,"tolPct":1}],"likelyErrorTags":["DECIMAL_ERROR","NUMBER_SENSE_ERROR","UNIT_OMISSION"]},{"id":"D04","num":4,"section":"A","domain":"B","bloom":"C1","marks":2,"skill":"Identifying SI prefixes and their exact powers of ten","subject":"DJJ20263 / DBS10042","promptHtml":"<p>State the power of ten (exponent <var>n</var> in 10<sup><var>n</var></sup>) for each of the following SI prefixes:</p><p>(a) kilo (k) &nbsp;&nbsp; (b) milli (m) &nbsp;&nbsp; (c) micro (&mu;) &nbsp;&nbsp; (d) mega (M)</p>","diagramSvg":"","parts":[{"key":"k","label":"(a) kilo (k): exponent n in 10^n","unit":"","expectedNum":3,"tolPct":0.1},{"key":"m","label":"(b) milli (m): exponent n in 10^n","unit":"","expectedNum":-3,"tolPct":0.1},{"key":"u","label":"(c) micro (µ): exponent n in 10^n","unit":"","expectedNum":-6,"tolPct":0.1},{"key":"M","label":"(d) mega (M): exponent n in 10^n","unit":"","expectedNum":6,"tolPct":0.1}],"likelyErrorTags":["SI_PREFIX_ERROR","SIGN_ERROR"]},{"id":"D05","num":5,"section":"A","domain":"B","bloom":"C2","marks":3,"skill":"Converting between ordinary numbers and scientific notation (standard form)","subject":"PBM1014 Basic Mathematics 1 / DJJ20263","promptHtml":"<p>(a) Write <strong>0.00045</strong> in scientific notation (<var>a &times; 10<sup>n</sup></var>, where 1 &le; <var>a</var> &lt; 10).<br>(b) Write <strong>3.2 &times; 10<sup>4</sup></strong> as an ordinary number.</p>","diagramSvg":"","parts":[{"key":"a_mantissa","label":"(a) Coefficient a (for a × 10^n)","unit":"","expectedNum":4.5,"tolPct":0.5},{"key":"a_exp","label":"(a) Exponent n","unit":"","expectedNum":-4,"tolPct":0.1},{"key":"b","label":"(b) Ordinary number","unit":"","expectedNum":32000,"tolPct":0.5}],"likelyErrorTags":["SCIENTIFIC_NOTATION_ERROR","SIGN_ERROR","DECIMAL_ERROR"]},{"id":"D06","num":6,"section":"A","domain":"B","bloom":"C2","marks":3,"skill":"Applying laws of indices to powers of ten in multiplication and division","subject":"DBM20023 / DBM20173 / DJJ20263 Topic 2","promptHtml":"<p>Evaluate the following expression and give your answer as a single number:</p><p class=\"diag-math\"><span class=\"frac\"><span class=\"num\">(4 &times; 10<sup>3</sup>) &times; (2.5 &times; 10<sup>&minus;6</sup>)</span><span class=\"den\">2 &times; 10<sup>&minus;4</sup></span></span></p>","diagramSvg":"","parts":[{"key":"ans","label":"Final value","unit":"","expectedNum":50,"tolPct":1}],"likelyErrorTags":["INDEX_ERROR","SIGN_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"D07","num":7,"section":"A","domain":"B","bloom":"C3","marks":3,"skill":"Combining electrical quantities with mixed SI prefixes","subject":"DJJ20263 Electrical & Electronic Technology","promptHtml":"<p>Convert to matching units and calculate:</p><p>(a) <strong>0.25 k&Omega; + 750 &Omega;</strong> (give answer in <strong>k&Omega;</strong>)<br>(b) <strong>150 mA + 0.35 A</strong> (give answer in <strong>mA</strong>)</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) Total resistance","unit":"kΩ","expectedNum":1,"tolPct":1},{"key":"b","label":"(b) Total current","unit":"mA","expectedNum":500,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","UNIT_OMISSION"]},{"id":"D08","num":8,"section":"A","domain":"C","bloom":"C2","marks":3,"skill":"Expanding brackets and simplifying linear algebraic expressions","subject":"DBM10013 Engineering Mathematics 1 / PBM1014","promptHtml":"<p>Expand and simplify the algebraic expression:</p><p class=\"diag-math\">3(2<var>x</var> &minus; 4) &minus; 2(<var>x</var> &minus; 5)</p><p>Give your simplified answer in the form <var>ax + b</var> (enter <var>a</var> and <var>b</var>).</p>","diagramSvg":"","parts":[{"key":"a","label":"Coefficient of x (a)","unit":"","expectedNum":4,"tolPct":0.1},{"key":"b","label":"Constant term (b)","unit":"","expectedNum":-2,"tolPct":0.1}],"likelyErrorTags":["SIGN_ERROR","ALGEBRA_ERROR"]},{"id":"D09","num":9,"section":"A","domain":"C","bloom":"C3","marks":3,"skill":"Substituting numerical values into an algebraic fraction (product-over-sum formula)","subject":"DBM10013 / DJJ20263 (Two-Resistor Parallel Formula)","promptHtml":"<p>Given the algebraic formula <var>R</var> = <span class=\"frac\"><span class=\"num\"><var>a</var> &times; <var>b</var></span><span class=\"den\"><var>a</var> + <var>b</var></span></span>, calculate the value of <var>R</var> when <var>a</var> = 6 and <var>b</var> = 12.</p>","diagramSvg":"","parts":[{"key":"R","label":"Value of R","unit":"","expectedNum":4,"tolPct":1}],"likelyErrorTags":["ALGEBRA_ERROR","CALCULATION_SEQUENCE_ERROR","SUBSTITUTION_ERROR"]},{"id":"D10","num":10,"section":"A","domain":"C","bloom":"C3","marks":3,"skill":"Rearranging engineering formulae to make a target variable the subject","subject":"PBM1014 / DJJ20263 (Power & Magnetic Field Strength)","promptHtml":"<p>(a) Make <var>l</var> the subject of the magnetic field formula <var>H</var> = <span class=\"frac\"><span class=\"num\"><var>N I</var></span><span class=\"den\"><var>l</var></span></span>, then evaluate <var>l</var> when <var>N</var> = 200, <var>I</var> = 2, and <var>H</var> = 800.<br>(b) Make positive <var>I</var> the subject of <var>P</var> = <var>I</var><sup>2</sup><var>R</var>, then evaluate <var>I</var> when <var>P</var> = 100 and <var>R</var> = 4.</p>","diagramSvg":"","parts":[{"key":"l","label":"(a) Value of l","unit":"","expectedNum":0.5,"tolPct":1},{"key":"I","label":"(b) Value of I","unit":"","expectedNum":5,"tolPct":1}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","CALCULATION_SEQUENCE_ERROR"]},{"id":"D11","num":11,"section":"A","domain":"C","bloom":"C3","marks":3,"skill":"Solving a linear equation and rearranging the induction motor slip equation","subject":"PBM1014 / DJJ20263 Topic 3 (Induction Motor Slip)","promptHtml":"<p>(a) Solve for <var>R</var>: &nbsp; 4<var>R</var> + 12 = 36.<br>(b) Given the slip equation <var>s</var> = <span class=\"frac\"><span class=\"num\"><var>N<sub>s</sub></var> &minus; <var>N<sub>r</sub></var></span><span class=\"den\"><var>N<sub>s</sub></var></span></span>, find <var>N<sub>r</sub></var> when <var>N<sub>s</sub></var> = 1500 and <var>s</var> = 0.05.</p>","diagramSvg":"","parts":[{"key":"R","label":"(a) Value of R","unit":"","expectedNum":6,"tolPct":0.5},{"key":"Nr","label":"(b) Value of Nr","unit":"","expectedNum":1425,"tolPct":0.5}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","SIGN_ERROR"]},{"id":"D12","num":12,"section":"A","domain":"D","bloom":"C1","marks":2,"skill":"Direct SI unit conversion for length and resistance","subject":"DBS10042 Engineering Science / DJJ20263","promptHtml":"<p>Convert the following measurements into the stated SI base or derived units:</p><p>(a) <strong>450 mm</strong> to metres (<strong>m</strong>)<br>(b) <strong>2.5 k&Omega;</strong> to ohms (<strong>&Omega;</strong>)</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) Length in m","unit":"m","expectedNum":0.45,"tolPct":0.5},{"key":"b","label":"(b) Resistance in Ω","unit":"Ω","expectedNum":2500,"tolPct":0.5}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR"]},{"id":"D13","num":13,"section":"A","domain":"D","bloom":"C3","marks":3,"skill":"Compound unit conversion (velocity and density)","subject":"DBS10042 Engineering Science","promptHtml":"<p>Perform the following compound engineering unit conversions:</p><p>(a) Convert <strong>72 km/h</strong> to <strong>m/s</strong>.<br>(b) Convert <strong>2.4 g/cm<sup>3</sup></strong> to <strong>kg/m<sup>3</sup></strong>.</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) Speed in m/s","unit":"m/s","expectedNum":20,"tolPct":1},{"key":"b","label":"(b) Density in kg/m³","unit":"kg/m³","expectedNum":2400,"tolPct":1}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR","UNIT_OMISSION"]},{"id":"D14","num":14,"section":"A","domain":"D","bloom":"C3","marks":3,"skill":"Squared area unit conversions (critical for magnetic flux density B = Φ/A)","subject":"DJJ20263 Topic 2 / DBS10042","promptHtml":"<p>Convert the following cross-sectional areas to square metres (<strong>m<sup>2</sup></strong>):</p><p>(a) <strong>250 mm<sup>2</sup></strong> &nbsp;(express as decimal or scientific notation, e.g. 0.00025)<br>(b) <strong>4 cm<sup>2</sup></strong> &nbsp;(express as decimal or scientific notation, e.g. 0.0004)</p>","diagramSvg":"","parts":[{"key":"a","label":"(a) 250 mm² in m²","unit":"m²","expectedNum":0.00025,"tolPct":1},{"key":"b","label":"(b) 4 cm² in m²","unit":"m²","expectedNum":0.0004,"tolPct":1}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","INDEX_ERROR","SCIENTIFIC_NOTATION_ERROR"]},{"id":"D15","num":15,"section":"A","domain":"E","bloom":"C1","marks":2,"skill":"Identifying knowns, unknown, and selecting the appropriate Ohm's Law formula","subject":"DJJ20263 Electrical & Electronic Technology","promptHtml":"<p>A DC solenoid coil of resistance <strong>6 &Omega;</strong> is connected to a <strong>24 V</strong> battery.</p><p>Select the correct form of Ohm&rsquo;s Law to find the current <var>I</var>, and calculate <var>I</var> in amperes (A).</p>","diagramSvg":"","parts":[{"key":"I","label":"Current I","unit":"A","expectedNum":4,"tolPct":1}],"likelyErrorTags":["FORMULA_SELECTION_ERROR","FORMULA_REARRANGEMENT_ERROR","UNIT_OMISSION"]},{"id":"D16","num":16,"section":"A","domain":"E","bloom":"C3","marks":4,"skill":"Rearranging a multi-variable formula with SI prefix unit check and substitution","subject":"DBS10042 Engineering Science (Thermal Energy)","promptHtml":"<p>The heat energy absorbed by water is given by <var>Q</var> = <var>m c &Delta;&theta;</var>.</p><p>Given <var>Q</var> = <strong>42 kJ</strong>, specific heat capacity <var>c</var> = <strong>4200 J/(kg&middot;&deg;C)</strong>, and temperature rise <var>&Delta;&theta;</var> = <strong>20 &deg;C</strong>, convert <var>Q</var> to Joules, rearrange the formula for mass <var>m</var>, and calculate <var>m</var> in <strong>kg</strong>.</p>","diagramSvg":"","parts":[{"key":"Q","label":"Heat energy Q in Joules","unit":"J","expectedNum":42000,"tolPct":0.5},{"key":"m","label":"Mass m in kg","unit":"kg","expectedNum":0.5,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","FORMULA_REARRANGEMENT_ERROR","CALCULATION_SEQUENCE_ERROR","UNIT_OMISSION"]},{"id":"D17","num":17,"section":"A","domain":"F","bloom":"C2","marks":2,"skill":"Reading coordinates and interpreting axes/scales on a linear engineering graph","subject":"DJJ20263 Topic 5 (Lab V–I Plot) / PBM1014 Q3","promptHtml":"<p>Refer to <strong>Figure 1</strong> above (Voltage vs Current graph):</p><p>(a) Read the voltage <var>V</var> when the current <var>I</var> = <strong>0.6 A</strong>.<br>(b) Read the current <var>I</var> when the voltage <var>V</var> = <strong>10 V</strong>.</p>","diagramSvg":"<div class=\"diagram-frame\" style=\"margin:0.7rem 0; padding:0.75rem;\">\n    <svg viewBox=\"0 0 520 260\" width=\"520\" height=\"260\" role=\"img\" aria-label=\"Voltage versus Current linear graph for resistor test\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"520\" height=\"260\" rx=\"8\" fill=\"#FFFFFF\"/>\n      <text x=\"260\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\">Voltage (V) vs Current (I) Graph for a Linear Resistor</text>\n      <line x1=\"170.0\" y1=\"35\" x2=\"170.0\" y2=\"210\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"170.0\" y=\"228\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0.2</text><line x1=\"265.0\" y1=\"35\" x2=\"265.0\" y2=\"210\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"265.0\" y=\"228\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0.4</text><line x1=\"360.0\" y1=\"35\" x2=\"360.0\" y2=\"210\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"360.0\" y=\"228\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0.6</text><line x1=\"455.0\" y1=\"35\" x2=\"455.0\" y2=\"210\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"455.0\" y=\"228\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0.8</text><line x1=\"75\" y1=\"166.3\" x2=\"455\" y2=\"166.3\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"170.3\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">5</text><line x1=\"75\" y1=\"122.5\" x2=\"455\" y2=\"122.5\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"126.5\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">10</text><line x1=\"75\" y1=\"78.8\" x2=\"455\" y2=\"78.8\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"82.8\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">15</text><line x1=\"75\" y1=\"35.0\" x2=\"455\" y2=\"35.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"39\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">20</text>\n      <line x1=\"75\" y1=\"210\" x2=\"467\" y2=\"210\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"75\" y1=\"210\" x2=\"75\" y2=\"23\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"65\" y=\"226\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0</text>\n      <text x=\"265\" y=\"250\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\">Current, I (A)</text>\n      <text x=\"22\" y=\"122.5\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\" transform=\"rotate(-90 22 122.5)\">Voltage, V (V)</text>\n      <line x1=\"75.0\" y1=\"210.0\" x2=\"455.0\" y2=\"35.0\" stroke=\"#1F5FA8\" stroke-width=\"3\"/>\n      <circle cx=\"170.0\" cy=\"166.3\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"265.0\" cy=\"122.5\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"360.0\" cy=\"78.8\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"455.0\" cy=\"35.0\" r=\"4.5\" fill=\"#C92A2A\"/>\n    </svg>\n    <div class=\"diagram-caption\">Figure 1: Experimental Voltage (V) vs Current (I) plot (used for Questions D17 and D18).</div>\n  </div>","parts":[{"key":"V","label":"(a) Voltage at I = 0.6 A","unit":"V","expectedNum":15,"tolPct":2},{"key":"I","label":"(b) Current at V = 10 V","unit":"A","expectedNum":0.4,"tolPct":2}],"likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","UNIT_OMISSION"]},{"id":"D18","num":18,"section":"A","domain":"F","bloom":"C3","marks":3,"skill":"Calculating gradient of a straight-line graph and interpreting its physical meaning","subject":"DJJ20263 Topic 5.2 / PBM1014 Q3 / DBS10042 Q2(c)","promptHtml":"<p>Using <strong>Figure 1</strong> (from Question D17):</p><p>(a) Calculate the <strong>gradient</strong> of the straight line using two points on the line.<br>(b) What electrical quantity (with its SI unit) does this gradient represent?</p>","diagramSvg":"","parts":[{"key":"grad","label":"(a) Gradient (ΔV / ΔI)","unit":"Ω","expectedNum":25,"tolPct":2}],"likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","CONCEPTUAL_ERROR","DECIMAL_ERROR"]},{"id":"D19","num":19,"section":"B","domain":"G","bloom":"C2","marks":4,"skill":"Ohm's Law application with milliampere prefix conversion and kΩ output","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","promptHtml":"<p>A sensor indicator circuit operates from a <strong>12 V</strong> DC supply and draws a measured current of <strong>40 mA</strong>.</p><p>(a) Convert the current to amperes (<strong>A</strong>).<br>(b) Calculate the circuit resistance <var>R</var> in ohms (<strong>&Omega;</strong>) and express it in kilohms (<strong>k&Omega;</strong>).</p>","diagramSvg":"","parts":[{"key":"I","label":"(a) Current I in A","unit":"A","expectedNum":0.04,"tolPct":1},{"key":"R_ohm","label":"(b) Resistance R in Ω","unit":"Ω","expectedNum":300,"tolPct":1},{"key":"R_kohm","label":"(b) Resistance R in kΩ","unit":"kΩ","expectedNum":0.3,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","DECIMAL_ERROR","UNIT_OMISSION"]},{"id":"D20","num":20,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Series DC resistor circuit: RT, IT, voltage drop V2, and KVL verification","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","promptHtml":"<p>Refer to the series DC circuit above (<var>V<sub>T</sub></var> = 24 V, <var>R<sub>1</sub></var> = 4 &Omega;, <var>R<sub>2</sub></var> = 8 &Omega;, <var>R<sub>3</sub></var> = 12 &Omega;). Calculate:</p><p>(a) Total resistance <var>R<sub>T</sub></var><br>(b) Total circuit current <var>I<sub>T</sub></var><br>(c) Voltage drop across <var>R<sub>2</sub></var> (<var>V<sub>2</sub></var>)<br>(d) Verify your working by showing <var>V<sub>1</sub> + V<sub>2</sub> + V<sub>3</sub> = V<sub>T</sub></var>.</p>","diagramSvg":"\n  <div class=\"diagram-frame\" style=\"margin:0.75rem 0 0.9rem 0; padding:0.75rem 0.85rem;\">\n    <svg viewBox=\"0 0 600 200\" width=\"600\" height=\"200\" role=\"img\" aria-label=\"SERIES DC CIRCUIT (D20)\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"600\" height=\"200\" rx=\"8\" fill=\"#FFFFFF\"/>\n      \n    <text x=\"300\" y=\"18\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">SERIES DC CIRCUIT (D20)</text>\n    \n      <line x1=\"105\" y1=\"56\" x2=\"105\" y2=\"103\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"89\" y1=\"103\" x2=\"121\" y2=\"103\" stroke=\"#C92A2A\" stroke-width=\"2.6\"/>\n      <line x1=\"96\" y1=\"119\" x2=\"114\" y2=\"119\" stroke=\"#0B2A4A\" stroke-width=\"3.6\"/>\n      <line x1=\"105\" y1=\"119\" x2=\"105\" y2=\"166\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"125\" y=\"107\" text-anchor=\"start\" font-size=\"13\" font-weight=\"800\" fill=\"#C92A2A\">+</text>\n      <text x=\"125\" y=\"128\" text-anchor=\"start\" font-size=\"14\" font-weight=\"800\" fill=\"#1F5FA8\">&minus;</text>\n      <text x=\"83\" y=\"109\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">V_T = 24 V</text>\n      <text x=\"83\" y=\"122\" text-anchor=\"end\" font-size=\"9.5\" font-weight=\"600\" fill=\"#5B6675\">DC Supply</text>\n    <line x1=\"105\" y1=\"56\" x2=\"158\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"533\" y1=\"56\" x2=\"545\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"545\" y1=\"56\" x2=\"545\" y2=\"166\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"105\" y1=\"166\" x2=\"545\" y2=\"166\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"158\" y1=\"56\" x2=\"193.5\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"193.5\" y=\"47\" width=\"54\" height=\"18\" rx=\"2\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"247.5\" y1=\"56\" x2=\"283\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"220.5\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R1</text>\n    <text x=\"220.5\" y=\"86\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0B2A4A\">4 Ω</text>\n    \n      <line x1=\"283\" y1=\"56\" x2=\"318.5\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"318.5\" y=\"47\" width=\"54\" height=\"18\" rx=\"2\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"372.5\" y1=\"56\" x2=\"408\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"345.5\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R2</text>\n    <text x=\"345.5\" y=\"86\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0B2A4A\">8 Ω</text>\n    \n      <line x1=\"408\" y1=\"56\" x2=\"443.5\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"443.5\" y=\"47\" width=\"54\" height=\"18\" rx=\"2\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"497.5\" y1=\"56\" x2=\"533\" y2=\"56\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"470.5\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R3</text>\n    <text x=\"470.5\" y=\"86\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0B2A4A\">12 Ω</text>\n    \n    <line x1=\"113\" y1=\"43\" x2=\"144\" y2=\"43\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"152,43 144,39.2 144,46.8\" fill=\"#C92A2A\"/>\n    <text x=\"132.5\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#C92A2A\">I_T</text>\n    </svg>\n    \n  </div>","parts":[{"key":"RT","label":"(a) Total resistance RT","unit":"Ω","expectedNum":24,"tolPct":1},{"key":"IT","label":"(b) Total current IT","unit":"A","expectedNum":1,"tolPct":1},{"key":"V2","label":"(c) Voltage drop V2","unit":"V","expectedNum":8,"tolPct":1}],"likelyErrorTags":["FORMULA_SELECTION_ERROR","CONCEPTUAL_ERROR","UNIT_OMISSION"]},{"id":"D21","num":21,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Parallel DC resistor circuit: reciprocal RT, branch currents, and total current","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","promptHtml":"<p>Refer to the parallel DC circuit above (<var>V<sub>T</sub></var> = 12 V, <var>R<sub>1</sub></var> = 6 &Omega;, <var>R<sub>2</sub></var> = 12 &Omega;). Calculate:</p><p>(a) Total equivalent resistance <var>R<sub>T</sub></var><br>(b) Branch currents <var>I<sub>1</sub></var> and <var>I<sub>2</sub></var><br>(c) Total supply current <var>I<sub>T</sub></var></p>","diagramSvg":"\n  <div class=\"diagram-frame\" style=\"margin:0.75rem 0 0.9rem 0; padding:0.75rem 0.85rem;\">\n    <svg viewBox=\"0 0 620 215\" width=\"620\" height=\"215\" role=\"img\" aria-label=\"PARALLEL DC CIRCUIT (D21)\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"620\" height=\"215\" rx=\"8\" fill=\"#FFFFFF\"/>\n      \n    <text x=\"310\" y=\"18\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">PARALLEL DC CIRCUIT (D21)</text>\n    \n      <line x1=\"105\" y1=\"48\" x2=\"105\" y2=\"109\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"89\" y1=\"109\" x2=\"121\" y2=\"109\" stroke=\"#C92A2A\" stroke-width=\"2.6\"/>\n      <line x1=\"96\" y1=\"125\" x2=\"114\" y2=\"125\" stroke=\"#0B2A4A\" stroke-width=\"3.6\"/>\n      <line x1=\"105\" y1=\"125\" x2=\"105\" y2=\"186\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"125\" y=\"113\" text-anchor=\"start\" font-size=\"13\" font-weight=\"800\" fill=\"#C92A2A\">+</text>\n      <text x=\"125\" y=\"134\" text-anchor=\"start\" font-size=\"14\" font-weight=\"800\" fill=\"#1F5FA8\">&minus;</text>\n      <text x=\"83\" y=\"115\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">V_T = 12 V</text>\n      <text x=\"83\" y=\"128\" text-anchor=\"end\" font-size=\"9.5\" font-weight=\"600\" fill=\"#5B6675\">DC Supply</text>\n    <line x1=\"105\" y1=\"48\" x2=\"455\" y2=\"48\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"105\" y1=\"186\" x2=\"455\" y2=\"186\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"119\" y1=\"36\" x2=\"249\" y2=\"36\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"257,36 249,32.2 249,39.8\" fill=\"#C92A2A\"/>\n    <text x=\"188\" y=\"31\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#C92A2A\">I_T</text>\n      <line x1=\"275\" y1=\"48\" x2=\"275\" y2=\"95\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"266\" y=\"95\" width=\"18\" height=\"44\" rx=\"2\" fill=\"#FFF4D6\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"275\" y1=\"139\" x2=\"275\" y2=\"186\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"291\" y=\"115\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R1</text>\n    <text x=\"291\" y=\"128\" text-anchor=\"start\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0B2A4A\">6 Ω</text><circle cx=\"275\" cy=\"48\" r=\"3.6\" fill=\"#0B2A4A\"/><circle cx=\"275\" cy=\"186\" r=\"3.6\" fill=\"#0B2A4A\"/>\n    <line x1=\"263\" y1=\"58\" x2=\"263\" y2=\"78\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"263,86 259.4,78 266.6,78\" fill=\"#C92A2A\"/>\n    <text x=\"256\" y=\"75\" text-anchor=\"end\" font-size=\"10\" font-weight=\"800\" fill=\"#C92A2A\">I1</text>\n      <line x1=\"455\" y1=\"48\" x2=\"455\" y2=\"95\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"446\" y=\"95\" width=\"18\" height=\"44\" rx=\"2\" fill=\"#FFF4D6\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"455\" y1=\"139\" x2=\"455\" y2=\"186\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"471\" y=\"115\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R2</text>\n    <text x=\"471\" y=\"128\" text-anchor=\"start\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0B2A4A\">12 Ω</text>\n    <line x1=\"443\" y1=\"58\" x2=\"443\" y2=\"78\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"443,86 439.4,78 446.6,78\" fill=\"#C92A2A\"/>\n    <text x=\"436\" y=\"75\" text-anchor=\"end\" font-size=\"10\" font-weight=\"800\" fill=\"#C92A2A\">I2</text>\n    </svg>\n    \n  </div>","parts":[{"key":"RT","label":"(a) Total resistance RT","unit":"Ω","expectedNum":4,"tolPct":1},{"key":"I1","label":"(b) Branch current I1","unit":"A","expectedNum":2,"tolPct":1},{"key":"I2","label":"(b) Branch current I2","unit":"A","expectedNum":1,"tolPct":1},{"key":"IT","label":"(c) Total current IT","unit":"A","expectedNum":3,"tolPct":1}],"likelyErrorTags":["FRACTION_ERROR","FORMULA_SELECTION_ERROR","DIAGRAM_INTERPRETATION_ERROR","UNIT_OMISSION"]},{"id":"D22","num":22,"section":"B","domain":"G","bloom":"C4","marks":6,"skill":"Series–parallel circuit reduction and open-circuit fault analysis","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1)","promptHtml":"<p>Refer to the series&ndash;parallel circuit above (<var>V<sub>T</sub></var> = 24 V, <var>R<sub>1</sub></var> = 4 &Omega;, <var>R<sub>2</sub></var> = 6 &Omega;, <var>R<sub>3</sub></var> = 12 &Omega;).</p><p>(a) Calculate the combined parallel resistance <var>R<sub>p</sub></var> of <var>R<sub>2</sub></var> and <var>R<sub>3</sub></var>, and the total circuit resistance <var>R<sub>T</sub></var>.<br>(b) Calculate total current <var>I<sub>T</sub></var> and voltage across the parallel block <var>V<sub>p</sub></var>.<br>(c) <strong>Analysis:</strong> If resistor <var>R<sub>3</sub></var> burns out (becomes an open circuit), calculate the new total current <var>I<sub>T,new</sub></var> and state whether total current <em>increases</em> or <em>decreases</em>.</p>","diagramSvg":"\n  <div class=\"diagram-frame\" style=\"margin:0.75rem 0 0.9rem 0; padding:0.75rem 0.85rem;\">\n    <svg viewBox=\"0 0 620 215\" width=\"620\" height=\"215\" role=\"img\" aria-label=\"SERIES–PARALLEL DC CIRCUIT (D22)\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"620\" height=\"215\" rx=\"8\" fill=\"#FFFFFF\"/>\n      \n    <text x=\"310\" y=\"18\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">SERIES–PARALLEL DC CIRCUIT (D22)</text>\n    \n      <line x1=\"105\" y1=\"54\" x2=\"105\" y2=\"113\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"89\" y1=\"113\" x2=\"121\" y2=\"113\" stroke=\"#C92A2A\" stroke-width=\"2.6\"/>\n      <line x1=\"96\" y1=\"129\" x2=\"114\" y2=\"129\" stroke=\"#0B2A4A\" stroke-width=\"3.6\"/>\n      <line x1=\"105\" y1=\"129\" x2=\"105\" y2=\"188\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"125\" y=\"117\" text-anchor=\"start\" font-size=\"13\" font-weight=\"800\" fill=\"#C92A2A\">+</text>\n      <text x=\"125\" y=\"138\" text-anchor=\"start\" font-size=\"14\" font-weight=\"800\" fill=\"#1F5FA8\">&minus;</text>\n      <text x=\"83\" y=\"119\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">V_T = 24 V</text>\n      <text x=\"83\" y=\"132\" text-anchor=\"end\" font-size=\"9.5\" font-weight=\"600\" fill=\"#5B6675\">DC Supply</text>\n    <line x1=\"105\" y1=\"54\" x2=\"148\" y2=\"54\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"284\" y1=\"54\" x2=\"485\" y2=\"54\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <line x1=\"105\" y1=\"188\" x2=\"485\" y2=\"188\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"148\" y1=\"54\" x2=\"189\" y2=\"54\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"189\" y=\"45\" width=\"54\" height=\"18\" rx=\"2\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"243\" y1=\"54\" x2=\"284\" y2=\"54\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"216\" y=\"36\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R1</text>\n    <text x=\"216\" y=\"84\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"700\" fill=\"#0B2A4A\">4 Ω</text>\n    \n    <line x1=\"111\" y1=\"41\" x2=\"134\" y2=\"41\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"142,41 134,37.2 134,44.8\" fill=\"#C92A2A\"/>\n    <text x=\"126.5\" y=\"36\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#C92A2A\">I_T</text>\n      <line x1=\"345\" y1=\"54\" x2=\"345\" y2=\"99\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"336\" y=\"99\" width=\"18\" height=\"44\" rx=\"2\" fill=\"#FFF4D6\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"345\" y1=\"143\" x2=\"345\" y2=\"188\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"361\" y=\"119\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R2</text>\n    <text x=\"361\" y=\"132\" text-anchor=\"start\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0B2A4A\">6 Ω</text><circle cx=\"345\" cy=\"54\" r=\"3.6\" fill=\"#0B2A4A\"/><circle cx=\"345\" cy=\"188\" r=\"3.6\" fill=\"#0B2A4A\"/>\n    <line x1=\"333\" y1=\"64\" x2=\"333\" y2=\"84\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"333,92 329.4,84 336.6,84\" fill=\"#C92A2A\"/>\n    <text x=\"326\" y=\"81\" text-anchor=\"end\" font-size=\"10\" font-weight=\"800\" fill=\"#C92A2A\">I2</text>\n      <line x1=\"485\" y1=\"54\" x2=\"485\" y2=\"99\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <rect x=\"476\" y=\"99\" width=\"18\" height=\"44\" rx=\"2\" fill=\"#FFF4D6\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"485\" y1=\"143\" x2=\"485\" y2=\"188\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n    <text x=\"501\" y=\"119\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">R3</text>\n    <text x=\"501\" y=\"132\" text-anchor=\"start\" font-size=\"9.6\" font-weight=\"700\" fill=\"#0B2A4A\">12 Ω</text>\n    <line x1=\"473\" y1=\"64\" x2=\"473\" y2=\"84\" stroke=\"#C92A2A\" stroke-width=\"2\"/>\n    <polygon points=\"473,92 469.4,84 476.6,84\" fill=\"#C92A2A\"/>\n    <text x=\"466\" y=\"81\" text-anchor=\"end\" font-size=\"10\" font-weight=\"800\" fill=\"#C92A2A\">I3</text>\n    </svg>\n    \n  </div>","parts":[{"key":"RT","label":"(a) Total resistance RT","unit":"Ω","expectedNum":8,"tolPct":1},{"key":"IT","label":"(b) Total current IT","unit":"A","expectedNum":3,"tolPct":1},{"key":"Vp","label":"(b) Parallel voltage Vp","unit":"V","expectedNum":12,"tolPct":1},{"key":"IT_new","label":"(c) New total current if R3 opens","unit":"A","expectedNum":2.4,"tolPct":1}],"likelyErrorTags":["DIAGRAM_INTERPRETATION_ERROR","CALCULATION_SEQUENCE_ERROR","FRACTION_ERROR","CONCEPTUAL_ERROR"]},{"id":"D23","num":23,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Electrical power and energy calculations in W, kW, kWh, and MJ","subject":"DJJ20263 Electrical & Electronic Technology (Topic 1.4)","promptHtml":"<p>A workshop electric heater connected to Malaysia&rsquo;s <strong>230 V</strong> supply draws a steady current of <strong>5 A</strong> for <strong>3 hours</strong>.</p><p>(a) Calculate the electrical power <var>P</var> in watts (<strong>W</strong>) and kilowatts (<strong>kW</strong>).<br>(b) Calculate the electrical energy consumed in kilowatt-hours (<strong>kWh</strong>).<br>(c) Convert this energy to megajoules (<strong>MJ</strong>), given 1 kWh = 3.6 MJ.</p>","diagramSvg":"","parts":[{"key":"P_W","label":"(a) Power P in W","unit":"W","expectedNum":1150,"tolPct":1},{"key":"P_kW","label":"(a) Power P in kW","unit":"kW","expectedNum":1.15,"tolPct":1},{"key":"E_kWh","label":"(b) Energy in kWh","unit":"kWh","expectedNum":3.45,"tolPct":1},{"key":"E_MJ","label":"(c) Energy in MJ","unit":"MJ","expectedNum":12.42,"tolPct":1}],"likelyErrorTags":["SI_PREFIX_ERROR","UNIT_CONVERSION_ERROR","DECIMAL_ERROR","UNIT_OMISSION"]},{"id":"D24","num":24,"section":"B","domain":"G","bloom":"C4","marks":6,"skill":"Magnetic circuit calculations (B, FM, H) with mm/mm²/mWb conversions and error diagnosis","subject":"DJJ20263 Electrical & Electronic Technology (Topic 2)","promptHtml":"<p>Refer to the closed iron magnetic core above: mean length <var>l</var> = <strong>200 mm</strong>, cross-sectional area <var>A</var> = <strong>500 mm<sup>2</sup></strong>, coil turns <var>N</var> = <strong>400</strong>, current <var>I</var> = <strong>0.5 A</strong>, and magnetic flux <var>&Phi;</var> = <strong>0.25 mWb</strong>.</p><p>(a) Calculate the magnetic flux density <var>B</var> = <var>&Phi; / A</var> in tesla (<strong>T</strong>).<br>(b) Calculate the magnetomotive force <var>F<sub>M</sub></var> = <var>N I</var> in ampere-turns (<strong>At</strong>) and magnetic field intensity <var>H</var> = <var>F<sub>M</sub> / l</var> in <strong>At/m</strong>.<br>(c) <strong>Error Diagnosis:</strong> Another student forgot to convert <var>A</var> from mm<sup>2</sup> to m<sup>2</sup> and wrote <var>B</var> = (0.25 &times; 10<sup>&minus;3</sup>) / 500 = 5 &times; 10<sup>&minus;7</sup> T. By what factor is their answer too small, and why?</p>","diagramSvg":"<div class=\"diagram-frame\" style=\"margin:0.7rem 0; padding:0.75rem;\">\n    <svg viewBox=\"0 0 520 220\" width=\"520\" height=\"220\" role=\"img\" aria-label=\"Closed rectangular iron magnetic core with 400-turn coil\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"520\" height=\"220\" rx=\"8\" fill=\"#FFFFFF\"/>\n      <text x=\"260\" y=\"20\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"800\" fill=\"#0B2A4A\">CLOSED IRON MAGNETIC CORE (D24)</text>\n      <rect x=\"130\" y=\"42\" width=\"260\" height=\"135\" rx=\"6\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2.5\"/>\n      <rect x=\"172\" y=\"76\" width=\"176\" height=\"67\" rx=\"3\" fill=\"#FFFFFF\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <rect x=\"151\" y=\"59\" width=\"218\" height=\"101\" rx=\"4\" fill=\"none\" stroke=\"#1F5FA8\" stroke-width=\"1.6\" stroke-dasharray=\"6,4\"/>\n      <!-- Coil windings on left limb -->\n      <rect x=\"118\" y=\"72\" width=\"66\" height=\"14\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <rect x=\"118\" y=\"92\" width=\"66\" height=\"14\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <rect x=\"118\" y=\"112\" width=\"66\" height=\"14\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <rect x=\"118\" y=\"132\" width=\"66\" height=\"14\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <!-- Coil leads -->\n      <line x1=\"65\" y1=\"79\" x2=\"118\" y2=\"79\" stroke=\"#C92A2A\" stroke-width=\"2.2\"/>\n      <line x1=\"65\" y1=\"139\" x2=\"118\" y2=\"139\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"58\" y=\"75\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#C92A2A\">I = 0.5 A</text>\n      <text x=\"58\" y=\"112\" text-anchor=\"end\" font-size=\"11\" font-weight=\"800\" fill=\"#B45309\">N = 400</text>\n      <text x=\"58\" y=\"126\" text-anchor=\"end\" font-size=\"10\" font-weight=\"700\" fill=\"#B45309\">turns</text>\n      <!-- Flux and dimension labels -->\n      <text x=\"260\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">Mean path l = 200 mm</text>\n      <text x=\"260\" y=\"124\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">Flux &Phi; = 0.25 mWb</text>\n      <text x=\"405\" y=\"106\" text-anchor=\"start\" font-size=\"11\" font-weight=\"800\" fill=\"#0B2A4A\">Area A =</text>\n      <text x=\"405\" y=\"122\" text-anchor=\"start\" font-size=\"11\" font-weight=\"800\" fill=\"#1F5FA8\">500 mm&sup2;</text>\n      <text x=\"260\" y=\"200\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#475569\">Dashed line represents mean magnetic path length l around the core.</text>\n    </svg>\n  </div>","parts":[{"key":"B","label":"(a) Flux density B","unit":"T","expectedNum":0.5,"tolPct":1},{"key":"FM","label":"(b) Magnetomotive force FM","unit":"At","expectedNum":200,"tolPct":1},{"key":"H","label":"(b) Field intensity H","unit":"At/m","expectedNum":1000,"tolPct":1}],"likelyErrorTags":["UNIT_CONVERSION_ERROR","SI_PREFIX_ERROR","SCIENTIFIC_NOTATION_ERROR","INDEX_ERROR"]},{"id":"D25","num":25,"section":"B","domain":"G","bloom":"C3","marks":5,"skill":"Three-phase induction motor synchronous speed, percentage slip, and rotor frequency","subject":"DJJ20263 Electrical & Electronic Technology (Topic 3)","promptHtml":"<p>A <strong>4-pole</strong> three-phase induction motor is connected to a <strong>50 Hz</strong> supply and runs at a full-load rotor speed of <strong>1440 rpm</strong>. Calculate:</p><p>(a) Synchronous speed <var>N<sub>s</sub></var> = <span class=\"frac\"><span class=\"num\">120 <var>f</var></span><span class=\"den\"><var>P</var></span></span> (in rpm)<br>(b) Percentage slip <var>%s</var> = <span class=\"frac\"><span class=\"num\"><var>N<sub>s</sub></var> &minus; <var>N<sub>r</sub></var></span><span class=\"den\"><var>N<sub>s</sub></var></span></span> &times; 100%<br>(c) Rotor frequency <var>f<sub>r</sub></var> = <var>s &times; f</var> (in Hz)</p>","diagramSvg":"","parts":[{"key":"Ns","label":"(a) Synchronous speed Ns","unit":"rpm","expectedNum":1500,"tolPct":0.5},{"key":"slipPct","label":"(b) Percentage slip %s","unit":"%","expectedNum":4,"tolPct":1},{"key":"fr","label":"(c) Rotor frequency fr","unit":"Hz","expectedNum":2,"tolPct":1}],"likelyErrorTags":["SUBSTITUTION_ERROR","DECIMAL_ERROR","CALCULATION_SEQUENCE_ERROR","UNIT_OMISSION"]},{"id":"D26","num":26,"section":"B","domain":"G","bloom":"C4","marks":5,"skill":"Piecewise velocity–time graph analysis: acceleration, deceleration, total displacement, and comparison","subject":"DBS10042 Engineering Science (Linear Motion)","promptHtml":"<p>Refer to the velocity&ndash;time graph above for an automated factory trolley (0 to 30 s):</p><p>(a) Calculate the acceleration during <strong>Stage 1</strong> (0 to 10 s).<br>(b) Calculate the total displacement covered during the full <strong>30 s</strong> journey (area under the graph).<br>(c) <strong>Analysis:</strong> Calculate the magnitude of deceleration in <strong>Stage 3</strong> (25 to 30 s) and state which stage (Stage 1 or Stage 3) has the greater rate of speed change.</p>","diagramSvg":"<div class=\"diagram-frame\" style=\"margin:0.7rem 0; padding:0.75rem;\">\n    <svg viewBox=\"0 0 540 260\" width=\"540\" height=\"260\" role=\"img\" aria-label=\"Piecewise linear velocity versus time graph for factory conveyor trolley\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"540\" height=\"260\" rx=\"8\" fill=\"#FFFFFF\"/>\n      <text x=\"270\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\">Velocity (m/s) vs Time (s) Graph — Automated Trolley (D26)</text>\n      <line x1=\"141.7\" y1=\"38\" x2=\"141.7\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"141.7\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">5</text><line x1=\"208.3\" y1=\"38\" x2=\"208.3\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"208.3\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">10</text><line x1=\"275.0\" y1=\"38\" x2=\"275.0\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"275.0\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">15</text><line x1=\"341.7\" y1=\"38\" x2=\"341.7\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"341.7\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">20</text><line x1=\"408.3\" y1=\"38\" x2=\"408.3\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"408.3\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">25</text><line x1=\"475.0\" y1=\"38\" x2=\"475.0\" y2=\"208\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"475.0\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">30</text><line x1=\"75\" y1=\"174.0\" x2=\"475\" y2=\"174.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"178\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">5</text><line x1=\"75\" y1=\"140.0\" x2=\"475\" y2=\"140.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"144\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">10</text><line x1=\"75\" y1=\"106.0\" x2=\"475\" y2=\"106.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"110\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">15</text><line x1=\"75\" y1=\"72.0\" x2=\"475\" y2=\"72.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"76\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">20</text><line x1=\"75\" y1=\"38.0\" x2=\"475\" y2=\"38.0\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><text x=\"65\" y=\"42\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">25</text>\n      <polygon points=\"75.0,208.0 208.3,72.0 408.3,72.0 475.0,208.0\" fill=\"rgba(31,95,168,0.12)\"/>\n      <line x1=\"75\" y1=\"208\" x2=\"489\" y2=\"208\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <line x1=\"75\" y1=\"208\" x2=\"75\" y2=\"26\" stroke=\"#0B2A4A\" stroke-width=\"2.2\"/>\n      <text x=\"65\" y=\"224\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">0</text>\n      <text x=\"275\" y=\"250\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\">Time, t (s)</text>\n      <text x=\"22\" y=\"123\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"#0B2A4A\" transform=\"rotate(-90 22 123)\">Velocity, v (m/s)</text>\n      <polyline points=\"75.0,208.0 208.3,72.0 408.3,72.0 475.0,208.0\" fill=\"none\" stroke=\"#1F5FA8\" stroke-width=\"3\"/>\n      <circle cx=\"208.3\" cy=\"72.0\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"408.3\" cy=\"72.0\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <circle cx=\"475.0\" cy=\"208.0\" r=\"4.5\" fill=\"#C92A2A\"/>\n      <text x=\"141.7\" y=\"119.6\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">Stage 1</text>\n      <text x=\"308.3\" y=\"61.8\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">Stage 2 (Constant)</text>\n      <text x=\"455.0\" y=\"119.6\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#C92A2A\">Stage 3</text>\n    </svg>\n  </div>","parts":[{"key":"a1","label":"(a) Stage 1 acceleration","unit":"m/s²","expectedNum":2,"tolPct":1},{"key":"disp","label":"(b) Total displacement (0–30 s)","unit":"m","expectedNum":450,"tolPct":1},{"key":"a3","label":"(c) Stage 3 deceleration magnitude","unit":"m/s²","expectedNum":4,"tolPct":1}],"likelyErrorTags":["GRAPH_INTERPRETATION_ERROR","ARITHMETIC_ERROR","SIGN_ERROR","CONCEPTUAL_ERROR"]},{"id":"D27","num":27,"section":"B","domain":"G","bloom":"C3","marks":4,"skill":"Mechanical work, power, and rearranging kinetic energy formula for velocity","subject":"DBS10042 Engineering Science (Work, Energy & Power)","promptHtml":"<p>(a) A workshop hoist exerts a steady vertical force of <strong>1200 N</strong> to lift a gearbox through a height of <strong>8 m</strong> in <strong>6 s</strong>. Calculate the work done <var>W</var> (in <strong>J</strong>) and mechanical power <var>P</var> (in <strong>W</strong>).<br>(b) A moving machine part of mass <var>m</var> = <strong>4 kg</strong> has kinetic energy <var>E<sub>k</sub></var> = <strong>72 J</strong>. Rearrange <var>E<sub>k</sub></var> = &frac12;<var>m v</var><sup>2</sup> to calculate its velocity <var>v</var> in <strong>m/s</strong>.</p>","diagramSvg":"","parts":[{"key":"W","label":"(a) Work done W","unit":"J","expectedNum":9600,"tolPct":1},{"key":"P","label":"(a) Mechanical power P","unit":"W","expectedNum":1600,"tolPct":1},{"key":"v","label":"(b) Velocity v","unit":"m/s","expectedNum":6,"tolPct":1}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","ALGEBRA_ERROR","UNIT_OMISSION"]},{"id":"D28","num":28,"section":"B","domain":"G","bloom":"C4","marks":5,"skill":"Hydraulic lift proportion, density unit conversion, and formula-direction error diagnosis","subject":"DBS10042 Engineering Science (Density & Hydraulics)","promptHtml":"<p>(a) Refer to the hydraulic lift diagram above (<var>A<sub>1</sub></var> = <strong>0.02 m<sup>2</sup></strong>, <var>A<sub>2</sub></var> = <strong>0.50 m<sup>2</sup></strong>, output load <var>F<sub>2</sub></var> = <strong>5000 N</strong>). Using Pascal&rsquo;s Principle <span class=\"frac\"><span class=\"num\"><var>F<sub>1</sub></var></span><span class=\"den\"><var>A<sub>1</sub></var></span></span> = <span class=\"frac\"><span class=\"num\"><var>F<sub>2</sub></var></span><span class=\"den\"><var>A<sub>2</sub></var></span></span>, calculate the required input force <var>F<sub>1</sub></var> in newtons (<strong>N</strong>).<br>(b) An aluminium block has mass <strong>2700 g</strong> and volume <strong>1000 cm<sup>3</sup></strong>. Calculate its density <var>&rho;</var> = <var>m / V</var> in <strong>kg/m<sup>3</sup></strong>.<br>(c) <strong>Error Diagnosis:</strong> A student rearranged Pascal&rsquo;s equation as <var>F<sub>1</sub></var> = <var>F<sub>2</sub></var> &times; (<var>A<sub>2</sub> / A<sub>1</sub></var>) and obtained 125 000 N. Explain mathematically and physically why this answer must be wrong.</p>","diagramSvg":"<div class=\"diagram-frame\" style=\"margin:0.7rem 0; padding:0.75rem;\">\n    <svg viewBox=\"0 0 520 225\" width=\"520\" height=\"225\" role=\"img\" aria-label=\"Hydraulic lift system with small input piston A1 and large output piston A2\" style=\"max-width:100%; height:auto;\">\n      <rect x=\"0\" y=\"0\" width=\"520\" height=\"225\" rx=\"8\" fill=\"#FFFFFF\"/>\n      <text x=\"260\" y=\"20\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"800\" fill=\"#0B2A4A\">HYDRAULIC LIFT SYSTEM (D28)</text>\n      <!-- Hydraulic fluid body -->\n      <path d=\"M120,95 L120,185 L390,185 L390,95 L300,95 L300,152 L166,152 L166,95 Z\" fill=\"#DCE9F7\" stroke=\"#0B2A4A\" stroke-width=\"2.4\"/>\n      <!-- Small piston -->\n      <rect x=\"122\" y=\"82\" width=\"42\" height=\"14\" fill=\"#94A3B8\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <line x1=\"143\" y1=\"45\" x2=\"143\" y2=\"78\" stroke=\"#C92A2A\" stroke-width=\"3\"/>\n      <polygon points=\"143,82 137,71 149,71\" fill=\"#C92A2A\"/>\n      <text x=\"143\" y=\"38\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"800\" fill=\"#C92A2A\">F&#8321; = ?</text>\n      <text x=\"143\" y=\"122\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">A&#8321; = 0.02 m&sup2;</text>\n      <!-- Large piston & load -->\n      <rect x=\"302\" y=\"82\" width=\"86\" height=\"14\" fill=\"#94A3B8\" stroke=\"#0B2A4A\" stroke-width=\"2\"/>\n      <rect x=\"315\" y=\"42\" width=\"60\" height=\"40\" rx=\"4\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/>\n      <text x=\"345\" y=\"60\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#78350F\">Load</text>\n      <text x=\"345\" y=\"74\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#78350F\">F&#8322; = 5000 N</text>\n      <text x=\"345\" y=\"122\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#0B2A4A\">A&#8322; = 0.50 m&sup2;</text>\n      <text x=\"255\" y=\"172\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1F5FA8\">Incompressible Hydraulic Oil (P&#8321; = P&#8322;)</text>\n    </svg>\n  </div>","parts":[{"key":"F1","label":"(a) Required input force F1","unit":"N","expectedNum":200,"tolPct":1},{"key":"rho","label":"(b) Density ρ in kg/m³","unit":"kg/m³","expectedNum":2700,"tolPct":1}],"likelyErrorTags":["FORMULA_REARRANGEMENT_ERROR","UNIT_CONVERSION_ERROR","CONCEPTUAL_ERROR","DIAGRAM_INTERPRETATION_ERROR"]}];
+      var DOMAINS = {"A":{"code":"A","name":"Number Sense & Numerical Fluency","priority":"Critical","description":"Signed integers, order of operations, fractions, reciprocals, decimals, ratios, and rounding."},"B":{"code":"B","name":"Powers, Scientific Notation & SI Prefixes","priority":"Critical","description":"Laws of indices, powers of ten, scientific notation, and SI prefix arithmetic."},"C":{"code":"C","name":"Algebraic Competency","priority":"Critical","description":"Simplifying expressions, algebraic fractions, substitution, solving linear equations, and rearranging formulae."},"D":{"code":"D","name":"Engineering Unit Conversion","priority":"Critical","description":"Direct SI conversions, compound units (km/h, g/cm3), and squared/cubed area conversions (mm2, cm2)."},"E":{"code":"E","name":"Formula Interpretation & Application","priority":"High","description":"Identifying known/unknown variables, selecting appropriate formulae, substituting, and checking units."},"F":{"code":"F","name":"Graphical & Spatial Interpretation","priority":"High","description":"Reading labelled axes/scales, computing straight-line gradients, and interpreting engineering diagrams."},"G":{"code":"G","name":"Engineering Mathematical Applications","priority":"Core","description":"Applying mathematics to Ohm's Law, series/parallel circuits, power/energy, magnetic circuits, induction motors, kinematics, work/energy, and hydraulics."}};
+      var INTERVENTIONS = [{"id":"INT-T1-PREFIX","tier":1,"tierLabel":"Tier 1: Immediate Foundational Remediation (Week 1–2)","title":"SI Prefixes, Scientific Notation & Area Unit Conversion Drill","domains":["B","D"],"errorTags":["SI_PREFIX_ERROR","SCIENTIFIC_NOTATION_ERROR","INDEX_ERROR","UNIT_CONVERSION_ERROR"],"actions":["Provide laminated PMM SI Prefix & Power-of-10 Ladder card (M, k, base, m, u) for every tutorial.","Run a 20-minute calculator drill on the EXP / x10^x key (avoiding typing x 10 ^ separately in denominators).","Practise explicit 2-step area conversion boxes (mm -> 10^-3 m, therefore mm^2 -> 10^-6 m^2) before Topic 2 magnetic circuits."]},{"id":"INT-T1-NUM","tier":1,"tierLabel":"Tier 1: Immediate Foundational Remediation (Week 1–2)","title":"Fractions, Reciprocals, Signed Numbers & Order of Operations Clinic","domains":["A"],"errorTags":["NUMBER_SENSE_ERROR","ARITHMETIC_ERROR","FRACTION_ERROR","DECIMAL_ERROR","SIGN_ERROR","CALCULATION_SEQUENCE_ERROR"],"actions":["Deliver 15-minute structured micro-drills on BODMAS with negative integers and decimal division.","Teach the parallel-resistance \"invert-add-invert\" checklist using the calculator x^-1 key to eliminate forgotten reciprocals.","Use ratio bar diagrams to link ratio sharing directly to the Voltage Divider Law."]},{"id":"INT-T2-ALG","tier":2,"tierLabel":"Tier 2: Topic-Specific Engineering Mathematics Support (Week 2–4)","title":"Formula Transposition & Equation Rearrangement Workshop","domains":["C","E"],"errorTags":["ALGEBRA_ERROR","FORMULA_REARRANGEMENT_ERROR","SUBSTITUTION_ERROR","FORMULA_SELECTION_ERROR"],"actions":["Use the \"Given -> Required -> Unit Check -> Formula -> Rearrange -> Substitute\" 6-box scaffold on all DJJ20263 worksheets.","Drill 3-variable triangle rearrangements (V=IR, B=Phi/A, H=FM/l) before progressing to 4-variable and squared equations (P=I^2R, Ek=1/2 mv^2, s=(Ns-Nr)/Ns).","Require students to circle the unknown variable and isolate it symbolically before substituting numbers."]},{"id":"INT-T2-GRAPH","tier":2,"tierLabel":"Tier 2: Topic-Specific Engineering Mathematics Support (Week 3–5)","title":"Engineering Diagrams, Circuit Topology & Graph Reading Studio","domains":["F"],"errorTags":["GRAPH_INTERPRETATION_ERROR","DIAGRAM_INTERPRETATION_ERROR"],"actions":["Use colour-coded node tracing on DC schematics to distinguish series paths from parallel junctions before computing RT.","Practise reading axis units and scale intervals on V-I and v-t graphs; explicitly pair gradient with rate/resistance and area with total displacement."]},{"id":"INT-T3-ENG","tier":3,"tierLabel":"Tier 3: Guided Engineering Problem-Solving (Ongoing DJJ20263)","title":"Scaffolded Multi-Step Circuit, Magnetic & Motor Problem Solving","domains":["G"],"errorTags":["CONCEPTUAL_ERROR","UNIT_OMISSION","INCOMPLETE_WORKING"],"actions":["Pair practical lab measurements (multimeter readings) with worked examples so students verify mathematical reasonableness against hands-on intuition.","Enforce mandatory unit writing at every final answer line and sanity-check estimates (e.g., parallel RT must be smaller than the smallest branch resistor).","Use peer-checked \"Redraw & Reduce\" templates for Topic 1 networks and Topic 2 magnetic circuits."]},{"id":"INT-T4-FOLLOWUP","tier":4,"tierLabel":"Tier 4: Follow-Up Re-Assessment & Monitoring (Week 5–6)","title":"Targeted 15-Minute Mini-Diagnostic Re-Check (Pre-Topic 2 & Pre-Test 1)","domains":["A","B","C","D","E","F","G"],"errorTags":[],"actions":["Re-assess only the weak domains identified per student after 2–3 weeks of targeted clinics (do not use as punitive grading).","Track reduction in specific error tags (especially UNIT_CONVERSION_ERROR, FRACTION_ERROR, FORMULA_REARRANGEMENT_ERROR) before DJJ20263 Topic 2 Electromagnetism."]}];
+      var DURATION_SEC = 3600;
+      var LOCAL_STORE_KEY = 'djj20263_diagnostic_submissions_v1';
+      var DRAFT_KEY_PREFIX = 'djj20263_diagnostic_draft_';
+      var OCR_CONFIDENCE_THRESHOLD = 75;
+
+      var profile = (window.EETAuth && window.EETAuth.getSession()) || null;
+      var isStaff = !!(window.EETAuth && window.EETAuth.isStaffOrAdmin(profile));
+      var timerInterval = null;
+      var endTimeMs = 0;
+      var scanDataByQ = {};
+      var isReleased = false;
+
+      function getDraftKey() {
+        var id = (profile && (profile.matric || profile.email)) ? String(profile.matric || profile.email).toUpperCase() : 'ANON';
+        return DRAFT_KEY_PREFIX + id;
+      }
+
+      function parseNumericInput(raw) {
+        if (raw === null || raw === undefined) return NaN;
+        var s = String(raw).trim().replace(/,/g, '').replace(/\s+/g, '');
+        if (!s) return NaN;
+        // Support simple fraction like 1/4
+        if (/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)) {
+          var fp = s.split('/');
+          var den = parseFloat(fp[1]);
+          return den !== 0 ? parseFloat(fp[0]) / den : NaN;
+        }
+        // Support 4.5x10^-4 or 4.5*10^-4
+        s = s.replace(/[xX*]10\^[()]?(-?\d+)[()]?/g, 'e$1');
+        var v = parseFloat(s);
+        return isNaN(v) ? NaN : v;
+      }
+
+      function updateAnsweredCounter() {
+        var answered = 0;
+        QUESTIONS.forEach(function(q) {
+          var hasAny = q.parts.some(function(p) {
+            var el = document.getElementById('inp-' + q.id + '-' + p.key);
+            return el && el.value.trim() !== '';
+          });
+          if (hasAny) answered++;
+        });
+        var el = document.getElementById('diag-progress-txt');
+        if (el) el.textContent = 'Answered: ' + answered + ' / ' + QUESTIONS.length + ' questions';
+      }
+
+      function saveDraft() {
+        var draft = { savedAt: Date.now(), endTimeMs: endTimeMs, answers: {}, workings: {} };
+        QUESTIONS.forEach(function(q) {
+          draft.answers[q.id] = {};
+          q.parts.forEach(function(p) {
+            var el = document.getElementById('inp-' + q.id + '-' + p.key);
+            if (el) draft.answers[q.id][p.key] = el.value;
+          });
+          var w = document.getElementById('work-' + q.id);
+          if (w) draft.workings[q.id] = w.value;
+        });
+        try { localStorage.setItem(getDraftKey(), JSON.stringify(draft)); } catch (e) {}
+        updateAnsweredCounter();
+      }
+
+      function loadDraft() {
+        try {
+          var raw = localStorage.getItem(getDraftKey());
+          if (!raw) return null;
+          var draft = JSON.parse(raw);
+          QUESTIONS.forEach(function(q) {
+            if (draft.answers && draft.answers[q.id]) {
+              q.parts.forEach(function(p) {
+                var el = document.getElementById('inp-' + q.id + '-' + p.key);
+                if (el && draft.answers[q.id][p.key] !== undefined) el.value = draft.answers[q.id][p.key];
+              });
+            }
+            var w = document.getElementById('work-' + q.id);
+            if (w && draft.workings && draft.workings[q.id] !== undefined) w.value = draft.workings[q.id];
+          });
+          updateAnsweredCounter();
+          return draft;
+        } catch (e) { return null; }
+      }
+
+      function startTimer(existingEnd) {
+        endTimeMs = (existingEnd && existingEnd > Date.now()) ? existingEnd : (Date.now() + DURATION_SEC * 1000);
+        saveDraft();
+        if (timerInterval) clearInterval(timerInterval);
+        function tick() {
+          var rem = Math.max(0, Math.floor((endTimeMs - Date.now()) / 1000));
+          var m = Math.floor(rem / 60);
+          var s = rem % 60;
+          var clk = document.getElementById('diag-timer-clock');
+          if (clk) {
+            clk.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+            if (rem <= 300) clk.classList.add('urgent');
+          }
+          if (rem === 0) {
+            clearInterval(timerInterval);
+            var msg = document.getElementById('diag-submit-msg');
+            if (msg) { msg.textContent = '⏰ Time is up (60:00). Please click Submit Diagnostic Assessment now.'; msg.style.color = '#DC2626'; }
+          }
+        }
+        tick();
+        timerInterval = setInterval(tick, 1000);
+      }
+
+      function evaluatePreliminary() {
+        var qResults = [];
+        var domainScores = {};
+        var bloomScores = { C1: { got: 0, max: 0 }, C2: { got: 0, max: 0 }, C3: { got: 0, max: 0 }, C4: { got: 0, max: 0 } };
+        Object.keys(DOMAINS).forEach(function(d) { domainScores[d] = { got: 0, max: 0, qCount: 0, answered: 0 }; });
+
+        var totalGot = 0;
+        var reviewFlags = 0;
+        var tagCounts = {};
+
+        QUESTIONS.forEach(function(q) {
+          var partMatches = 0;
+          var rawResponses = {};
+          var inferredTags = [];
+          var wEl = document.getElementById('work-' + q.id);
+          var workingText = wEl ? wEl.value.trim() : '';
+          var scanInfo = scanDataByQ[q.id] || null;
+          var combinedWork = workingText + (scanInfo && scanInfo.ocrText ? (' [OCR: ' + scanInfo.ocrText + ']') : '');
+
+          var anyEntered = false;
+          q.parts.forEach(function(p) {
+            var el = document.getElementById('inp-' + q.id + '-' + p.key);
+            var rawVal = el ? el.value.trim() : '';
+            rawResponses[p.key] = rawVal;
+            if (rawVal !== '') anyEntered = true;
+            var numVal = parseNumericInput(rawVal);
+            if (!isNaN(numVal)) {
+              var exp = p.expectedNum;
+              var tol = Math.max(Math.abs(exp) * ((p.tolPct || 1) / 100), 1e-6);
+              if (Math.abs(numVal - exp) <= tol) {
+                partMatches++;
+              } else {
+                // Evidence-based preliminary error tagging (never guesses without numeric pattern)
+                if (exp !== 0 && Math.abs(numVal + exp) <= tol) {
+                  inferredTags.push('SIGN_ERROR');
+                } else if (exp !== 0 && (Math.abs(numVal / exp - 1000) < 1 || Math.abs(exp / numVal - 1000) < 1 || Math.abs(numVal / exp - 1e6) < 10 || Math.abs(exp / numVal - 1e6) < 10)) {
+                  inferredTags.push(q.domain === 'D' ? 'UNIT_CONVERSION_ERROR' : 'SI_PREFIX_ERROR');
+                } else if (exp !== 0 && Math.abs(numVal - (1 / exp)) <= Math.max(Math.abs(1 / exp) * 0.02, 1e-4)) {
+                  inferredTags.push('FRACTION_ERROR');
+                }
+              }
+            }
+          });
+
+          var prelimScore = q.parts.length > 0 ? Math.round((partMatches / q.parts.length) * q.marks * 2) / 2 : 0;
+          var ocrLowConf = !!(scanInfo && scanInfo.confidence < OCR_CONFIDENCE_THRESHOLD);
+          var needsReview = ocrLowConf || (q.bloom === 'C4') || (partMatches < q.parts.length && combinedWork.length > 10);
+          if (!anyEntered || (partMatches < q.parts.length && combinedWork.length < 5)) {
+            inferredTags.push('INCOMPLETE_WORKING');
+          }
+          // Deduplicate tags
+          var uniqueTags = [];
+          inferredTags.forEach(function(t) { if (uniqueTags.indexOf(t) === -1) uniqueTags.push(t); });
+          uniqueTags.forEach(function(t) { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+
+          if (needsReview) reviewFlags++;
+          totalGot += prelimScore;
+          domainScores[q.domain].got += prelimScore;
+          domainScores[q.domain].max += q.marks;
+          domainScores[q.domain].qCount += 1;
+          if (anyEntered) domainScores[q.domain].answered += 1;
+          bloomScores[q.bloom].got += prelimScore;
+          bloomScores[q.bloom].max += q.marks;
+
+          qResults.push({
+            qid: q.id,
+            domain: q.domain,
+            bloom: q.bloom,
+            maxMarks: q.marks,
+            prelimMarks: prelimScore,
+            awardedMarks: prelimScore,
+            rawResponses: rawResponses,
+            workingText: workingText,
+            ocrText: scanInfo ? scanInfo.ocrText : '',
+            ocrConfidence: scanInfo ? scanInfo.confidence : null,
+            errorTags: uniqueTags,
+            needsReview: needsReview,
+            reviewedBy: '',
+            reviewerNote: ''
+          });
+        });
+
+        var avgConf = 100;
+        var scanList = qResults.filter(function(r) { return r.ocrConfidence !== null; });
+        if (scanList.length > 0) {
+          avgConf = Math.round(scanList.reduce(function(s, r) { return s + r.ocrConfidence; }, 0) / scanList.length);
+        }
+
+        return {
+          id: 'DIAG-' + Date.now(),
+          submittedAt: new Date().toISOString(),
+          studentId: profile ? String(profile.matric || 'UNKNOWN').toUpperCase() : 'UNKNOWN',
+          studentName: profile ? String(profile.name || 'STUDENT').toUpperCase() : 'STUDENT',
+          studentClass: profile ? String(profile.studentClass || 'DKM').toUpperCase() : 'DKM',
+          studentEmail: profile ? String(profile.email || '') : '',
+          totalMarks: Math.round(totalGot * 10) / 10,
+          maxMarks: 100,
+          pct: Math.round(totalGot * 10) / 10,
+          domainScores: domainScores,
+          bloomScores: bloomScores,
+          tagCounts: tagCounts,
+          reviewFlags: reviewFlags,
+          ocrAvgConfidence: avgConf,
+          status: reviewFlags > 0 ? 'PENDING_LECTURER_REVIEW' : 'PRELIMINARY_AUTO_CHECKED',
+          questions: qResults
+        };
+      }
+
+      function renderStudentFeedback(sub) {
+        var box = document.getElementById('diag-result-box');
+        var sumEl = document.getElementById('diag-result-summary');
+        var domEl = document.getElementById('diag-result-domains');
+        var nextEl = document.getElementById('diag-result-next');
+        if (!box) return;
+
+        sumEl.innerHTML = '<div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:0.8rem;">'
+          + '<div style="background:#0B2A4A; color:#FFE6A8; padding:0.7rem 1.1rem; border-radius:10px; font-weight:800;">Preliminary Score: ' + sub.totalMarks + ' / 100 (' + sub.pct + '%)</div>'
+          + '<div style="background:#EFF6FB; color:#0B2A4A; padding:0.7rem 1.1rem; border-radius:10px; font-weight:700;">Questions Flagged for Lecturer Method-Mark Review: ' + sub.reviewFlags + '</div>'
+          + '</div>';
+
+        var weakDomains = [];
+        domEl.innerHTML = Object.keys(DOMAINS).map(function(dKey) {
+          var ds = sub.domainScores[dKey];
+          var dPct = ds.max > 0 ? Math.round((ds.got / ds.max) * 100) : 0;
+          var statusLbl = ds.answered < 2 ? 'Insufficient Evidence' : (dPct >= 75 ? 'Demonstrated' : (dPct >= 50 ? 'Developing' : 'Needs Support'));
+          var col = statusLbl === 'Demonstrated' ? '#166534' : (statusLbl === 'Developing' ? '#92400E' : '#991B1B');
+          if (statusLbl === 'Needs Support') weakDomains.push('Domain ' + dKey + ': ' + DOMAINS[dKey].name);
+          return '<div class="diag-dom-card">'
+            + '<div style="font-size:0.78rem; font-weight:800; color:#1F5FA8;">DOMAIN ' + dKey + '</div>'
+            + '<div style="font-size:0.9rem; font-weight:800; color:#0B2A4A; margin:0.15rem 0;">' + DOMAINS[dKey].name + '</div>'
+            + '<div style="font-size:0.84rem; font-weight:700; color:' + col + ';">' + ds.got + ' / ' + ds.max + ' (' + dPct + '%) &bull; ' + statusLbl + '</div>'
+            + '</div>';
+        }).join('');
+
+        if (weakDomains.length > 0) {
+          nextEl.innerHTML = '<strong>🎯 Recommended Focus Areas Before Topic 2:</strong> ' + weakDomains.join('; ') + '. Your lecturer will use this profile to provide guided step-by-step practice.';
+        } else {
+          nextEl.innerHTML = '<strong>🌟 Good Mathematical Readiness:</strong> You demonstrated solid foundations across core domains. Your lecturer will review your written working for full confirmation.';
+        }
+        box.style.display = 'block';
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function saveSubmissionLocal(sub) {
+        try {
+          var arr = JSON.parse(localStorage.getItem(LOCAL_STORE_KEY) || '[]');
+          arr = arr.filter(function(x) { return x.studentId !== sub.studentId; });
+          arr.push(sub);
+          localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(arr));
+        } catch (e) {}
+      }
+
+      function syncSubmissionCloud(sub) {
+        var apiUrl = (window.EETAuth && window.EETAuth.getApiUrl()) || '';
+        if (!apiUrl || apiUrl.indexOf('https://script.google.com/') !== 0) {
+          return Promise.resolve({ ok: true, local: true });
+        }
+        return fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          body: JSON.stringify({
+            action: 'submit_diagnostic',
+            matric: sub.studentId,
+            name: sub.studentName,
+            studentClass: sub.studentClass,
+            topic: 'Diagnostic Assessment (28 Qs)',
+            progress: '100% (Diagnostic)',
+            score: sub.totalMarks + '/100 (' + sub.pct + '%) | Flags: ' + sub.reviewFlags,
+            payloadJson: JSON.stringify(sub)
+          })
+        }).then(function(r) { return r.json(); }).catch(function() { return { ok: false, local: true }; });
+      }
+
+      function checkReleaseStatus() {
+        var apiUrl = (window.EETAuth && window.EETAuth.getApiUrl()) || '';
+        var staffStatus = document.getElementById('staff-release-status');
+        var toggleBtn = document.getElementById('btn-toggle-release');
+
+        function applyState(enabled) {
+          isReleased = !!enabled;
+          if (staffStatus) {
+            staffStatus.textContent = isReleased
+              ? '✅ UNLOCKED — Students can currently access the Diagnostic Assessment.'
+              : '🔒 LOCKED — Students cannot open the Diagnostic Assessment yet.';
+          }
+          if (toggleBtn) {
+            toggleBtn.textContent = isReleased ? '🔒 Lock for Students' : '🔓 Unlock for Students';
+          }
+          if (isStaff || isReleased) {
+            document.getElementById('student-locked-view').style.display = 'none';
+            if (document.getElementById('diag-test-workspace').style.display !== 'block') {
+              document.getElementById('diag-briefing').style.display = 'block';
+            }
+          } else {
+            document.getElementById('student-locked-view').style.display = 'block';
+            document.getElementById('diag-briefing').style.display = 'none';
+            document.getElementById('diag-test-workspace').style.display = 'none';
+          }
+        }
+
+        if (!apiUrl || apiUrl.indexOf('https://script.google.com/') !== 0) {
+          applyState(true);
+          return;
+        }
+        fetch(apiUrl + '?action=get_settings')
+          .then(function(r) { return r.json(); })
+          .then(function(res) {
+            if (res && res.ok && typeof res.diagnostic_1_enabled !== 'undefined') {
+              applyState(res.diagnostic_1_enabled);
+            } else {
+              // If Code.gs has not yet been redeployed with diagnostic_1_enabled, default open for pilot
+              applyState(true);
+            }
+          })
+          .catch(function() { applyState(true); });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        if (window.EETTracker) window.EETTracker.init();
+
+        var idBanner = document.getElementById('student-id-banner');
+        if (idBanner && profile) {
+          idBanner.textContent = 'Candidate: ' + (profile.name || 'STUDENT') + ' (' + (profile.matric || 'PMM') + ') • Class: ' + (profile.studentClass || 'DKM');
+        }
+
+        if (isStaff) {
+          var sp = document.getElementById('staff-release-panel');
+          if (sp) sp.style.display = 'block';
+        }
+
+        var btnToggle = document.getElementById('btn-toggle-release');
+        if (btnToggle) {
+          btnToggle.addEventListener('click', function() {
+            var apiUrl = (window.EETAuth && window.EETAuth.getApiUrl()) || '';
+            var msgEl = document.getElementById('staff-release-msg');
+            if (!apiUrl || !profile || !profile.token) {
+              if (msgEl) msgEl.textContent = '⚠️ Staff cloud token required to toggle remote lock. Redeploy Code.gs to enable cloud lock.';
+              return;
+            }
+            var nextState = !isReleased;
+            btnToggle.disabled = true;
+            fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+              body: JSON.stringify({ action: 'staff_set_tutorial_access', token: profile.token, tutorial: 'diagnostic_1', enabled: nextState })
+            })
+              .then(function(r) { return r.json(); })
+              .then(function(res) {
+                btnToggle.disabled = false;
+                if (res && res.ok) {
+                  if (msgEl) msgEl.textContent = nextState ? '✓ Diagnostic Assessment unlocked for students.' : '✓ Diagnostic Assessment locked for students.';
+                  checkReleaseStatus();
+                } else {
+                  if (msgEl) msgEl.textContent = '✗ ' + ((res && res.error) || 'Could not update release state.');
+                }
+              })
+              .catch(function() { btnToggle.disabled = false; });
+          });
+        }
+
+        var btnRecheck = document.getElementById('btn-recheck-lock');
+        if (btnRecheck) btnRecheck.addEventListener('click', checkReleaseStatus);
+
+        var btnPrint = document.getElementById('btn-print-paper');
+        if (btnPrint) btnPrint.addEventListener('click', function() { window.print(); });
+
+        var btnStart = document.getElementById('btn-start-diag');
+        if (btnStart) {
+          btnStart.addEventListener('click', function() {
+            document.getElementById('diag-briefing').style.display = 'none';
+            document.getElementById('diag-test-workspace').style.display = 'block';
+            var draft = loadDraft();
+            startTimer(draft ? draft.endTimeMs : 0);
+          });
+        }
+
+        var btnSave = document.getElementById('btn-save-draft');
+        if (btnSave) {
+          btnSave.addEventListener('click', function() {
+            saveDraft();
+            btnSave.textContent = '✓ Saved';
+            setTimeout(function() { btnSave.textContent = '💾 Save Draft'; }, 1500);
+          });
+        }
+
+        document.querySelectorAll('.diag-part-row input, .diag-work-area').forEach(function(el) {
+          el.addEventListener('input', updateAnsweredCounter);
+        });
+
+        // Optional handwritten scan OCR with strict confidence gating
+        document.querySelectorAll('.diag-scan-input').forEach(function(inp) {
+          inp.addEventListener('change', function() {
+            var qid = inp.getAttribute('data-qid');
+            var statEl = document.getElementById('ocr-stat-' + qid);
+            var file = inp.files && inp.files[0];
+            if (!file) return;
+            if (statEl) { statEl.textContent = '⏳ Running OCR scan...'; statEl.style.color = '#1F5FA8'; }
+            if (typeof Tesseract === 'undefined') {
+              scanDataByQ[qid] = { ocrText: '[Image attached - OCR offline]', confidence: 0 };
+              if (statEl) { statEl.textContent = '⚠️ Photo saved (OCR offline — flagged for lecturer review)'; statEl.style.color = '#B45309'; }
+              return;
+            }
+            Tesseract.recognize(file, 'eng')
+              .then(function(res) {
+                var conf = Math.round((res && res.data && res.data.confidence) || 0);
+                var txt = ((res && res.data && res.data.text) || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+                scanDataByQ[qid] = { ocrText: txt, confidence: conf };
+                if (statEl) {
+                  if (conf < OCR_CONFIDENCE_THRESHOLD) {
+                    statEl.textContent = '⚠️ OCR Confidence ' + conf + '% (<' + OCR_CONFIDENCE_THRESHOLD + '%) — Automatically flagged for Lecturer Human Review';
+                    statEl.style.color = '#B45309';
+                  } else {
+                    statEl.textContent = '✓ OCR Extracted (' + conf + '% confidence)';
+                    statEl.style.color = '#166534';
+                  }
+                }
+              })
+              .catch(function() {
+                scanDataByQ[qid] = { ocrText: '[OCR failed]', confidence: 0 };
+                if (statEl) { statEl.textContent = '⚠️ OCR unreadable — Flagged for Lecturer Human Review'; statEl.style.color = '#DC2626'; }
+              });
+          });
+        });
+
+        var btnSubmit = document.getElementById('btn-submit-diag');
+        if (btnSubmit) {
+          btnSubmit.addEventListener('click', function() {
+            if (!confirm('Submit your Diagnostic Assessment now? Your original answers and working steps will be saved for lecturer review.')) return;
+            saveDraft();
+            var sub = evaluatePreliminary();
+            saveSubmissionLocal(sub);
+            var msg = document.getElementById('diag-submit-msg');
+            btnSubmit.disabled = true;
+            btnSubmit.textContent = '⏳ Submitting...';
+            syncSubmissionCloud(sub).then(function(res) {
+              btnSubmit.disabled = false;
+              btnSubmit.textContent = '✓ Submitted';
+              if (msg) {
+                msg.textContent = (res && !res.local)
+                  ? '✓ Diagnostic script saved to Google Sheets and local device!'
+                  : '✓ Diagnostic script saved locally on this device (connect Google Sheets for cloud sync).';
+                msg.style.color = '#166534';
+              }
+              renderStudentFeedback(sub);
+            });
+          });
+        }
+
+        checkReleaseStatus();
+      });
+    })();
+  </script>
+</body>
+</html>

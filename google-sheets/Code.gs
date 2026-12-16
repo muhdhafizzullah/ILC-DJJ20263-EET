@@ -13,6 +13,7 @@ var SHEET_USERS = 'Users';
 var SHEET_TAC = 'TAC_Codes';
 var SHEET_CODES = 'Access_Codes';
 var SHEET_RECORDS = 'Rekod_Kemajuan_Kuiz';
+var SHEET_DIAGNOSTICS = 'Diagnostic_Records';
 
 function getSheets_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -49,8 +50,16 @@ function getSheets_() {
     r.setFrozenRows(1);
   }
 
+  var d = ss.getSheetByName(SHEET_DIAGNOSTICS);
+  if (!d) {
+    d = ss.insertSheet(SHEET_DIAGNOSTICS);
+    d.appendRow(['timestamp', 'matric', 'name', 'student_class', 'score', 'payload_json']);
+    d.getRange(1, 1, 1, 6).setFontWeight('bold').setBackground('#0F766E').setFontColor('#FFFFFF');
+    d.setFrozenRows(1);
+  }
+
   ensureAdmin_(u);
-  return { u: u, t: t, c: c, r: r };
+  return { u: u, t: t, c: c, r: r, d: d };
 }
 
 function sha256Hex_(text) {
@@ -241,8 +250,26 @@ function doGet(e) {
         tutorial_1_1_enabled: isTutorial11Enabled_(),
         tutorial_2_1_enabled: isTutorial21Enabled_(),
         tutorial_3_1_enabled: isTutorial31Enabled_(),
-        tutorial_4_1_enabled: isTutorial41Enabled_()
+        tutorial_4_1_enabled: isTutorial41Enabled_(),
+        diagnostic_1_enabled: isTutorialEnabled_('diagnostic_1')
       });
+    }
+
+    if (action === 'list_diagnostics') {
+      if (!sessionUser_(s.u, e.parameter.token, ['staff', 'admin'])) return denied_('Staff or Admin');
+      var dRows = s.d.getDataRange().getValues();
+      var diagnostics = [];
+      for (var di = 1; di < dRows.length; di++) {
+        diagnostics.push({
+          timestamp: dRows[di][0],
+          matric: dRows[di][1],
+          name: dRows[di][2],
+          studentClass: dRows[di][3],
+          score: dRows[di][4],
+          payloadJson: dRows[di][5]
+        });
+      }
+      return out_({ ok: true, diagnostics: diagnostics });
     }
 
     if (action === 'list') {
@@ -508,6 +535,55 @@ function doPost(e) {
         });
       }
       return out_({ ok: true, codes: codesA });
+    }
+
+    if (act === 'submit_diagnostic') {
+      var dMat = String(b.matric || '').trim().toUpperCase();
+      if (!dMat) return out_({ ok: false, error: 'Missing matric.' });
+      var dName = String(b.name || '').trim().toUpperCase();
+      var dCls = String(b.studentClass || '').trim().toUpperCase();
+      var dScore = String(b.score || 'Submitted').trim();
+      var dJson = String(b.payloadJson || '{}');
+      var dAll = s.d.getDataRange().getValues();
+      var updatedRow = -1;
+      for (var dr = 1; dr < dAll.length; dr++) {
+        if (String(dAll[dr][1]).trim().toUpperCase() === dMat) {
+          updatedRow = dr + 1;
+          break;
+        }
+      }
+      if (updatedRow > 0) {
+        s.d.getRange(updatedRow, 1, 1, 6).setValues([[nowMy, dMat, dName, dCls, dScore, dJson]]);
+      } else {
+        s.d.appendRow([nowMy, dMat, dName, dCls, dScore, dJson]);
+      }
+      s.r.appendRow([nowMy, dMat, dName, dCls, 'Diagnostic Assessment (28 Qs)', '100% (Diagnostic)', dScore]);
+      return out_({ ok: true, matric: dMat, timestamp: nowMy });
+    }
+
+    if (act === 'staff_save_diagnostic_review') {
+      var revActor = sessionUser_(s.u, b.token, ['staff', 'admin']);
+      if (!revActor) return denied_('Staff or Admin');
+      var rMat = String(b.matric || '').trim().toUpperCase();
+      if (!rMat) return out_({ ok: false, error: 'Missing matric.' });
+      var rName = String(b.name || '').trim().toUpperCase();
+      var rCls = String(b.studentClass || '').trim().toUpperCase();
+      var rScore = String(b.score || 'Reviewed').trim();
+      var rJson = String(b.payloadJson || '{}');
+      var dAll2 = s.d.getDataRange().getValues();
+      var revRow = -1;
+      for (var dr2 = 1; dr2 < dAll2.length; dr2++) {
+        if (String(dAll2[dr2][1]).trim().toUpperCase() === rMat) {
+          revRow = dr2 + 1;
+          break;
+        }
+      }
+      if (revRow > 0) {
+        s.d.getRange(revRow, 1, 1, 6).setValues([[nowMy, rMat, rName, rCls, rScore, rJson]]);
+      } else {
+        s.d.appendRow([nowMy, rMat, rName, rCls, rScore, rJson]);
+      }
+      return out_({ ok: true, matric: rMat, timestamp: nowMy });
     }
 
     if (act === 'staff_set_tutorial_access') {

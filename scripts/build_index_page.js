@@ -161,6 +161,13 @@ const html = `${getHead('Course Overview', extraCss)}
         </div>
       </a>
 
+      <a href="diagnostic.html" class="topic-card" style="background: linear-gradient(180deg, #FFFFFF 0%, #ECFDF5 100%); border-color:#86EFAC;">
+        <div class="card-top"><span class="card-badge" style="background:#DCFCE7; color:#166534; border-color:#86EFAC;">Diagnostic</span><span class="card-weeks">28 Qs • 100 Marks • 60 min</span></div>
+        <div class="card-heading">🧭 Engineering Mathematics Readiness Diagnostic</div>
+        <div class="card-summary">Structured 28-question diagnostic (18 Mathematical Foundation + 10 Engineering Application) identifying specific barriers in SI prefixes, fractions, algebra, unit conversion, and DJJ20263 problem-solving.</div>
+        <div style="font-size:0.85rem; font-weight:700; color:#166534; margin-top:auto;">Open Diagnostic Assessment &rarr;</div>
+      </a>
+
       <a href="glossary.html" class="topic-card" style="background: linear-gradient(180deg, #FFFFFF 0%, #F4F7FB 100%);">
         <div class="card-top"><span class="card-badge" style="background:#FFF4D6; color:#7A5308; border-color:#E0A526;">Reference</span><span class="card-weeks">A–Z Search</span></div>
         <div class="card-heading">Course Glossary &amp; Formula Reference</div>

@@ -294,6 +294,13 @@ const EET_SEARCH_INDEX = [
     "keywords": "terminal diagram layout wiring timing diagram proximity pir infrared pressure temperature position sensor"
   },
   {
+    "topic": "Diagnostic",
+    "title": "Engineering Mathematics Competency & Readiness Diagnostic (28 Qs)",
+    "url": "diagnostic.html",
+    "snippet": "28-question, 100-mark diagnostic assessment (18 Mathematical Foundation + 10 Engineering Application) with printable exam paper and OCR-assisted working upload.",
+    "keywords": "diagnostic test readiness mathematics si prefix unit conversion algebra ohm law series parallel magnetic motor"
+  },
+  {
     "topic": "Glossary",
     "title": "DJJ20263 Course Glossary (32 Terms)",
     "url": "glossary.html",

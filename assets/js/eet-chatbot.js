@@ -696,6 +696,40 @@
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  function formatAiTextToHtml(text) {
+    var safe = escapeHtml(String(text || '').trim());
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+    safe = safe.replace(/\n/g, '<br>');
+    return safe;
+  }
+
+  function askServerGemini(rawQuestion, onDone) {
+    var apiUrl = getWebAppUrl();
+    if (!apiUrl) return onDone({ fallback: true });
+
+    var profile = (window.EETAuth && typeof window.EETAuth.getSession === 'function')
+      ? (window.EETAuth.getSession() || {})
+      : {};
+
+    fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      body: JSON.stringify({
+        action: 'chatbot_ask',
+        email: profile.email || '',
+        name: profile.name || 'GUEST',
+        matric: profile.matric || 'GUEST',
+        studentClass: profile.studentClass || profile.student_class || '',
+        page: pageName,
+        question: rawQuestion
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) { onDone(data || { fallback: true }); })
+      .catch(function () { onDone({ fallback: true }); });
+  }
+
   function mountWidget() {
     if (document.getElementById('eet-cb-fab')) return;
     injectStyles();
@@ -750,16 +784,51 @@
       div.innerHTML = html;
       bodyEl.appendChild(div);
       bodyEl.scrollTop = bodyEl.scrollHeight;
+      return div;
     }
 
     function handleQuery(rawText) {
       var q = String(rawText || '').trim();
       if (!q) return;
-      var result = evaluateQuestion(q);
-      appendMsg(escapeHtml(result.redactedQuestion), 'user');
-      var botCls = result.status.indexOf('BLOCKED') === 0 ? 'bot blocked' : 'bot';
-      appendMsg(result.replyHtml, botCls);
-      logInteractionToSheet(result);
+      var localRes = evaluateQuestion(q);
+      appendMsg(escapeHtml(localRes.redactedQuestion), 'user');
+
+      // Block sensitive / exam-guard / off-topic immediately without spending Gemini quota
+      if (localRes.status.indexOf('BLOCKED') === 0) {
+        appendMsg(localRes.replyHtml, 'bot blocked');
+        logInteractionToSheet(localRes);
+        return;
+      }
+
+      // Show thinking bubble and try Server-Side Gemini AI (Apps Script GEMINI_API_KEY)
+      var pendingBubble = appendMsg('<span style="color:#1F5FA8; font-weight:700;">✨ Thinking (DJJ20263 AI Assistant)...</span>', 'bot');
+      askServerGemini(localRes.redactedQuestion, function (srv) {
+        if (srv && srv.ok && srv.mode === 'gemini' && srv.reply) {
+          var isBlockedAi = String(srv.status || '').indexOf('BLOCKED') === 0;
+          if (isBlockedAi) pendingBubble.className = 'eet-cb-msg bot blocked';
+          var badge = isBlockedAi
+            ? '<div style="font-size:0.72rem; font-weight:800; color:#991B1B; margin-bottom:4px;">🛡️ Guardrail Active</div>'
+            : '<div style="font-size:0.72rem; font-weight:800; color:#0E7490; margin-bottom:4px;">✨ Gemini AI &bull; DJJ20263 Study Assistant</div>';
+          var linkHint = '';
+          if (!isBlockedAi && localRes.status === 'ANSWERED') {
+            var mLink = localRes.replyHtml.match(/<div style="margin-top:8px;">[\s\S]*?<\/div>/);
+            if (mLink) linkHint = mLink[0];
+          }
+          pendingBubble.innerHTML = badge + '<div>' + formatAiTextToHtml(srv.reply) + '</div>' + linkHint;
+          bodyEl.scrollTop = bodyEl.scrollHeight;
+          return;
+        }
+        if (srv && srv.ok && srv.mode === 'guardrail' && srv.reply) {
+          pendingBubble.className = 'eet-cb-msg bot blocked';
+          pendingBubble.innerHTML = '<strong>🔒 Blocked by Server Guardrail</strong><br>' + escapeHtml(srv.reply);
+          bodyEl.scrollTop = bodyEl.scrollHeight;
+          return;
+        }
+        // Seamless fallback to Built-in DJJ20263 Knowledge Base (if no GEMINI_API_KEY yet or offline)
+        pendingBubble.innerHTML = localRes.replyHtml;
+        bodyEl.scrollTop = bodyEl.scrollHeight;
+        logInteractionToSheet(localRes);
+      });
     }
 
     fab.addEventListener('click', function () {

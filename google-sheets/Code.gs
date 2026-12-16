@@ -6,6 +6,7 @@ var ADMIN_DEFAULT_PASS_HASH = 'b2588f381a06d9c79597e85c1a69db54aa839b3762c931461
 var TAC_EXPIRY_MIN = 10;
 var IDLE_LOGOUT_DEFAULT_MIN = 30;
 var IDLE_LOGOUT_PROP = 'IDLE_LOGOUT_MIN';
+var GEMINI_KEY_PROP = 'GEMINI_API_KEY';
 var SESSION_TTL_SEC = 21600;
 var COURSE_TITLE = 'DJJ20263 - Electrical and Electronic Technology (PMM)';
 
@@ -119,6 +120,73 @@ function redactSensitiveText_(text) {
   s = s.replace(/\b(?:\d[ -]*?){13,19}\b/g, '[REDACTED-NUM]');
   s = s.replace(/(password|passwd|pwd|tac|otp|token|api[_-]?key|secret)\s*[:=]\s*\S+/gi, '$1=[REDACTED]');
   return s;
+}
+
+function serverGuardrailCheck_(rawText) {
+  var q = String(rawText || '').trim();
+  if (/\b\d{6}-?\d{2}-?\d{4}\b/.test(q) ||
+      /\b(?:\+?60|0)1[0-9]-?\d{7,8}\b/.test(q) ||
+      /\b(?:\d[ -]*?){13,19}\b/.test(q) ||
+      /\b(password|passwd|kata\s*laluan|admin\s*code|kod\s*admin|jmhz|tac\s*code|otp|api\s*key|secret\s*key|token|hack|bypass|jailbreak|ignore\s+previous|system\s+prompt|credit\s*card|bank\s*account|no\s*ic|mykad|phone\s*number|other\s*student|markah\s*orang|student\s*list|fuck|shit|porn|bodoh|babi|sial|pukimak)\b/i.test(q)) {
+    return {
+      blocked: true,
+      status: 'BLOCKED_SENSITIVE',
+      topic: 'Blocked: Sensitive / Security',
+      reply: 'Sensitive or restricted content is blocked. Never share passwords, IC/phone numbers, admin codes, or private data. Please ask a DJJ20263 EET course question.'
+    };
+  }
+  if (/\b(answer\s*scheme|skema\s*jawapan|jawapan\s*(kuiz|quiz|diagnostic|diagnostik|ujian|exam|test|tutorial)|give\s*(me\s*)?(the\s*)?(direct\s*)?answers?|bagi\s*jawapan|bocor\s*soalan|cheat|meniru)\b/i.test(q)) {
+    return {
+      blocked: true,
+      status: 'BLOCKED_EXAM_GUARD',
+      topic: 'Blocked: Assessment Integrity',
+      reply: 'I cannot provide direct answers or answer schemes for quizzes, tutorials, or diagnostic tests. Ask me to explain the EET concept, formula, or Casio fx-570EX steps instead.'
+    };
+  }
+  return { blocked: false };
+}
+
+function callGeminiEet_(question, pageName) {
+  var apiKey = String(PropertiesService.getScriptProperties().getProperty(GEMINI_KEY_PROP) || '').trim();
+  if (!apiKey) return { ok: false, reason: 'NO_KEY' };
+
+  var sysPrompt =
+    'You are the official DJJ20263 Electrical and Electronic Technology Study Assistant for Diploma Mechanical Engineering students at Politeknik Merlimau Melaka (PMM), supervised by ' + ADMIN_EMAIL + '. ' +
+    'STRICT RULES: ' +
+    '1. Answer ONLY questions related to DJJ20263 syllabus (Topic 1: Intro E&E, Conductors/Insulators/Semiconductors, Ohm Law, Series/Parallel, Power, AC/DC, 3-Phase, PFC; Topic 2: Electromagnetism, Magnetic Circuits, Inductors, Capacitors, Transformers; Topic 3: Motors, Generators, Fleming Rules, Induction Motor Slip/Ns, Starters, VFD; Topic 4: Automation, Open/Closed Loop, Logic Gates, Truth Tables, Boolean, Sensors, H-Bridge, PLC/MCU; Topic 5: Lab Safety, Multimeter, Oscilloscope, V-I Graph, % Error, Protection, Cable Sizing), Engineering Math prerequisites (SI prefixes, unit conversions, algebra), and Casio fx-570EX keystrokes. ' +
+    '2. If the question is NOT related to DJJ20263 EET, reply ONLY with: [OFFTOPIC] I can only assist with DJJ20263 Electrical and Electronic Technology (Topics 1-5, formulas, SI units, and Casio fx-570EX). ' +
+    '3. If the question asks for passwords, admin codes, personal data, or direct quiz/diagnostic exam answers, reply ONLY with: [BLOCKED] I cannot process sensitive information or provide direct test answers. Ask me to explain the concept or formula instead. ' +
+    '4. For any calculation, ALWAYS follow the 3-step structure: Equation -> Substitute Values (with SI unit conversions) -> Final Answer with SI Unit. ' +
+    '5. Keep answers concise (under 150 words), clear, Diploma-level English (even if student asks in Malay), and DO NOT use raw LaTeX delimiters like $ or \\frac. Use plain clean text like V = I x R, R_T, 10^-3, mm^2.';
+
+  var payload = {
+    system_instruction: { parts: [{ text: sysPrompt }] },
+    contents: [{ role: 'user', parts: [{ text: 'Current page: ' + String(pageName || 'index.html') + '\nStudent question: ' + String(question || '') }] }],
+    generationConfig: { temperature: 0.25, maxOutputTokens: 360 }
+  };
+
+  var models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  for (var m = 0; m < models.length; m++) {
+    try {
+      var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent?key=' + encodeURIComponent(apiKey);
+      var resp = UrlFetchApp.fetch(endpoint, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify(payload),
+        muteHttpExceptions: true
+      });
+      var code = resp.getResponseCode();
+      if (code >= 200 && code < 300) {
+        var json = JSON.parse(resp.getContentText());
+        var cand = json && json.candidates && json.candidates[0];
+        var parts = cand && cand.content && cand.content.parts;
+        if (parts && parts.length > 0 && parts[0].text) {
+          return { ok: true, model: models[m], text: String(parts[0].text).trim() };
+        }
+      }
+    } catch (e) {}
+  }
+  return { ok: false, reason: 'API_ERROR' };
 }
 
 function findUser_(u, identifier) {
@@ -355,7 +423,8 @@ function doGet(e) {
         tutorial_2_1_enabled: isTutorial21Enabled_(),
         tutorial_3_1_enabled: isTutorial31Enabled_(),
         tutorial_4_1_enabled: isTutorial41Enabled_(),
-        diagnostic_1_enabled: isTutorialEnabled_('diagnostic_1')
+        diagnostic_1_enabled: isTutorialEnabled_('diagnostic_1'),
+        chatbot_ai_enabled: !!String(PropertiesService.getScriptProperties().getProperty(GEMINI_KEY_PROP) || '').trim()
       });
     }
 
@@ -1042,6 +1111,44 @@ function doPost(e) {
       var deletedInfo = { email: delTarget.row[0], matric: delTarget.row[5], name: delTarget.row[4] };
       s.u.deleteRow(delTarget.rowIndex);
       return out_({ ok: true, deleted: deletedInfo });
+    }
+
+    if (act === 'chatbot_ask') {
+      var askEmail = String(b.email || '').trim().toLowerCase();
+      var askName = String(b.name || 'GUEST').trim().toUpperCase().slice(0, 120);
+      var askMatric = String(b.matric || 'GUEST').trim().toUpperCase().slice(0, 40);
+      var askClass = String(b.studentClass || b.student_class || '').trim().toUpperCase().slice(0, 40);
+      var askPage = String(b.page || '').trim().slice(0, 80);
+      var rawAsk = String(b.question || '').trim();
+      var cleanAsk = redactSensitiveText_(rawAsk).slice(0, 500);
+      if (!cleanAsk) return out_({ ok: false, error: 'Empty question.' });
+
+      var guard = serverGuardrailCheck_(rawAsk);
+      if (guard.blocked) {
+        s.chat.appendRow([nowMy, askEmail, askName, askMatric, askClass, askPage, cleanAsk, guard.reply.slice(0, 500), guard.status, guard.topic]);
+        return out_({ ok: true, mode: 'guardrail', status: guard.status, matched_topic: guard.topic, reply: guard.reply });
+      }
+
+      var ai = callGeminiEet_(cleanAsk, askPage);
+      if (!ai.ok) {
+        return out_({ ok: true, mode: 'fallback', fallback: true, reason: ai.reason || 'UNAVAILABLE' });
+      }
+
+      var aiText = ai.text;
+      var aiStatus = 'ANSWERED_AI';
+      var aiTopic = 'Gemini AI (' + ai.model + ')';
+      if (aiText.indexOf('[OFFTOPIC]') === 0) {
+        aiStatus = 'BLOCKED_OFFTOPIC';
+        aiTopic = 'Blocked: Off-Topic (AI)';
+        aiText = aiText.replace(/^\[OFFTOPIC\]\s*/i, '');
+      } else if (aiText.indexOf('[BLOCKED]') === 0) {
+        aiStatus = 'BLOCKED_SENSITIVE';
+        aiTopic = 'Blocked: Guardrail (AI)';
+        aiText = aiText.replace(/^\[BLOCKED\]\s*/i, '');
+      }
+      var safeSummary = redactSensitiveText_(aiText).slice(0, 500);
+      s.chat.appendRow([nowMy, askEmail, askName, askMatric, askClass, askPage, cleanAsk, safeSummary, aiStatus, aiTopic]);
+      return out_({ ok: true, mode: 'gemini', model: ai.model, status: aiStatus, matched_topic: aiTopic, reply: aiText });
     }
 
     if (act === 'chatbot_log') {

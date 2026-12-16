@@ -223,7 +223,8 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
           <select id="filter-cb-status" style="padding:0.45rem 0.65rem; border:1px solid #C9D3E0; border-radius:6px; font-size:0.85rem;">
             <option value="">All Statuses</option>
-            <option value="ANSWERED">✅ Answered (EET)</option>
+            <option value="ANSWERED_AI">✨ Answered (Gemini AI)</option>
+            <option value="ANSWERED">✅ Answered (Built-in KB)</option>
             <option value="UNANSWERED">📝 Needs Follow-Up</option>
             <option value="BLOCKED_SENSITIVE">🔒 Blocked: Sensitive/PII</option>
             <option value="BLOCKED_OFFTOPIC">🚫 Blocked: Off-Topic</option>
@@ -232,6 +233,12 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           <input type="text" id="filter-cb-query" placeholder="Search student / question / topic..." style="padding:0.45rem 0.75rem; border:1px solid #C9D3E0; border-radius:6px; font-size:0.85rem;">
           <button type="button" class="sim-btn" id="btn-export-chatbot-csv" style="background:#0E7490; color:#FFF;">📥 Export Chatbot CSV</button>
         </div>
+      </div>
+      <div style="background:#ECFEFF; border:1px solid #A5F3FC; border-radius:8px; padding:0.65rem 0.9rem; margin-bottom:0.85rem; font-size:0.82rem; color:#155E75; line-height:1.5;">
+        <strong>✨ Gemini AI Setup (Account: <code>muhdhafizzullah@pmm.edu.my</code>):</strong>
+        1. Create a free API key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#0E7490; font-weight:700;">Google AI Studio</a> using <code>muhdhafizzullah@pmm.edu.my</code> &rarr;
+        2. Open Apps Script &rarr; <strong>Project Settings (⚙️)</strong> &rarr; <strong>Script Properties</strong> &rarr; Add Property <code>GEMINI_API_KEY</code> &rarr;
+        3. Deploy latest <code>Code.gs</code> as a <strong>New version</strong>. (Never paste the API key into HTML or JS; if unset, the chatbot automatically uses the built-in DJJ20263 Knowledge Base.)
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-bottom:0.85rem; font-size:0.83rem; font-weight:700;">
         <span style="background:#F1F5F9; color:#0B2A4A; padding:4px 10px; border-radius:999px;">Total Questions: <strong id="cb-kpi-total">0</strong></span>
@@ -846,7 +853,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         let ansCnt = 0, unansCnt = 0, blkCnt = 0;
         allChatbotLogs.forEach(l => {
           const st = String(l.status || '').toUpperCase();
-          if (st === 'ANSWERED') ansCnt++;
+          if (st === 'ANSWERED' || st === 'ANSWERED_AI') ansCnt++;
           else if (st === 'UNANSWERED') unansCnt++;
           else if (st.indexOf('BLOCKED') === 0) blkCnt++;
         });

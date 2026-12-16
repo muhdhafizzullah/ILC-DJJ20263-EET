@@ -216,9 +216,44 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       </div>
     </section>
 
-    <!-- Section 5: 2-Minute Setup Guide with 1-Click Copy Code.gs -->
+    <!-- Section 5: EET Chatbot Question Logs & Guardrail Audit -->
+    <section class="dash-card" style="border-left:5px solid #0E7490;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+        <h2 style="margin:0; border:none; padding:0;">5. 🤖 EET Chatbot Question Logs &amp; Guardrail Audit (Tab: Chatbot_Logs)</h2>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <select id="filter-cb-status" style="padding:0.45rem 0.65rem; border:1px solid #C9D3E0; border-radius:6px; font-size:0.85rem;">
+            <option value="">All Statuses</option>
+            <option value="ANSWERED">✅ Answered (EET)</option>
+            <option value="UNANSWERED">📝 Needs Follow-Up</option>
+            <option value="BLOCKED_SENSITIVE">🔒 Blocked: Sensitive/PII</option>
+            <option value="BLOCKED_OFFTOPIC">🚫 Blocked: Off-Topic</option>
+            <option value="BLOCKED_EXAM_GUARD">🛡️ Blocked: Exam Guard</option>
+          </select>
+          <input type="text" id="filter-cb-query" placeholder="Search student / question / topic..." style="padding:0.45rem 0.75rem; border:1px solid #C9D3E0; border-radius:6px; font-size:0.85rem;">
+          <button type="button" class="sim-btn" id="btn-export-chatbot-csv" style="background:#0E7490; color:#FFF;">📥 Export Chatbot CSV</button>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-bottom:0.85rem; font-size:0.83rem; font-weight:700;">
+        <span style="background:#F1F5F9; color:#0B2A4A; padding:4px 10px; border-radius:999px;">Total Questions: <strong id="cb-kpi-total">0</strong></span>
+        <span style="background:#DCFCE7; color:#166534; padding:4px 10px; border-radius:999px;">✅ Answered (EET): <strong id="cb-kpi-answered">0</strong></span>
+        <span style="background:#FEF3C7; color:#92400E; padding:4px 10px; border-radius:999px;">📝 Needs Follow-Up: <strong id="cb-kpi-unanswered">0</strong></span>
+        <span style="background:#FEE2E2; color:#991B1B; padding:4px 10px; border-radius:999px;">🛡️ Blocked (Sensitive / Off-Topic / Exam): <strong id="cb-kpi-blocked">0</strong></span>
+      </div>
+      <div class="eet-table-wrap">
+        <table class="eet-table">
+          <thead>
+            <tr><th>Timestamp</th><th>Student</th><th>Page</th><th>Question (PII-Redacted)</th><th>Status</th><th>Topic / Guardrail</th><th>Bot Response Summary</th></tr>
+          </thead>
+          <tbody id="tb-chatbot-logs">
+            <tr><td colspan="7" style="text-align:center; color:#5B6675;">No chatbot logs loaded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 6: 2-Minute Setup Guide with 1-Click Copy Code.gs -->
     <section class="dash-card">
-      <h2>5. ⚙️ Google Sheet Setup Guide (2 Minutes) + <code>Code.gs</code></h2>
+      <h2>6. ⚙️ Google Sheet Setup Guide (2 Minutes) + <code>Code.gs</code></h2>
       <ol style="margin-left:1.25rem; font-size:0.92rem; line-height:1.65; margin-bottom:1rem;">
         <li>Open <a href="https://sheets.new" target="_blank" rel="noopener">Google Sheets (sheets.new)</a> and name the spreadsheet <strong>DJJ20263_Student_Records_PMM</strong>.</li>
         <li>Click <strong>Extensions &rarr; Apps Script</strong>.</li>
@@ -336,6 +371,10 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       let allStaff = [];
       let allRecords = [];
       let allCodes = [];
+      let allChatbotLogs = [];
+      const tbChatbot = document.getElementById('tb-chatbot-logs');
+      const filterCbStatus = document.getElementById('filter-cb-status');
+      const filterCbQuery = document.getElementById('filter-cb-query');
 
       function escHtml(v) {
         return String(v == null ? '' : v)
@@ -800,6 +839,78 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         }
       }
 
+      function renderChatbotLogs() {
+        if (!tbChatbot) return;
+        const stFilter = (filterCbStatus && filterCbStatus.value) ? filterCbStatus.value.toUpperCase() : '';
+        const q = (filterCbQuery && filterCbQuery.value) ? filterCbQuery.value.trim().toLowerCase() : '';
+        let ansCnt = 0, unansCnt = 0, blkCnt = 0;
+        allChatbotLogs.forEach(l => {
+          const st = String(l.status || '').toUpperCase();
+          if (st === 'ANSWERED') ansCnt++;
+          else if (st === 'UNANSWERED') unansCnt++;
+          else if (st.indexOf('BLOCKED') === 0) blkCnt++;
+        });
+        const kTot = document.getElementById('cb-kpi-total');
+        const kAns = document.getElementById('cb-kpi-answered');
+        const kUna = document.getElementById('cb-kpi-unanswered');
+        const kBlk = document.getElementById('cb-kpi-blocked');
+        if (kTot) kTot.textContent = allChatbotLogs.length;
+        if (kAns) kAns.textContent = ansCnt;
+        if (kUna) kUna.textContent = unansCnt;
+        if (kBlk) kBlk.textContent = blkCnt;
+
+        const filtered = allChatbotLogs.filter(l => {
+          const st = String(l.status || '').toUpperCase();
+          if (stFilter && st !== stFilter) return false;
+          if (!q) return true;
+          const hay = (String(l.matric || '') + ' ' + String(l.name || '') + ' ' + String(l.studentClass || '') + ' ' + String(l.question || '') + ' ' + String(l.matchedTopic || '') + ' ' + String(l.page || '')).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (allChatbotLogs.length === 0) {
+          tbChatbot.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#5B6675;">No student chatbot questions logged yet (ensure latest Code.gs is deployed).</td></tr>';
+          return;
+        }
+        if (filtered.length === 0) {
+          tbChatbot.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#5B6675;">No chatbot logs match your filter.</td></tr>';
+          return;
+        }
+        tbChatbot.innerHTML = filtered.map(l => {
+          const st = String(l.status || 'ANSWERED').toUpperCase();
+          let bg = '#DCFCE7', fg = '#166534';
+          if (st === 'UNANSWERED') { bg = '#FEF3C7'; fg = '#92400E'; }
+          else if (st.indexOf('BLOCKED') === 0) { bg = '#FEE2E2'; fg = '#991B1B'; }
+          return \`<tr>
+            <td style="white-space:nowrap; font-size:0.8rem;">\${escHtml(l.timestamp || '-')}</td>
+            <td><strong>\${escHtml(String(l.matric || 'GUEST').toUpperCase())}</strong><br><span style="font-size:0.78rem; color:#475569;">\${escHtml(String(l.name || '').toUpperCase())}\${l.studentClass ? (' (' + escHtml(String(l.studentClass).toUpperCase()) + ')') : ''}</span></td>
+            <td style="font-size:0.8rem;">\${escHtml(l.page || '-')}</td>
+            <td style="max-width:260px; font-weight:600; color:#0F172A;">\${escHtml(l.question || '-')}</td>
+            <td><span style="background:\${bg}; color:\${fg}; padding:2px 8px; border-radius:999px; font-weight:700; font-size:0.73rem; white-space:nowrap;">\${escHtml(st)}</span></td>
+            <td style="font-size:0.8rem;">\${escHtml(l.matchedTopic || '-')}</td>
+            <td style="font-size:0.8rem; color:#475569; max-width:220px;">\${escHtml(l.botReply || '-')}</td>
+          </tr>\`;
+        }).join('');
+      }
+
+      if (filterCbStatus) filterCbStatus.addEventListener('change', renderChatbotLogs);
+      if (filterCbQuery) filterCbQuery.addEventListener('input', renderChatbotLogs);
+      const btnExportCb = document.getElementById('btn-export-chatbot-csv');
+      if (btnExportCb) {
+        btnExportCb.addEventListener('click', () => {
+          if (!allChatbotLogs.length) return alert('No chatbot logs to export yet.');
+          const rows = [['Timestamp', 'Email', 'Name', 'Matric', 'Class', 'Page', 'Question', 'Status', 'Matched Topic', 'Bot Reply Summary']];
+          allChatbotLogs.forEach(l => {
+            rows.push([l.timestamp || '', l.email || '', l.name || '', l.matric || '', l.studentClass || '', l.page || '', l.question || '', l.status || '', l.matchedTopic || '', l.botReply || '']);
+          });
+          const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'DJJ20263_Chatbot_Logs_' + new Date().toISOString().slice(0, 10) + '.csv';
+          a.click();
+        });
+      }
+
       function loadDashboard() {
         const url = urlInput.value.trim();
         if (!url || !url.startsWith('http')) {
@@ -830,6 +941,8 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             }
             const allSessions = data.sessions || [];
             if (typeof renderSessionsTable === 'function') renderSessionsTable(allSessions);
+            allChatbotLogs = data.chatbotLogs || [];
+            renderChatbotLogs();
             const classes = new Set(allStudents.map(s => s.studentClass).filter(Boolean));
             document.getElementById('kpi-students').textContent = allStudents.length;
             document.getElementById('kpi-records').textContent = allRecords.length;

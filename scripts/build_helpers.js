@@ -168,7 +168,8 @@ function getCommonScripts() {
   <script src="assets/js/simulators.js"></script>
   <script src="assets/js/labs-canvas.js"></script>
   <script src="assets/js/calc-checker.js"></script>
-  <script src="assets/js/app.js"></script>`;
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/eet-chatbot.js"></script>`;
 }
 
 module.exports = {

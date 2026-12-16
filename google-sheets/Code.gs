@@ -15,6 +15,7 @@ var SHEET_CODES = 'Access_Codes';
 var SHEET_RECORDS = 'Rekod_Kemajuan_Kuiz';
 var SHEET_DIAGNOSTICS = 'Diagnostic_Records';
 var SHEET_SESSIONS = 'Academic_Sessions';
+var SHEET_CHATBOT = 'Chatbot_Logs';
 
 function getSheets_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -67,8 +68,16 @@ function getSheets_() {
     sess.setFrozenRows(1);
   }
 
+  var chat = ss.getSheetByName(SHEET_CHATBOT);
+  if (!chat) {
+    chat = ss.insertSheet(SHEET_CHATBOT);
+    chat.appendRow(['timestamp', 'email', 'name', 'matric', 'student_class', 'page', 'question', 'bot_reply', 'status', 'matched_topic']);
+    chat.getRange(1, 1, 1, 10).setFontWeight('bold').setBackground('#0E7490').setFontColor('#FFFFFF');
+    chat.setFrozenRows(1);
+  }
+
   ensureAdmin_(u);
-  return { u: u, t: t, c: c, r: r, d: d, sess: sess };
+  return { u: u, t: t, c: c, r: r, d: d, sess: sess, chat: chat };
 }
 
 function sha256Hex_(text) {
@@ -101,6 +110,15 @@ function ensureAdmin_(u) {
 
 function out_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function redactSensitiveText_(text) {
+  var s = String(text || '');
+  s = s.replace(/\b\d{6}-?\d{2}-?\d{4}\b/g, '[REDACTED-IC]');
+  s = s.replace(/\b(?:\+?60|0)1[0-9]-?\d{7,8}\b/g, '[REDACTED-PHONE]');
+  s = s.replace(/\b(?:\d[ -]*?){13,19}\b/g, '[REDACTED-NUM]');
+  s = s.replace(/(password|passwd|pwd|tac|otp|token|api[_-]?key|secret)\s*[:=]\s*\S+/gi, '$1=[REDACTED]');
+  return s;
 }
 
 function findUser_(u, identifier) {
@@ -358,6 +376,28 @@ function doGet(e) {
       return out_({ ok: true, diagnostics: diagnostics });
     }
 
+    if (action === 'list_chatbot_logs') {
+      if (!sessionUser_(s.u, e.parameter.token, ['staff', 'admin'])) return denied_('Staff or Admin');
+      var cbRows = s.chat.getDataRange().getValues();
+      var chatbotLogs = [];
+      var cbStart = Math.max(1, cbRows.length - 500);
+      for (var ci = cbRows.length - 1; ci >= cbStart; ci--) {
+        chatbotLogs.push({
+          timestamp: cbRows[ci][0],
+          email: cbRows[ci][1],
+          name: cbRows[ci][2],
+          matric: cbRows[ci][3],
+          studentClass: cbRows[ci][4],
+          page: cbRows[ci][5],
+          question: cbRows[ci][6],
+          botReply: cbRows[ci][7],
+          status: cbRows[ci][8],
+          matchedTopic: cbRows[ci][9]
+        });
+      }
+      return out_({ ok: true, chatbotLogs: chatbotLogs });
+    }
+
     if (action === 'list') {
       if (!sessionUser_(s.u, e.parameter.token, ['staff', 'admin'])) return denied_('Staff or Admin');
       var uRows = s.u.getDataRange().getValues();
@@ -417,7 +457,25 @@ function doGet(e) {
         });
       }
 
-      return out_({ ok: true, students: students, users: students, records: records, codes: codes, sessions: sessions });
+      var cbAll = s.chat.getDataRange().getValues();
+      var chatbotLogs = [];
+      var cbStartIdx = Math.max(1, cbAll.length - 300);
+      for (var cbi = cbAll.length - 1; cbi >= cbStartIdx; cbi--) {
+        chatbotLogs.push({
+          timestamp: cbAll[cbi][0],
+          email: cbAll[cbi][1],
+          name: cbAll[cbi][2],
+          matric: cbAll[cbi][3],
+          studentClass: cbAll[cbi][4],
+          page: cbAll[cbi][5],
+          question: cbAll[cbi][6],
+          botReply: cbAll[cbi][7],
+          status: cbAll[cbi][8],
+          matchedTopic: cbAll[cbi][9]
+        });
+      }
+
+      return out_({ ok: true, students: students, users: students, records: records, codes: codes, sessions: sessions, chatbotLogs: chatbotLogs });
     }
 
     if (matricParam) {
@@ -984,6 +1042,24 @@ function doPost(e) {
       var deletedInfo = { email: delTarget.row[0], matric: delTarget.row[5], name: delTarget.row[4] };
       s.u.deleteRow(delTarget.rowIndex);
       return out_({ ok: true, deleted: deletedInfo });
+    }
+
+    if (act === 'chatbot_log') {
+      var cbEmail = String(b.email || '').trim().toLowerCase();
+      var cbName = String(b.name || 'GUEST').trim().toUpperCase().slice(0, 120);
+      var cbMatric = String(b.matric || 'GUEST').trim().toUpperCase().slice(0, 40);
+      var cbClass = String(b.studentClass || b.student_class || '').trim().toUpperCase().slice(0, 40);
+      var cbPage = String(b.page || '').trim().slice(0, 80);
+      var cbQuestion = redactSensitiveText_(String(b.question || '').trim()).slice(0, 500);
+      var cbReply = redactSensitiveText_(String(b.bot_reply || '').trim()).slice(0, 500);
+      var cbStatus = String(b.status || 'ANSWERED').trim().toUpperCase().slice(0, 32);
+      var cbTopic = String(b.matched_topic || 'General EET').trim().slice(0, 60);
+      if (!cbQuestion) return out_({ ok: false, error: 'Empty question.' });
+      s.chat.appendRow([
+        nowMy, cbEmail, cbName, cbMatric, cbClass, cbPage,
+        cbQuestion, cbReply, cbStatus, cbTopic
+      ]);
+      return out_({ ok: true, timestamp: nowMy, status: cbStatus });
     }
 
     // Progress / Quiz Score Submission

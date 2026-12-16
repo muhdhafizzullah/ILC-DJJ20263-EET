@@ -138,7 +138,7 @@ function formatSyncCard(topicId) {
       <span style="color:#1E293B;">${gateText}</span>
       <div id="topic-diag-status-${topicId}" style="margin-top:0.35rem; font-size:0.82rem; font-weight:700; color:#1F5FA8;"></div>
     </div>
-    <a href="topic${topicId}_diagnostic.html" class="btn-send-progress" style="background:#0B2A4A; color:#FFE6A8; text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">
+    <a href="topic${topicId}_diagnostic.html" id="btn-topic-diag-${topicId}" class="btn-send-progress" style="background:#0B2A4A; color:#FFE6A8; text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">
       <span>🧭 Take Topic ${topicId}.0 Diagnostic &rarr;</span>
     </a>
   </div>`;

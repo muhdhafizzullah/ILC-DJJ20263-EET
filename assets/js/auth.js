@@ -119,6 +119,29 @@
     return !!(s && s.role === 'admin');
   }
 
+  var TOPIC_SECTION_COUNTS = { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6 };
+
+  function getProgressStorageKey(p) {
+    var s = p || getSession();
+    var base = cfg.PROGRESS_KEY || 'djj20263_progress_v2025';
+    var acct = (s && (s.email || s.matric)) ? String(s.email || s.matric).trim().toLowerCase() : '';
+    return acct ? (base + '::' + acct) : base;
+  }
+
+  function isTopicSectionsComplete(topicNum, p) {
+    var s = p || getSession();
+    if (isStaffOrAdmin(s)) return true;
+    var n = parseInt(topicNum, 10);
+    var required = TOPIC_SECTION_COUNTS[n] || 6;
+    try {
+      var raw = localStorage.getItem(getProgressStorageKey(s));
+      var data = raw ? JSON.parse(raw) : {};
+      var tData = data[String(n)] || {};
+      var done = Object.keys(tData).filter(function(k) { return !!tData[k]; }).length;
+      return done >= required;
+    } catch (e) { return false; }
+  }
+
   function getTopicDiagStorageKey(p) {
     var s = p || getSession();
     var acct = (s && (s.email || s.matric)) ? String(s.email || s.matric).trim().toLowerCase() : '';
@@ -151,7 +174,7 @@
     if (isNaN(n) || n <= 1) return true;
     var s = p || getSession();
     if (isStaffOrAdmin(s)) return true;
-    return isTopicDiagnosticDone(n - 1, s);
+    return isTopicSectionsComplete(n - 1, s) && isTopicDiagnosticDone(n - 1, s);
   }
 
   function getApiUrl() {
@@ -234,11 +257,26 @@
       }
     } else {
       if (session && (session.matric || isStaffOrAdmin(session))) {
-        // Mandatory Sequential Topic Progression Gate (students must complete Topic N-1 Diagnostic before entering Topic N)
-        var gateMatch = pageName.match(/^(?:topic|tutorial)([2-5])(?:_diagnostic|_1)?\.html$/);
-        if (gateMatch && !isStaffOrAdmin(session)) {
-          var reqTopic = parseInt(gateMatch[1], 10);
-          if (!isTopicUnlocked(reqTopic, session)) {
+        // Mandatory Chained Progression Gate (Topic N Sections 100% -> Topic N Diagnostic -> Topic N+1)
+        var diagPageMatch = pageName.match(/^topic([1-5])_diagnostic\.html$/);
+        var nextTopicMatch = pageName.match(/^(?:topic|tutorial)([2-5])(?:_1)?\.html$/);
+        if (diagPageMatch && !isStaffOrAdmin(session)) {
+          var diagT = parseInt(diagPageMatch[1], 10);
+          if (diagT > 1 && !isTopicUnlocked(diagT, session)) {
+            window.location.replace('topic' + (diagT - 1) + '.html?need_sections=1');
+            allowed = false;
+          } else if (!isTopicSectionsComplete(diagT, session)) {
+            window.location.replace('topic' + diagT + '.html?need_sections=1');
+            allowed = false;
+          } else {
+            allowed = true;
+          }
+        } else if (nextTopicMatch && !isStaffOrAdmin(session)) {
+          var reqTopic = parseInt(nextTopicMatch[1], 10);
+          if (!isTopicSectionsComplete(reqTopic - 1, session)) {
+            window.location.replace('topic' + (reqTopic - 1) + '.html?need_sections=1');
+            allowed = false;
+          } else if (!isTopicDiagnosticDone(reqTopic - 1, session)) {
             window.location.replace('topic' + (reqTopic - 1) + '_diagnostic.html?locked_target=' + encodeURIComponent(pageName));
             allowed = false;
           } else {
@@ -300,6 +338,7 @@
     setSession: setSession,
     isStaffOrAdmin: isStaffOrAdmin,
     isAdmin: isAdmin,
+    isTopicSectionsComplete: isTopicSectionsComplete,
     isTopicDiagnosticDone: isTopicDiagnosticDone,
     markTopicDiagnosticDone: markTopicDiagnosticDone,
     isTopicUnlocked: isTopicUnlocked,

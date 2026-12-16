@@ -344,14 +344,68 @@ const EETTracker = (function() {
             lockTag.remove();
           }
         }
+        // Chained section-body lock: dim & disable interaction on locked future sections for students
+        const secContainer = cb.closest('section, .content-section');
+        if (secContainer) {
+          secContainer.style.opacity = locked ? '0.45' : '1';
+          secContainer.style.pointerEvents = locked ? 'none' : '';
+          let secBanner = secContainer.querySelector('.chain-lock-banner');
+          if (locked) {
+            if (!secBanner) {
+              secBanner = document.createElement('div');
+              secBanner.className = 'chain-lock-banner';
+              secBanner.style.cssText = 'background:#FFFBEB; border:1.5px dashed #D97706; color:#92400E; padding:0.55rem 0.85rem; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:0.75rem;';
+              secBanner.textContent = '🔒 Locked Part — Complete and tick the previous section first to unlock this section.';
+              secContainer.insertBefore(secBanner, secContainer.firstChild);
+            }
+          } else if (secBanner) {
+            secBanner.remove();
+          }
+        }
         prevDone = prevDone && isDone;
       });
 
-      const pct = this.getTopicProgress(topicId);
+      const counts = this.getTopicSectionCounts(topicId);
+      const pct = counts.pct;
       const textElem = document.getElementById(`progress-text-${topicId}`);
       const barElem = document.getElementById(`progress-bar-${topicId}`);
       if (textElem) textElem.textContent = `${pct}%`;
       if (barElem) barElem.style.width = `${pct}%`;
+
+      // Lock or unlock End-of-Topic Diagnostic button based on 100% section completion
+      const diagBtn = document.getElementById(`btn-topic-diag-${topicId}`);
+      const diagStat = document.getElementById(`topic-diag-status-${topicId}`);
+      const allSectionsDone = bypassLock || (counts.total > 0 && counts.doneCount >= counts.total);
+      if (diagBtn) {
+        if (allSectionsDone) {
+          diagBtn.style.pointerEvents = '';
+          diagBtn.style.opacity = '1';
+          diagBtn.innerHTML = `<span>🧭 Take Topic ${topicId}.0 Diagnostic &rarr;</span>`;
+        } else {
+          diagBtn.style.pointerEvents = 'none';
+          diagBtn.style.opacity = '0.52';
+          diagBtn.innerHTML = `<span>🔒 Complete All Sections (${counts.doneCount}/${counts.total})</span>`;
+        }
+      }
+      if (diagStat && typeof window !== 'undefined' && window.EETAuth) {
+        if (bypassLock) {
+          diagStat.textContent = '🛡️ Staff/Admin Mode: Chained locks bypassed for preview.';
+          diagStat.style.color = '#0F766E';
+        } else if (!allSectionsDone) {
+          diagStat.textContent = `🔒 Step 1 of 2: Complete all ${counts.total} sections above (${counts.doneCount}/${counts.total} done) to unlock Topic ${topicId}.0 Diagnostic.`;
+          diagStat.style.color = '#B45309';
+        } else if (window.EETAuth.isTopicDiagnosticDone(topicId)) {
+          diagStat.textContent = Number(topicId) < 5
+            ? `✓ Completed! Topic ${Number(topicId) + 1}.0 is now unlocked.`
+            : '✓ Completed! All 5 DJJ20263 Topic Diagnostics finished.';
+          diagStat.style.color = '#166534';
+        } else {
+          diagStat.textContent = Number(topicId) < 5
+            ? `🔓 All sections complete! Now take Topic ${topicId}.0 Diagnostic to unlock Topic ${Number(topicId) + 1}.0.`
+            : `🔓 All sections complete! Now take the final Topic ${topicId}.0 Diagnostic.`;
+          diagStat.style.color = '#1F5FA8';
+        }
+      }
     },
 
     init: function(topicId) {
@@ -381,24 +435,14 @@ const EETTracker = (function() {
         }
       }
 
-      if (topicId && typeof window !== 'undefined' && window.EETAuth) {
-        const tdStat = document.getElementById(`topic-diag-status-${topicId}`);
-        if (tdStat) {
-          const done = window.EETAuth.isTopicDiagnosticDone(topicId);
-          if (isStaffOrAdmin()) {
-            tdStat.textContent = '🛡️ Staff/Admin Mode: All topics are unlocked for preview.';
-            tdStat.style.color = '#0F766E';
-          } else if (done) {
-            tdStat.textContent = Number(topicId) < 5
-              ? `✓ Completed! Topic ${Number(topicId) + 1}.0 is now unlocked.`
-              : '✓ Completed! All 5 DJJ20263 Topic Diagnostics finished.';
-            tdStat.style.color = '#166534';
-          } else {
-            tdStat.textContent = Number(topicId) < 5
-              ? `🔒 Not completed yet — required before entering Topic ${Number(topicId) + 1}.0.`
-              : '📝 Not completed yet.';
-            tdStat.style.color = '#B45309';
-          }
+      if (topicId && typeof window !== 'undefined' && window.location && window.location.search.includes('need_sections=1') && !isStaffOrAdmin()) {
+        const mainEl = document.getElementById('main-content') || document.querySelector('main');
+        if (mainEl && !document.getElementById('chain-redirect-notice')) {
+          const notice = document.createElement('div');
+          notice.id = 'chain-redirect-notice';
+          notice.style.cssText = 'background:#FFFBEB; border:2px solid #F59E0B; border-left:6px solid #D97706; color:#78350F; padding:0.85rem 1.1rem; border-radius:10px; font-size:0.9rem; font-weight:700; margin-bottom:1rem;';
+          notice.textContent = `🔒 Chained Progression: Complete and tick all sections in Topic ${topicId}.0 first to unlock the Topic ${topicId}.0 Diagnostic and the next topic.`;
+          mainEl.insertBefore(notice, mainEl.firstChild);
         }
       }
 

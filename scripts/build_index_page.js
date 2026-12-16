@@ -168,6 +168,13 @@ const html = `${getHead('Course Overview', extraCss)}
         <div style="font-size:0.85rem; font-weight:700; color:#166534; margin-top:auto;">Open Diagnostic Assessment &rarr;</div>
       </a>
 
+      <a href="my_achievements.html" class="topic-card" style="background: linear-gradient(180deg, #FFFFFF 0%, #FFFBEB 100%); border-color:#FCD34D;">
+        <div class="card-top"><span class="card-badge" style="background:#FEF3C7; color:#92400E; border-color:#FCD34D;">Student Portfolio</span><span class="card-weeks">Medals &amp; Certificate</span></div>
+        <div class="card-heading">🏅 My Progress Map, Medals &amp; Certificate</div>
+        <div class="card-summary">Track your visual unlock journey map across Topics 1.0–5.0, collect topic medals and competency badges, and generate your printable Achievement Statement &amp; Certificate with personalised commentary.</div>
+        <div style="font-size:0.85rem; font-weight:700; color:#B45309; margin-top:auto;">Open My Achievements &rarr;</div>
+      </a>
+
       <a href="glossary.html" class="topic-card" style="background: linear-gradient(180deg, #FFFFFF 0%, #F4F7FB 100%);">
         <div class="card-top"><span class="card-badge" style="background:#FFF4D6; color:#7A5308; border-color:#E0A526;">Reference</span><span class="card-weeks">A–Z Search</span></div>
         <div class="card-heading">Course Glossary &amp; Formula Reference</div>

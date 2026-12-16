@@ -336,6 +336,13 @@ const EET_SEARCH_INDEX = [
     "keywords": "topic 5 diagnostic practical oscilloscope gradient percentage error tolerance"
   },
   {
+    "topic": "Student Portfolio",
+    "title": "My Progress Map, Topic Medals & Printable Achievement Certificate",
+    "url": "my_achievements.html",
+    "snippet": "Visual unlock journey map for Topics 1-5, topic medals, special competency badges, individual commentary (calculation, cognitive, focus & potential), and printable A4 certificate.",
+    "keywords": "my progress achievements medals badges certificate portfolio readiness report"
+  },
+  {
     "topic": "Glossary",
     "title": "DJJ20263 Course Glossary (32 Terms)",
     "url": "glossary.html",

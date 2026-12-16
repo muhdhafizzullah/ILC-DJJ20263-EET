@@ -158,7 +158,8 @@ const EETTracker = (function() {
           <span class="student-badge-logged">${profile.name} (${profile.matric})</span>
           <span style="color:#A0B8D0;">&bull; Class: <strong>${profile.studentClass || '-'}</strong></span>
         </div>
-        <div style="display:flex; align-items:center; gap:0.5rem;">
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <a href="my_achievements.html" class="btn-auth-action" style="background:#E0A526; color:#0B2A4A; text-decoration:none; font-weight:800;">🏅 My Achievements &amp; Certificate</a>
           <button type="button" class="btn-auth-action" id="btn-change-student">🚪 Logout</button>
         </div>
       `;

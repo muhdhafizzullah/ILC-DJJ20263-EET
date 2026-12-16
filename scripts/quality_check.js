@@ -13,6 +13,7 @@ const pages = [
   'index.html', 'topic1.html', 'tutorial1_1.html', 'topic2.html', 'tutorial2_1.html', 'topic3.html', 'tutorial3_1.html', 'topic4.html', 'tutorial4_1.html', 'topic5.html',
   'diagnostic.html', 'diagnostic_analytics.html',
   'topic1_diagnostic.html', 'topic2_diagnostic.html', 'topic3_diagnostic.html', 'topic4_diagnostic.html', 'topic5_diagnostic.html',
+  'my_achievements.html',
   'circuits_lab.html', 'glossary.html', 'login.html', 'lecturer_dashboard.html', 'student_analytics.html', 'interactive_slides.html'
 ];
 const forbiddenMalayUI = [
@@ -173,6 +174,8 @@ const tdCheck = verifyTopicDiagnosticBanks();
 check(tdCheck.ok && tdCheck.topics === 5 && tdCheck.totalQuestions === 37, 'All 5 Topic Diagnostic banks (37 Qs total) pass independent math & time verification');
 const authSrc = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'auth.js'), 'utf8');
 check(authSrc.includes('isTopicUnlocked') && authSrc.includes('markTopicDiagnosticDone'), 'auth.js enforces sequential Topic Diagnostic progression gate for students');
+const achHtml = fs.readFileSync(path.join(__dirname, '..', 'my_achievements.html'), 'utf8');
+check(achHtml.includes('journey-map') && achHtml.includes('cert-section') && achHtml.includes('btn-print-cert'), 'my_achievements.html includes unlock medal map & printable achievement certificate');
 check(
   tut41Html.includes('staff_set_tutorial_access') && tut41Html.includes('btn-download-sheet') &&
   tut41Html.includes('REJECT_NOT_HANDWRITTEN') && tut41Html.includes('DURATION_SEC = 3600'),

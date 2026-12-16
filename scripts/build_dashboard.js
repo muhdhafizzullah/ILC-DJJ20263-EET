@@ -399,7 +399,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           const btnLbl = nextState === 'disabled' ? '🚫 Disable' : '✅ Enable';
           const expStr = isNaN(expMs) ? c.expires_at : new Date(expMs).toLocaleString('en-MY');
           return \`<tr>
-            <td><strong>\${c.code}</strong></td>
+            <td><strong>\${c.code}</strong>\${c.session_code ? ('<br><span style="font-size:0.74rem; color:#7C3AED; font-weight:700;">📅 ' + escHtml(c.session_code) + '</span>') : ''}</td>
             <td>\${c.label || '-'}</td>
             <td>\${expStr}</td>
             <td>\${badge}</td>
@@ -829,7 +829,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
               allCodes = data.codes || [];
             }
             const allSessions = data.sessions || [];
-            renderSessionsTable(allSessions);
+            if (typeof renderSessionsTable === 'function') renderSessionsTable(allSessions);
             const classes = new Set(allStudents.map(s => s.studentClass).filter(Boolean));
             document.getElementById('kpi-students').textContent = allStudents.length;
             document.getElementById('kpi-records').textContent = allRecords.length;
@@ -839,6 +839,9 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             renderRecordsTable(filterRecordInput.value);
             statusEl.style.color = '#166534';
             statusEl.textContent = \`✓ Synced successfully! (\${allStudents.length} students, \${allStaff.length} admin/staff, \${allRecords.length} quiz/progress records)\`;
+            if (acMsg && acMsg.textContent && acMsg.textContent.includes('Refreshing list')) {
+              acMsg.textContent = acMsg.textContent.replace('Refreshing list...', 'List updated!');
+            }
           })
           .catch(err => {
             statusEl.style.color = '#991B1B';

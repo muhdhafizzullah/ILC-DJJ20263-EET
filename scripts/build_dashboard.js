@@ -91,15 +91,45 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       <div id="idle-msg" style="font-size:0.86rem; font-weight:700;"></div>
     </section>
 
+    <!-- Section 1A-2: Academic Session & Semester Batch Expiry Manager -->
+    <section class="dash-card" style="border-left:5px solid #7C3AED;">
+      <h2>📅 Academic Session &amp; Semester Expiry Control (Tab: Academic_Sessions)</h2>
+      <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.85rem;">
+        Define each academic session&rsquo;s <strong>Start Date</strong> and <strong>End Date</strong> (e.g., 14 lecture weeks). Once the semester ends (or if you close the session), all linked Access Codes expire automatically and <strong>students registered under that batch can no longer log in</strong>. Staff &amp; Admin are never affected.
+      </p>
+      <div class="sim-controls" style="margin-bottom:0.85rem;">
+        <div class="sim-field"><label for="sess-code">Session Code</label><input type="text" id="sess-code" placeholder="e.g., SESI-2-2025-2026" style="text-transform:uppercase; font-weight:700;"></div>
+        <div class="sim-field"><label for="sess-label">Session Description</label><input type="text" id="sess-label" placeholder="e.g., Sesi II 2025/2026 (14 Weeks)"></div>
+        <div class="sim-field"><label for="sess-start">Semester Start Date</label><input type="date" id="sess-start"></div>
+        <div class="sim-field"><label for="sess-end">Semester End Date</label><input type="date" id="sess-end"></div>
+      </div>
+      <button type="button" class="sim-btn" id="btn-save-session" style="background:#7C3AED; color:#FFFFFF; margin-bottom:0.75rem;">💾 Save Academic Session</button>
+      <div id="sess-msg" style="font-size:0.86rem; font-weight:700; margin-bottom:0.85rem;"></div>
+      <div class="eet-table-wrap">
+        <table class="eet-table">
+          <thead>
+            <tr><th>Session Code</th><th>Description</th><th>Start Date</th><th>End Date</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="tb-sessions">
+            <tr><td colspan="6" style="text-align:center; color:#5B6675;">Load live data above to view Academic Sessions.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Section 1B: Dynamic Student Access Code Manager -->
     <section class="dash-card" style="border-left:5px solid #E0A526;">
       <h2>🔑 Student Access Code Manager (Tab: Access_Codes)</h2>
       <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.85rem;">
-        Define your own custom Access Code, class label, and expiry date/time. Students can <strong>only register</strong> using a code that is <strong>ACTIVE</strong> and not expired.
+        Define your own custom Access Code, class label, linked Academic Session, and expiry date/time. Students can <strong>only register and log in</strong> while their Access Code and linked Academic Session are active.
       </p>
       <div class="sim-controls" style="margin-bottom:0.85rem;">
         <div class="sim-field"><label for="ac-code">Custom Access Code</label><input type="text" id="ac-code" placeholder="e.g., EET-DKM2A" style="text-transform:uppercase; font-weight:700;"></div>
-        <div class="sim-field"><label for="ac-label">Label / Class</label><input type="text" id="ac-label" placeholder="e.g., DKM2A Session I 2026/2027"></div>
+        <div class="sim-field"><label for="ac-label">Label / Class</label><input type="text" id="ac-label" placeholder="e.g., DKM2A Session II 2025/2026"></div>
+        <div class="sim-field">
+          <label for="ac-session">Academic Session (Optional)</label>
+          <select id="ac-session"><option value="">— No Linked Session —</option></select>
+        </div>
         <div class="sim-field">
           <label for="ac-exp">Expiry Date &amp; Time</label>
           <input type="datetime-local" id="ac-exp">
@@ -415,6 +445,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         EETTracker.setScriptUrl(url);
         const code = document.getElementById('ac-code').value.trim().toUpperCase();
         const label = document.getElementById('ac-label').value.trim() || 'DJJ20263 Class';
+        const session_code = (document.getElementById('ac-session') ? document.getElementById('ac-session').value : '').trim().toUpperCase();
         const expVal = expInput ? expInput.value : '';
         if (!code) {
           acMsg.style.color = '#991B1B';
@@ -427,7 +458,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-          body: JSON.stringify({ token: currentSession.token || '', action: 'create_code', code, label, expires_at })
+          body: JSON.stringify({ token: currentSession.token || '', action: 'create_code', code, label, session_code, expires_at })
         })
           .then(r => r.json())
           .then(res => {
@@ -794,6 +825,8 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             } else {
               allCodes = data.codes || [];
             }
+            const allSessions = data.sessions || [];
+            renderSessionsTable(allSessions);
             const classes = new Set(allStudents.map(s => s.studentClass).filter(Boolean));
             document.getElementById('kpi-students').textContent = allStudents.length;
             document.getElementById('kpi-records').textContent = allRecords.length;
@@ -808,6 +841,115 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             statusEl.style.color = '#991B1B';
             statusEl.textContent = '✗ Failed to load data: ' + err;
           });
+      }
+
+      // === Academic Session Manager ===
+      const tbSessions = document.getElementById('tb-sessions');
+      const sessMsg = document.getElementById('sess-msg');
+      const acSessionSel = document.getElementById('ac-session');
+      let cachedSessions = [];
+
+      function renderSessionsTable(list) {
+        cachedSessions = list || [];
+        if (acSessionSel) {
+          const prev = acSessionSel.value;
+          acSessionSel.innerHTML = '<option value="">— No Linked Session —</option>' + cachedSessions.map(s =>
+            \`<option value="\${escHtml(s.session_code)}">\${escHtml(s.session_code)} (\${escHtml(s.start_date)} to \${escHtml(s.end_date)})</option>\`
+          ).join('');
+          if (prev) acSessionSel.value = prev;
+        }
+        if (!tbSessions) return;
+        if (!cachedSessions.length) {
+          tbSessions.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#5B6675;">No academic sessions created yet. Add one above to enforce semester expiry.</td></tr>';
+          return;
+        }
+        const todayIso = new Date().toISOString().slice(0, 10);
+        tbSessions.innerHTML = cachedSessions.map(s => {
+          const isPast = s.end_date && todayIso > s.end_date;
+          const isOpen = String(s.status || '').toLowerCase() === 'active' && !isPast;
+          const stBadge = isOpen
+            ? '<span class="badge-live" style="background:#DCFCE7; color:#166534;">ACTIVE</span>'
+            : (isPast
+                ? '<span class="badge-live" style="background:#FEE2E2; color:#991B1B;">EXPIRED</span>'
+                : '<span class="badge-live" style="background:#FEF3C7; color:#92400E;">CLOSED</span>');
+          const nextAction = String(s.status || '').toLowerCase() === 'active' ? 'closed' : 'active';
+          const btnLbl = nextAction === 'closed' ? '🔒 Close Batch' : '🔓 Re-open';
+          return \`<tr>
+            <td><strong>\${escHtml(s.session_code)}</strong></td>
+            <td>\${escHtml(s.label)}</td>
+            <td>\${escHtml(s.start_date)}</td>
+            <td><strong>\${escHtml(s.end_date)}</strong></td>
+            <td>\${stBadge}</td>
+            <td><button type="button" class="sim-btn btn-tog-sess" data-sc="\${escHtml(s.session_code)}" data-st="\${nextAction}" style="padding:3px 9px; font-size:0.78rem; background:#0B2A4A; color:#FFF;">\${btnLbl}</button></td>
+          </tr>\`;
+        }).join('');
+        tbSessions.querySelectorAll('.btn-tog-sess').forEach(b => {
+          b.addEventListener('click', () => {
+            const url = urlInput.value.trim();
+            const sc = b.getAttribute('data-sc');
+            const st = b.getAttribute('data-st');
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+              body: JSON.stringify({ token: currentSession.token || '', action: 'admin_toggle_session', session_code: sc, status: st })
+            }).then(r => r.json()).then(res => {
+              if (res && res.ok) {
+                sessMsg.style.color = '#166534';
+                sessMsg.textContent = '✓ Session ' + sc + ' updated to ' + st.toUpperCase() + '.';
+                loadDashboard();
+              } else {
+                sessMsg.style.color = '#991B1B';
+                sessMsg.textContent = '✗ ' + ((res && res.error) || 'Failed to toggle session.');
+              }
+            });
+          });
+        });
+      }
+
+      if (acSessionSel) {
+        acSessionSel.addEventListener('change', () => {
+          const hit = cachedSessions.find(s => s.session_code === acSessionSel.value);
+          if (hit && hit.end_date && expInput) {
+            expInput.value = hit.end_date + 'T23:59';
+          }
+        });
+      }
+
+      const btnSaveSess = document.getElementById('btn-save-session');
+      if (btnSaveSess) {
+        btnSaveSess.addEventListener('click', () => {
+          const url = urlInput.value.trim();
+          const session_code = document.getElementById('sess-code').value.trim().toUpperCase();
+          const label = document.getElementById('sess-label').value.trim() || session_code;
+          const start_date = document.getElementById('sess-start').value;
+          const end_date = document.getElementById('sess-end').value;
+          if (!url || !session_code || !start_date || !end_date) {
+            sessMsg.style.color = '#991B1B';
+            sessMsg.textContent = '✗ Session Code, Start Date, and End Date are required.';
+            return;
+          }
+          sessMsg.style.color = '#1F5FA8';
+          sessMsg.textContent = '⏳ Saving academic session ' + session_code + '...';
+          fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            body: JSON.stringify({ token: currentSession.token || '', action: 'admin_save_session', session_code, label, start_date, end_date, status: 'active' })
+          }).then(r => r.json()).then(res => {
+            if (res && res.ok) {
+              sessMsg.style.color = '#166534';
+              sessMsg.textContent = '✓ Academic Session ' + session_code + ' (' + start_date + ' to ' + end_date + ') saved!';
+              document.getElementById('sess-code').value = '';
+              document.getElementById('sess-label').value = '';
+              loadDashboard();
+            } else {
+              sessMsg.style.color = '#991B1B';
+              sessMsg.textContent = '✗ ' + ((res && res.error) || 'Failed to save session. Redeploy Code.gs as a New version.');
+            }
+          }).catch(() => {
+            sessMsg.style.color = '#991B1B';
+            sessMsg.textContent = '✗ Could not reach Apps Script.';
+          });
+        });
       }
 
       // === Admin-only Idle Auto-Logout Period ===

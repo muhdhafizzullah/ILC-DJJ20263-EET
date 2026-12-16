@@ -385,7 +385,7 @@ const loginHtml = `<!DOCTYPE html>
           const u = data.user;
           const rStr = String(u.role || 'student').toLowerCase();
           const role = rStr.includes('admin') ? 'admin' : (rStr.includes('staff') ? 'staff' : 'student');
-          EETTracker.setProfile({ role, name: u.name, matric: u.matric, studentClass: u.studentClass, email: u.email });
+          EETTracker.setProfile({ role, name: u.name, matric: u.matric, studentClass: u.studentClass, email: u.email, sessionCode: u.sessionCode || '', sessionEndDate: u.sessionEndDate || '' });
           msg.style.color = '#166534'; msg.textContent = \`✓ Welcome back, \${u.name}! Redirecting...\`;
           setTimeout(() => window.location.replace(getSafeNext('index.html')), 400);
         } catch (err) {

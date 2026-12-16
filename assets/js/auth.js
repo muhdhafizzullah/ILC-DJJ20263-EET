@@ -233,10 +233,20 @@
       session = null;
     }
     if (session) {
-      if (isIdleExpired()) {
+      // Automatic Student Academic Session / Semester Expiry Check (never blocks Staff/Admin)
+      if (!isStaffOrAdmin(session) && session.sessionEndDate) {
+        var nowD = new Date();
+        var todayStr = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
+        if (todayStr > String(session.sessionEndDate).slice(0, 10)) {
+          idleExpired = true;
+          setSession(null);
+          window.location.replace('login.html?expired=1');
+        }
+      }
+      if (!idleExpired && isIdleExpired()) {
         idleExpired = true;
         idleLogout();
-      } else if (!getLastActive()) {
+      } else if (!idleExpired && !getLastActive()) {
         touchActivity();
       }
     }

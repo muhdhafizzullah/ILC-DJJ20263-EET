@@ -1,7 +1,11 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-16 23:10 (+08:00)  
-> **Latest Synced Commit (Casio fx-570EX Guide & Equation-First Working):** **Casio fx-570EX ClassWiz, SI Units & Prefix Survival Guide (`calculator_guide.html`) + Equation → Substitution → Answer Working Discipline:**
+> **Last Updated:** 2026-12-16 23:28 (+08:00)  
+> **Latest Synced Commit (Academic Session & Batch Expiry):** **Academic Session Manager & Automatic Student Cohort Expiry (`Academic_Sessions`):**
+> - **Google Apps Script (`google-sheets/Code.gs`):** Auto-creates `Academic_Sessions` tab (`session_code`, `label`, `start_date`, `end_date`, `status`, `created_at`), links `Access_Codes` (col 6 `session_code`) to sessions, enforces semester start/end expiry on both registration and student `login` (automatically revoking expired batch access while never affecting Staff/Admin), and adds Admin-only `admin_save_session` & `admin_toggle_session`. *(Redeploy `Code.gs` → New version in Apps Script to activate.)*
+> - **Admin Dashboard (`lecturer_dashboard.html` via `scripts/build_dashboard.js`):** Added **📅 Academic Session & Semester Expiry Control** card + Academic Session dropdown in the Class Access Code creator (auto-fills expiry date from session end date).
+> - **Client Pre-Paint Expiry (`assets/js/auth.js` & `login.html`):** Stores `sessionEndDate` on student login and automatically logs out expired student batches.
+> - **Previous Sync (`734d751`, `3c76c09`, `5b11cf2`, `87f3724`):** Casio fx-570EX Guide + embedded Calcarium simulator (`calculator_guide.html`), Equation→Substitution→Answer working format, Logic Gate Bench pin alignment fix, and Solenoid Magnetic Flux Lab auto-fit fix.
 > - **Casio fx-570EX & SI Prefix Guide (`calculator_guide.html` via `scripts/build_calculator_guide.js`):** Mandatory 3-step engineering working rule (*Equation → Substitution → Final Answer with SI Unit*), 4-point fx-570EX setup (`MathI/MathO`, `Deg`, `S⇔D`, `ENG`), SI Prefix & `mm²/cm²` area ladder, interactive live SI/area converter with exact fx-570EX keystrokes, 6 DJJ20263 keystroke tutorials (`×10ˣ`, `x⁻¹`, `■/□`, `√■`, `π`, `ENG`), and 5-question practice drill. Linked from top nav (`🧮 fx-570EX Guide`), Course Overview hub, and every Worked Example box.
 > - **Equation-First Step-by-Step Solutions:** Standardised worked solutions in `scripts/build_diagnostic_bank.js` and `formatWorkedExample` (`scripts/build_helpers.js`) to state symbolic equations before numerical substitution.
 > - **Previous Sync (`aad8647`):** **Student Learning Journey, Unlock Medal Map & Printable Achievement Certificate (`my_achievements.html`):**

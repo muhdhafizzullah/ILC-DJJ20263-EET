@@ -411,26 +411,33 @@ const EETTracker = (function() {
     init: function(topicId) {
       updateStudentBar();
 
-      // Visually indicate locked topics (Topic 2-5) for students until prior Topic Diagnostic is completed
+      // Hide locked topics (Topic 2-5) completely for students until prior Topic sections (100%) + Diagnostic are completed
       if (typeof window !== 'undefined' && window.EETAuth && !isStaffOrAdmin()) {
+        let hiddenCount = 0;
         for (let tn = 2; tn <= 5; tn++) {
           const unlocked = window.EETAuth.isTopicUnlocked(tn);
           if (!unlocked) {
+            hiddenCount++;
             document.querySelectorAll(`a[href="topic${tn}.html"]`).forEach(a => {
-              a.title = `Complete Topic ${tn - 1}.0 Diagnostic Assessment first to unlock Topic ${tn}.0`;
-              if (a.classList.contains('topic-card')) {
-                a.style.opacity = '0.78';
-                if (!a.querySelector('.topic-gate-lock-tag')) {
-                  const tag = document.createElement('div');
-                  tag.className = 'topic-gate-lock-tag';
-                  tag.style.cssText = 'margin-top:0.55rem; font-size:0.78rem; font-weight:700; color:#B45309;';
-                  tag.textContent = `🔒 Complete Topic ${tn - 1}.0 Diagnostic to unlock`;
-                  a.appendChild(tag);
-                }
-              } else if (!a.textContent.includes('🔒')) {
-                a.textContent = '🔒 ' + a.textContent;
+              const li = a.closest('li');
+              if (li && li.closest('.nav-links')) {
+                li.style.display = 'none';
+              } else if (a.classList.contains('topic-card')) {
+                a.style.display = 'none';
+              } else {
+                a.style.display = 'none';
               }
             });
+          }
+        }
+        if (hiddenCount > 0) {
+          const grid = document.querySelector('.topics-grid');
+          if (grid && !document.getElementById('hub-chain-hint')) {
+            const hint = document.createElement('div');
+            hint.id = 'hub-chain-hint';
+            hint.style.cssText = 'background:#EFF6FB; border:1.5px solid #BFDBFE; border-left:5px solid #1F5FA8; color:#0B2A4A; padding:0.75rem 1rem; border-radius:8px; font-size:0.86rem; font-weight:600; margin-bottom:1rem;';
+            hint.innerHTML = `🔒 <strong>Chained Learning Mode:</strong> ${hiddenCount} upcoming topic(s) are hidden until you complete 100% of your current topic&rsquo;s sections and its End-of-Topic Diagnostic Assessment.`;
+            grid.parentNode.insertBefore(hint, grid);
           }
         }
       }

@@ -751,66 +751,92 @@ document.addEventListener('DOMContentLoaded', () => {
         const absI = Math.abs(I);
         const mmf = N * absI;
         const B_mT = (4 * Math.PI * 1e-7 * muR * mmf / 0.20) * 1000; // l = 0.20 m
-        const lineCount = Math.max(2, Math.min(10, Math.round(2 + Math.log10(1 + B_mT) * 2.4)));
+        const loopCount = Math.max(2, Math.min(5, Math.round(2 + Math.log10(1 + B_mT) * 1.1)));
 
-        // Draw external flux loops
+        const cx = W / 2;
+        const cy = Math.round(H * 0.46); // Leave clean margin for bottom status caption
+        const coreW = Math.min(220, Math.round(W * 0.34));
+        const coreH = 54;
+        const minRy = coreH / 2 + 12;
+        const maxRy = Math.max(minRy + 12, Math.min(cy - 14, H - cy - 34));
+        const minRx = coreW / 2 + 34;
+        const maxRx = Math.max(minRx + 20, cx - 22);
+
+        // Draw external flux loops (guaranteed 100% inside canvas bounds, zero clipping)
         ctx.strokeStyle = '#38BDF8';
+        ctx.fillStyle = '#38BDF8';
         ctx.lineWidth = 1.8;
-        for (let k = 1; k <= Math.ceil(lineCount / 2); k++) {
-          const ry = 38 + k * 24;
+        for (let k = 0; k < loopCount; k++) {
+          const frac = loopCount === 1 ? 0.5 : (k / (loopCount - 1));
+          const rx = minRx + frac * (maxRx - minRx);
+          const ry = minRy + frac * (maxRy - minRy);
           ctx.beginPath();
-          ctx.ellipse(W / 2, H / 2, 165 + k * 26, ry, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
           ctx.stroke();
+
+          // External flux direction arrowheads (N -> S outside solenoid)
+          const extDir = rev ? 1 : -1; // right pole is N when !rev, so outside flux goes Right->Left (-1)
+          [cy - ry, cy + ry].forEach(ay => {
+            ctx.beginPath();
+            ctx.moveTo(cx + extDir * 6, ay);
+            ctx.lineTo(cx - extDir * 4, ay - 4);
+            ctx.lineTo(cx - extDir * 4, ay + 4);
+            ctx.closePath();
+            ctx.fill();
+          });
         }
 
         // Core
         ctx.fillStyle = muR > 1 ? '#64748B' : '#1E293B';
         ctx.strokeStyle = '#94A3B8';
         ctx.lineWidth = 2;
-        ctx.fillRect(W / 2 - 120, H / 2 - 34, 240, 68);
-        ctx.strokeRect(W / 2 - 120, H / 2 - 34, 240, 68);
+        ctx.fillRect(cx - coreW / 2, cy - coreH / 2, coreW, coreH);
+        ctx.strokeRect(cx - coreW / 2, cy - coreH / 2, coreW, coreH);
 
         // Coils
-        const coils = Math.max(5, Math.min(18, Math.round(N / 30)));
+        const coils = Math.max(5, Math.min(16, Math.round(N / 30)));
         ctx.strokeStyle = '#E0A526';
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3.8;
         for (let c = 0; c < coils; c++) {
-          const x = W / 2 - 108 + (216 * c) / (coils - 1);
+          const x = cx - (coreW / 2 - 12) + ((coreW - 24) * c) / (coils - 1);
           ctx.beginPath();
-          ctx.moveTo(x, H / 2 - 40);
-          ctx.lineTo(x, H / 2 + 40);
+          ctx.moveTo(x, cy - coreH / 2 - 5);
+          ctx.lineTo(x, cy + coreH / 2 + 5);
           ctx.stroke();
         }
 
         // Poles (flip if current is negative!)
         const leftPole = rev ? 'N' : 'S';
         const rightPole = rev ? 'S' : 'N';
-        ctx.font = 'bold 26px "Segoe UI", sans-serif';
+        ctx.font = 'bold 22px "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = leftPole === 'N' ? '#EF4444' : '#38BDF8';
-        ctx.fillText(leftPole, W / 2 - 146, H / 2 + 9);
+        ctx.fillText(leftPole, cx - coreW / 2 - 18, cy + 7);
         ctx.fillStyle = rightPole === 'N' ? '#EF4444' : '#38BDF8';
-        ctx.fillText(rightPole, W / 2 + 146, H / 2 + 9);
+        ctx.fillText(rightPole, cx + coreW / 2 + 18, cy + 7);
 
         ctx.fillStyle = '#E2E8F0';
-        ctx.font = '13px "Segoe UI", sans-serif';
-        ctx.fillText(`Internal Flux Direction: ${rev ? '← (Right to Left)' : '→ (Left to Right)'} | Core: ${muR > 1 ? 'Soft Iron (μr=' + muR + ')' : 'Air (μr=1)'}`, W / 2, H - 16);
+        ctx.font = '12.5px "Segoe UI", sans-serif';
+        ctx.fillText(`Internal Flux: ${rev ? '← (Right to Left)' : '→ (Left to Right)'}  |  External: N → S  |  Core: ${muR > 1 ? 'Soft Iron (μr=' + muR + ')' : 'Air (μr=1)'}`, cx, H - 12);
 
         elInfo.innerHTML = `<strong>Solenoid Electromagnet:</strong> MMF = <em>N × |I|</em> = <strong>${mmf.toFixed(0)} A-t</strong> | Estimated Flux Density <em>B</em> ≈ <strong>${B_mT.toFixed(2)} mT</strong>. ${rev ? 'Reversing current flipped N & S poles!' : 'Try entering a negative current (e.g. -2 A) to flip the North & South poles!'}`;
       } else {
         const attract = mode === 'same';
-        const x1 = W / 2 - 90, x2 = W / 2 + 90, cy = H / 2;
+        const cxMid = W / 2;
+        const cy = Math.round(H * 0.54);
+        const x1 = cxMid - 90, x2 = cxMid + 90;
+        const maxR = Math.min(72, Math.floor((H - cy) - 14), Math.floor(cy - 44));
 
-        // Flux rings
+        // Flux rings (strictly bounded inside canvas)
         ctx.strokeStyle = '#38BDF8';
         ctx.lineWidth = 2;
         if (attract) {
-          ctx.beginPath(); ctx.ellipse(W / 2, cy, 155, 76, 0, 0, Math.PI * 2); ctx.stroke();
-          ctx.beginPath(); ctx.ellipse(W / 2, cy, 130, 56, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(cxMid, cy, 152, Math.min(maxR, 68), 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(cxMid, cy, 126, Math.min(maxR - 16, 48), 0, 0, Math.PI * 2); ctx.stroke();
         } else {
           [x1, x2].forEach(cx => {
-            ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.arc(cx, cy, 60, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy, Math.min(34, maxR - 18), 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy, Math.min(54, maxR), 0, Math.PI * 2); ctx.stroke();
           });
         }
 
@@ -830,7 +856,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fillStyle = attract ? '#22C55E' : '#EF4444';
         ctx.font = 'bold 16px "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(attract ? 'FORCE: ATTRACT (→  ←)' : 'FORCE: REPEL (←  →)', W / 2, 34);
+        ctx.fillText(attract ? 'FORCE: ATTRACT (→  ←)' : 'FORCE: REPEL (←  →)', cxMid, 28);
         elInfo.innerHTML = attract
           ? '<strong>Same Current Direction (× and ×):</strong> Flux between the two conductors cancels out, creating a weaker center field → conductors <strong>ATTRACT</strong>.'
           : '<strong>Opposite Current Direction (× and •):</strong> Flux between the two conductors reinforces, creating a dense center field → conductors <strong>REPEL</strong>.';

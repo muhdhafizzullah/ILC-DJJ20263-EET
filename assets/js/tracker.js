@@ -463,6 +463,29 @@ const EETTracker = (function() {
 
       if (topicId) {
         this.updateUI(topicId);
+
+        // Auto-log 1 verified Active Reading heartbeat per topic per browser session (after 30s active reading)
+        const visitProf = getProfile();
+        if (visitProf && visitProf.matric && !isStaffOrAdmin() && typeof sessionStorage !== 'undefined') {
+          const visitKey = `djj20263_visit_logged_T${topicId}`;
+          if (!sessionStorage.getItem(visitKey)) {
+            const visitCheck = setInterval(() => {
+              if (activeStudySec >= 30) {
+                clearInterval(visitCheck);
+                if (sessionStorage.getItem(visitKey)) return;
+                sessionStorage.setItem(visitKey, '1');
+                const cNow = this.getTopicSectionCounts(topicId);
+                const tStr = formatDuration(activeStudySec);
+                this.sendProgressToCloud(topicId, `Active Reading (${cNow.doneCount}/${cNow.total} sections) | Time: ${tStr}`, {
+                  activity: 'Topic Visit / Reading',
+                  progress: `${cNow.pct}% (Reading)`,
+                  detail: `Opened Topic ${topicId}.0 notes (active reading ${tStr})`
+                }).catch(() => {});
+              }
+            }, 5000);
+          }
+        }
+
         const syncBtn = document.getElementById(`btn-sync-${topicId}`);
         const statusMsg = document.getElementById(`sync-status-${topicId}`);
         if (syncBtn) {

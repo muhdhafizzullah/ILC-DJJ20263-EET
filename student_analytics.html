@@ -259,12 +259,13 @@
               <th>T5</th>
               <th>Overall (%)</th>
               <th>Avg Quiz (%)</th>
+              <th>Last Login</th>
               <th>Integrity</th>
               <th>Detail</th>
             </tr>
           </thead>
           <tbody id="matrixTbody">
-            <tr><td colspan="13" style="text-align:center; color:#64748B; padding:1.5rem;">Loading registered students...</td></tr>
+            <tr><td colspan="14" style="text-align:center; color:#64748B; padding:1.5rem;">Loading registered students...</td></tr>
           </tbody>
         </table>
       </div>
@@ -412,10 +413,20 @@
       function classifyActivity(rec) {
         const sc = String(rec.score || '');
         if (isIntegrityFlagged(rec)) return 'Integrity Flag';
+        if (/diagnostic/i.test(String(rec.topic || '') + ' ' + sc)) return 'Diagnostic';
+        if (/active reading|opened topic/i.test(sc)) return 'Reading / Visit';
         if (parseQuizScore(sc)) return 'Quiz';
         if (/ocr|photo|paper|working|calc/i.test(sc)) return 'Paper-Work / OCR';
         if (/lab|sim|task|submit/i.test(sc)) return 'Lab / Task';
         return 'Self-Study';
+      }
+
+      function formatLastLogin(raw) {
+        if (!raw) return '';
+        const d = new Date(raw);
+        if (isNaN(d.getTime())) return String(raw).slice(0, 16);
+        const pad = n => String(n).padStart(2, '0');
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
       }
 
       function buildStudentMatrixData() {
@@ -475,6 +486,7 @@
             name,
             email,
             studentClass,
+            lastActive: formatLastLogin(stu.lastActive || ''),
             topicStats,
             overallPct,
             avgQuizPct,
@@ -621,7 +633,7 @@
         matrixCountLbl.textContent = filtered.length + (filtered.length === 1 ? ' student shown' : ' students shown');
 
         if (filtered.length === 0) {
-          matrixTbody.innerHTML = '<tr><td colspan="13" style="text-align:center; color:#64748B; padding:1.5rem;">No registered students match the current class/search filter.</td></tr>';
+          matrixTbody.innerHTML = '<tr><td colspan="14" style="text-align:center; color:#64748B; padding:1.5rem;">No registered students match the current class/search filter.</td></tr>';
           return;
         }
 
@@ -630,6 +642,9 @@
           const qBadge = r.avgQuizPct !== null
             ? '<span class="t-pill ' + (r.avgQuizPct >= 80 ? 't-pill-high' : (r.avgQuizPct >= 50 ? 't-pill-mid' : 't-pill-warn')) + '">' + r.avgQuizPct + '%</span>'
             : '<span class="t-pill t-pill-none">&mdash;</span>';
+          const loginBadge = r.lastActive
+            ? '<span style="font-size:0.75rem; font-weight:700; color:#1E293B; white-space:nowrap;">' + escHtml(r.lastActive) + '</span>'
+            : '<span class="t-pill t-pill-none">Never</span>';
           const intBadge = r.integrityFlags > 0
             ? '<span class="t-pill t-pill-warn">⚠️ ' + r.integrityFlags + ' Flag' + (r.integrityFlags > 1 ? 's' : '') + '</span>'
             : '<span class="t-pill t-pill-high">✓ Clean</span>';
@@ -645,6 +660,7 @@
             '<td>' + renderTopicCell(r.topicStats[5]) + '</td>' +
             '<td><span class="t-pill ' + ovCls + '">' + r.overallPct + '%</span></td>' +
             '<td>' + qBadge + '</td>' +
+            '<td>' + loginBadge + '</td>' +
             '<td>' + intBadge + '</td>' +
             '<td><button type="button" class="sim-btn btn-detail-stu" data-matric="' + escHtml(r.matric) + '" style="padding:4px 9px; font-size:0.76rem; background:#1F5FA8; color:#FFF; white-space:nowrap;">🔍 Detail (' + r.logCount + ')</button></td>' +
           '</tr>';

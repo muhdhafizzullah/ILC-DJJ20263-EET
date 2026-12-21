@@ -59,7 +59,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
     <div class="kpi-row">
       <div class="kpi-box"><div class="kpi-val" id="kpi-students">0</div><div class="kpi-lbl">Registered Students</div></div>
       <div class="kpi-box"><div class="kpi-val" id="kpi-records">0</div><div class="kpi-lbl">Quiz &amp; Practice Records</div></div>
-      <div class="kpi-box"><div class="kpi-val" id="kpi-classes">0</div><div class="kpi-lbl">Active Classes</div></div>
+      <div class="kpi-box"><div class="kpi-val" id="kpi-classes">0</div><div class="kpi-lbl">Active Classes</div><div id="kpi-classes-list" style="font-size:0.74rem; color:#FDE68A; margin-top:4px; line-height:1.3;"></div></div>
       <div class="kpi-box"><div class="kpi-val" id="kpi-active-codes">0</div><div class="kpi-lbl">Active Access Codes</div></div>
     </div>
 
@@ -950,10 +950,21 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             if (typeof renderSessionsTable === 'function') renderSessionsTable(allSessions);
             allChatbotLogs = data.chatbotLogs || [];
             renderChatbotLogs();
-            const classes = new Set(allStudents.map(s => s.studentClass).filter(Boolean));
+            const classCounts = {};
+            allStudents.forEach(s => {
+              if (String(s.status || 'active').toLowerCase() === 'suspended') return;
+              const norm = String(s.studentClass || '').replace(/[\\s\\-]+/g, '').toUpperCase();
+              if (!norm || norm === 'JKM' || norm === 'JKMPMM') return;
+              classCounts[norm] = (classCounts[norm] || 0) + 1;
+            });
+            const classNames = Object.keys(classCounts).sort();
             document.getElementById('kpi-students').textContent = allStudents.length;
             document.getElementById('kpi-records').textContent = allRecords.length;
-            document.getElementById('kpi-classes').textContent = classes.size;
+            document.getElementById('kpi-classes').textContent = classNames.length;
+            const clsListEl = document.getElementById('kpi-classes-list');
+            if (clsListEl) {
+              clsListEl.textContent = classNames.length ? classNames.map(c => \`\${c} (\${classCounts[c]})\`).join(' • ') : 'No active classes';
+            }
             renderCodesTable();
             renderStudentsAndStaff(filterInput.value);
             renderRecordsTable(filterRecordInput.value);

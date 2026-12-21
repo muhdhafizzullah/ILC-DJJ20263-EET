@@ -407,38 +407,131 @@ const EETTracker = (function() {
           diagStat.style.color = '#1F5FA8';
         }
       }
+
+      // Live-update student progression banner on Topic 1-4 pages
+      const unlockNotice = document.getElementById('student-unlock-notice');
+      if (unlockNotice && !bypassLock && Number(topicId) < 5) {
+        const nextT = Number(topicId) + 1;
+        const diagDone = window.EETAuth && window.EETAuth.isTopicDiagnosticDone(topicId);
+        if (allSectionsDone && diagDone) {
+          unlockNotice.style.background = '#ECFDF5';
+          unlockNotice.style.borderColor = '#34D399';
+          unlockNotice.style.borderLeftColor = '#16A34A';
+          unlockNotice.style.color = '#065F46';
+          unlockNotice.innerHTML = `🎉 <strong>Topic ${nextT}.0 Unlocked!</strong> You have completed all Topic ${topicId}.0 activities, tasks, quizzes, and Diagnostic. <a href="topic${nextT}.html" style="color:#065F46; font-weight:800; text-decoration:underline; margin-left:6px;">Continue to Topic ${nextT}.0 &rarr;</a>`;
+        } else if (allSectionsDone) {
+          unlockNotice.style.background = '#EFF6FB';
+          unlockNotice.style.borderColor = '#93C5FD';
+          unlockNotice.style.borderLeftColor = '#1F5FA8';
+          unlockNotice.style.color = '#0B2A4A';
+          unlockNotice.innerHTML = `🔓 <strong>Almost there!</strong> All ${counts.total}/${counts.total} sections in Topic ${topicId}.0 are complete. Finish the <strong>End-of-Topic Diagnostic</strong> at the bottom of this page to unlock <strong>Topic ${nextT}.0</strong>.`;
+        } else {
+          unlockNotice.style.background = '#FFFBEB';
+          unlockNotice.style.borderColor = '#FCD34D';
+          unlockNotice.style.borderLeftColor = '#D97706';
+          unlockNotice.style.color = '#78350F';
+          unlockNotice.innerHTML = `📢 <strong>How to Unlock Topic ${nextT}.0:</strong> Complete all <strong>activities, tasks, and quizzes</strong> in Topic ${topicId}.0 (tick all sections: <strong>${counts.doneCount}/${counts.total} done</strong>) and finish the <strong>End-of-Topic Diagnostic</strong> to unlock the next topic.`;
+        }
+      }
     },
 
     init: function(topicId) {
       updateStudentBar();
 
-      // Hide locked topics (Topic 2-5) completely for students until prior Topic sections (100%) + Diagnostic are completed
+      // Helper: Floating toast notification when student clicks a locked topic
+      function showTopicLockToast(targetTopicNum, currentTopicNum) {
+        let toast = document.getElementById('eet-lock-toast');
+        if (!toast) {
+          toast = document.createElement('div');
+          toast.id = 'eet-lock-toast';
+          toast.setAttribute('role', 'alert');
+          toast.style.cssText = 'position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:10070; max-width:92vw; width:540px; background:#0B2A4A; color:#FFFFFF; border:2px solid #F59E0B; border-radius:12px; padding:12px 16px; box-shadow:0 14px 36px rgba(2,6,23,0.45); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; font-size:0.86rem; line-height:1.45;';
+          document.body.appendChild(toast);
+        }
+        toast.innerHTML = `
+          <div>
+            <div style="font-weight:800; color:#FDE68A; margin-bottom:2px;">🔒 Topic ${targetTopicNum}.0 is Currently Locked</div>
+            <div>Please complete all <strong>activities, tasks, quizzes</strong> (tick all sections), and the <strong>End-of-Topic Diagnostic</strong> in <strong>Topic ${currentTopicNum}.0</strong> first to unlock Topic ${targetTopicNum}.0.</div>
+            <div style="margin-top:8px;">
+              <a href="topic${currentTopicNum}.html" style="display:inline-block; background:#E0A526; color:#0B2A4A; font-weight:800; padding:4px 11px; border-radius:6px; text-decoration:none; font-size:0.8rem;">Go to Topic ${currentTopicNum}.0 &rarr;</a>
+            </div>
+          </div>
+          <button type="button" id="eet-lock-toast-close" aria-label="Close notification" style="background:rgba(255,255,255,0.14); color:#FFFFFF; border:none; border-radius:6px; width:26px; height:26px; cursor:pointer; font-weight:800; flex-shrink:0;">✕</button>
+        `;
+        toast.style.display = 'flex';
+        const closeBtn = document.getElementById('eet-lock-toast-close');
+        if (closeBtn) closeBtn.onclick = () => { toast.style.display = 'none'; };
+        clearTimeout(toast._hideTimer);
+        toast._hideTimer = setTimeout(() => { toast.style.display = 'none'; }, 6500);
+      }
+
+      // Mark locked topics (Topic 2-5) clearly with 🔒 & notification for students (keeps all menus visible and explains how to unlock)
       if (typeof window !== 'undefined' && window.EETAuth && !isStaffOrAdmin()) {
-        let hiddenCount = 0;
+        let lockedCount = 0;
+        let highestUnlocked = 1;
         for (let tn = 2; tn <= 5; tn++) {
           const unlocked = window.EETAuth.isTopicUnlocked(tn);
-          if (!unlocked) {
-            hiddenCount++;
+          if (unlocked) {
+            highestUnlocked = tn;
+          } else {
+            lockedCount++;
             document.querySelectorAll(`a[href="topic${tn}.html"]`).forEach(a => {
+              a.setAttribute('aria-disabled', 'true');
+              a.title = `Locked: Complete Topic ${highestUnlocked}.0 activities, tasks, quizzes & Diagnostic first`;
               const li = a.closest('li');
               if (li && li.closest('.nav-links')) {
-                li.style.display = 'none';
+                if (!a.dataset.lockLabeled) {
+                  a.dataset.lockLabeled = '1';
+                  a.innerHTML = '🔒 ' + a.innerHTML;
+                }
+                a.style.opacity = '0.58';
+                a.style.cursor = 'not-allowed';
               } else if (a.classList.contains('topic-card')) {
-                a.style.display = 'none';
+                a.style.opacity = '0.66';
+                a.style.position = 'relative';
+                a.style.cursor = 'not-allowed';
+                if (!a.querySelector('.topic-lock-pill')) {
+                  const pill = document.createElement('div');
+                  pill.className = 'topic-lock-pill';
+                  pill.style.cssText = 'margin-top:0.55rem; display:inline-block; background:#FEF3C7; color:#92400E; border:1px solid #F59E0B; border-radius:6px; padding:3px 9px; font-size:0.74rem; font-weight:800;';
+                  pill.textContent = `🔒 Locked — Complete Topic ${tn - 1}.0 first`;
+                  a.appendChild(pill);
+                }
               } else {
-                a.style.display = 'none';
+                a.style.opacity = '0.58';
+                a.style.cursor = 'not-allowed';
+              }
+              if (!a.dataset.lockBound) {
+                a.dataset.lockBound = '1';
+                a.addEventListener('click', (ev) => {
+                  ev.preventDefault();
+                  showTopicLockToast(tn, highestUnlocked);
+                });
               }
             });
           }
         }
-        if (hiddenCount > 0) {
+
+        // Hub notice on index.html
+        if (lockedCount > 0) {
           const grid = document.querySelector('.topics-grid');
           if (grid && !document.getElementById('hub-chain-hint')) {
             const hint = document.createElement('div');
             hint.id = 'hub-chain-hint';
-            hint.style.cssText = 'background:#EFF6FB; border:1.5px solid #BFDBFE; border-left:5px solid #1F5FA8; color:#0B2A4A; padding:0.75rem 1rem; border-radius:8px; font-size:0.86rem; font-weight:600; margin-bottom:1rem;';
-            hint.innerHTML = `🔒 <strong>Chained Learning Mode:</strong> ${hiddenCount} upcoming topic(s) are hidden until you complete 100% of your current topic&rsquo;s sections and its End-of-Topic Diagnostic Assessment.`;
+            hint.style.cssText = 'background:#FFFBEB; border:1.5px solid #FCD34D; border-left:5px solid #D97706; color:#78350F; padding:0.85rem 1.05rem; border-radius:9px; font-size:0.88rem; font-weight:600; margin-bottom:1rem; line-height:1.5;';
+            hint.innerHTML = `📢 <strong>Sequential Learning Mode:</strong> You currently have access up to <strong>Topic ${highestUnlocked}.0</strong> (${lockedCount} upcoming topic(s) marked 🔒). Complete all <strong>activities, tasks, quizzes</strong> (tick all sections), and the <strong>End-of-Topic Diagnostic</strong> in <strong>Topic ${highestUnlocked}.0</strong> to unlock <strong>Topic ${highestUnlocked + 1}.0</strong>.`;
             grid.parentNode.insertBefore(hint, grid);
+          }
+        }
+
+        // Persistent progression notice on active Topic 1-4 pages
+        if (topicId && Number(topicId) >= 1 && Number(topicId) < 5) {
+          const mainEl = document.getElementById('main-content') || document.querySelector('main');
+          if (mainEl && !document.getElementById('student-unlock-notice')) {
+            const banner = document.createElement('div');
+            banner.id = 'student-unlock-notice';
+            banner.style.cssText = 'background:#FFFBEB; border:1.5px solid #FCD34D; border-left:5px solid #D97706; color:#78350F; padding:0.8rem 1.05rem; border-radius:9px; font-size:0.87rem; font-weight:600; margin-bottom:1rem; line-height:1.45;';
+            mainEl.insertBefore(banner, mainEl.firstChild);
           }
         }
       }

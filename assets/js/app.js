@@ -438,4 +438,430 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2. Add interactive hover/tap symbol tooltips throughout lesson content
     document.querySelectorAll('.section-body, .glossary-card, .tut-card').forEach(wrapInlineSymbols);
   })();
+
+  // ------------------------------------------------------------------
+  // 6. PRESENTER LASER POINTER & PAGE ANNOTATION TOOLKIT
+  // ------------------------------------------------------------------
+  (function initPresenterAnnotator() {
+    if (document.getElementById('eet-ann-dock')) return;
+
+    const annCanvas = document.createElement('canvas');
+    annCanvas.id = 'eet-ann-canvas';
+    annCanvas.className = 'eet-ann-canvas';
+    annCanvas.setAttribute('aria-hidden', 'true');
+
+    const laserCanvas = document.createElement('canvas');
+    laserCanvas.id = 'eet-laser-canvas';
+    laserCanvas.className = 'eet-laser-canvas';
+    laserCanvas.setAttribute('aria-hidden', 'true');
+
+    const fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'eet-ann-fab';
+    fab.className = 'eet-ann-fab';
+    fab.title = 'Open Laser Pointer & Annotate Toolkit (Shortcuts: L = Laser, P = Pen, H = Highlight, E = Eraser, Esc = Off)';
+    fab.innerHTML = '<span class="eet-ann-fab-dot"></span><span>Laser / Annotate</span>';
+
+    const COLORS = [
+      { hex: '#EF4444', name: 'Red' },
+      { hex: '#2563EB', name: 'Blue' },
+      { hex: '#16A34A', name: 'Green' },
+      { hex: '#F59E0B', name: 'Amber' },
+      { hex: '#0F172A', name: 'Dark Navy' }
+    ];
+    const SIZES = [
+      { label: 'S', pen: 2.5, hl: 16 },
+      { label: 'M', pen: 4.5, hl: 24 },
+      { label: 'L', pen: 7.5, hl: 34 }
+    ];
+
+    const dock = document.createElement('div');
+    dock.id = 'eet-ann-dock';
+    dock.className = 'eet-ann-dock';
+    dock.setAttribute('role', 'toolbar');
+    dock.setAttribute('aria-label', 'Presenter Laser Pointer and Page Annotation Toolbar');
+    dock.innerHTML = `
+      <button type="button" class="eet-ann-btn active" data-tool="cursor" title="Normal Cursor / Scroll (Esc)">🖱️ Cursor</button>
+      <button type="button" class="eet-ann-btn" data-tool="laser" title="Laser Pointer with Trail (L)">🔴 Laser</button>
+      <button type="button" class="eet-ann-btn" data-tool="pen" title="Freehand Pen (P)">✏️ Pen</button>
+      <button type="button" class="eet-ann-btn" data-tool="highlighter" title="Highlighter (H)">🖍️ Highlight</button>
+      <button type="button" class="eet-ann-btn" data-tool="eraser" title="Stroke Eraser (E)">🧹 Eraser</button>
+      <span class="eet-ann-sep"></span>
+      <div class="eet-ann-colors" id="eet-ann-colors">
+        ${COLORS.map((c, idx) => `<button type="button" class="eet-ann-swatch${idx === 0 ? ' active' : ''}" data-color="${c.hex}" title="${c.name}" style="background:${c.hex};"></button>`).join('')}
+      </div>
+      <button type="button" class="eet-ann-btn" id="eet-ann-size" title="Cycle Stroke Width (S / M / L)">Size: M</button>
+      <span class="eet-ann-sep"></span>
+      <button type="button" class="eet-ann-btn" id="eet-ann-undo" title="Undo Last Stroke (Ctrl+Z)">↩️ Undo</button>
+      <button type="button" class="eet-ann-btn" id="eet-ann-vis" title="Hide or Show Drawings">👁️ Hide</button>
+      <button type="button" class="eet-ann-btn danger" id="eet-ann-clear" title="Clear All Drawings on This Page">🗑️ Clear</button>
+      <button type="button" class="eet-ann-btn" id="eet-ann-collapse" title="Collapse Toolbar">✕</button>
+    `;
+
+    document.body.appendChild(annCanvas);
+    document.body.appendChild(laserCanvas);
+    document.body.appendChild(fab);
+    document.body.appendChild(dock);
+
+    const annCtx = annCanvas.getContext('2d');
+    const laserCtx = laserCanvas.getContext('2d');
+
+    let tool = 'cursor';
+    let color = COLORS[0].hex;
+    let sizeIdx = 1;
+    let inkVisible = true;
+    let strokes = [];
+    let activeStroke = null;
+    let isPointerDown = false;
+    let scrollRaf = null;
+
+    // Laser trail & ripple state
+    let laserActivePos = null;
+    let laserTrail = [];
+    let laserRipples = [];
+    let laserRaf = null;
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      [annCanvas, laserCanvas].forEach((c) => {
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+        c.style.width = w + 'px';
+        c.style.height = h + 'px';
+      });
+      annCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      laserCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawAnnotations();
+    }
+
+    function drawSingleStroke(ctx, s, sx, sy) {
+      const pts = s.points;
+      if (!pts || pts.length === 0) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = s.color;
+      ctx.fillStyle = s.color;
+      ctx.lineWidth = s.width;
+      ctx.globalAlpha = s.alpha;
+
+      if (pts.length === 1) {
+        ctx.beginPath();
+        ctx.arc(pts[0].x - sx, pts[0].y - sy, s.width / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x - sx, pts[0].y - sy);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) / 2 - sx;
+        const my = (pts[i].y + pts[i + 1].y) / 2 - sy;
+        ctx.quadraticCurveTo(pts[i].x - sx, pts[i].y - sy, mx, my);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last.x - sx, last.y - sy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function redrawAnnotations() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      annCtx.clearRect(0, 0, w, h);
+      if (!inkVisible) return;
+      const sx = window.scrollX || window.pageXOffset || 0;
+      const sy = window.scrollY || window.pageYOffset || 0;
+      for (let i = 0; i < strokes.length; i++) {
+        drawSingleStroke(annCtx, strokes[i], sx, sy);
+      }
+      if (activeStroke) {
+        drawSingleStroke(annCtx, activeStroke, sx, sy);
+      }
+    }
+
+    function eraseNear(pageX, pageY) {
+      const radius = 16;
+      const rSq = radius * radius;
+      let removed = false;
+      strokes = strokes.filter((s) => {
+        for (let i = 0; i < s.points.length; i++) {
+          const dx = s.points[i].x - pageX;
+          const dy = s.points[i].y - pageY;
+          if (dx * dx + dy * dy <= rSq) {
+            removed = true;
+            return false;
+          }
+        }
+        return true;
+      });
+      if (removed) redrawAnnotations();
+    }
+
+    function renderLaserFrame() {
+      const now = performance.now();
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      laserCtx.clearRect(0, 0, w, h);
+
+      // Keep trail points from last 320ms
+      laserTrail = laserTrail.filter((p) => now - p.t < 320);
+      laserRipples = laserRipples.filter((r) => now - r.t < 420);
+
+      if (laserTrail.length > 1) {
+        for (let i = 1; i < laserTrail.length; i++) {
+          const p0 = laserTrail[i - 1];
+          const p1 = laserTrail[i];
+          const age = 1 - (now - p1.t) / 320;
+          laserCtx.save();
+          laserCtx.strokeStyle = `rgba(239, 68, 68, ${(age * 0.72).toFixed(3)})`;
+          laserCtx.lineWidth = Math.max(1.5, age * 7);
+          laserCtx.lineCap = 'round';
+          laserCtx.beginPath();
+          laserCtx.moveTo(p0.x, p0.y);
+          laserCtx.lineTo(p1.x, p1.y);
+          laserCtx.stroke();
+          laserCtx.restore();
+        }
+      }
+
+      for (let i = 0; i < laserRipples.length; i++) {
+        const r = laserRipples[i];
+        const prog = (now - r.t) / 420;
+        laserCtx.save();
+        laserCtx.strokeStyle = `rgba(239, 68, 68, ${((1 - prog) * 0.85).toFixed(3)})`;
+        laserCtx.lineWidth = 2.5;
+        laserCtx.beginPath();
+        laserCtx.arc(r.x, r.y, 10 + prog * 28, 0, Math.PI * 2);
+        laserCtx.stroke();
+        laserCtx.restore();
+      }
+
+      if (tool === 'laser' && laserActivePos) {
+        const { x, y } = laserActivePos;
+        const grad = laserCtx.createRadialGradient(x, y, 2, x, y, 18);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+        grad.addColorStop(0.28, 'rgba(239, 68, 68, 0.95)');
+        grad.addColorStop(0.65, 'rgba(239, 68, 68, 0.35)');
+        grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        laserCtx.fillStyle = grad;
+        laserCtx.beginPath();
+        laserCtx.arc(x, y, 18, 0, Math.PI * 2);
+        laserCtx.fill();
+      }
+
+      if (tool === 'laser' || laserTrail.length > 0 || laserRipples.length > 0) {
+        laserRaf = requestAnimationFrame(renderLaserFrame);
+      } else {
+        laserRaf = null;
+      }
+    }
+
+    function ensureLaserLoop() {
+      if (!laserRaf) laserRaf = requestAnimationFrame(renderLaserFrame);
+    }
+
+    function setTool(nextTool) {
+      tool = nextTool;
+      isPointerDown = false;
+      activeStroke = null;
+
+      annCanvas.classList.toggle('drawing-active', tool === 'pen' || tool === 'highlighter');
+      annCanvas.classList.toggle('eraser-active', tool === 'eraser');
+      document.body.classList.toggle('eet-laser-on', tool === 'laser');
+      fab.classList.toggle('has-active-tool', tool !== 'cursor');
+
+      dock.querySelectorAll('[data-tool]').forEach((btn) => {
+        const t = btn.getAttribute('data-tool');
+        btn.classList.remove('active', 'active-laser', 'active-hl');
+        if (t === tool) {
+          if (t === 'laser') btn.classList.add('active-laser');
+          else if (t === 'highlighter') btn.classList.add('active-hl');
+          else btn.classList.add('active');
+        }
+      });
+
+      if (tool === 'laser') {
+        ensureLaserLoop();
+      } else {
+        laserActivePos = null;
+      }
+    }
+
+    function openDock() {
+      dock.classList.add('open');
+      fab.style.display = 'none';
+    }
+
+    function closeDock() {
+      dock.classList.remove('open');
+      fab.style.display = 'inline-flex';
+    }
+
+    fab.addEventListener('click', openDock);
+    dock.querySelector('#eet-ann-collapse').addEventListener('click', closeDock);
+
+    dock.querySelectorAll('[data-tool]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.getAttribute('data-tool');
+        if (t === tool && t !== 'cursor') setTool('cursor');
+        else setTool(t);
+      });
+    });
+
+    dock.querySelectorAll('.eet-ann-swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        color = sw.getAttribute('data-color');
+        dock.querySelectorAll('.eet-ann-swatch').forEach((b) => b.classList.remove('active'));
+        sw.classList.add('active');
+        if (tool === 'cursor' || tool === 'eraser') setTool('pen');
+      });
+    });
+
+    const sizeBtn = dock.querySelector('#eet-ann-size');
+    sizeBtn.addEventListener('click', () => {
+      sizeIdx = (sizeIdx + 1) % SIZES.length;
+      sizeBtn.textContent = 'Size: ' + SIZES[sizeIdx].label;
+    });
+
+    dock.querySelector('#eet-ann-undo').addEventListener('click', () => {
+      if (strokes.length > 0) {
+        strokes.pop();
+        redrawAnnotations();
+      }
+    });
+
+    const visBtn = dock.querySelector('#eet-ann-vis');
+    visBtn.addEventListener('click', () => {
+      inkVisible = !inkVisible;
+      visBtn.textContent = inkVisible ? '👁️ Hide' : '👁️ Show';
+      redrawAnnotations();
+    });
+
+    dock.querySelector('#eet-ann-clear').addEventListener('click', () => {
+      strokes = [];
+      activeStroke = null;
+      redrawAnnotations();
+    });
+
+    // Drawing / Eraser pointer events on annCanvas
+    annCanvas.addEventListener('pointerdown', (e) => {
+      if (tool !== 'pen' && tool !== 'highlighter' && tool !== 'eraser') return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      isPointerDown = true;
+      annCanvas.setPointerCapture(e.pointerId);
+      const px = e.clientX + (window.scrollX || 0);
+      const py = e.clientY + (window.scrollY || 0);
+      if (tool === 'eraser') {
+        eraseNear(px, py);
+        return;
+      }
+      if (!inkVisible) {
+        inkVisible = true;
+        visBtn.textContent = '👁️ Hide';
+      }
+      const cfg = SIZES[sizeIdx];
+      activeStroke = {
+        type: tool,
+        color,
+        width: tool === 'highlighter' ? cfg.hl : cfg.pen,
+        alpha: tool === 'highlighter' ? 0.32 : 0.95,
+        points: [{ x: px, y: py }]
+      };
+      redrawAnnotations();
+    });
+
+    annCanvas.addEventListener('pointermove', (e) => {
+      if (!isPointerDown) return;
+      const px = e.clientX + (window.scrollX || 0);
+      const py = e.clientY + (window.scrollY || 0);
+      if (tool === 'eraser') {
+        eraseNear(px, py);
+        return;
+      }
+      if (!activeStroke) return;
+      const last = activeStroke.points[activeStroke.points.length - 1];
+      const dx = px - last.x;
+      const dy = py - last.y;
+      if (dx * dx + dy * dy >= 4) {
+        activeStroke.points.push({ x: px, y: py });
+        redrawAnnotations();
+      }
+    });
+
+    function finishStroke() {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      if (activeStroke) {
+        strokes.push(activeStroke);
+        activeStroke = null;
+        redrawAnnotations();
+      }
+    }
+    annCanvas.addEventListener('pointerup', finishStroke);
+    annCanvas.addEventListener('pointercancel', finishStroke);
+
+    // Laser pointer global tracking (non-blocking)
+    window.addEventListener('pointermove', (e) => {
+      if (tool !== 'laser') return;
+      laserActivePos = { x: e.clientX, y: e.clientY };
+      laserTrail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+      ensureLaserLoop();
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (tool !== 'laser') return;
+      if (e.target.closest('#eet-ann-dock') || e.target.closest('#eet-ann-fab')) return;
+      laserRipples.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+      ensureLaserLoop();
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => {
+      if (strokes.length === 0 && !activeStroke) return;
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = null;
+        redrawAnnotations();
+      });
+    }, { passive: true });
+
+    window.addEventListener('resize', resizeCanvases);
+
+    // Keyboard shortcuts (when not typing in form fields)
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
+      if (searchModal && searchModal.classList.contains('active')) return;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && strokes.length > 0 && dock.classList.contains('open')) {
+        e.preventDefault();
+        strokes.pop();
+        redrawAnnotations();
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const k = e.key.toLowerCase();
+      if (k === 'l') {
+        openDock();
+        setTool(tool === 'laser' ? 'cursor' : 'laser');
+      } else if (k === 'p') {
+        openDock();
+        setTool(tool === 'pen' ? 'cursor' : 'pen');
+      } else if (k === 'h') {
+        openDock();
+        setTool(tool === 'highlighter' ? 'cursor' : 'highlighter');
+      } else if (k === 'e') {
+        openDock();
+        setTool(tool === 'eraser' ? 'cursor' : 'eraser');
+      } else if (k === 'escape' && tool !== 'cursor') {
+        setTool('cursor');
+      }
+    });
+
+    resizeCanvases();
+  })();
 });

@@ -631,3 +631,207 @@
 .sym-ref:focus::after {
   opacity: 1;
 }
+
+/* =====================================================================
+   PRESENTER LASER POINTER & PAGE ANNOTATION TOOLKIT
+   ===================================================================== */
+.eet-ann-canvas,
+.eet-laser-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 10050;
+}
+.eet-ann-canvas.drawing-active {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+.eet-ann-canvas.eraser-active {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: cell;
+}
+.eet-laser-canvas {
+  z-index: 10055;
+}
+body.eet-laser-on {
+  cursor: none;
+}
+body.eet-laser-on a,
+body.eet-laser-on button,
+body.eet-laser-on input,
+body.eet-laser-on select {
+  cursor: pointer;
+}
+
+.eet-ann-fab {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 10060;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #0B2A4A 0%, #1E3A8A 100%);
+  color: #FFFFFF;
+  border: 1.5px solid rgba(224, 165, 38, 0.75);
+  border-radius: 999px;
+  padding: 9px 15px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(11, 42, 74, 0.34);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.eet-ann-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(11, 42, 74, 0.44);
+}
+.eet-ann-fab.has-active-tool {
+  border-color: #EF4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28), 0 8px 22px rgba(11, 42, 74, 0.38);
+}
+.eet-ann-fab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #EF4444;
+  box-shadow: 0 0 8px #EF4444;
+  display: inline-block;
+}
+
+.eet-ann-dock {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 10061;
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100vw - 40px);
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #F8FAFC;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 14px;
+  padding: 7px 10px;
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+  font-family: inherit;
+}
+.eet-ann-dock.open {
+  display: flex;
+}
+.eet-ann-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #E2E8F0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  white-space: nowrap;
+}
+.eet-ann-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+.eet-ann-btn.active {
+  background: #2563EB;
+  border-color: #60A5FA;
+  color: #FFFFFF;
+}
+.eet-ann-btn.active-laser {
+  background: #DC2626;
+  border-color: #FCA5A5;
+  color: #FFFFFF;
+}
+.eet-ann-btn.active-hl {
+  background: #D97706;
+  border-color: #FDE68A;
+  color: #FFFFFF;
+}
+.eet-ann-btn.danger:hover {
+  background: rgba(220, 38, 38, 0.32);
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #FECACA;
+}
+.eet-ann-sep {
+  width: 1px;
+  height: 22px;
+  background: rgba(148, 163, 184, 0.28);
+  margin: 0 2px;
+}
+.eet-ann-colors {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 2px;
+}
+.eet-ann-swatch {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.eet-ann-swatch:hover {
+  transform: scale(1.14);
+}
+.eet-ann-swatch.active {
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px #38BDF8;
+  transform: scale(1.12);
+}
+.eet-ann-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #94A3B8;
+  padding: 0 4px;
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .eet-ann-fab {
+    left: 12px;
+    bottom: 14px;
+    padding: 8px 12px;
+    font-size: 0.76rem;
+  }
+  .eet-ann-dock {
+    left: 10px;
+    right: 10px;
+    bottom: 12px;
+    max-width: calc(100vw - 20px);
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .eet-ann-btn {
+    padding: 5px 7px;
+    font-size: 0.72rem;
+  }
+  .eet-ann-badge {
+    display: none;
+  }
+}
+
+@media print {
+  .eet-ann-fab,
+  .eet-ann-dock,
+  .eet-laser-canvas {
+    display: none !important;
+  }
+}

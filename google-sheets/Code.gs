@@ -864,6 +864,38 @@ function doPost(e) {
       return out_({ ok: true, codes: codesA });
     }
 
+    if (act === 'upload_diagnostic_scan') {
+      var upMat = String(b.matric || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      var upQid = String(b.qid || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      var upB64 = String(b.image_b64 || '');
+      if (!upMat || !upQid || !upB64) {
+        return out_({ ok: false, error: 'Missing matric, qid, or image data.' });
+      }
+      if (upB64.length > 2500000) {
+        return out_({ ok: false, error: 'Image too large after compression.' });
+      }
+      var rootName = 'DJJ20263_Diagnostic_Scans';
+      var rootIt = DriveApp.getFoldersByName(rootName);
+      var rootDir = rootIt.hasNext() ? rootIt.next() : DriveApp.createFolder(rootName);
+      var subIt = rootDir.getFoldersByName(upMat);
+      var subDir = subIt.hasNext() ? subIt.next() : rootDir.createFolder(upMat);
+      var bytes = Utilities.base64Decode(upB64);
+      var mime = String(b.mime_type || 'image/jpeg');
+      var fName = upMat + '_' + upQid + '_' + Date.now() + '.jpg';
+      var blob = Utilities.newBlob(bytes, mime, fName);
+      var file = subDir.createFile(blob);
+      try {
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      } catch (shareErr) {}
+      var fid = file.getId();
+      return out_({
+        ok: true,
+        fileId: fid,
+        thumbUrl: 'https://drive.google.com/thumbnail?id=' + fid + '&sz=w1200',
+        viewUrl: 'https://drive.google.com/file/d/' + fid + '/view'
+      });
+    }
+
     if (act === 'submit_diagnostic') {
       var dMat = String(b.matric || '').trim().toUpperCase();
       if (!dMat) return out_({ ok: false, error: 'Missing matric.' });

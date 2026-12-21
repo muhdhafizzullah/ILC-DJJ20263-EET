@@ -236,6 +236,7 @@ function renderQuestionCards() {
             <strong>📷 Optional Handwritten Working Scan:</strong>
             <input type="file" accept="image/*" id="scan-${q.id}" data-qid="${q.id}" class="diag-scan-input" style="font-size:0.78rem;">
             <span id="ocr-stat-${q.id}" style="color:#475569; font-weight:600;">No photo attached</span>
+            <div id="scan-prev-${q.id}" style="width:100%; margin-top:4px; display:none;"></div>
           </div>
           <div class="diag-unable-badge" id="unable-badge-${q.id}">Marked as "Unable to answer" — you may still return and attempt it before final submission.</div>
           <div class="diag-q-actions">
@@ -429,11 +430,15 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
       var unableByQ = {};
       QUESTIONS.forEach(function(q) { qTimeSec[q.id] = 0; unableByQ[q.id] = false; });
 
-      function hasQuestionResponse(q) {
-        var anyVal = q.parts.some(function(p) {
+      function hasTypedAnswer(q) {
+        return q.parts.some(function(p) {
           var el = document.getElementById('inp-' + q.id + '-' + p.key);
           return el && el.value.trim() !== '';
         });
+      }
+
+      function hasQuestionResponse(q) {
+        var anyVal = hasTypedAnswer(q);
         var wEl = document.getElementById('work-' + q.id);
         return anyVal || !!(wEl && wEl.value.trim() !== '') || !!scanDataByQ[q.id];
       }
@@ -687,6 +692,8 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
             efficiencyPattern: effPattern,
             rawResponses: rawResponses,
             workingText: workingText,
+            scanImageUrl: scanInfo ? (scanInfo.imageUrl || '') : '',
+            scanViewUrl: scanInfo ? (scanInfo.viewUrl || '') : '',
             ocrText: scanInfo ? scanInfo.ocrText : '',
             ocrConfidence: scanInfo ? scanInfo.confidence : null,
             errorTags: uniqueTags,
@@ -919,11 +926,11 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
             var qid = btn.getAttribute('data-qid');
             var idx = parseInt(btn.getAttribute('data-idx'), 10);
             var q = QUESTIONS[idx];
-            if (!hasQuestionResponse(q) && !unableByQ[qid]) {
-              alert('Please enter an answer / working step, or click "Unable to Answer" before proceeding to the next question.');
+            if (!hasTypedAnswer(q) && !unableByQ[qid]) {
+              alert('Please type your final answer in the answer box(es) above (use the ⌨️ Math Symbols bar for fractions, division, or powers) — or click "Unable to Answer" before proceeding.');
               return;
             }
-            if (hasQuestionResponse(q)) {
+            if (hasTypedAnswer(q)) {
               unableByQ[qid] = false;
               var ub = document.getElementById('unable-badge-' + qid);
               if (ub) ub.style.display = 'none';
@@ -973,38 +980,81 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
           });
         });
 
-        // Optional handwritten scan OCR with strict confidence gating
+        function compressImageToJpeg(file, maxW, quality) {
+          return new Promise(function(resolve, reject) {
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+              var img = new Image();
+              img.onload = function() {
+                var scale = img.width > maxW ? (maxW / img.width) : 1;
+                var w = Math.max(1, Math.round(img.width * scale));
+                var h = Math.max(1, Math.round(img.height * scale));
+                var cv = document.createElement('canvas');
+                cv.width = w; cv.height = h;
+                cv.getContext('2d').drawImage(img, 0, 0, w, h);
+                var dataUrl = cv.toDataURL('image/jpeg', quality);
+                resolve({ dataUrl: dataUrl, base64: dataUrl.split(',')[1] || '' });
+              };
+              img.onerror = reject;
+              img.src = ev.target.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        }
+
+        // Optional handwritten scan upload to Google Drive + OCR
         document.querySelectorAll('.diag-scan-input').forEach(function(inp) {
           inp.addEventListener('change', function() {
             var qid = inp.getAttribute('data-qid');
             var statEl = document.getElementById('ocr-stat-' + qid);
+            var prevEl = document.getElementById('scan-prev-' + qid);
             var file = inp.files && inp.files[0];
             if (!file) return;
-            if (statEl) { statEl.textContent = '⏳ Running OCR scan...'; statEl.style.color = '#1F5FA8'; }
-            if (typeof Tesseract === 'undefined') {
-              scanDataByQ[qid] = { ocrText: '[Image attached - OCR offline]', confidence: 0 };
-              if (statEl) { statEl.textContent = '⚠️ Photo saved (OCR offline — flagged for lecturer review)'; statEl.style.color = '#B45309'; }
-              return;
-            }
-            Tesseract.recognize(file, 'eng')
-              .then(function(res) {
-                var conf = Math.round((res && res.data && res.data.confidence) || 0);
-                var txt = ((res && res.data && res.data.text) || '').replace(/\\s+/g, ' ').trim().slice(0, 400);
-                scanDataByQ[qid] = { ocrText: txt, confidence: conf };
-                if (statEl) {
-                  if (conf < OCR_CONFIDENCE_THRESHOLD) {
-                    statEl.textContent = '⚠️ OCR Confidence ' + conf + '% (<' + OCR_CONFIDENCE_THRESHOLD + '%) — Automatically flagged for Lecturer Human Review';
-                    statEl.style.color = '#B45309';
+            if (!scanDataByQ[qid]) scanDataByQ[qid] = { ocrText: '', confidence: 0, imageUrl: '', viewUrl: '' };
+            if (statEl) { statEl.textContent = '⏳ Uploading photo for lecturer review...'; statEl.style.color = '#1F5FA8'; }
+
+            compressImageToJpeg(file, 1000, 0.72).then(function(comp) {
+              if (prevEl) {
+                prevEl.style.display = 'block';
+                prevEl.innerHTML = '<img src="' + comp.dataUrl + '" alt="Uploaded working preview" style="max-height:110px; border-radius:6px; border:1px solid #CBD5E1; margin-top:2px;">';
+              }
+              var url = (window.EETTracker && EETTracker.getScriptUrl) ? EETTracker.getScriptUrl() : '';
+              var mat = (profile && profile.matric) ? String(profile.matric).toUpperCase() : 'STUDENT';
+              if (url && url.indexOf('https://script.google.com/') === 0) {
+                return fetch(url, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+                  body: JSON.stringify({ action: 'upload_diagnostic_scan', matric: mat, qid: qid, image_b64: comp.base64, mime_type: 'image/jpeg' })
+                }).then(function(r) { return r.json(); }).then(function(res) {
+                  if (res && res.ok && res.thumbUrl) {
+                    scanDataByQ[qid].imageUrl = res.thumbUrl;
+                    scanDataByQ[qid].viewUrl = res.viewUrl || res.thumbUrl;
+                    if (statEl) { statEl.textContent = '✓ Photo saved to Lecturer Review Portal'; statEl.style.color = '#166534'; }
                   } else {
-                    statEl.textContent = '✓ OCR Extracted (' + conf + '% confidence)';
-                    statEl.style.color = '#166534';
+                    if (statEl) { statEl.textContent = '⚠️ Photo attached locally (redeploy Code.gs for Drive cloud view)'; statEl.style.color = '#B45309'; }
                   }
-                }
-              })
-              .catch(function() {
-                scanDataByQ[qid] = { ocrText: '[OCR failed]', confidence: 0 };
-                if (statEl) { statEl.textContent = '⚠️ OCR unreadable — Flagged for Lecturer Human Review'; statEl.style.color = '#DC2626'; }
-              });
+                }).catch(function() {
+                  if (statEl) { statEl.textContent = '⚠️ Photo attached locally (cloud upload offline)'; statEl.style.color = '#B45309'; }
+                });
+              }
+            }).catch(function() {
+              if (statEl) { statEl.textContent = '⚠️ Could not read image file'; statEl.style.color = '#DC2626'; }
+            });
+
+            if (typeof Tesseract !== 'undefined') {
+              Tesseract.recognize(file, 'eng')
+                .then(function(res) {
+                  var conf = Math.round((res && res.data && res.data.confidence) || 0);
+                  var txt = ((res && res.data && res.data.text) || '').replace(/\\s+/g, ' ').trim().slice(0, 400);
+                  scanDataByQ[qid].ocrText = txt;
+                  scanDataByQ[qid].confidence = conf;
+                })
+                .catch(function() {
+                  scanDataByQ[qid].ocrText = '[OCR unreadable]';
+                  scanDataByQ[qid].confidence = 0;
+                });
+            }
           });
         });
 

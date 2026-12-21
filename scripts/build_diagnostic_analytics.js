@@ -753,6 +753,37 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
               + '<input type="checkbox" class="rev-tag-chk" data-qid="' + qr.qid + '" value="' + et.tag + '"' + checked + '> ' + et.tag + '</label>';
           }).join('');
 
+          var selectedTags = qr.errorTags || [];
+          var selectedChips = selectedTags.length
+            ? selectedTags.map(function(t) { return '<span class="da-tag-chip">' + escHtml(t) + '</span>'; }).join('')
+            : '<span style="font-size:0.75rem; color:#64748B;">None tagged</span>';
+
+          var scanPhotoHtml = '';
+          if (qr.scanImageUrl) {
+            var openUrl = qr.scanViewUrl || qr.scanImageUrl;
+            scanPhotoHtml = '<div style="margin-top:0.5rem; padding:0.55rem; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px;">'
+              + '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">'
+              + '<strong style="font-size:0.78rem; color:#0B2A4A;">📷 Student Handwritten Working Photo</strong>'
+              + '<a href="' + escHtml(openUrl) + '" target="_blank" rel="noopener" style="font-size:0.76rem; font-weight:700; color:#1F5FA8; text-decoration:underline;">Open Full Image &nearr;</a>'
+              + '</div>'
+              + '<a href="' + escHtml(openUrl) + '" target="_blank" rel="noopener">'
+              + '<img src="' + escHtml(qr.scanImageUrl) + '" alt="Student handwritten working for ' + qr.qid + '" loading="lazy" style="max-width:100%; max-height:260px; border-radius:6px; border:1px solid #E2E8F0; display:block;">'
+              + '</a></div>';
+          }
+
+          var ocrHtml = '';
+          if (qr.ocrText) {
+            var confNum = qr.ocrConfidence != null ? Number(qr.ocrConfidence) : 0;
+            if (confNum < 55) {
+              ocrHtml = '<details style="margin-top:0.4rem; font-size:0.77rem; color:#92400E; background:#FFFBEB; border:1px solid #FDE68A; border-radius:6px; padding:4px 8px;">'
+                + '<summary style="cursor:pointer; font-weight:700;">⚠️ Low OCR confidence (' + confNum + '%) — Unreadable handwriting (click to view raw OCR)</summary>'
+                + '<div style="margin-top:4px; color:#475569; word-break:break-word;">' + escHtml(qr.ocrText) + '</div>'
+                + '</details>';
+            } else {
+              ocrHtml = '<div style="margin-top:0.35rem;"><strong>Extracted OCR (' + confNum + '%):</strong> ' + escHtml(qr.ocrText) + '</div>';
+            }
+          }
+
           return '<div class="da-review-row' + (qr.needsReview ? ' flagged' : '') + '" data-qid="' + qr.qid + '">'
             + '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">'
             + '<div><strong>' + qr.qid + ' (Q' + (qMeta.num || '') + ')</strong> &bull; Domain ' + qr.domain + ' &bull; ' + qr.bloom + ' &bull; <span style="color:#166534; font-weight:700;">Key: ' + escHtml(qMeta.correctAnswerSummary || '') + '</span></div>'
@@ -764,9 +795,13 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
             + '<div style="font-size:0.81rem; color:#334155; margin-bottom:0.45rem;">'
             + '<strong>Original Response (Preserved):</strong> ' + escHtml(respStr)
             + (qr.workingText ? ('<br><strong>Written Working:</strong> ' + escHtml(qr.workingText)) : '')
-            + (qr.ocrText ? ('<br><strong>Extracted OCR (' + (qr.ocrConfidence != null ? qr.ocrConfidence + '%' : 'N/A') + '):</strong> ' + escHtml(qr.ocrText)) : '')
+            + scanPhotoHtml
+            + ocrHtml
             + '</div>'
-            + '<div style="margin-bottom:0.4rem;">' + tagChecks + '</div>'
+            + '<details style="margin-bottom:0.45rem; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; padding:5px 9px;">'
+            + '<summary style="cursor:pointer; font-size:0.78rem; font-weight:700; color:#0B2A4A;">🏷️ Error Tags (' + selectedTags.length + ' selected) &nbsp; ' + selectedChips + '</summary>'
+            + '<div style="margin-top:0.45rem; padding-top:0.4rem; border-top:1px solid #E2E8F0;">' + tagChecks + '</div>'
+            + '</details>'
             + '<input type="text" class="da-input rev-note-inp" data-qid="' + qr.qid + '" value="' + escHtml(qr.reviewerNote || '') + '" placeholder="Lecturer marking rationale / follow-through note..." style="width:100%; font-size:0.8rem;">'
             + (qr.reviewedBy ? ('<div style="font-size:0.74rem; color:#475569; margin-top:0.3rem;">Audit: Reviewed by ' + escHtml(qr.reviewedBy) + '</div>') : '')
             + '</div>';

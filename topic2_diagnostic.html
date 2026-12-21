@@ -52,6 +52,10 @@
   .td-part-box label { display: block; font-size: 0.79rem; font-weight: 700; color: #0B2A4A; margin-bottom: 0.28rem; }
   .td-part-row { display: flex; align-items: center; gap: 0.4rem; }
   .td-part-row input { flex: 1; padding: 0.42rem 0.6rem; border: 1.5px solid #94A3B8; border-radius: 6px; font-size: 0.9rem; font-weight: 600; }
+  .math-kb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0.4rem 0 0.6rem; padding: 0.42rem 0.58rem; background: #EFF6FB; border: 1px solid #BFDBFE; border-radius: 8px; }
+  .math-kb-lbl { font-size: 0.73rem; font-weight: 800; color: #0B2A4A; margin-right: 4px; }
+  .math-kb-btn { background: #FFFFFF; color: #0B2A4A; border: 1px solid #93C5FD; border-radius: 6px; padding: 3px 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; line-height: 1.3; }
+  .math-kb-btn:hover { background: #1F5FA8; color: #FFFFFF; border-color: #1F5FA8; }
   .td-unit { font-size: 0.8rem; font-weight: 800; color: #1F5FA8; background: #E0F2FE; padding: 4px 8px; border-radius: 6px; }
   .td-work { width: 100%; min-height: 58px; padding: 0.5rem 0.7rem; border: 1.5px solid #CBD5E1; border-radius: 8px; font-family: inherit; font-size: 0.86rem; margin-top: 0.35rem; }
   .td-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1.5px solid #E2E8F0; }
@@ -210,13 +214,31 @@
       <div class="td-part-box">
         <label for="inp-T2D1-ans">Final value</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D1-ans" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D1-ans" data-qid="T2D1" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="T2D1" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-T2D1" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
-          <textarea id="work-T2D1" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <textarea id="work-T2D1" class="td-work" data-qid="T2D1" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
           <div id="unable-msg-T2D1" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> 200 (or 2 x 10^2)
@@ -252,27 +274,45 @@
       <div class="td-part-box">
         <label for="inp-T2D2-l">(a) 300 mm in m</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D2-l" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D2-l" data-qid="T2D2" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">m</span>
         </div>
       </div>
       <div class="td-part-box">
         <label for="inp-T2D2-a1">(b) 400 mm² in m²</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D2-a1" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D2-a1" data-qid="T2D2" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">m²</span>
         </div>
       </div>
       <div class="td-part-box">
         <label for="inp-T2D2-a2">(c) 5 cm² in m²</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D2-a2" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D2-a2" data-qid="T2D2" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">m²</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="T2D2" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-T2D2" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
-          <textarea id="work-T2D2" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <textarea id="work-T2D2" class="td-work" data-qid="T2D2" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
           <div id="unable-msg-T2D2" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> (a) 0.3 m; (b) 4 x 10^-4 m^2; (c) 5 x 10^-4 m^2
@@ -308,20 +348,38 @@
       <div class="td-part-box">
         <label for="inp-T2D3-phi">(a) Flux Φ in Wb</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D3-phi" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D3-phi" data-qid="T2D3" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">Wb</span>
         </div>
       </div>
       <div class="td-part-box">
         <label for="inp-T2D3-N">(b) Number of turns N</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D3-N" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D3-N" data-qid="T2D3" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">turns</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="T2D3" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-T2D3" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
-          <textarea id="work-T2D3" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <textarea id="work-T2D3" class="td-work" data-qid="T2D3" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
           <div id="unable-msg-T2D3" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> (a) Phi = 0.0004 Wb (0.4 mWb); (b) N = 100 turns
@@ -357,13 +415,31 @@
       <div class="td-part-box">
         <label for="inp-T2D4-CT">Total parallel capacitance CT</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D4-CT" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D4-CT" data-qid="T2D4" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">µF</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="T2D4" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-T2D4" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
-          <textarea id="work-T2D4" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <textarea id="work-T2D4" class="td-work" data-qid="T2D4" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
           <div id="unable-msg-T2D4" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> CT = 20 + 30 = 50 uF (parallel capacitors add directly)
@@ -399,20 +475,38 @@
       <div class="td-part-box">
         <label for="inp-T2D5-WL">(a) Inductor energy WL</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D5-WL" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D5-WL" data-qid="T2D5" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">J</span>
         </div>
       </div>
       <div class="td-part-box">
         <label for="inp-T2D5-WC">(b) Capacitor energy WC</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D5-WC" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D5-WC" data-qid="T2D5" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">J</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="T2D5" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-T2D5" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
-          <textarea id="work-T2D5" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <textarea id="work-T2D5" class="td-work" data-qid="T2D5" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
           <div id="unable-msg-T2D5" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> WL = 0.4 J; WC = 0.02 J (20 mJ)
@@ -448,20 +542,38 @@
       <div class="td-part-box">
         <label for="inp-T2D6-V2">Secondary voltage V2</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D6-V2" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D6-V2" data-qid="T2D6" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">V</span>
         </div>
       </div>
       <div class="td-part-box">
         <label for="inp-T2D6-I2">Secondary current I2</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D6-I2" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D6-I2" data-qid="T2D6" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">A</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="T2D6" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-T2D6" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
-          <textarea id="work-T2D6" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <textarea id="work-T2D6" class="td-work" data-qid="T2D6" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
           <div id="unable-msg-T2D6" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> V2 = 23 V; I2 = 5 A
@@ -497,34 +609,52 @@
       <div class="td-part-box">
         <label for="inp-T2D7-FM">(a) MMF FM</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D7-FM" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D7-FM" data-qid="T2D7" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">At</span>
         </div>
       </div>
       <div class="td-part-box">
         <label for="inp-T2D7-H">(b) Field intensity H</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D7-H" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D7-H" data-qid="T2D7" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">At/m</span>
         </div>
       </div>
       <div class="td-part-box">
         <label for="inp-T2D7-B">(c) Flux density B</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D7-B" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D7-B" data-qid="T2D7" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">T</span>
         </div>
       </div>
       <div class="td-part-box">
         <label for="inp-T2D7-S">(d) Reluctance S</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D7-S" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D7-S" data-qid="T2D7" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">At/Wb</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="T2D7" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-T2D7" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
-          <textarea id="work-T2D7" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <textarea id="work-T2D7" class="td-work" data-qid="T2D7" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
           <div id="unable-msg-T2D7" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> FM = 200 At; H = 800 At/m; B = 0.5 T; S = 1 x 10^6 At/Wb
@@ -560,13 +690,31 @@
       <div class="td-part-box">
         <label for="inp-T2D8-I2">Correct secondary current I2</label>
         <div class="td-part-row">
-          <input type="text" inputmode="decimal" id="inp-T2D8-I2" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-T2D8-I2" data-qid="T2D8" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="td-unit">A</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="T2D8" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-T2D8" style="font-size:0.79rem; font-weight:700; color:#334155;">Working Steps (Required for Method Marks &amp; Error Diagnosis):</label>
-          <textarea id="work-T2D8" class="td-work" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
+          <textarea id="work-T2D8" class="td-work" data-qid="T2D8" placeholder="Show formula, unit conversion, substitution, and SI unit..."></textarea>
           <div id="unable-msg-T2D8" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> I2 = 10 A (V1 I1 = V2 I2 = 240 VA; stepping down voltage steps up current)
@@ -655,15 +803,35 @@
 
       function parseNum(raw) {
         if (raw == null) return NaN;
-        var s = String(raw).trim().replace(/,/g, '').replace(/\s+/g, '');
+        var s = String(raw).trim();
         if (!s) return NaN;
-        if (/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)) {
-          var fp = s.split('/');
-          return parseFloat(fp[1]) !== 0 ? parseFloat(fp[0]) / parseFloat(fp[1]) : NaN;
+        var supMap = { '⁰':'0', '¹':'1', '²':'2', '³':'3', '⁴':'4', '⁵':'5', '⁶':'6', '⁷':'7', '⁸':'8', '⁹':'9', '⁻':'-', '⁺':'+' };
+        s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, function(m) {
+          var out = '';
+          for (var i = 0; i < m.length; i++) out += supMap[m[i]] || '';
+          return '^(' + out + ')';
+        });
+        s = s.replace(/,/g, '').replace(/\s+/g, '');
+        s = s.replace(/÷/g, '/').replace(/[×·]/g, '*').replace(/[−–]/g, '-');
+        s = s.replace(/[xX*]10\^[(]?(-?\d+)[)]?/g, 'e$1');
+        s = s.replace(/√[(]/g, 'Math.sqrt(').replace(/√(\d+(?:\.\d+)?)/g, 'Math.sqrt($1)');
+        s = s.replace(/sqrt[(]/gi, 'Math.sqrt(');
+        s = s.replace(/(\d)(π)/g, '$1*Math.PI').replace(/π/g, 'Math.PI');
+        s = s.replace(/(\d+(?:\.\d+)?|[(][^()]+[)])\^([(]?-?\d+(?:\.\d+)?[)]?)/g, 'Math.pow($1,$2)');
+        s = s.replace(/\^/g, '**');
+        s = s.replace(/(?:Ω|ohm|°|%|Hz|kHz|MHz|mV|kV|mA|kA|mW|kW|MW|mH|uH|μH|mF|uF|μF|nF|pF|kΩ|MΩ|V|A|W|J|s)$/i, '');
+        var checkSafe = s.replace(/Math\.sqrt|Math\.PI|Math\.pow/g, '');
+        if (!checkSafe || !/^[0-9+\-*/().,eE]+$/.test(checkSafe)) {
+          var fv = parseFloat(s);
+          return isNaN(fv) ? NaN : fv;
         }
-        s = s.replace(/[xX*]10\^[()]?(-?\d+)[()]?/g, 'e$1');
-        var v = parseFloat(s);
-        return isNaN(v) ? NaN : v;
+        try {
+          var res = Function('"use strict"; return (' + s + ');')();
+          return (typeof res === 'number' && isFinite(res)) ? res : NaN;
+        } catch (e) {
+          var fv2 = parseFloat(s);
+          return isNaN(fv2) ? NaN : fv2;
+        }
       }
 
       function hasResp(q) {
@@ -867,6 +1035,32 @@
             }
             if (idx + 1 < QUESTIONS.length) showQ(idx + 1);
             else { renderDots(); document.getElementById('td-submit-bar').scrollIntoView({ behavior: 'smooth' }); }
+          });
+        });
+
+        var lastFocusedTd = {};
+        document.querySelectorAll('.td-part-row input, .td-work').forEach(function(el) {
+          el.addEventListener('focus', function() {
+            var qid = el.getAttribute('data-qid');
+            if (qid) lastFocusedTd[qid] = el;
+          });
+        });
+        document.querySelectorAll('.math-kb-bar .math-kb-btn').forEach(function(btn) {
+          btn.addEventListener('mousedown', function(ev) { ev.preventDefault(); });
+          btn.addEventListener('click', function() {
+            var bar = btn.closest('.math-kb-bar');
+            var qid = bar ? bar.getAttribute('data-qid') : '';
+            var target = (qid && lastFocusedTd[qid]) || (bar && bar.closest('.td-q-card') && bar.closest('.td-q-card').querySelector('.td-part-row input, .td-work'));
+            if (!target) return;
+            target.focus();
+            var ins = btn.getAttribute('data-ins') || '';
+            var curOff = parseInt(btn.getAttribute('data-cur') || '0', 10);
+            var start = target.selectionStart != null ? target.selectionStart : target.value.length;
+            var end = target.selectionEnd != null ? target.selectionEnd : target.value.length;
+            target.value = target.value.slice(0, start) + ins + target.value.slice(end);
+            var pos = start + ins.length + curOff;
+            if (target.setSelectionRange) target.setSelectionRange(pos, pos);
+            target.dispatchEvent(new Event('input', { bubbles: true }));
           });
         });
 

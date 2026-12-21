@@ -64,6 +64,10 @@
   .diag-part-box label { display: block; font-size: 0.8rem; font-weight: 700; color: #0B2A4A; margin-bottom: 0.3rem; }
   .diag-part-row { display: flex; align-items: center; gap: 0.45rem; }
   .diag-part-row input { flex: 1; padding: 0.45rem 0.6rem; border: 1.5px solid #94A3B8; border-radius: 6px; font-size: 0.92rem; font-weight: 600; }
+  .math-kb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0.45rem 0 0.65rem; padding: 0.45rem 0.6rem; background: #EFF6FB; border: 1px solid #BFDBFE; border-radius: 8px; }
+  .math-kb-lbl { font-size: 0.74rem; font-weight: 800; color: #0B2A4A; margin-right: 4px; }
+  .math-kb-btn { background: #FFFFFF; color: #0B2A4A; border: 1px solid #93C5FD; border-radius: 6px; padding: 3px 9px; font-size: 0.82rem; font-weight: 700; cursor: pointer; line-height: 1.3; transition: background 0.12s, border-color 0.12s; }
+  .math-kb-btn:hover { background: #1F5FA8; color: #FFFFFF; border-color: #1F5FA8; }
   .diag-unit-pill { font-size: 0.82rem; font-weight: 800; color: #1F5FA8; background: #E0F2FE; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
   .diag-work-area { width: 100%; min-height: 62px; padding: 0.55rem 0.75rem; border: 1.5px solid #CBD5E1; border-radius: 8px; font-family: inherit; font-size: 0.88rem; margin-top: 0.4rem; }
   .diag-ocr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.55rem; padding: 0.55rem 0.75rem; background: #F8FAFC; border: 1px dashed #94A3B8; border-radius: 8px; font-size: 0.8rem; }
@@ -327,10 +331,28 @@
       <div class="diag-part-box">
         <label for="inp-D01-ans">Final value</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D01-ans" data-qid="D01" data-part="ans" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D01-ans" data-qid="D01" data-part="ans" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D01" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D01" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D01" class="diag-work-area" data-qid="D01" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -370,17 +392,35 @@
       <div class="diag-part-box">
         <label for="inp-D02-a">(a) Sum as decimal (or 1/4 = 0.25)</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D02-a" data-qid="D02" data-part="a" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D02-a" data-qid="D02" data-part="a" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D02-b">(b) Reciprocal value</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D02-b" data-qid="D02" data-part="b" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D02-b" data-qid="D02" data-part="b" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D02" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D02" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D02" class="diag-work-area" data-qid="D02" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -420,17 +460,35 @@
       <div class="diag-part-box">
         <label for="inp-D03-a">(a) 12.6 ÷ 0.04</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D03-a" data-qid="D03" data-part="a" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D03-a" data-qid="D03" data-part="a" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D03-b">(b) Larger share</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D03-b" data-qid="D03" data-part="b" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D03-b" data-qid="D03" data-part="b" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">V</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D03" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D03" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D03" class="diag-work-area" data-qid="D03" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -470,31 +528,49 @@
       <div class="diag-part-box">
         <label for="inp-D04-k">(a) kilo (k): exponent n in 10^n</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D04-k" data-qid="D04" data-part="k" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D04-k" data-qid="D04" data-part="k" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D04-m">(b) milli (m): exponent n in 10^n</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D04-m" data-qid="D04" data-part="m" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D04-m" data-qid="D04" data-part="m" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D04-u">(c) micro (µ): exponent n in 10^n</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D04-u" data-qid="D04" data-part="u" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D04-u" data-qid="D04" data-part="u" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D04-M">(d) mega (M): exponent n in 10^n</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D04-M" data-qid="D04" data-part="M" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D04-M" data-qid="D04" data-part="M" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D04" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D04" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D04" class="diag-work-area" data-qid="D04" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -534,24 +610,42 @@
       <div class="diag-part-box">
         <label for="inp-D05-a_mantissa">(a) Coefficient a (for a × 10^n)</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D05-a_mantissa" data-qid="D05" data-part="a_mantissa" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D05-a_mantissa" data-qid="D05" data-part="a_mantissa" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D05-a_exp">(a) Exponent n</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D05-a_exp" data-qid="D05" data-part="a_exp" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D05-a_exp" data-qid="D05" data-part="a_exp" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D05-b">(b) Ordinary number</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D05-b" data-qid="D05" data-part="b" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D05-b" data-qid="D05" data-part="b" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D05" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D05" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D05" class="diag-work-area" data-qid="D05" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -591,10 +685,28 @@
       <div class="diag-part-box">
         <label for="inp-D06-ans">Final value</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D06-ans" data-qid="D06" data-part="ans" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D06-ans" data-qid="D06" data-part="ans" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D06" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D06" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D06" class="diag-work-area" data-qid="D06" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -634,17 +746,35 @@
       <div class="diag-part-box">
         <label for="inp-D07-a">(a) Total resistance</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D07-a" data-qid="D07" data-part="a" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D07-a" data-qid="D07" data-part="a" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">kΩ</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D07-b">(b) Total current</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D07-b" data-qid="D07" data-part="b" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D07-b" data-qid="D07" data-part="b" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">mA</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D07" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D07" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D07" class="diag-work-area" data-qid="D07" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -684,17 +814,35 @@
       <div class="diag-part-box">
         <label for="inp-D08-a">Coefficient of x (a)</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D08-a" data-qid="D08" data-part="a" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D08-a" data-qid="D08" data-part="a" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D08-b">Constant term (b)</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D08-b" data-qid="D08" data-part="b" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D08-b" data-qid="D08" data-part="b" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D08" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D08" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D08" class="diag-work-area" data-qid="D08" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -734,10 +882,28 @@
       <div class="diag-part-box">
         <label for="inp-D09-R">Value of R</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D09-R" data-qid="D09" data-part="R" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D09-R" data-qid="D09" data-part="R" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D09" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D09" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D09" class="diag-work-area" data-qid="D09" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -777,17 +943,35 @@
       <div class="diag-part-box">
         <label for="inp-D10-l">(a) Value of l</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D10-l" data-qid="D10" data-part="l" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D10-l" data-qid="D10" data-part="l" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D10-I">(b) Value of I</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D10-I" data-qid="D10" data-part="I" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D10-I" data-qid="D10" data-part="I" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D10" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D10" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D10" class="diag-work-area" data-qid="D10" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -827,17 +1011,35 @@
       <div class="diag-part-box">
         <label for="inp-D11-R">(a) Value of R</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D11-R" data-qid="D11" data-part="R" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D11-R" data-qid="D11" data-part="R" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D11-Nr">(b) Value of Nr</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D11-Nr" data-qid="D11" data-part="Nr" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D11-Nr" data-qid="D11" data-part="Nr" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D11" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D11" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D11" class="diag-work-area" data-qid="D11" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -877,17 +1079,35 @@
       <div class="diag-part-box">
         <label for="inp-D12-a">(a) Length in m</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D12-a" data-qid="D12" data-part="a" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D12-a" data-qid="D12" data-part="a" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">m</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D12-b">(b) Resistance in Ω</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D12-b" data-qid="D12" data-part="b" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D12-b" data-qid="D12" data-part="b" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">Ω</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D12" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D12" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D12" class="diag-work-area" data-qid="D12" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -927,17 +1147,35 @@
       <div class="diag-part-box">
         <label for="inp-D13-a">(a) Speed in m/s</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D13-a" data-qid="D13" data-part="a" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D13-a" data-qid="D13" data-part="a" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">m/s</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D13-b">(b) Density in kg/m³</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D13-b" data-qid="D13" data-part="b" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D13-b" data-qid="D13" data-part="b" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">kg/m³</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D13" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D13" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D13" class="diag-work-area" data-qid="D13" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -977,17 +1215,35 @@
       <div class="diag-part-box">
         <label for="inp-D14-a">(a) 250 mm² in m²</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D14-a" data-qid="D14" data-part="a" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D14-a" data-qid="D14" data-part="a" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">m²</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D14-b">(b) 4 cm² in m²</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D14-b" data-qid="D14" data-part="b" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D14-b" data-qid="D14" data-part="b" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">m²</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D14" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D14" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D14" class="diag-work-area" data-qid="D14" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1027,10 +1283,28 @@
       <div class="diag-part-box">
         <label for="inp-D15-I">Current I</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D15-I" data-qid="D15" data-part="I" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D15-I" data-qid="D15" data-part="I" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">A</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D15" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D15" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D15" class="diag-work-area" data-qid="D15" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1070,17 +1344,35 @@
       <div class="diag-part-box">
         <label for="inp-D16-Q">Heat energy Q in Joules</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D16-Q" data-qid="D16" data-part="Q" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D16-Q" data-qid="D16" data-part="Q" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">J</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D16-m">Mass m in kg</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D16-m" data-qid="D16" data-part="m" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D16-m" data-qid="D16" data-part="m" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">kg</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D16" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D16" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D16" class="diag-work-area" data-qid="D16" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1137,17 +1429,35 @@
       <div class="diag-part-box">
         <label for="inp-D17-V">(a) Voltage at I = 0.6 A</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D17-V" data-qid="D17" data-part="V" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D17-V" data-qid="D17" data-part="V" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">V</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D17-I">(b) Current at V = 10 V</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D17-I" data-qid="D17" data-part="I" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D17-I" data-qid="D17" data-part="I" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">A</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D17" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D17" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D17" class="diag-work-area" data-qid="D17" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1187,10 +1497,28 @@
       <div class="diag-part-box">
         <label for="inp-D18-grad">(a) Gradient (ΔV / ΔI)</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D18-grad" data-qid="D18" data-part="grad" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D18-grad" data-qid="D18" data-part="grad" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">Ω</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D18" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D18" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D18" class="diag-work-area" data-qid="D18" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1234,24 +1562,42 @@
       <div class="diag-part-box">
         <label for="inp-D19-I">(a) Current I in A</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D19-I" data-qid="D19" data-part="I" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D19-I" data-qid="D19" data-part="I" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">A</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D19-R_ohm">(b) Resistance R in Ω</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D19-R_ohm" data-qid="D19" data-part="R_ohm" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D19-R_ohm" data-qid="D19" data-part="R_ohm" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">Ω</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D19-R_kohm">(b) Resistance R in kΩ</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D19-R_kohm" data-qid="D19" data-part="R_kohm" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D19-R_kohm" data-qid="D19" data-part="R_kohm" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">kΩ</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D19" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D19" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D19" class="diag-work-area" data-qid="D19" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1333,24 +1679,42 @@
       <div class="diag-part-box">
         <label for="inp-D20-RT">(a) Total resistance RT</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D20-RT" data-qid="D20" data-part="RT" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D20-RT" data-qid="D20" data-part="RT" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">Ω</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D20-IT">(b) Total current IT</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D20-IT" data-qid="D20" data-part="IT" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D20-IT" data-qid="D20" data-part="IT" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">A</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D20-V2">(c) Voltage drop V2</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D20-V2" data-qid="D20" data-part="V2" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D20-V2" data-qid="D20" data-part="V2" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">V</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D20" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D20" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D20" class="diag-work-area" data-qid="D20" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1428,31 +1792,49 @@
       <div class="diag-part-box">
         <label for="inp-D21-RT">(a) Total resistance RT</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D21-RT" data-qid="D21" data-part="RT" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D21-RT" data-qid="D21" data-part="RT" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">Ω</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D21-I1">(b) Branch current I1</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D21-I1" data-qid="D21" data-part="I1" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D21-I1" data-qid="D21" data-part="I1" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">A</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D21-I2">(b) Branch current I2</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D21-I2" data-qid="D21" data-part="I2" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D21-I2" data-qid="D21" data-part="I2" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">A</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D21-IT">(c) Total current IT</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D21-IT" data-qid="D21" data-part="IT" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D21-IT" data-qid="D21" data-part="IT" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">A</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D21" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D21" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D21" class="diag-work-area" data-qid="D21" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1537,31 +1919,49 @@
       <div class="diag-part-box">
         <label for="inp-D22-RT">(a) Total resistance RT</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D22-RT" data-qid="D22" data-part="RT" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D22-RT" data-qid="D22" data-part="RT" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">Ω</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D22-IT">(b) Total current IT</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D22-IT" data-qid="D22" data-part="IT" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D22-IT" data-qid="D22" data-part="IT" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">A</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D22-Vp">(b) Parallel voltage Vp</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D22-Vp" data-qid="D22" data-part="Vp" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D22-Vp" data-qid="D22" data-part="Vp" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">V</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D22-IT_new">(c) New total current if R3 opens</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D22-IT_new" data-qid="D22" data-part="IT_new" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D22-IT_new" data-qid="D22" data-part="IT_new" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">A</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D22" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D22" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D22" class="diag-work-area" data-qid="D22" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1601,31 +2001,49 @@
       <div class="diag-part-box">
         <label for="inp-D23-P_W">(a) Power P in W</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D23-P_W" data-qid="D23" data-part="P_W" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D23-P_W" data-qid="D23" data-part="P_W" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">W</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D23-P_kW">(a) Power P in kW</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D23-P_kW" data-qid="D23" data-part="P_kW" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D23-P_kW" data-qid="D23" data-part="P_kW" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">kW</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D23-E_kWh">(b) Energy in kWh</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D23-E_kWh" data-qid="D23" data-part="E_kWh" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D23-E_kWh" data-qid="D23" data-part="E_kWh" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">kWh</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D23-E_MJ">(c) Energy in MJ</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D23-E_MJ" data-qid="D23" data-part="E_MJ" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D23-E_MJ" data-qid="D23" data-part="E_MJ" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">MJ</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D23" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D23" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D23" class="diag-work-area" data-qid="D23" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1690,24 +2108,42 @@
       <div class="diag-part-box">
         <label for="inp-D24-B">(a) Flux density B</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D24-B" data-qid="D24" data-part="B" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D24-B" data-qid="D24" data-part="B" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">T</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D24-FM">(b) Magnetomotive force FM</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D24-FM" data-qid="D24" data-part="FM" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D24-FM" data-qid="D24" data-part="FM" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">At</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D24-H">(b) Field intensity H</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D24-H" data-qid="D24" data-part="H" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D24-H" data-qid="D24" data-part="H" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">At/m</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D24" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D24" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D24" class="diag-work-area" data-qid="D24" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1747,24 +2183,42 @@
       <div class="diag-part-box">
         <label for="inp-D25-Ns">(a) Synchronous speed Ns</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D25-Ns" data-qid="D25" data-part="Ns" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D25-Ns" data-qid="D25" data-part="Ns" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">rpm</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D25-slipPct">(b) Percentage slip %s</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D25-slipPct" data-qid="D25" data-part="slipPct" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D25-slipPct" data-qid="D25" data-part="slipPct" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">%</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D25-fr">(c) Rotor frequency fr</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D25-fr" data-qid="D25" data-part="fr" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D25-fr" data-qid="D25" data-part="fr" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">Hz</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D25" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D25" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D25" class="diag-work-area" data-qid="D25" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1823,24 +2277,42 @@
       <div class="diag-part-box">
         <label for="inp-D26-a1">(a) Stage 1 acceleration</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D26-a1" data-qid="D26" data-part="a1" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D26-a1" data-qid="D26" data-part="a1" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">m/s²</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D26-disp">(b) Total displacement (0–30 s)</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D26-disp" data-qid="D26" data-part="disp" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D26-disp" data-qid="D26" data-part="disp" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">m</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D26-a3">(c) Stage 3 deceleration magnitude</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D26-a3" data-qid="D26" data-part="a3" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D26-a3" data-qid="D26" data-part="a3" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">m/s²</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D26" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D26" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D26" class="diag-work-area" data-qid="D26" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1880,24 +2352,42 @@
       <div class="diag-part-box">
         <label for="inp-D27-W">(a) Work done W</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D27-W" data-qid="D27" data-part="W" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D27-W" data-qid="D27" data-part="W" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">J</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D27-P">(a) Mechanical power P</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D27-P" data-qid="D27" data-part="P" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D27-P" data-qid="D27" data-part="P" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">W</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D27-v">(b) Velocity v</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D27-v" data-qid="D27" data-part="v" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D27-v" data-qid="D27" data-part="v" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">m/s</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D27" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D27" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D27" class="diag-work-area" data-qid="D27" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -1957,17 +2447,35 @@
       <div class="diag-part-box">
         <label for="inp-D28-F1">(a) Required input force F1</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D28-F1" data-qid="D28" data-part="F1" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D28-F1" data-qid="D28" data-part="F1" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">N</span>
         </div>
       </div>
       <div class="diag-part-box">
         <label for="inp-D28-rho">(b) Density ρ in kg/m³</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-D28-rho" data-qid="D28" data-part="rho" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-D28-rho" data-qid="D28" data-part="rho" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           <span class="diag-unit-pill">kg/m³</span>
         </div>
       </div></div>
+        <div class="math-kb-bar no-print" data-qid="D28" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-D28" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-D28" class="diag-work-area" data-qid="D28" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -2128,18 +2636,35 @@
 
       function parseNumericInput(raw) {
         if (raw === null || raw === undefined) return NaN;
-        var s = String(raw).trim().replace(/,/g, '').replace(/\s+/g, '');
+        var s = String(raw).trim();
         if (!s) return NaN;
-        // Support simple fraction like 1/4
-        if (/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)) {
-          var fp = s.split('/');
-          var den = parseFloat(fp[1]);
-          return den !== 0 ? parseFloat(fp[0]) / den : NaN;
+        var supMap = { '⁰':'0', '¹':'1', '²':'2', '³':'3', '⁴':'4', '⁵':'5', '⁶':'6', '⁷':'7', '⁸':'8', '⁹':'9', '⁻':'-', '⁺':'+' };
+        s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, function(m) {
+          var out = '';
+          for (var i = 0; i < m.length; i++) out += supMap[m[i]] || '';
+          return '^(' + out + ')';
+        });
+        s = s.replace(/,/g, '').replace(/\s+/g, '');
+        s = s.replace(/÷/g, '/').replace(/[×·]/g, '*').replace(/[−–]/g, '-');
+        s = s.replace(/[xX*]10\^[(]?(-?\d+)[)]?/g, 'e$1');
+        s = s.replace(/√[(]/g, 'Math.sqrt(').replace(/√(\d+(?:\.\d+)?)/g, 'Math.sqrt($1)');
+        s = s.replace(/sqrt[(]/gi, 'Math.sqrt(');
+        s = s.replace(/(\d)(π)/g, '$1*Math.PI').replace(/π/g, 'Math.PI');
+        s = s.replace(/(\d+(?:\.\d+)?|[(][^()]+[)])\^([(]?-?\d+(?:\.\d+)?[)]?)/g, 'Math.pow($1,$2)');
+        s = s.replace(/\^/g, '**');
+        s = s.replace(/(?:Ω|ohm|°|%|Hz|kHz|MHz|mV|kV|mA|kA|mW|kW|MW|mH|uH|μH|mF|uF|μF|nF|pF|kΩ|MΩ|V|A|W|J|s)$/i, '');
+        var checkSafe = s.replace(/Math\.sqrt|Math\.PI|Math\.pow/g, '');
+        if (!checkSafe || !/^[0-9+\-*/().,eE]+$/.test(checkSafe)) {
+          var fv = parseFloat(s);
+          return isNaN(fv) ? NaN : fv;
         }
-        // Support 4.5x10^-4 or 4.5*10^-4
-        s = s.replace(/[xX*]10\^[()]?(-?\d+)[()]?/g, 'e$1');
-        var v = parseFloat(s);
-        return isNaN(v) ? NaN : v;
+        try {
+          var res = Function('"use strict"; return (' + s + ');')();
+          return (typeof res === 'number' && isFinite(res)) ? res : NaN;
+        } catch (e) {
+          var fv2 = parseFloat(s);
+          return isNaN(fv2) ? NaN : fv2;
+        }
       }
 
       function updateAnsweredCounter() {
@@ -2577,8 +3102,31 @@
           });
         }
 
+        var lastFocusedByQ = {};
         document.querySelectorAll('.diag-part-row input, .diag-work-area').forEach(function(el) {
           el.addEventListener('input', updateAnsweredCounter);
+          el.addEventListener('focus', function() {
+            var qid = el.getAttribute('data-qid');
+            if (qid) lastFocusedByQ[qid] = el;
+          });
+        });
+        document.querySelectorAll('.math-kb-bar .math-kb-btn').forEach(function(btn) {
+          btn.addEventListener('mousedown', function(ev) { ev.preventDefault(); });
+          btn.addEventListener('click', function() {
+            var bar = btn.closest('.math-kb-bar');
+            var qid = bar ? bar.getAttribute('data-qid') : '';
+            var target = (qid && lastFocusedByQ[qid]) || (bar && bar.closest('.diag-q-card') && bar.closest('.diag-q-card').querySelector('.diag-part-row input, .diag-work-area'));
+            if (!target) return;
+            target.focus();
+            var ins = btn.getAttribute('data-ins') || '';
+            var curOff = parseInt(btn.getAttribute('data-cur') || '0', 10);
+            var start = target.selectionStart != null ? target.selectionStart : target.value.length;
+            var end = target.selectionEnd != null ? target.selectionEnd : target.value.length;
+            target.value = target.value.slice(0, start) + ins + target.value.slice(end);
+            var pos = start + ins.length + curOff;
+            if (target.setSelectionRange) target.setSelectionRange(pos, pos);
+            target.dispatchEvent(new Event('input', { bubbles: true }));
+          });
         });
 
         // Optional handwritten scan OCR with strict confidence gating

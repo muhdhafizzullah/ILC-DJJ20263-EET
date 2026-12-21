@@ -81,6 +81,10 @@ const extraCss = `
   .diag-part-box label { display: block; font-size: 0.8rem; font-weight: 700; color: #0B2A4A; margin-bottom: 0.3rem; }
   .diag-part-row { display: flex; align-items: center; gap: 0.45rem; }
   .diag-part-row input { flex: 1; padding: 0.45rem 0.6rem; border: 1.5px solid #94A3B8; border-radius: 6px; font-size: 0.92rem; font-weight: 600; }
+  .math-kb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0.45rem 0 0.65rem; padding: 0.45rem 0.6rem; background: #EFF6FB; border: 1px solid #BFDBFE; border-radius: 8px; }
+  .math-kb-lbl { font-size: 0.74rem; font-weight: 800; color: #0B2A4A; margin-right: 4px; }
+  .math-kb-btn { background: #FFFFFF; color: #0B2A4A; border: 1px solid #93C5FD; border-radius: 6px; padding: 3px 9px; font-size: 0.82rem; font-weight: 700; cursor: pointer; line-height: 1.3; transition: background 0.12s, border-color 0.12s; }
+  .math-kb-btn:hover { background: #1F5FA8; color: #FFFFFF; border-color: #1F5FA8; }
   .diag-unit-pill { font-size: 0.82rem; font-weight: 800; color: #1F5FA8; background: #E0F2FE; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
   .diag-work-area { width: 100%; min-height: 62px; padding: 0.55rem 0.75rem; border: 1.5px solid #CBD5E1; border-radius: 8px; font-family: inherit; font-size: 0.88rem; margin-top: 0.4rem; }
   .diag-ocr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.55rem; padding: 0.55rem 0.75rem; background: #F8FAFC; border: 1px dashed #94A3B8; border-radius: 8px; font-size: 0.8rem; }
@@ -186,7 +190,7 @@ function renderQuestionCards() {
       <div class="diag-part-box">
         <label for="inp-${q.id}-${p.key}">${p.label}</label>
         <div class="diag-part-row">
-          <input type="text" inputmode="decimal" id="inp-${q.id}-${p.key}" data-qid="${q.id}" data-part="${p.key}" placeholder="Enter value...">
+          <input type="text" autocomplete="off" spellcheck="false" id="inp-${q.id}-${p.key}" data-qid="${q.id}" data-part="${p.key}" placeholder="e.g. 3/4, 2.5, 5², 4.5×10^-3">
           ${p.unit ? `<span class="diag-unit-pill">${p.unit}</span>` : ''}
         </div>
       </div>`).join('');
@@ -207,6 +211,24 @@ function renderQuestionCards() {
         <div class="diag-q-prompt">${q.promptHtml}</div>
         ${q.diagramSvg}
         <div class="diag-parts-grid">${partsHtml}</div>
+        <div class="math-kb-bar no-print" data-qid="${q.id}" role="toolbar" aria-label="Math symbols keypad">
+          <span class="math-kb-lbl">⌨️ Math Symbols:</span>
+          <button type="button" class="math-kb-btn" data-ins="/" title="Fraction (a/b)">a/b (/)</button>
+          <button type="button" class="math-kb-btn" data-ins="÷" title="Division">÷</button>
+          <button type="button" class="math-kb-btn" data-ins="×" title="Multiply">×</button>
+          <button type="button" class="math-kb-btn" data-ins="²" title="Squared (power of 2)">x²</button>
+          <button type="button" class="math-kb-btn" data-ins="³" title="Cubed (power of 3)">x³</button>
+          <button type="button" class="math-kb-btn" data-ins="^" title="Power / Exponent">^</button>
+          <button type="button" class="math-kb-btn" data-ins="√(" title="Square Root">√( )</button>
+          <button type="button" class="math-kb-btn" data-ins="()" data-cur="-1" title="Brackets">( )</button>
+          <button type="button" class="math-kb-btn" data-ins="×10^" title="Scientific Notation">×10^</button>
+          <button type="button" class="math-kb-btn" data-ins="π" title="Pi">π</button>
+          <button type="button" class="math-kb-btn" data-ins="±" title="Plus-Minus">±</button>
+          <button type="button" class="math-kb-btn" data-ins="°" title="Degree">°</button>
+          <button type="button" class="math-kb-btn" data-ins="Ω" title="Ohm">Ω</button>
+          <button type="button" class="math-kb-btn" data-ins="μ" title="Micro">μ</button>
+          <button type="button" class="math-kb-btn" data-ins="∠" title="Angle">∠</button>
+        </div>
         <div class="no-print">
           <label for="work-${q.id}" style="font-size:0.8rem; font-weight:700; color:#334155;">Step-by-Step Working (Required for Method Marks &amp; Error Diagnosis):</label>
           <textarea id="work-${q.id}" class="diag-work-area" data-qid="${q.id}" placeholder="Show your formula, unit conversion, substitution, and final unit..."></textarea>
@@ -458,18 +480,35 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
 
       function parseNumericInput(raw) {
         if (raw === null || raw === undefined) return NaN;
-        var s = String(raw).trim().replace(/,/g, '').replace(/\\s+/g, '');
+        var s = String(raw).trim();
         if (!s) return NaN;
-        // Support simple fraction like 1/4
-        if (/^-?\\d+(\\.\\d+)?\\/-?\\d+(\\.\\d+)?$/.test(s)) {
-          var fp = s.split('/');
-          var den = parseFloat(fp[1]);
-          return den !== 0 ? parseFloat(fp[0]) / den : NaN;
+        var supMap = { '⁰':'0', '¹':'1', '²':'2', '³':'3', '⁴':'4', '⁵':'5', '⁶':'6', '⁷':'7', '⁸':'8', '⁹':'9', '⁻':'-', '⁺':'+' };
+        s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, function(m) {
+          var out = '';
+          for (var i = 0; i < m.length; i++) out += supMap[m[i]] || '';
+          return '^(' + out + ')';
+        });
+        s = s.replace(/,/g, '').replace(/\\s+/g, '');
+        s = s.replace(/÷/g, '/').replace(/[×·]/g, '*').replace(/[−–]/g, '-');
+        s = s.replace(/[xX*]10\\^[(]?(-?\\d+)[)]?/g, 'e$1');
+        s = s.replace(/√[(]/g, 'Math.sqrt(').replace(/√(\\d+(?:\\.\\d+)?)/g, 'Math.sqrt($1)');
+        s = s.replace(/sqrt[(]/gi, 'Math.sqrt(');
+        s = s.replace(/(\\d)(π)/g, '$1*Math.PI').replace(/π/g, 'Math.PI');
+        s = s.replace(/(\\d+(?:\\.\\d+)?|[(][^()]+[)])\\^([(]?-?\\d+(?:\\.\\d+)?[)]?)/g, 'Math.pow($1,$2)');
+        s = s.replace(/\\^/g, '**');
+        s = s.replace(/(?:Ω|ohm|°|%|Hz|kHz|MHz|mV|kV|mA|kA|mW|kW|MW|mH|uH|μH|mF|uF|μF|nF|pF|kΩ|MΩ|V|A|W|J|s)$/i, '');
+        var checkSafe = s.replace(/Math\\.sqrt|Math\\.PI|Math\\.pow/g, '');
+        if (!checkSafe || !/^[0-9+\\-*/().,eE]+$/.test(checkSafe)) {
+          var fv = parseFloat(s);
+          return isNaN(fv) ? NaN : fv;
         }
-        // Support 4.5x10^-4 or 4.5*10^-4
-        s = s.replace(/[xX*]10\\^[()]?(-?\\d+)[()]?/g, 'e$1');
-        var v = parseFloat(s);
-        return isNaN(v) ? NaN : v;
+        try {
+          var res = Function('"use strict"; return (' + s + ');')();
+          return (typeof res === 'number' && isFinite(res)) ? res : NaN;
+        } catch (e) {
+          var fv2 = parseFloat(s);
+          return isNaN(fv2) ? NaN : fv2;
+        }
       }
 
       function updateAnsweredCounter() {
@@ -907,8 +946,31 @@ const html = `${getHead('Engineering Mathematics Readiness Diagnostic Assessment
           });
         }
 
+        var lastFocusedByQ = {};
         document.querySelectorAll('.diag-part-row input, .diag-work-area').forEach(function(el) {
           el.addEventListener('input', updateAnsweredCounter);
+          el.addEventListener('focus', function() {
+            var qid = el.getAttribute('data-qid');
+            if (qid) lastFocusedByQ[qid] = el;
+          });
+        });
+        document.querySelectorAll('.math-kb-bar .math-kb-btn').forEach(function(btn) {
+          btn.addEventListener('mousedown', function(ev) { ev.preventDefault(); });
+          btn.addEventListener('click', function() {
+            var bar = btn.closest('.math-kb-bar');
+            var qid = bar ? bar.getAttribute('data-qid') : '';
+            var target = (qid && lastFocusedByQ[qid]) || (bar && bar.closest('.diag-q-card') && bar.closest('.diag-q-card').querySelector('.diag-part-row input, .diag-work-area'));
+            if (!target) return;
+            target.focus();
+            var ins = btn.getAttribute('data-ins') || '';
+            var curOff = parseInt(btn.getAttribute('data-cur') || '0', 10);
+            var start = target.selectionStart != null ? target.selectionStart : target.value.length;
+            var end = target.selectionEnd != null ? target.selectionEnd : target.value.length;
+            target.value = target.value.slice(0, start) + ins + target.value.slice(end);
+            var pos = start + ins.length + curOff;
+            if (target.setSelectionRange) target.setSelectionRange(pos, pos);
+            target.dispatchEvent(new Event('input', { bubbles: true }));
+          });
         });
 
         // Optional handwritten scan OCR with strict confidence gating

@@ -167,7 +167,7 @@
             </div>
             <div class="form-group">
               <label for="p-reg-class">Class / Section</label>
-              <input type="text" id="p-reg-class" class="form-input" placeholder="Enter your class" style="text-transform:uppercase;" required>
+              <input type="text" id="p-reg-class" class="form-input" placeholder="e.g. DTP2C (no spaces)" style="text-transform:uppercase;" required>
             </div>
           </div>
           <div class="form-group">
@@ -429,15 +429,19 @@
       });
 
       // Auto-uppercase Full Name, Matric No., Class, and Access Code as user types
+      // Student Class also strips spaces/hyphens/symbols so "dtp 2c" / "DTP-2C" becomes "DTP2C"
       ['p-reg-name', 'p-reg-matric', 'p-reg-class', 'p-reg-access'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('input', () => {
           const s = el.selectionStart, e = el.selectionEnd;
-          const up = el.value.toUpperCase();
+          const up = id === 'p-reg-class'
+            ? el.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
+            : el.value.toUpperCase();
           if (el.value !== up) {
+            const diff = el.value.length - up.length;
             el.value = up;
-            if (s != null && e != null) el.setSelectionRange(s, e);
+            if (s != null && e != null) el.setSelectionRange(Math.max(0, s - diff), Math.max(0, e - diff));
           }
         });
       });
@@ -449,7 +453,7 @@
           action: 'verify_register',
           name: document.getElementById('p-reg-name').value.trim().toUpperCase(),
           matric: document.getElementById('p-reg-matric').value.trim().toUpperCase(),
-          student_class: document.getElementById('p-reg-class').value.trim().toUpperCase(),
+          student_class: document.getElementById('p-reg-class').value.toUpperCase().replace(/[^A-Z0-9]/g, ''),
           email: document.getElementById('p-reg-email').value.trim(),
           access_code: document.getElementById('p-reg-access').value.trim().toUpperCase(),
           tac: document.getElementById('p-reg-tac').value.trim(),

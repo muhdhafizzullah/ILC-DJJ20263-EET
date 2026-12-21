@@ -95,6 +95,10 @@ function hashPw_(pw, salt) {
   return sha256Hex_(salt + '::' + pw);
 }
 
+function normalizeStudentClass_(val) {
+  return String(val || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
 function ensureAdmin_(u) {
   var rows = u.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
@@ -615,7 +619,7 @@ function doPost(e) {
       var rPw = String(b.password || '');
       var rName = String(b.name || '').trim().toUpperCase();
       var rMatric = String(b.matric || '').trim().toUpperCase();
-      var rCls = String(b.student_class || b.studentClass || '').trim().toUpperCase();
+      var rCls = normalizeStudentClass_(b.student_class || b.studentClass);
       var rCode = String(b.access_code || b.accessCode || '').trim().toUpperCase();
       if (!rEmail || !rTac || !rName || !rMatric || !rCls || !rCode || rPw.length < 6) {
         return out_({ ok: false, error: 'All fields required (password min 6 characters).' });
@@ -957,8 +961,9 @@ function doPost(e) {
       var nEmail = String(b.email || '').trim().toLowerCase();
       var nName = String(b.name || '').trim().toUpperCase();
       var nMatric = String(b.matric || '').trim().toUpperCase();
-      var nClass = String(b.student_class || b.studentClass || '').trim().toUpperCase();
       var nRole = normalizeRole_(b.role || 'student');
+      var nClassRaw = b.student_class || b.studentClass || '';
+      var nClass = nRole === 'student' ? normalizeStudentClass_(nClassRaw) : String(nClassRaw).trim().toUpperCase();
       var nStatus = String(b.status || 'active').trim().toLowerCase() === 'suspended' ? 'suspended' : 'active';
       var nPw = String(b.password || '').trim();
       if (!nEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nEmail)) {
@@ -1012,8 +1017,9 @@ function doPost(e) {
       var eEmail = String(b.email || editTarget.row[0] || '').trim().toLowerCase();
       var eName = String(b.name || editTarget.row[4] || '').trim().toUpperCase();
       var eMatric = String(b.matric || editTarget.row[5] || '').trim().toUpperCase();
-      var eClass = String(typeof b.student_class !== 'undefined' ? b.student_class : (typeof b.studentClass !== 'undefined' ? b.studentClass : editTarget.row[6])).trim().toUpperCase();
       var eRole = normalizeRole_(b.role || editTarget.row[3]);
+      var eClassRaw = typeof b.student_class !== 'undefined' ? b.student_class : (typeof b.studentClass !== 'undefined' ? b.studentClass : editTarget.row[6]);
+      var eClass = eRole === 'student' ? normalizeStudentClass_(eClassRaw) : String(eClassRaw || '').trim().toUpperCase();
       var eStatus = String(b.status || editTarget.row[8] || 'active').trim().toLowerCase() === 'suspended' ? 'suspended' : 'active';
       var eNewPw = String(b.new_password || '').trim();
 

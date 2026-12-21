@@ -627,7 +627,9 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           original_matric: ucmOrigMatric.value,
           name: ucmName.value.trim().toUpperCase(),
           matric: ucmMatric.value.trim().toUpperCase(),
-          student_class: ucmClass.value.trim().toUpperCase(),
+          student_class: ucmRole.value === 'student'
+            ? ucmClass.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
+            : ucmClass.value.trim().toUpperCase(),
           email: ucmEmail.value.trim().toLowerCase(),
           role: ucmRole.value,
           status: ucmStatus.value

@@ -440,10 +440,11 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
 
   // ------------------------------------------------------------------
-  // 6. PRESENTER LASER POINTER & PAGE ANNOTATION TOOLKIT
+  // 6. PRESENTER LASER POINTER & PAGE ANNOTATION TOOLKIT (STAFF / ADMIN ONLY)
   // ------------------------------------------------------------------
   (function initPresenterAnnotator() {
     if (document.getElementById('eet-ann-dock')) return;
+    if (!window.EETAuth || typeof window.EETAuth.isStaffOrAdmin !== 'function' || !window.EETAuth.isStaffOrAdmin()) return;
 
     const annCanvas = document.createElement('canvas');
     annCanvas.id = 'eet-ann-canvas';

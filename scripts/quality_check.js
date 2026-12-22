@@ -109,9 +109,22 @@ console.log('\n=== 3. VERIFYING GOOGLE APPS SCRIPT (Code.gs) PURE-ASCII & 4-TAB 
 const codeGs = fs.readFileSync(path.join(__dirname, '..', 'google-sheets', 'Code.gs'), 'utf8');
 check(/^[\x00-\x7F]*$/.test(codeGs), 'Code.gs is 100% pure ASCII');
 check(codeGs.startsWith('var '), 'Code.gs starts directly with var on line 1 (no leading /**)');
-['Users', 'TAC_Codes', 'Access_Codes', 'Rekod_Kemajuan_Kuiz'].forEach(tab => {
+['Users', 'TAC_Codes', 'Access_Codes', 'Rekod_Kemajuan_Kuiz', 'Academic_Sessions'].forEach(tab => {
   check(codeGs.includes(`'${tab}'`), `Code.gs auto-creates tab ${tab}`);
 });
+try {
+  new vm.Script(codeGs, { filename: 'google-sheets/Code.gs' });
+  check(true, 'Code.gs passes vm.Script syntax check');
+} catch (err) {
+  check(false, `Code.gs syntax error: ${err.message}`);
+}
+check(
+  codeGs.includes('function toYmd_(') && codeGs.includes('function normalizeTargetClasses_(') &&
+  codeGs.includes("setNumberFormat('@')") && codeGs.includes("act === 'admin_create_session'") &&
+  codeGs.includes("act === 'admin_remove_session'") && codeGs.includes("act === 'admin_assign_all_session'") &&
+  codeGs.includes("act === 'admin_edit_access_code'") && codeGs.includes("act === 'admin_remove_access_code'"),
+  'Code.gs includes toYmd_ Date fix, plain-text (@) date cells, Academic_Sessions CRUD + class assignment, and Access_Codes CRUD'
+);
 check(codeGs.includes("action === 'verify_code'") && codeGs.includes("action === 'list'"), 'Code.gs supports GET verify_code & list');
 check(!codeGs.includes('mode: \'no-cors\''), 'Code.gs has no no-cors references');
 
@@ -123,6 +136,14 @@ check(
   dashHtml.includes('id="kpi-classes"') && dashHtml.includes('id="kpi-active-codes"'),
   'lecturer_dashboard.html includes all 4 KPI cards'
 );
+check(
+  dashHtml.includes('id="sec-sessions"') && dashHtml.includes('id="sec-codes"') &&
+  dashHtml.includes('class="quick-menu-bar"') && dashHtml.includes('id="sess-cls-all"') &&
+  dashHtml.includes('id="qa-session"') && dashHtml.includes('id="ac-orig-code"') &&
+  dashHtml.includes('id="ac-class-datalist"'),
+  'lecturer_dashboard.html includes Quick Menu, Session CRUD + Class Selector + Quick Assign, and Access Code CRUD'
+);
+check(!dashHtml.includes('—') && !dashHtml.includes('&mdash;'), 'lecturer_dashboard.html contains zero em-dash characters');
 const slidesHtml = fs.readFileSync(path.join(__dirname, '..', 'interactive_slides.html'), 'utf8');
 check(slidesHtml.includes('pmm/djj20263/live/'), 'interactive_slides.html uses isolated MQTT topic pmm/djj20263/live/');
 check(slidesHtml.includes("transform = 'none'"), 'interactive_slides.html enforces transform = none at 100% zoom');

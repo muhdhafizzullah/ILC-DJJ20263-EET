@@ -9,15 +9,60 @@ const extraCss = `
   .dash-card {
     background: #FFFFFF; border: 1px solid #C9D3E0; border-radius: 12px;
     padding: 1.35rem 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm);
+    scroll-margin-top: 84px;
   }
   .dash-card h2 { color: #0B2A4A; font-size: 1.2rem; margin-bottom: 0.75rem; border-bottom: 2px solid #E0A526; padding-bottom: 0.35rem; }
-  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
   .kpi-box {
     background: linear-gradient(135deg, #0B2A4A, #1F5FA8); color: #FFFFFF;
     border-radius: 10px; padding: 1rem 1.2rem; border-bottom: 4px solid #E0A526;
   }
   .kpi-val { font-size: 1.75rem; font-weight: 800; color: #FFE6A8; }
   .kpi-lbl { font-size: 0.82rem; color: #DCE9F7; }
+  .quick-menu-bar {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+    background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 10px;
+    padding: 0.65rem 0.9rem; margin-bottom: 1.5rem;
+  }
+  .quick-menu-lbl { font-size: 0.78rem; font-weight: 800; color: #0B2A4A; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 0.25rem; }
+  .quick-menu-link {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    background: #FFFFFF; color: #0B2A4A; border: 1px solid #CBD5E1;
+    border-radius: 999px; padding: 0.34rem 0.78rem; font-size: 0.81rem;
+    font-weight: 700; text-decoration: none; transition: all 0.15s ease;
+  }
+  .quick-menu-link:hover { background: #0B2A4A; color: #FFFFFF; border-color: #0B2A4A; }
+  .mode-indicator {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.25rem 0.72rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+    background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD;
+  }
+  .mode-indicator.editing {
+    background: #FEF3C7; color: #92400E; border-color: #FCD34D;
+  }
+  .cls-picker-box {
+    background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 9px;
+    padding: 0.75rem 0.9rem; margin-bottom: 0.85rem;
+  }
+  .cls-chip-list {
+    display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin-top: 0.45rem;
+  }
+  .cls-chip {
+    display: inline-flex; align-items: center; gap: 0.32rem;
+    background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 999px;
+    padding: 0.25rem 0.65rem; font-size: 0.8rem; font-weight: 700; color: #0B2A4A; cursor: pointer;
+  }
+  .cls-chip.all-chip { background: #EDE9FE; border-color: #C4B5FD; color: #5B21B6; }
+  .quick-assign-bar {
+    display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end;
+    background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 10px;
+    padding: 0.85rem 1rem; margin-top: 1rem;
+  }
+  .quick-assign-bar .qa-field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 190px; flex: 1; }
+  .quick-assign-bar label { font-size: 0.78rem; font-weight: 800; color: #4C1D95; }
+  .quick-assign-bar select, .quick-assign-bar input {
+    padding: 0.48rem 0.65rem; border: 1.5px solid #C4B5FD; border-radius: 7px; font-size: 0.86rem; background: #FFFFFF;
+  }
   .url-row { display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center; }
   .url-input { flex: 1; min-width: 260px; padding: 0.65rem 0.85rem; border: 1.5px solid #C9D3E0; border-radius: 8px; font-size: 0.92rem; }
   .action-btn-group { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
@@ -52,7 +97,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
     <div class="topic-header">
       <span class="topic-badge" id="dash-role-pill">🛡️ ADMIN ACCESS ONLY &bull; DJJ20263</span>
       <h1 class="topic-title">📊 Admin Dashboard &amp; User Management</h1>
-      <p class="topic-meta">Restricted to Course Administrators. Manage dynamic class access codes, add/edit/remove users, assign user roles, and monitor quiz &amp; topic progress directly from Google Sheets.</p>
+      <p class="topic-meta">Restricted to Course Administrators. Manage academic sessions, dynamic class access codes, add/edit/remove users, assign user roles, and monitor quiz &amp; topic progress directly from Google Sheets.</p>
     </div>
 
     <!-- 4 Top KPI Cards -->
@@ -63,8 +108,20 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       <div class="kpi-box"><div class="kpi-val" id="kpi-active-codes">0</div><div class="kpi-lbl">Active Access Codes</div></div>
     </div>
 
+    <!-- Quick Dashboard Jump Menu -->
+    <nav class="quick-menu-bar" aria-label="Quick Dashboard Menu">
+      <span class="quick-menu-lbl">⚡ Quick Menu:</span>
+      <a href="#sec-sessions" class="quick-menu-link">📅 Student Sessions</a>
+      <a href="#sec-codes" class="quick-menu-link">🔑 Access Codes</a>
+      <a href="#sec-students" class="quick-menu-link">🎓 Students</a>
+      <a href="#sec-staff" class="quick-menu-link">🛡️ Staff &amp; Admin</a>
+      <a href="#sec-records" class="quick-menu-link">📈 Progress Records</a>
+      <a href="#sec-chatbot" class="quick-menu-link">🤖 Chatbot Logs</a>
+      <a href="#sec-setup" class="quick-menu-link">⚙️ Setup Guide</a>
+    </nav>
+
     <!-- Section 1: Google Sheets Endpoint Configuration -->
-    <section class="dash-card">
+    <section class="dash-card" id="sec-connection">
       <h2>1. Google Sheets Connection (Apps Script Web App URL)</h2>
       <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.75rem;">
         Paste your Google Apps Script <strong>Web App URL</strong> (<code>/exec</code>) below, then click <strong>Save &amp; Load Data</strong>. Share the <strong>Copy Student Registration Link</strong> with your class so students connect automatically to your Google Sheet.
@@ -92,53 +149,147 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
     </section>
 
     <!-- Section 1A-2: Academic Session & Semester Batch Expiry Manager -->
-    <section class="dash-card" style="border-left:5px solid #7C3AED;">
-      <h2>📅 Academic Session &amp; Semester Expiry Control (Tab: Academic_Sessions)</h2>
+    <section class="dash-card" id="sec-sessions" style="border-left:5px solid #7C3AED;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.75rem; border-bottom:2px solid #E0A526; padding-bottom:0.45rem;">
+        <h2 style="margin:0; border:none; padding:0;">📅 Student Academic Session Manager (Tab: Academic_Sessions)</h2>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <span id="sess-mode-pill" class="mode-indicator">MODE: ADD NEW SESSION</span>
+          <button type="button" class="sim-btn btn-mini admin-only-el" id="btn-new-session" style="background:#7C3AED; color:#FFFFFF; display:none;">➕ Add New Session</button>
+        </div>
+      </div>
       <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.85rem;">
-        Define each academic session&rsquo;s <strong>Start Date</strong> and <strong>End Date</strong> (e.g., 14 lecture weeks). Once the semester ends (or if you close the session), all linked Access Codes expire automatically and <strong>students registered under that batch can no longer log in</strong>. Staff &amp; Admin are never affected.
+        Create, edit, or remove academic sessions with exact <strong>YYYY-MM-DD Start Date &amp; End Date</strong> and target class assignments. Once a session ends or is set to <strong>Closed</strong>, students in that cohort can no longer log in. Staff &amp; Admin are never affected.
       </p>
-      <div class="sim-controls" style="margin-bottom:0.85rem;">
-        <div class="sim-field"><label for="sess-code">Session Code</label><input type="text" id="sess-code" value="SESI II : 2026/2027" placeholder="e.g., SESI II : 2026/2027" style="text-transform:uppercase; font-weight:700;"></div>
-        <div class="sim-field"><label for="sess-label">Session Description</label><input type="text" id="sess-label" value="SESI II : 2026/2027 (14 Lecture Weeks)" placeholder="e.g., SESI II : 2026/2027 (14 Weeks)"></div>
-        <div class="sim-field"><label for="sess-start">Semester Start Date</label><input type="date" id="sess-start"></div>
-        <div class="sim-field"><label for="sess-end">Semester End Date</label><input type="date" id="sess-end"></div>
+
+      <div id="sess-admin-form-wrap" class="admin-only-block" style="display:none;">
+        <input type="hidden" id="sess-orig-code" value="">
+        <div class="sim-controls" style="margin-bottom:0.75rem;">
+          <div class="sim-field">
+            <label for="sess-code">Session Code</label>
+            <input type="text" id="sess-code" placeholder="e.g., SESI-2-2026-2027" style="text-transform:uppercase; font-weight:700;">
+          </div>
+          <div class="sim-field">
+            <label for="sess-label">Session Description / Label</label>
+            <input type="text" id="sess-label" placeholder="e.g., Session II 2026/2027 (14 Lecture Weeks)">
+          </div>
+          <div class="sim-field">
+            <label for="sess-start">Semester Start Date</label>
+            <input type="date" id="sess-start">
+          </div>
+          <div class="sim-field">
+            <label for="sess-end">Semester End Date</label>
+            <input type="date" id="sess-end">
+          </div>
+          <div class="sim-field">
+            <label for="sess-status">Session Status</label>
+            <select id="sess-status">
+              <option value="active">Active (Students Allowed)</option>
+              <option value="closed">Closed (Block Cohort Login)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic Target Class Picker -->
+        <div class="cls-picker-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <span style="font-size:0.82rem; font-weight:800; color:#0B2A4A;">🎯 Target Class(es) for This Session:</span>
+            <span style="font-size:0.77rem; color:#475569;">Select ALL CLASSES, tick active classes, or type new class code(s)</span>
+          </div>
+          <div class="cls-chip-list">
+            <label class="cls-chip all-chip">
+              <input type="checkbox" id="sess-cls-all" checked>
+              <span>ALL CLASSES</span>
+            </label>
+            <span id="sess-cls-checkboxes" style="display:inline-flex; flex-wrap:wrap; gap:0.45rem;"></span>
+            <input type="text" id="sess-cls-manual" placeholder="Type new class code(s), e.g. DKM2A, DTP2C" style="padding:0.28rem 0.65rem; border:1px solid #CBD5E1; border-radius:999px; font-size:0.8rem; min-width:235px; text-transform:uppercase;">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+          <button type="button" class="sim-btn" id="btn-save-session" style="background:#7C3AED; color:#FFFFFF;">💾 Create Academic Session</button>
+          <button type="button" class="sim-btn" id="btn-cancel-sess-edit" style="background:#E2E8F0; color:#0B2A4A; display:none;">✖ Cancel Edit</button>
+        </div>
       </div>
-      <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.75rem;">
-        <button type="button" class="sim-btn" id="btn-save-session" style="background:#7C3AED; color:#FFFFFF;">💾 Save Academic Session</button>
-        <button type="button" class="sim-btn" id="btn-assign-existing-session" style="background:#0F766E; color:#FFFFFF; font-weight:800;">👥 Assign All Existing Students &amp; Codes to This Session</button>
-      </div>
+
       <div id="sess-msg" style="font-size:0.86rem; font-weight:700; margin-bottom:0.85rem;"></div>
+
       <div class="eet-table-wrap">
         <table class="eet-table">
           <thead>
-            <tr><th>Session Code</th><th>Description</th><th>Start Date</th><th>End Date</th><th>Status</th><th>Action</th></tr>
+            <tr><th>Session Code</th><th>Description</th><th>Target Class(es)</th><th>Start Date</th><th>End Date</th><th>Status</th><th>Action</th></tr>
           </thead>
           <tbody id="tb-sessions">
-            <tr><td colspan="6" style="text-align:center; color:#5B6675;">Load live data above to view Academic Sessions.</td></tr>
+            <tr><td colspan="7" style="text-align:center; color:#5B6675;">Load live data above to view Academic Sessions.</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <!-- Quick Assign Any Session to a Specific Class Bar -->
+      <div id="sess-quick-assign-wrap" class="quick-assign-bar admin-only-block" style="display:none;">
+        <div class="qa-field">
+          <label for="qa-session">⚡ Quick Assign Any Session</label>
+          <select id="qa-session"><option value="">-- Select Session --</option></select>
+        </div>
+        <div class="qa-field">
+          <label for="qa-target">To Target Class / Student Scope</label>
+          <select id="qa-target">
+            <option value="__ALL_OVERWRITE__">ALL CLASSES (All Students)</option>
+            <option value="__ALL_UNASSIGNED__">ALL CLASSES (Unassigned)</option>
+          </select>
+        </div>
+        <div class="qa-field" id="qa-custom-wrap" style="display:none; max-width:210px;">
+          <label for="qa-custom-cls">Custom Class Code(s)</label>
+          <input type="text" id="qa-custom-cls" placeholder="e.g., DTP2C" style="text-transform:uppercase; font-weight:700;">
+        </div>
+        <button type="button" class="sim-btn" id="btn-qa-assign" style="background:#0F766E; color:#FFFFFF; font-weight:800;">👥 Assign Session Now</button>
       </div>
     </section>
 
     <!-- Section 1B: Dynamic Student Access Code Manager -->
-    <section class="dash-card" style="border-left:5px solid #E0A526;">
-      <h2>🔑 Student Access Code Manager (Tab: Access_Codes)</h2>
+    <section class="dash-card" id="sec-codes" style="border-left:5px solid #E0A526;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.75rem; border-bottom:2px solid #E0A526; padding-bottom:0.45rem;">
+        <h2 style="margin:0; border:none; padding:0;">🔑 Student Access Code Manager (Tab: Access_Codes)</h2>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <span id="ac-mode-pill" class="mode-indicator">MODE: ADD NEW CODE</span>
+          <button type="button" class="sim-btn btn-mini" id="btn-new-code" style="background:#0B2A4A; color:#FFFFFF;">➕ Add New Code</button>
+        </div>
+      </div>
       <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.85rem;">
-        Define your own custom Access Code, class label, linked Academic Session, and expiry date/time. Students can <strong>only register and log in</strong> while their Access Code and linked Academic Session are active.
+        Add, edit, enable/disable, or permanently remove Student Access Codes. Link codes to an Academic Session so cohort access expires automatically at the end of the semester.
       </p>
+
+      <input type="hidden" id="ac-orig-code" value="">
+      <datalist id="ac-class-datalist"></datalist>
+
       <div class="sim-controls" style="margin-bottom:0.85rem;">
-        <div class="sim-field"><label for="ac-code">Custom Access Code</label><input type="text" id="ac-code" placeholder="e.g., EET-DKM2A" style="text-transform:uppercase; font-weight:700;"></div>
-        <div class="sim-field"><label for="ac-label">Label / Class</label><input type="text" id="ac-label" placeholder="e.g., DKM2A Session II 2025/2026"></div>
+        <div class="sim-field">
+          <label for="ac-code">Custom Access Code</label>
+          <input type="text" id="ac-code" placeholder="e.g., EET-DKM2A" style="text-transform:uppercase; font-weight:700;">
+        </div>
+        <div class="sim-field">
+          <label for="ac-label">Label / Class</label>
+          <input type="text" id="ac-label" list="ac-class-datalist" placeholder="e.g., DTP2C or DKM2A">
+        </div>
         <div class="sim-field">
           <label for="ac-session">Academic Session (Optional)</label>
-          <select id="ac-session"><option value="">— No Linked Session —</option></select>
+          <select id="ac-session"><option value="">-- No Linked Session --</option></select>
         </div>
         <div class="sim-field">
           <label for="ac-exp">Expiry Date &amp; Time</label>
           <input type="datetime-local" id="ac-exp">
         </div>
+        <div class="sim-field">
+          <label for="ac-status">Code Status</label>
+          <select id="ac-status">
+            <option value="active">Active</option>
+            <option value="disabled">Disabled</option>
+          </select>
+        </div>
       </div>
-      <button type="button" class="sim-btn" id="btn-create-code" style="background:#E0A526; color:#0B2A4A; margin-bottom:0.75rem;">➕ Create / Update Access Code</button>
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+        <button type="button" class="sim-btn" id="btn-create-code" style="background:#E0A526; color:#0B2A4A;">➕ Create Access Code</button>
+        <button type="button" class="sim-btn" id="btn-cancel-code-edit" style="background:#E2E8F0; color:#0B2A4A; display:none;">✖ Cancel Edit</button>
+      </div>
       <div id="ac-msg" style="font-size:0.86rem; font-weight:700; margin-bottom:0.85rem;"></div>
 
       <div class="eet-table-wrap">
@@ -154,11 +305,11 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
     </section>
 
     <!-- Section 2: Registered Students List (Students Only) -->
-    <section class="dash-card">
+    <section class="dash-card" id="sec-students">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
         <h2 style="margin:0; border:none; padding:0;">2. 🎓 Registered Students List (Students Only)</h2>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <input type="text" id="filter-student" placeholder="Search name / matric / class..." style="padding:0.45rem 0.75rem; border:1px solid #C9D3E0; border-radius:6px; font-size:0.88rem;">
+          <input type="text" id="filter-student" placeholder="Search name / matric / class / session..." style="padding:0.45rem 0.75rem; border:1px solid #C9D3E0; border-radius:6px; font-size:0.88rem;">
           <button type="button" class="sim-btn admin-only-el" id="btn-add-student" style="background:#16A34A; color:#FFF; display:none;">➕ Add User</button>
           <button type="button" class="sim-btn" id="btn-export-csv" style="background:#0B2A4A; color:#FFF;">📥 Export CSV (Students)</button>
         </div>
@@ -167,7 +318,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       <div class="eet-table-wrap">
         <table class="eet-table">
           <thead>
-            <tr><th>#</th><th>Matric No.</th><th>Full Name</th><th>Email</th><th>Class</th><th>Status</th><th>Action</th></tr>
+            <tr><th>#</th><th>Matric No.</th><th>Full Name</th><th>Email</th><th>Class &amp; Session</th><th>Status</th><th>Action</th></tr>
           </thead>
           <tbody id="studentsTbody">
             <tr><td colspan="7" style="text-align:center; color:#5B6675;">Enter your Google Apps Script Web App URL above to load registered students.</td></tr>
@@ -177,7 +328,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
     </section>
 
     <!-- Section 3: Registered Admin & Staff List (Separate Table) -->
-    <section class="dash-card" style="border-left:5px solid #1F5FA8;">
+    <section class="dash-card" id="sec-staff" style="border-left:5px solid #1F5FA8;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
         <h2 style="margin:0; border:none; padding:0;">3. 🛡️ Registered Admin &amp; Staff List (Separate Table)</h2>
         <button type="button" class="sim-btn admin-only-el" id="btn-add-staff" style="background:#1F5FA8; color:#FFF; display:none;">➕ Add Staff / Admin</button>
@@ -195,7 +346,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
     </section>
 
     <!-- Section 4: Topic Progress & Quiz Score Records -->
-    <section class="dash-card">
+    <section class="dash-card" id="sec-records">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
         <h2 style="margin:0; border:none; padding:0;">4. 📈 Topic Progress &amp; Quiz Score Records (Tab: Rekod_Kemajuan_Kuiz)</h2>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -217,7 +368,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
     </section>
 
     <!-- Section 5: EET Chatbot Question Logs & Guardrail Audit -->
-    <section class="dash-card" style="border-left:5px solid #0E7490;">
+    <section class="dash-card" id="sec-chatbot" style="border-left:5px solid #0E7490;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
         <h2 style="margin:0; border:none; padding:0;">5. 🤖 EET Chatbot Question Logs &amp; Guardrail Audit (Tab: Chatbot_Logs)</h2>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
@@ -259,13 +410,13 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
     </section>
 
     <!-- Section 6: 2-Minute Setup Guide with 1-Click Copy Code.gs -->
-    <section class="dash-card">
+    <section class="dash-card" id="sec-setup">
       <h2>6. ⚙️ Google Sheet Setup Guide (2 Minutes) + <code>Code.gs</code></h2>
       <ol style="margin-left:1.25rem; font-size:0.92rem; line-height:1.65; margin-bottom:1rem;">
         <li>Open <a href="https://sheets.new" target="_blank" rel="noopener">Google Sheets (sheets.new)</a> and name the spreadsheet <strong>DJJ20263_Student_Records_PMM</strong>.</li>
         <li>Click <strong>Extensions &rarr; Apps Script</strong>.</li>
         <li>Delete any existing code, click <strong>📋 Copy Code.gs</strong> below, paste it into the editor, and press <strong>Save (Ctrl+S)</strong>.</li>
-        <li>Click <strong>Deploy &rarr; New deployment &rarr; Select type: Web app</strong> &rarr; <em>Execute as: Me</em> &rarr; <em>Who has access: <strong>Anyone</strong></em> &rarr; click <strong>Deploy</strong>.</li>
+        <li>Click <strong>Deploy &rarr; Manage deployments &rarr; Edit (pencil icon) &rarr; Version: New version &rarr; Deploy</strong> (or <em>New deployment &rarr; Web app &rarr; Execute as: Me &rarr; Who has access: Anyone</em>).</li>
         <li>Copy the <strong>Web App URL</strong> (ending in <code>/exec</code>) and paste it into Section 1 above!</li>
       </ol>
       <button type="button" class="sim-btn" id="btn-copy-codegs" style="margin-bottom:0.75rem;">📋 Copy Code.gs</button>
@@ -322,7 +473,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           </div>
 
           <div class="modal-field">
-            <label for="ucm-password" id="ucm-pw-label">Password (optional — leave blank to auto-generate)</label>
+            <label for="ucm-password" id="ucm-pw-label">Password (optional - leave blank to auto-generate)</label>
             <input type="text" id="ucm-password" placeholder="Min. 6 characters (optional)">
           </div>
 
@@ -371,6 +522,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       }
       if (isAdmin) {
         document.querySelectorAll('.admin-only-el').forEach(el => { el.style.display = 'inline-flex'; });
+        document.querySelectorAll('.admin-only-block').forEach(el => { el.style.display = ''; });
       }
 
       let allUsersMap = {};
@@ -379,6 +531,9 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       let allRecords = [];
       let allCodes = [];
       let allChatbotLogs = [];
+      let activeClassCounts = {};
+      let cachedSessions = [];
+
       const tbChatbot = document.getElementById('tb-chatbot-logs');
       const filterCbStatus = document.getElementById('filter-cb-status');
       const filterCbQuery = document.getElementById('filter-cb-query');
@@ -389,6 +544,66 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
+      }
+
+      function normalizeSessionCodeClient(raw) {
+        return String(raw || '').trim().toUpperCase().replace(/\\s+/g, '-').replace(/[^A-Z0-9_-]/g, '');
+      }
+
+      function normalizeClassCodeClient(raw) {
+        return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      }
+
+      function getTodayMyYmd() {
+        try {
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Kuala_Lumpur',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          }).formatToParts(new Date());
+          const y = (parts.find(p => p.type === 'year') || {}).value;
+          const m = (parts.find(p => p.type === 'month') || {}).value;
+          const d = (parts.find(p => p.type === 'day') || {}).value;
+          if (y && m && d) return \`\${y}-\${m}-\${d}\`;
+        } catch (e) {}
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function toLocalDatetimeInputVal(rawIso) {
+        const ms = Date.parse(String(rawIso || ''));
+        const d = isNaN(ms) ? new Date(Date.now() + 24 * 3600000) : new Date(ms);
+        const pad = n => String(n).padStart(2, '0');
+        return \`\${d.getFullYear()}-\${pad(d.getMonth() + 1)}-\${pad(d.getDate())}T\${pad(d.getHours())}:\${pad(d.getMinutes())}\`;
+      }
+
+      async function postDashApi(payload) {
+        const url = (urlInput.value || EETTracker.getScriptUrl() || '').trim();
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          throw new Error('Please enter and save a valid Google Apps Script Web App URL (/exec) in Section 1 first.');
+        }
+        EETTracker.setScriptUrl(url);
+        let resp;
+        try {
+          resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            body: JSON.stringify(Object.assign({ token: currentSession.token || '' }, payload))
+          });
+        } catch (netErr) {
+          throw new Error('Network error reaching Google Apps Script. Check your internet connection and Web App URL ("Who has access: Anyone").');
+        }
+        const rawText = await resp.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error('Server returned an unexpected non-JSON response (HTTP ' + resp.status + '). Copy the latest Code.gs from Section 6 and Deploy as a New version.');
+        }
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || 'Server rejected the request. Copy the latest Code.gs from Section 6 and Deploy as a New version.');
+        }
+        return data;
       }
 
       function normalizeRoleClient(rawRole) {
@@ -424,6 +639,106 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       const savedUrl = EETTracker.getScriptUrl();
       if (savedUrl) urlInput.value = savedUrl;
 
+      // =========================================================
+      // STUDENT ACCESS CODE MANAGER (ADD, EDIT, TOGGLE & REMOVE)
+      // =========================================================
+      const acOrigInput = document.getElementById('ac-orig-code');
+      const acCodeInput = document.getElementById('ac-code');
+      const acLabelInput = document.getElementById('ac-label');
+      const acSessionSel = document.getElementById('ac-session');
+      const expInput = document.getElementById('ac-exp');
+      const acStatusSel = document.getElementById('ac-status');
+      const acModePill = document.getElementById('ac-mode-pill');
+      const btnCreateCode = document.getElementById('btn-create-code');
+      const btnCancelCodeEdit = document.getElementById('btn-cancel-code-edit');
+      const btnNewCode = document.getElementById('btn-new-code');
+
+      function resetCodeFormToAdd(focusField) {
+        if (acOrigInput) acOrigInput.value = '';
+        if (acCodeInput) acCodeInput.value = '';
+        if (acLabelInput) acLabelInput.value = '';
+        if (acSessionSel) acSessionSel.value = '';
+        if (acStatusSel) acStatusSel.value = 'active';
+        if (expInput) expInput.value = toLocalDatetimeInputVal('');
+        if (acModePill) {
+          acModePill.textContent = 'MODE: ADD NEW CODE';
+          acModePill.classList.remove('editing');
+        }
+        if (btnCreateCode) btnCreateCode.textContent = '➕ Create Access Code';
+        if (btnCancelCodeEdit) btnCancelCodeEdit.style.display = 'none';
+        if (focusField && acCodeInput) acCodeInput.focus();
+      }
+
+      function startEditCode(cObj) {
+        if (!cObj) return;
+        acOrigInput.value = String(cObj.code || '').trim().toUpperCase();
+        acCodeInput.value = String(cObj.code || '').trim().toUpperCase();
+        acLabelInput.value = String(cObj.label || '').trim();
+        if (acSessionSel) {
+          const normSc = normalizeSessionCodeClient(cObj.session_code || '');
+          const matchOpt = Array.from(acSessionSel.options).find(o => o.value === cObj.session_code || normalizeSessionCodeClient(o.value) === normSc);
+          acSessionSel.value = matchOpt ? matchOpt.value : '';
+        }
+        if (expInput) expInput.value = toLocalDatetimeInputVal(cObj.expires_at);
+        if (acStatusSel) acStatusSel.value = String(cObj.status || 'active').toLowerCase() === 'disabled' ? 'disabled' : 'active';
+        if (acModePill) {
+          acModePill.textContent = 'MODE: EDITING ' + acOrigInput.value;
+          acModePill.classList.add('editing');
+        }
+        if (btnCreateCode) btnCreateCode.textContent = '💾 Save Code Changes';
+        if (btnCancelCodeEdit) btnCancelCodeEdit.style.display = 'inline-flex';
+        const secCodes = document.getElementById('sec-codes');
+        if (secCodes) secCodes.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => { if (acCodeInput) acCodeInput.focus(); }, 120);
+      }
+
+      resetCodeFormToAdd(false);
+      if (btnNewCode) btnNewCode.addEventListener('click', () => { acMsg.textContent = ''; resetCodeFormToAdd(true); });
+      if (btnCancelCodeEdit) btnCancelCodeEdit.addEventListener('click', () => { acMsg.textContent = ''; resetCodeFormToAdd(false); });
+
+      function updateClassSuggestionsUI() {
+        const classNames = Object.keys(activeClassCounts).sort();
+        const dl = document.getElementById('ac-class-datalist');
+        if (dl) {
+          dl.innerHTML = classNames.map(cn => \`<option value="\${escHtml(cn)}">\${escHtml(cn)} (\${activeClassCounts[cn]} students)</option>\`).join('');
+        }
+
+        // Rebuild dynamic checkboxes in Session Form while preserving checked state
+        const boxWrap = document.getElementById('sess-cls-checkboxes');
+        const allChk = document.getElementById('sess-cls-all');
+        if (boxWrap) {
+          const prevChecked = new Set(Array.from(boxWrap.querySelectorAll('input.sess-cls-item:checked')).map(i => i.value));
+          boxWrap.innerHTML = classNames.map(cn => {
+            const checkedAttr = prevChecked.has(cn) ? ' checked' : '';
+            return \`<label class="cls-chip"><input type="checkbox" class="sess-cls-item" value="\${escHtml(cn)}"\${checkedAttr}><span>\${escHtml(cn)} (\${activeClassCounts[cn]})</span></label>\`;
+          }).join('');
+          boxWrap.querySelectorAll('input.sess-cls-item').forEach(chk => {
+            chk.addEventListener('change', () => {
+              if (chk.checked && allChk) allChk.checked = false;
+              const anyChecked = boxWrap.querySelectorAll('input.sess-cls-item:checked').length > 0;
+              const manualVal = (document.getElementById('sess-cls-manual').value || '').trim();
+              if (!anyChecked && !manualVal && allChk) allChk.checked = true;
+            });
+          });
+        }
+
+        // Rebuild Quick Assign class dropdown options
+        const qaTarget = document.getElementById('qa-target');
+        if (qaTarget) {
+          const prevVal = qaTarget.value;
+          let opts = '<option value="__ALL_OVERWRITE__">ALL CLASSES (All Students)</option>' +
+                     '<option value="__ALL_UNASSIGNED__">ALL CLASSES (Unassigned)</option>';
+          classNames.forEach(cn => {
+            opts += \`<option value="CLS:\${escHtml(cn)}">Class \${escHtml(cn)} (\${activeClassCounts[cn]} student\${activeClassCounts[cn] === 1 ? '' : 's'})</option>\`;
+          });
+          opts += '<option value="__CUSTOM__">Custom Class Code(s)...</option>';
+          qaTarget.innerHTML = opts;
+          if (prevVal && Array.from(qaTarget.options).some(o => o.value === prevVal)) {
+            qaTarget.value = prevVal;
+          }
+        }
+      }
+
       function renderCodesTable() {
         if (!allCodes || allCodes.length === 0) {
           tbCodes.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#5B6675;">No Access Codes created yet. Create your first code above!</td></tr>';
@@ -431,7 +746,8 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           return;
         }
         let activeCount = 0;
-        tbCodes.innerHTML = allCodes.slice().reverse().map(c => {
+        const reversedCodes = allCodes.slice().reverse();
+        tbCodes.innerHTML = reversedCodes.map((c, rIdx) => {
           const expMs = Date.parse(String(c.expires_at));
           const isExp = isNaN(expMs) || Date.now() > expMs;
           const isActive = String(c.status).toLowerCase() === 'active' && !isExp;
@@ -443,89 +759,538 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
               : '<span style="background:#FEE2E2; color:#991B1B; padding:2px 8px; border-radius:999px; font-weight:700; font-size:0.78rem;">DISABLED</span>');
           const nextState = String(c.status).toLowerCase() === 'active' ? 'disabled' : 'active';
           const btnLbl = nextState === 'disabled' ? '🚫 Disable' : '✅ Enable';
-          const expStr = isNaN(expMs) ? c.expires_at : new Date(expMs).toLocaleString('en-MY');
+          const expStr = isNaN(expMs) ? escHtml(c.expires_at || '-') : escHtml(new Date(expMs).toLocaleString('en-MY'));
           return \`<tr>
-            <td><strong>\${c.code}</strong>\${c.session_code ? ('<br><span style="font-size:0.74rem; color:#7C3AED; font-weight:700;">📅 ' + escHtml(c.session_code) + '</span>') : ''}</td>
-            <td>\${c.label || '-'}</td>
+            <td><strong>\${escHtml(c.code)}</strong>\${c.session_code ? ('<br><span style="font-size:0.74rem; color:#7C3AED; font-weight:700;">📅 ' + escHtml(c.session_code) + '</span>') : ''}</td>
+            <td>\${escHtml(c.label || '-')}</td>
             <td>\${expStr}</td>
             <td>\${badge}</td>
-            <td><button type="button" class="sim-btn btn-toggle-code" data-code="\${c.code}" data-next="\${nextState}" style="padding:4px 10px; font-size:0.78rem;">\${btnLbl}</button></td>
+            <td>
+              <div class="action-btn-group">
+                <button type="button" class="sim-btn btn-mini btn-edit-code" data-ridx="\${rIdx}" style="background:#1F5FA8; color:#FFF;">✏️ Edit</button>
+                <button type="button" class="sim-btn btn-mini btn-toggle-code" data-code="\${escHtml(c.code)}" data-next="\${nextState}" style="background:#0B2A4A; color:#FFF;">\${btnLbl}</button>
+                <button type="button" class="sim-btn btn-mini btn-remove-code" data-code="\${escHtml(c.code)}" style="background:#DC2626; color:#FFF;">🗑️ Remove</button>
+              </div>
+            </td>
           </tr>\`;
         }).join('');
         document.getElementById('kpi-active-codes').textContent = activeCount;
 
-        document.querySelectorAll('.btn-toggle-code').forEach(btn => {
+        tbCodes.querySelectorAll('.btn-edit-code').forEach(btn => {
           btn.addEventListener('click', () => {
-            const url = EETTracker.getScriptUrl();
-            if (!url) return;
+            const item = reversedCodes[parseInt(btn.getAttribute('data-ridx'), 10)];
+            if (item) startEditCode(item);
+          });
+        });
+
+        tbCodes.querySelectorAll('.btn-toggle-code').forEach(btn => {
+          btn.addEventListener('click', async () => {
             const code = btn.getAttribute('data-code');
             const status = btn.getAttribute('data-next');
             acMsg.style.color = '#1F5FA8';
             acMsg.textContent = '⏳ Updating status for code ' + code + '...';
-            fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-              body: JSON.stringify({ token: currentSession.token || '', action: 'toggle_code', code, status })
-            }).then(r => r.json()).then(res => {
-              if (!res || !res.ok) { acMsg.style.color = '#991B1B'; acMsg.textContent = '✗ Failed to update code status.'; return; }
+            try {
+              await postDashApi({ action: 'admin_toggle_access_code', code, status });
               acMsg.style.color = '#166534';
               acMsg.textContent = '✓ Code ' + code + ' status changed to ' + status.toUpperCase() + '!';
               loadDashboard();
-            });
+            } catch (err) {
+              acMsg.style.color = '#991B1B';
+              acMsg.textContent = '✗ ' + err.message;
+            }
+          });
+        });
+
+        tbCodes.querySelectorAll('.btn-remove-code').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const code = btn.getAttribute('data-code');
+            if (!confirm('Permanently remove Access Code "' + code + '" from Google Sheets?\\n\\nStudents will no longer be able to register with this code.')) return;
+            acMsg.style.color = '#1F5FA8';
+            acMsg.textContent = '⏳ Removing Access Code ' + code + '...';
+            try {
+              await postDashApi({ action: 'admin_remove_access_code', code });
+              acMsg.style.color = '#166534';
+              acMsg.textContent = '✓ Access Code "' + code + '" removed permanently.';
+              if (acOrigInput.value === code) resetCodeFormToAdd(false);
+              loadDashboard();
+            } catch (err) {
+              acMsg.style.color = '#991B1B';
+              acMsg.textContent = '✗ ' + err.message;
+            }
           });
         });
       }
 
-      // Set default expiry picker to +24 hours
-      const expInput = document.getElementById('ac-exp');
-      if (expInput) {
-        const d = new Date(Date.now() + 24 * 3600000);
-        const pad = n => String(n).padStart(2, '0');
-        expInput.value = \`\${d.getFullYear()}-\${pad(d.getMonth() + 1)}-\${pad(d.getDate())}T\${pad(d.getHours())}:\${pad(d.getMinutes())}\`;
-      }
-
-      document.getElementById('btn-create-code').addEventListener('click', () => {
-        const url = urlInput.value.trim();
-        if (!url || !url.startsWith('https://script.google.com/')) {
-          acMsg.style.color = '#991B1B';
-          acMsg.textContent = '✗ Please enter and save your Google Apps Script Web App URL in Section 1 first.';
-          return;
-        }
-        EETTracker.setScriptUrl(url);
-        const code = document.getElementById('ac-code').value.trim().toUpperCase();
-        const label = document.getElementById('ac-label').value.trim() || 'DJJ20263 Class';
-        const session_code = (document.getElementById('ac-session') ? document.getElementById('ac-session').value : '').trim().toUpperCase();
+      btnCreateCode.addEventListener('click', async () => {
+        const origCode = (acOrigInput.value || '').trim().toUpperCase();
+        const isEditing = !!origCode;
+        const code = (acCodeInput.value || '').trim().toUpperCase();
+        const label = (acLabelInput.value || '').trim() || 'DJJ20263 Class';
+        const session_code = acSessionSel ? normalizeSessionCodeClient(acSessionSel.value) : '';
+        const status = acStatusSel ? acStatusSel.value : 'active';
         const expVal = expInput ? expInput.value : '';
         if (!code) {
           acMsg.style.color = '#991B1B';
           acMsg.textContent = '✗ Please enter a custom Access Code (e.g., EET-DKM2A).';
           return;
         }
-        const expires_at = expVal ? new Date(expVal).toISOString() : new Date(Date.now() + 24 * 3600000).toISOString();
+        const parsedD = expVal ? new Date(expVal) : new Date(Date.now() + 24 * 3600000);
+        if (isNaN(parsedD.getTime())) {
+          acMsg.style.color = '#991B1B';
+          acMsg.textContent = '✗ Please select a valid Expiry Date & Time.';
+          return;
+        }
+        const expires_at = parsedD.toISOString();
+        btnCreateCode.disabled = true;
         acMsg.style.color = '#1F5FA8';
-        acMsg.textContent = '⏳ Saving access code ' + code + ' to Google Sheet...';
-        fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-          body: JSON.stringify({ token: currentSession.token || '', action: 'create_code', code, label, session_code, expires_at })
-        })
-          .then(r => r.json())
-          .then(res => {
-            if (!res || !res.ok) {
-              acMsg.style.color = '#991B1B';
-              acMsg.textContent = '✗ Failed to create code: ' + ((res && res.error) || 'Ensure Apps Script is deployed as a New version.');
+        acMsg.textContent = isEditing
+          ? ('⏳ Updating Access Code ' + origCode + '...')
+          : ('⏳ Creating Access Code ' + code + '...');
+        try {
+          await postDashApi({
+            action: isEditing ? 'admin_edit_access_code' : 'admin_create_access_code',
+            original_code: origCode,
+            code,
+            label,
+            session_code,
+            expires_at,
+            status
+          });
+          acMsg.style.color = '#166534';
+          acMsg.textContent = isEditing
+            ? ('✓ Access Code "' + code + '" updated! Refreshing list...')
+            : ('✓ Access Code "' + code + '" created! Refreshing list...');
+          resetCodeFormToAdd(false);
+          loadDashboard();
+        } catch (err) {
+          acMsg.style.color = '#991B1B';
+          acMsg.textContent = '✗ ' + err.message;
+        } finally {
+          btnCreateCode.disabled = false;
+        }
+      });
+
+      // =========================================================
+      // STUDENT ACADEMIC SESSION MANAGER (ADD, EDIT, ASSIGN, REMOVE)
+      // =========================================================
+      const tbSessions = document.getElementById('tb-sessions');
+      const sessMsg = document.getElementById('sess-msg');
+      const sessOrigInput = document.getElementById('sess-orig-code');
+      const sessCodeInput = document.getElementById('sess-code');
+      const sessLabelInput = document.getElementById('sess-label');
+      const sessStartInput = document.getElementById('sess-start');
+      const sessEndInput = document.getElementById('sess-end');
+      const sessStatusSel = document.getElementById('sess-status');
+      const sessClsAll = document.getElementById('sess-cls-all');
+      const sessClsManual = document.getElementById('sess-cls-manual');
+      const sessModePill = document.getElementById('sess-mode-pill');
+      const btnSaveSess = document.getElementById('btn-save-session');
+      const btnCancelSessEdit = document.getElementById('btn-cancel-sess-edit');
+      const btnNewSess = document.getElementById('btn-new-session');
+      const qaSessionSel = document.getElementById('qa-session');
+      const qaTargetSel = document.getElementById('qa-target');
+      const qaCustomWrap = document.getElementById('qa-custom-wrap');
+      const qaCustomInput = document.getElementById('qa-custom-cls');
+      const btnQaAssign = document.getElementById('btn-qa-assign');
+
+      if (sessClsAll) {
+        sessClsAll.addEventListener('change', () => {
+          if (sessClsAll.checked) {
+            document.querySelectorAll('input.sess-cls-item').forEach(c => { c.checked = false; });
+            if (sessClsManual) sessClsManual.value = '';
+          }
+        });
+      }
+      if (sessClsManual) {
+        sessClsManual.addEventListener('input', () => {
+          if (sessClsManual.value.trim() && sessClsAll) sessClsAll.checked = false;
+        });
+      }
+      if (sessCodeInput) {
+        sessCodeInput.addEventListener('blur', () => {
+          if (sessCodeInput.value.trim()) {
+            sessCodeInput.value = normalizeSessionCodeClient(sessCodeInput.value);
+          }
+        });
+      }
+      if (qaTargetSel) {
+        qaTargetSel.addEventListener('change', () => {
+          if (qaCustomWrap) qaCustomWrap.style.display = qaTargetSel.value === '__CUSTOM__' ? 'flex' : 'none';
+        });
+      }
+
+      function getSelectedTargetClassesFromForm() {
+        if (sessClsAll && sessClsAll.checked) return 'ALL';
+        const picked = [];
+        const seen = new Set();
+        document.querySelectorAll('input.sess-cls-item:checked').forEach(c => {
+          const v = normalizeClassCodeClient(c.value);
+          if (v && !seen.has(v)) { seen.add(v); picked.push(v); }
+        });
+        if (sessClsManual && sessClsManual.value.trim()) {
+          sessClsManual.value.split(/[,;]+/).forEach(tok => {
+            const v = normalizeClassCodeClient(tok);
+            if (v && v !== 'ALL' && v !== 'ALLCLASSES' && !seen.has(v)) {
+              seen.add(v);
+              picked.push(v);
+            }
+          });
+        }
+        return picked.length ? picked.join(',') : 'ALL';
+      }
+
+      function setTargetClassesInForm(rawTc) {
+        const tc = String(rawTc || 'ALL').trim().toUpperCase();
+        const allBoxes = Array.from(document.querySelectorAll('input.sess-cls-item'));
+        allBoxes.forEach(c => { c.checked = false; });
+        if (sessClsManual) sessClsManual.value = '';
+        if (!tc || tc === 'ALL') {
+          if (sessClsAll) sessClsAll.checked = true;
+          return;
+        }
+        if (sessClsAll) sessClsAll.checked = false;
+        const known = new Set(allBoxes.map(b => b.value));
+        const extras = [];
+        tc.split(',').map(x => normalizeClassCodeClient(x)).filter(Boolean).forEach(cls => {
+          if (known.has(cls)) {
+            const box = allBoxes.find(b => b.value === cls);
+            if (box) box.checked = true;
+          } else {
+            extras.push(cls);
+          }
+        });
+        if (sessClsManual && extras.length) sessClsManual.value = extras.join(', ');
+      }
+
+      function resetSessionFormToAdd(focusField) {
+        if (sessOrigInput) sessOrigInput.value = '';
+        if (sessCodeInput) sessCodeInput.value = '';
+        if (sessLabelInput) sessLabelInput.value = '';
+        if (sessStartInput) sessStartInput.value = getTodayMyYmd();
+        if (sessEndInput) {
+          const endD = new Date(Date.now() + 98 * 86400000); // ~14 lecture weeks default
+          sessEndInput.value = endD.toISOString().slice(0, 10);
+        }
+        if (sessStatusSel) sessStatusSel.value = 'active';
+        setTargetClassesInForm('ALL');
+        if (sessModePill) {
+          sessModePill.textContent = 'MODE: ADD NEW SESSION';
+          sessModePill.classList.remove('editing');
+        }
+        if (btnSaveSess) btnSaveSess.textContent = '💾 Create Academic Session';
+        if (btnCancelSessEdit) btnCancelSessEdit.style.display = 'none';
+        if (focusField && sessCodeInput) sessCodeInput.focus();
+      }
+
+      function startEditSession(sObj) {
+        if (!sObj || !isAdmin) return;
+        const rawOrig = String(sObj.session_code || '').trim();
+        sessOrigInput.value = rawOrig;
+        sessCodeInput.value = normalizeSessionCodeClient(rawOrig) || rawOrig;
+        sessLabelInput.value = String(sObj.label || '').trim();
+        sessStartInput.value = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(sObj.start_date || '')) ? sObj.start_date : '';
+        sessEndInput.value = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(sObj.end_date || '')) ? sObj.end_date : '';
+        sessStatusSel.value = String(sObj.status || 'active').toLowerCase() === 'closed' ? 'closed' : 'active';
+        setTargetClassesInForm(sObj.target_classes || 'ALL');
+        if (sessModePill) {
+          sessModePill.textContent = 'MODE: EDITING ' + sessCodeInput.value;
+          sessModePill.classList.add('editing');
+        }
+        if (btnSaveSess) btnSaveSess.textContent = '💾 Update Academic Session';
+        if (btnCancelSessEdit) btnCancelSessEdit.style.display = 'inline-flex';
+        const secSess = document.getElementById('sec-sessions');
+        if (secSess) secSess.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => { if (sessCodeInput) sessCodeInput.focus(); }, 120);
+      }
+
+      resetSessionFormToAdd(false);
+      if (btnNewSess) btnNewSess.addEventListener('click', () => { sessMsg.textContent = ''; resetSessionFormToAdd(true); });
+      if (btnCancelSessEdit) btnCancelSessEdit.addEventListener('click', () => { sessMsg.textContent = ''; resetSessionFormToAdd(false); });
+
+      function formatTargetClassesBadges(tcRaw) {
+        const tc = String(tcRaw || 'ALL').trim().toUpperCase();
+        if (!tc || tc === 'ALL') {
+          return '<span style="background:#EDE9FE; color:#5B21B6; padding:2px 8px; border-radius:999px; font-weight:800; font-size:0.74rem;">ALL CLASSES</span>';
+        }
+        return tc.split(',').filter(Boolean).map(c =>
+          \`<span style="background:#DBEAFE; color:#1E40AF; padding:2px 7px; border-radius:999px; font-weight:700; font-size:0.74rem; margin-right:3px; display:inline-block;">\${escHtml(c)}</span>\`
+        ).join('');
+      }
+
+      function renderSessionsTable(list) {
+        cachedSessions = list || [];
+        if (acSessionSel) {
+          const prev = acSessionSel.value;
+          acSessionSel.innerHTML = '<option value="">-- No Linked Session --</option>' + cachedSessions.map(s => {
+            const normCode = normalizeSessionCodeClient(s.session_code) || s.session_code;
+            return \`<option value="\${escHtml(normCode)}">\${escHtml(normCode)} (\${escHtml(s.start_date || '?')} to \${escHtml(s.end_date || '?')})</option>\`;
+          }).join('');
+          if (prev && Array.from(acSessionSel.options).some(o => o.value === prev)) acSessionSel.value = prev;
+        }
+        if (qaSessionSel) {
+          const prevQa = qaSessionSel.value;
+          qaSessionSel.innerHTML = '<option value="">-- Select Session --</option>' + cachedSessions.map(s => {
+            const normCode = normalizeSessionCodeClient(s.session_code) || s.session_code;
+            return \`<option value="\${escHtml(normCode)}">\${escHtml(normCode)} - \${escHtml(s.label || '')}</option>\`;
+          }).join('');
+          if (prevQa && Array.from(qaSessionSel.options).some(o => o.value === prevQa)) {
+            qaSessionSel.value = prevQa;
+          } else if (cachedSessions.length === 1) {
+            qaSessionSel.value = normalizeSessionCodeClient(cachedSessions[0].session_code) || cachedSessions[0].session_code;
+          }
+        }
+        if (!tbSessions) return;
+        if (!cachedSessions.length) {
+          tbSessions.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#5B6675;">No academic sessions created yet. Add one above to manage semester cohort access.</td></tr>';
+          return;
+        }
+        const todayYmd = getTodayMyYmd();
+        tbSessions.innerHTML = cachedSessions.map((s, idx) => {
+          const sdOk = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(s.start_date || ''));
+          const edOk = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(s.end_date || ''));
+          const isClosed = String(s.status || 'active').toLowerCase() !== 'active';
+          const isPast = edOk && todayYmd > s.end_date;
+          const isFuture = sdOk && todayYmd < s.start_date;
+          let stBadge;
+          if (isClosed) {
+            stBadge = '<span style="background:#FEF3C7; color:#92400E; padding:2px 8px; border-radius:999px; font-weight:800; font-size:0.75rem;">CLOSED</span>';
+          } else if (isPast) {
+            stBadge = '<span style="background:#FEE2E2; color:#991B1B; padding:2px 8px; border-radius:999px; font-weight:800; font-size:0.75rem;">EXPIRED</span>';
+          } else if (isFuture) {
+            stBadge = '<span style="background:#E0F2FE; color:#0369A1; padding:2px 8px; border-radius:999px; font-weight:800; font-size:0.75rem;">UPCOMING</span>';
+          } else {
+            stBadge = '<span style="background:#DCFCE7; color:#166534; padding:2px 8px; border-radius:999px; font-weight:800; font-size:0.75rem;">ACTIVE</span>';
+          }
+
+          const tc = String(s.target_classes || 'ALL').trim().toUpperCase() || 'ALL';
+          const nextAction = isClosed ? 'active' : 'closed';
+          const togLbl = nextAction === 'closed' ? '🔒 Close' : '🔓 Reopen';
+          const assignLbl = tc === 'ALL' ? '👥 Assign All' : '👥 Assign Class';
+          const dateWarn = (!sdOk || !edOk)
+            ? '<br><span style="font-size:0.72rem; color:#DC2626; font-weight:700;">⚠️ Click Edit &amp; Update to fix date format</span>'
+            : '';
+
+          const actionsHtml = isAdmin
+            ? \`<div class="action-btn-group">
+                <button type="button" class="sim-btn btn-mini btn-edit-sess" data-idx="\${idx}" style="background:#1F5FA8; color:#FFF;">✏️ Edit</button>
+                <button type="button" class="sim-btn btn-mini btn-tog-sess" data-sc="\${escHtml(s.session_code)}" data-st="\${nextAction}" style="background:#0B2A4A; color:#FFF;">\${togLbl}</button>
+                <button type="button" class="sim-btn btn-mini btn-assign-sess" data-idx="\${idx}" style="background:#0F766E; color:#FFF;">\${assignLbl}</button>
+                <button type="button" class="sim-btn btn-mini btn-remove-sess" data-sc="\${escHtml(s.session_code)}" style="background:#DC2626; color:#FFF;">🗑️ Remove</button>
+              </div>\`
+            : '<span style="font-size:0.78rem; color:#64748B;">Admin Only</span>';
+
+          return \`<tr>
+            <td><strong>\${escHtml(s.session_code)}</strong></td>
+            <td>\${escHtml(s.label || s.session_code)}\${dateWarn}</td>
+            <td>\${formatTargetClassesBadges(tc)}</td>
+            <td>\${escHtml(s.start_date || '-')}</td>
+            <td><strong>\${escHtml(s.end_date || '-')}</strong></td>
+            <td>\${stBadge}</td>
+            <td>\${actionsHtml}</td>
+          </tr>\`;
+        }).join('');
+
+        if (!isAdmin) return;
+
+        tbSessions.querySelectorAll('.btn-edit-sess').forEach(b => {
+          b.addEventListener('click', () => {
+            const sObj = cachedSessions[parseInt(b.getAttribute('data-idx'), 10)];
+            if (sObj) startEditSession(sObj);
+          });
+        });
+
+        tbSessions.querySelectorAll('.btn-tog-sess').forEach(b => {
+          b.addEventListener('click', async () => {
+            const sc = b.getAttribute('data-sc');
+            const st = b.getAttribute('data-st');
+            sessMsg.style.color = '#1F5FA8';
+            sessMsg.textContent = '⏳ Updating session ' + sc + ' to ' + st.toUpperCase() + '...';
+            try {
+              const res = await postDashApi({ action: 'admin_toggle_session', session_code: sc, status: st });
+              sessMsg.style.color = '#166534';
+              sessMsg.textContent = '✓ Session ' + (res.session_code || sc) + ' updated to ' + st.toUpperCase() + '.';
+              loadDashboard();
+            } catch (err) {
+              sessMsg.style.color = '#991B1B';
+              sessMsg.textContent = '✗ ' + err.message;
+            }
+          });
+        });
+
+        tbSessions.querySelectorAll('.btn-assign-sess').forEach(b => {
+          b.addEventListener('click', async () => {
+            const sObj = cachedSessions[parseInt(b.getAttribute('data-idx'), 10)];
+            if (!sObj) return;
+            const tc = String(sObj.target_classes || 'ALL').trim().toUpperCase() || 'ALL';
+            const scopeDesc = tc === 'ALL' ? 'ALL registered students' : ('students in class(es): ' + tc);
+            if (!confirm('Assign ' + scopeDesc + ' to Academic Session "' + sObj.session_code + '" (overwriting old registration codes / previous sessions)?')) return;
+            sessMsg.style.color = '#1F5FA8';
+            sessMsg.textContent = '⏳ Assigning ' + scopeDesc + ' to ' + sObj.session_code + '...';
+            try {
+              const res = await postDashApi({
+                action: 'admin_assign_all_session',
+                session_code: sObj.session_code,
+                target_classes: tc,
+                overwrite: true,
+                link_unlinked_codes: tc === 'ALL'
+              });
+              sessMsg.style.color = '#166534';
+              sessMsg.textContent = '✓ ' + (res.message || ('Assigned ' + res.assigned + ' student(s) to ' + res.session_code + '.'));
+              loadDashboard();
+            } catch (err) {
+              sessMsg.style.color = '#991B1B';
+              sessMsg.textContent = '✗ ' + err.message;
+            }
+          });
+        });
+
+        tbSessions.querySelectorAll('.btn-remove-sess').forEach(b => {
+          b.addEventListener('click', async () => {
+            const sc = b.getAttribute('data-sc');
+            if (!confirm('Remove Academic Session "' + sc + '"?\\n\\nThis deletes the session row and unlinks its session reference from Users and Access_Codes (student accounts and progress records are NOT deleted).')) return;
+            sessMsg.style.color = '#1F5FA8';
+            sessMsg.textContent = '⏳ Removing Academic Session ' + sc + '...';
+            try {
+              const res = await postDashApi({ action: 'admin_remove_session', session_code: sc });
+              sessMsg.style.color = '#166534';
+              sessMsg.textContent = '✓ Removed session ' + (res.deleted || sc) + ' (unlinked ' + (res.unlinkedUsers || 0) + ' student(s) and ' + (res.unlinkedCodes || 0) + ' access code(s)).';
+              if (sessOrigInput.value === sc || normalizeSessionCodeClient(sessOrigInput.value) === normalizeSessionCodeClient(sc)) {
+                resetSessionFormToAdd(false);
+              }
+              loadDashboard();
+            } catch (err) {
+              sessMsg.style.color = '#991B1B';
+              sessMsg.textContent = '✗ ' + err.message;
+            }
+          });
+        });
+      }
+
+      if (acSessionSel) {
+        acSessionSel.addEventListener('change', () => {
+          const hit = cachedSessions.find(s => normalizeSessionCodeClient(s.session_code) === normalizeSessionCodeClient(acSessionSel.value));
+          if (hit && /^\\d{4}-\\d{2}-\\d{2}$/.test(String(hit.end_date || '')) && expInput) {
+            expInput.value = hit.end_date + 'T23:59';
+          }
+        });
+      }
+
+      if (btnSaveSess) {
+        btnSaveSess.addEventListener('click', async () => {
+          if (!isAdmin) return;
+          const origSc = (sessOrigInput.value || '').trim();
+          const isEditing = !!origSc;
+          const session_code = normalizeSessionCodeClient(sessCodeInput.value);
+          const label = (sessLabelInput.value || '').trim() || session_code;
+          const start_date = (sessStartInput.value || '').trim();
+          const end_date = (sessEndInput.value || '').trim();
+          const status = sessStatusSel ? sessStatusSel.value : 'active';
+          const target_classes = getSelectedTargetClassesFromForm();
+
+          if (!session_code || !start_date || !end_date) {
+            sessMsg.style.color = '#991B1B';
+            sessMsg.textContent = '✗ Session Code, Start Date, and End Date are required.';
+            return;
+          }
+          if (start_date > end_date) {
+            sessMsg.style.color = '#991B1B';
+            sessMsg.textContent = '✗ Semester Start Date cannot be later than Semester End Date.';
+            return;
+          }
+          sessCodeInput.value = session_code;
+          btnSaveSess.disabled = true;
+          sessMsg.style.color = '#1F5FA8';
+          sessMsg.textContent = isEditing
+            ? ('⏳ Updating academic session ' + session_code + '...')
+            : ('⏳ Creating academic session ' + session_code + '...');
+          try {
+            const res = await postDashApi({
+              action: isEditing ? 'admin_edit_session' : 'admin_create_session',
+              original_session_code: origSc,
+              session_code,
+              label,
+              start_date,
+              end_date,
+              status,
+              target_classes
+            });
+            let cascadeInfo = '';
+            if ((res.cascadedCodes || 0) > 0 || (res.cascadedUsers || 0) > 0) {
+              cascadeInfo = \` (cascaded rename to \${res.cascadedUsers || 0} student(s) & \${res.cascadedCodes || 0} code(s))\`;
+            }
+            sessMsg.style.color = '#166534';
+            sessMsg.textContent = \`✓ Academic Session \${res.session_code} (\${res.start_date} to \${res.end_date}, Target: \${res.target_classes}) saved!\${cascadeInfo}\`;
+            resetSessionFormToAdd(false);
+            loadDashboard();
+          } catch (err) {
+            sessMsg.style.color = '#991B1B';
+            sessMsg.textContent = '✗ ' + err.message;
+          } finally {
+            btnSaveSess.disabled = false;
+          }
+        });
+      }
+
+      if (btnQaAssign) {
+        btnQaAssign.addEventListener('click', async () => {
+          if (!isAdmin) return;
+          const sc = qaSessionSel ? normalizeSessionCodeClient(qaSessionSel.value) : '';
+          if (!sc) {
+            sessMsg.style.color = '#991B1B';
+            sessMsg.textContent = '✗ Please select an Academic Session in the Quick Assign bar first.';
+            return;
+          }
+          const selVal = qaTargetSel ? qaTargetSel.value : '__ALL_OVERWRITE__';
+          let target_classes = 'ALL';
+          let overwrite = true;
+          let targetDesc = 'ALL CLASSES (All Students)';
+
+          if (selVal === '__ALL_UNASSIGNED__') {
+            target_classes = 'ALL';
+            overwrite = false;
+            targetDesc = 'ALL CLASSES (Unassigned Students Only)';
+          } else if (selVal.startsWith('CLS:')) {
+            target_classes = selVal.slice(4);
+            overwrite = true;
+            targetDesc = 'Class ' + target_classes;
+          } else if (selVal === '__CUSTOM__') {
+            const customClean = (qaCustomInput ? qaCustomInput.value : '')
+              .split(/[,;]+/)
+              .map(x => normalizeClassCodeClient(x))
+              .filter(Boolean)
+              .join(',');
+            if (!customClean) {
+              sessMsg.style.color = '#991B1B';
+              sessMsg.textContent = '✗ Please type at least one Custom Class Code (e.g., DTP2C).';
               return;
             }
-            acMsg.style.color = '#166534';
-            acMsg.textContent = '✓ Access Code "' + code + '" saved to Google Sheet! Refreshing list...';
-            document.getElementById('ac-code').value = '';
+            target_classes = customClean;
+            overwrite = true;
+            targetDesc = 'Class(es) ' + customClean;
+          }
+
+          if (!confirm('Assign Academic Session "' + sc + '" to ' + targetDesc + '?')) return;
+          btnQaAssign.disabled = true;
+          sessMsg.style.color = '#1F5FA8';
+          sessMsg.textContent = '⏳ Assigning ' + sc + ' to ' + targetDesc + '...';
+          try {
+            const res = await postDashApi({
+              action: 'admin_assign_all_session',
+              session_code: sc,
+              target_classes,
+              overwrite
+            });
+            sessMsg.style.color = '#166534';
+            sessMsg.textContent = '✓ ' + (res.message || ('Assigned ' + res.assigned + ' student(s) to ' + res.session_code + '.'));
             loadDashboard();
-          })
-          .catch(() => {
-            acMsg.style.color = '#991B1B';
-            acMsg.textContent = '✗ Could not reach Apps Script. Verify your Web App URL and deployment.';
-          });
-      });
+          } catch (err) {
+            sessMsg.style.color = '#991B1B';
+            sessMsg.textContent = '✗ ' + err.message;
+          } finally {
+            btnQaAssign.disabled = false;
+          }
+        });
+      }
 
       // === ADMIN USER CRUD MODAL (ADD / EDIT / ASSIGN ROLE / REMOVE) ===
       const ucmModal = document.getElementById('user-crud-modal');
@@ -562,7 +1327,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           ucmEmail.value = '';
           ucmRole.value = defaultRole || 'student';
           ucmStatus.value = 'active';
-          ucmPwLabel.textContent = 'Password (optional — leave blank to auto-generate)';
+          ucmPwLabel.textContent = 'Password (optional - leave blank to auto-generate)';
           ucmSendMailWrap.style.display = 'flex';
           ucmSendMail.checked = true;
           ucmSaveBtn.textContent = '➕ Create User';
@@ -576,7 +1341,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           ucmEmail.value = userObj.email || '';
           ucmRole.value = normalizeRoleClient(userObj.role);
           ucmStatus.value = String(userObj.status || 'active').toLowerCase() === 'suspended' ? 'suspended' : 'active';
-          ucmPwLabel.textContent = 'New Password (optional — leave blank to keep current password)';
+          ucmPwLabel.textContent = 'New Password (optional - leave blank to keep current password)';
           ucmSendMailWrap.style.display = 'none';
           ucmSaveBtn.textContent = '💾 Save Changes';
         }
@@ -608,18 +1373,11 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       document.getElementById('ucm-cancel').addEventListener('click', closeUserModal);
       ucmModal.addEventListener('click', (e) => { if (e.target === ucmModal) closeUserModal(); });
 
-      ucmForm.addEventListener('submit', (e) => {
+      ucmForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!isAdmin) return;
-        const url = EETTracker.getScriptUrl();
-        if (!url || !url.startsWith('https://script.google.com/')) {
-          ucmMsg.style.color = '#991B1B';
-          ucmMsg.textContent = '✗ Please save your Google Apps Script Web App URL in Section 1 first.';
-          return;
-        }
         const mode = ucmMode.value;
         const payload = {
-          token: currentSession.token || '',
           action: mode === 'add' ? 'admin_add_user' : 'admin_edit_user',
           actor_email: currentSession.email || '',
           actor_matric: currentSession.matric || '',
@@ -646,56 +1404,38 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         ucmMsg.style.color = '#1F5FA8';
         ucmMsg.textContent = mode === 'add' ? '⏳ Creating user account...' : '⏳ Saving user updates...';
 
-        fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-          body: JSON.stringify(payload)
-        })
-          .then(r => r.json())
-          .then(res => {
-            ucmSaveBtn.disabled = false;
-            if (!res || !res.ok) {
-              ucmMsg.style.color = '#991B1B';
-              const errMsg = (res && res.error) || 'Failed. Ensure the latest Code.gs (Section 5) is deployed as a New version.';
-              ucmMsg.textContent = '✗ ' + errMsg;
-              return;
-            }
-            closeUserModal();
-            if (userMgmtMsg) {
-              userMgmtMsg.style.color = '#166534';
-              userMgmtMsg.textContent = mode === 'add'
-                ? \`✓ User \${payload.name} (\${payload.matric}) added as \${payload.role.toUpperCase()}!\` + (res.temp_password ? \` Temporary Password: \${res.temp_password}\` : '')
-                : \`✓ Updated \${payload.name} (\${payload.matric}) — Role: \${payload.role.toUpperCase()}, Status: \${payload.status.toUpperCase()}.\`;
-            }
-            loadDashboard();
-          })
-          .catch(() => {
-            ucmSaveBtn.disabled = false;
-            ucmMsg.style.color = '#991B1B';
-            ucmMsg.textContent = '✗ Connection error. Check Web App URL and re-deploy latest Code.gs if needed.';
-          });
+        try {
+          const res = await postDashApi(payload);
+          closeUserModal();
+          if (userMgmtMsg) {
+            userMgmtMsg.style.color = '#166534';
+            userMgmtMsg.textContent = mode === 'add'
+              ? \`✓ User \${payload.name} (\${payload.matric}) added as \${payload.role.toUpperCase()}!\` + (res.temp_password ? \` Temporary Password: \${res.temp_password}\` : '')
+              : \`✓ Updated \${payload.name} (\${payload.matric}) - Role: \${payload.role.toUpperCase()}, Status: \${payload.status.toUpperCase()}.\`;
+          }
+          loadDashboard();
+        } catch (err) {
+          ucmMsg.style.color = '#991B1B';
+          ucmMsg.textContent = '✗ ' + err.message;
+        } finally {
+          ucmSaveBtn.disabled = false;
+        }
       });
 
       function bindUserActionButtons(containerEl) {
         if (!containerEl) return;
         containerEl.querySelectorAll('.btn-admin-reset').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const email = btn.getAttribute('data-email');
             const matric = btn.getAttribute('data-matric');
             const sendMail = confirm(\`Reset password for \${matric} (\${email})?\\n\\nClick OK to email a temporary password directly to the user (or Cancel to abort).\`);
             if (!sendMail) return;
-            const url = EETTracker.getScriptUrl();
-            fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-              body: JSON.stringify({ token: currentSession.token || '', action: 'admin_reset_password', email, matric, send_email: true })
-            }).then(r => r.json()).then(res => {
-              if (res && res.ok) {
-                alert(\`✓ Password for \${matric} has been reset!\\nTemporary Password: \${res.temp_password}\\n(Email notification sent if the address is valid.)\`);
-              } else {
-                alert('✗ Reset failed: ' + ((res && res.error) || 'Server error.'));
-              }
-            });
+            try {
+              const res = await postDashApi({ action: 'admin_reset_password', email, matric, send_email: true });
+              alert(\`✓ Password for \${matric} has been reset!\\nTemporary Password: \${res.temp_password}\\n(Email notification sent if the address is valid.)\`);
+            } catch (err) {
+              alert('✗ Reset failed: ' + err.message);
+            }
           });
         });
 
@@ -710,42 +1450,32 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         });
 
         containerEl.querySelectorAll('.btn-admin-delete').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const email = btn.getAttribute('data-email');
             const matric = btn.getAttribute('data-matric');
             const name = btn.getAttribute('data-name');
             if (!confirm(\`Permanently remove user \${name} (\${matric} / \${email}) from Google Sheets?\\n\\nThis action cannot be undone.\`)) return;
-            const url = EETTracker.getScriptUrl();
             if (userMgmtMsg) {
               userMgmtMsg.style.color = '#1F5FA8';
               userMgmtMsg.textContent = \`⏳ Removing \${name} (\${matric})...\`;
             }
-            fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-              body: JSON.stringify({
-                token: currentSession.token || '',
+            try {
+              await postDashApi({
                 action: 'admin_delete_user',
                 actor_email: currentSession.email || '',
                 actor_matric: currentSession.matric || '',
                 email,
                 matric
-              })
-            }).then(r => r.json()).then(res => {
-              if (res && res.ok) {
-                if (userMgmtMsg) {
-                  userMgmtMsg.style.color = '#166534';
-                  userMgmtMsg.textContent = \`✓ User \${name} (\${matric}) removed successfully.\`;
-                }
-                loadDashboard();
-              } else {
-                const errText = (res && res.error) || 'Failed to remove user. Ensure latest Code.gs is deployed as a New version.';
-                if (userMgmtMsg) { userMgmtMsg.style.color = '#991B1B'; userMgmtMsg.textContent = '✗ ' + errText; }
-                alert('✗ ' + errText);
+              });
+              if (userMgmtMsg) {
+                userMgmtMsg.style.color = '#166534';
+                userMgmtMsg.textContent = \`✓ User \${name} (\${matric}) removed successfully.\`;
               }
-            }).catch(() => {
-              alert('✗ Connection error while removing user.');
-            });
+              loadDashboard();
+            } catch (err) {
+              if (userMgmtMsg) { userMgmtMsg.style.color = '#991B1B'; userMgmtMsg.textContent = '✗ ' + err.message; }
+              alert('✗ ' + err.message);
+            }
           });
         });
       }
@@ -777,7 +1507,8 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         const filtered = allStudents.filter(s =>
           String(s.name).toLowerCase().includes(q) ||
           String(s.matric).toLowerCase().includes(q) ||
-          String(s.studentClass).toLowerCase().includes(q)
+          String(s.studentClass).toLowerCase().includes(q) ||
+          String(s.accessCode || '').toLowerCase().includes(q)
         );
         if (allStudents.length === 0) {
           studentsTbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#5B6675;">No registered students yet.</td></tr>';
@@ -787,11 +1518,14 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           studentsTbody.innerHTML = filtered.map((s, idx) => {
             const key = 'stu_' + idx + '_' + (s.email || s.matric);
             allUsersMap[key] = s;
+            const sessTag = s.accessCode
+              ? \`<br><span style="font-size:0.72rem; color:#7C3AED; font-weight:700;">📅 \${escHtml(s.accessCode)}</span>\`
+              : '';
             return \`
             <tr>
               <td>\${idx + 1}</td>
               <td><strong>\${escHtml(s.matric)}</strong></td><td>\${escHtml(s.name)}</td>
-              <td>\${escHtml(s.email || '-')}</td><td>\${escHtml(s.studentClass || '-')}</td>
+              <td>\${escHtml(s.email || '-')}</td><td><strong>\${escHtml(s.studentClass || '-')}</strong>\${sessTag}</td>
               <td>\${renderStatusBadge(s.status)}</td>
               <td>\${renderUserActions(s, key)}</td>
             </tr>\`;
@@ -943,188 +1677,46 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             allRecords = data.records || [];
             if (typeof data.codes === 'undefined') {
               acMsg.style.color = '#B45309';
-              acMsg.textContent = '⚠️ Your Apps Script deployment is running an older version (missing Access_Codes tab). Copy Code.gs from Section 5 and deploy a New version!';
+              acMsg.textContent = '⚠️ Your Apps Script deployment is running an older version (missing Access_Codes tab). Copy Code.gs from Section 6 and deploy a New version!';
               allCodes = [];
             } else {
               allCodes = data.codes || [];
             }
-            const allSessions = data.sessions || [];
-            if (typeof renderSessionsTable === 'function') renderSessionsTable(allSessions);
-            allChatbotLogs = data.chatbotLogs || [];
-            renderChatbotLogs();
-            const classCounts = {};
+
+            activeClassCounts = {};
             allStudents.forEach(s => {
               if (String(s.status || 'active').toLowerCase() === 'suspended') return;
-              const norm = String(s.studentClass || '').replace(/[\\s\\-]+/g, '').toUpperCase();
+              const norm = normalizeClassCodeClient(s.studentClass);
               if (!norm || norm === 'JKM' || norm === 'JKMPMM') return;
-              classCounts[norm] = (classCounts[norm] || 0) + 1;
+              activeClassCounts[norm] = (activeClassCounts[norm] || 0) + 1;
             });
-            const classNames = Object.keys(classCounts).sort();
+            const classNames = Object.keys(activeClassCounts).sort();
             document.getElementById('kpi-students').textContent = allStudents.length;
             document.getElementById('kpi-records').textContent = allRecords.length;
             document.getElementById('kpi-classes').textContent = classNames.length;
             const clsListEl = document.getElementById('kpi-classes-list');
             if (clsListEl) {
-              clsListEl.textContent = classNames.length ? classNames.map(c => \`\${c} (\${classCounts[c]})\`).join(' • ') : 'No active classes';
+              clsListEl.textContent = classNames.length ? classNames.map(c => \`\${c} (\${activeClassCounts[c]})\`).join(' • ') : 'No active classes';
             }
+
+            updateClassSuggestionsUI();
+            renderSessionsTable(data.sessions || []);
+            allChatbotLogs = data.chatbotLogs || [];
+            renderChatbotLogs();
             renderCodesTable();
             renderStudentsAndStaff(filterInput.value);
             renderRecordsTable(filterRecordInput.value);
+
             statusEl.style.color = '#166534';
-            statusEl.textContent = \`✓ Synced successfully! (\${allStudents.length} students, \${allStaff.length} admin/staff, \${allRecords.length} quiz/progress records)\`;
+            statusEl.textContent = \`✓ Synced successfully! (\${allStudents.length} students, \${allStaff.length} admin/staff, \${(data.sessions || []).length} session(s), \${allRecords.length} quiz/progress records)\`;
             if (acMsg && acMsg.textContent && acMsg.textContent.includes('Refreshing list')) {
               acMsg.textContent = acMsg.textContent.replace('Refreshing list...', 'List updated!');
             }
           })
           .catch(err => {
             statusEl.style.color = '#991B1B';
-            statusEl.textContent = '✗ Failed to load data: ' + err;
+            statusEl.textContent = '✗ Failed to load data: ' + (err && err.message ? err.message : err);
           });
-      }
-
-      // === Academic Session Manager ===
-      const tbSessions = document.getElementById('tb-sessions');
-      const sessMsg = document.getElementById('sess-msg');
-      const acSessionSel = document.getElementById('ac-session');
-      let cachedSessions = [];
-
-      function renderSessionsTable(list) {
-        cachedSessions = list || [];
-        if (acSessionSel) {
-          const prev = acSessionSel.value;
-          acSessionSel.innerHTML = '<option value="">— No Linked Session —</option>' + cachedSessions.map(s =>
-            \`<option value="\${escHtml(s.session_code)}">\${escHtml(s.session_code)} (\${escHtml(s.start_date)} to \${escHtml(s.end_date)})</option>\`
-          ).join('');
-          if (prev) acSessionSel.value = prev;
-        }
-        if (!tbSessions) return;
-        if (!cachedSessions.length) {
-          tbSessions.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#5B6675;">No academic sessions created yet. Add one above to enforce semester expiry.</td></tr>';
-          return;
-        }
-        const todayIso = new Date().toISOString().slice(0, 10);
-        tbSessions.innerHTML = cachedSessions.map(s => {
-          const isPast = s.end_date && todayIso > s.end_date;
-          const isOpen = String(s.status || '').toLowerCase() === 'active' && !isPast;
-          const stBadge = isOpen
-            ? '<span class="badge-live" style="background:#DCFCE7; color:#166534;">ACTIVE</span>'
-            : (isPast
-                ? '<span class="badge-live" style="background:#FEE2E2; color:#991B1B;">EXPIRED</span>'
-                : '<span class="badge-live" style="background:#FEF3C7; color:#92400E;">CLOSED</span>');
-          const nextAction = String(s.status || '').toLowerCase() === 'active' ? 'closed' : 'active';
-          const btnLbl = nextAction === 'closed' ? '🔒 Close Batch' : '🔓 Re-open';
-          return \`<tr>
-            <td><strong>\${escHtml(s.session_code)}</strong></td>
-            <td>\${escHtml(s.label)}</td>
-            <td>\${escHtml(s.start_date)}</td>
-            <td><strong>\${escHtml(s.end_date)}</strong></td>
-            <td>\${stBadge}</td>
-            <td><button type="button" class="sim-btn btn-tog-sess" data-sc="\${escHtml(s.session_code)}" data-st="\${nextAction}" style="padding:3px 9px; font-size:0.78rem; background:#0B2A4A; color:#FFF;">\${btnLbl}</button></td>
-          </tr>\`;
-        }).join('');
-        tbSessions.querySelectorAll('.btn-tog-sess').forEach(b => {
-          b.addEventListener('click', () => {
-            const url = urlInput.value.trim();
-            const sc = b.getAttribute('data-sc');
-            const st = b.getAttribute('data-st');
-            fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-              body: JSON.stringify({ token: currentSession.token || '', action: 'admin_toggle_session', session_code: sc, status: st })
-            }).then(r => r.json()).then(res => {
-              if (res && res.ok) {
-                sessMsg.style.color = '#166534';
-                sessMsg.textContent = '✓ Session ' + sc + ' updated to ' + st.toUpperCase() + '.';
-                loadDashboard();
-              } else {
-                sessMsg.style.color = '#991B1B';
-                sessMsg.textContent = '✗ ' + ((res && res.error) || 'Failed to toggle session.');
-              }
-            });
-          });
-        });
-      }
-
-      if (acSessionSel) {
-        acSessionSel.addEventListener('change', () => {
-          const hit = cachedSessions.find(s => s.session_code === acSessionSel.value);
-          if (hit && hit.end_date && expInput) {
-            expInput.value = hit.end_date + 'T23:59';
-          }
-        });
-      }
-
-      const btnSaveSess = document.getElementById('btn-save-session');
-      if (btnSaveSess) {
-        btnSaveSess.addEventListener('click', () => {
-          const url = urlInput.value.trim();
-          const session_code = document.getElementById('sess-code').value.trim().toUpperCase();
-          const label = document.getElementById('sess-label').value.trim() || session_code;
-          const start_date = document.getElementById('sess-start').value;
-          const end_date = document.getElementById('sess-end').value;
-          if (!url || !session_code || !start_date || !end_date) {
-            sessMsg.style.color = '#991B1B';
-            sessMsg.textContent = '✗ Session Code, Start Date, and End Date are required.';
-            return;
-          }
-          sessMsg.style.color = '#1F5FA8';
-          sessMsg.textContent = '⏳ Saving academic session ' + session_code + '...';
-          fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-            body: JSON.stringify({ token: currentSession.token || '', action: 'admin_save_session', session_code, label, start_date, end_date, status: 'active' })
-          }).then(r => r.json()).then(res => {
-            if (res && res.ok) {
-              sessMsg.style.color = '#166534';
-              sessMsg.textContent = '✓ Academic Session ' + session_code + ' (' + start_date + ' to ' + end_date + ') saved!';
-              document.getElementById('sess-code').value = '';
-              document.getElementById('sess-label').value = '';
-              loadDashboard();
-            } else {
-              sessMsg.style.color = '#991B1B';
-              sessMsg.textContent = '✗ ' + ((res && res.error) || 'Failed to save session. Redeploy Code.gs as a New version.');
-            }
-          }).catch(() => {
-            sessMsg.style.color = '#991B1B';
-            sessMsg.textContent = '✗ Could not reach Apps Script.';
-          });
-        });
-      }
-
-      const btnAssignExisting = document.getElementById('btn-assign-existing-session');
-      if (btnAssignExisting) {
-        btnAssignExisting.addEventListener('click', () => {
-          const url = urlInput.value.trim();
-          const session_code = document.getElementById('sess-code').value.trim().toUpperCase();
-          const label = document.getElementById('sess-label').value.trim() || session_code;
-          const start_date = document.getElementById('sess-start').value;
-          const end_date = document.getElementById('sess-end').value;
-          if (!url || !session_code || !start_date || !end_date) {
-            sessMsg.style.color = '#991B1B';
-            sessMsg.textContent = '✗ Please enter Session Code, Start Date, and End Date before assigning existing students.';
-            return;
-          }
-          if (!confirm('Assign all currently registered students and unlinked Access Codes to "' + session_code + '" (' + start_date + ' to ' + end_date + ')?')) return;
-          sessMsg.style.color = '#1F5FA8';
-          sessMsg.textContent = '⏳ Linking existing students & access codes to ' + session_code + '...';
-          fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-            body: JSON.stringify({ token: currentSession.token || '', action: 'admin_assign_existing_to_session', session_code, label, start_date, end_date })
-          }).then(r => r.json()).then(res => {
-            if (res && res.ok) {
-              sessMsg.style.color = '#166534';
-              sessMsg.textContent = '✓ Assigned ' + res.updatedStudents + ' registered student(s) and linked ' + res.updatedCodes + ' access code(s) to ' + res.session_code + '!';
-              loadDashboard();
-            } else {
-              sessMsg.style.color = '#991B1B';
-              sessMsg.textContent = '✗ ' + ((res && res.error) || 'Failed to assign existing students. Redeploy Code.gs as a New version.');
-            }
-          }).catch(() => {
-            sessMsg.style.color = '#991B1B';
-            sessMsg.textContent = '✗ Could not reach Apps Script.';
-          });
-        });
       }
 
       // === Admin-only Idle Auto-Logout Period ===
@@ -1147,50 +1739,32 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             })
             .catch(() => {});
         }
-        idleSaveBtn.addEventListener('click', () => {
+        idleSaveBtn.addEventListener('click', async () => {
           const minutes = parseInt(idleInput.value, 10);
           if (isNaN(minutes) || minutes < 5 || minutes > 1440) {
             idleMsg.style.color = '#991B1B';
             idleMsg.textContent = '✗ Please enter a whole number of minutes between 5 and 1440.';
             return;
           }
-          const url = EETTracker.getScriptUrl();
-          if (!url || !url.startsWith('https://script.google.com/')) {
-            idleMsg.style.color = '#991B1B';
-            idleMsg.textContent = '✗ Please save your Google Apps Script Web App URL in Section 1 first.';
-            return;
-          }
           idleSaveBtn.disabled = true;
           idleMsg.style.color = '#1F5FA8';
           idleMsg.textContent = '⏳ Saving auto-logout period...';
-          fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-            body: JSON.stringify({
-              token: currentSession.token || '',
+          try {
+            const res = await postDashApi({
               action: 'admin_set_idle_timeout',
               actor_email: currentSession.email || '',
               actor_matric: currentSession.matric || '',
               minutes
-            })
-          })
-            .then(r => r.json())
-            .then(res => {
-              idleSaveBtn.disabled = false;
-              if (!res || !res.ok) {
-                idleMsg.style.color = '#991B1B';
-                idleMsg.textContent = '✗ ' + ((res && res.error) || 'Failed. Ensure the latest Code.gs (Section 5) is deployed as a New version.');
-                return;
-              }
-              if (window.EETAuth && window.EETAuth.setIdleMinutes) window.EETAuth.setIdleMinutes(res.idle_logout_min);
-              idleMsg.style.color = '#166534';
-              idleMsg.textContent = \`✓ Auto-logout period set to \${res.idle_logout_min} minutes.\`;
-            })
-            .catch(() => {
-              idleSaveBtn.disabled = false;
-              idleMsg.style.color = '#991B1B';
-              idleMsg.textContent = '✗ Connection error. Check Web App URL and re-deploy latest Code.gs if needed.';
             });
+            if (window.EETAuth && window.EETAuth.setIdleMinutes) window.EETAuth.setIdleMinutes(res.idle_logout_min);
+            idleMsg.style.color = '#166534';
+            idleMsg.textContent = \`✓ Auto-logout period set to \${res.idle_logout_min} minutes.\`;
+          } catch (err) {
+            idleMsg.style.color = '#991B1B';
+            idleMsg.textContent = '✗ ' + err.message;
+          } finally {
+            idleSaveBtn.disabled = false;
+          }
         });
       }
 
@@ -1229,7 +1803,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
 
       document.getElementById('btn-export-csv').addEventListener('click', () => {
         if (allStudents.length === 0) { alert('No student data to export.'); return; }
-        const header = 'Registered At,Matric No,Full Name,Email,Class,Access Code,Last Active';
+        const header = 'Registered At,Matric No,Full Name,Email,Class,Session / Access Code,Last Active';
         const lines = allStudents.map(s => [s.registeredAt, s.matric, '"' + String(s.name).replace(/"/g, '""') + '"', s.email || '', s.studentClass || '', s.accessCode || '', s.lastActive || ''].join(','));
         const blob = new Blob([header + '\\n' + lines.join('\\n')], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
@@ -1256,4 +1830,4 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
 </html>`;
 
 fs.writeFileSync(path.join(__dirname, '..', 'lecturer_dashboard.html'), html, 'utf8');
-console.log('Generated lecturer_dashboard.html (100% English + Separate Student/Staff Tables) successfully.');
+console.log('Generated lecturer_dashboard.html (100% English + Session/Code CRUD + Separate Student/Staff Tables) successfully.');

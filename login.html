@@ -328,6 +328,9 @@
         const idleMin = (window.EETAuth && window.EETAuth.getIdleMinutes) ? window.EETAuth.getIdleMinutes() : 30;
         banner.style.display = 'block';
         banner.innerHTML = `⏱️ You were logged out automatically after <strong>${idleMin} minutes</strong> of inactivity. Please log in again.`;
+      } else if (!existing && new URLSearchParams(window.location.search).get('expired') === '1') {
+        banner.style.display = 'block';
+        banner.innerHTML = '📅 Your Academic Session access has ended or changed. Please log in again or contact your lecturer.';
       }
 
       const nextParam = new URLSearchParams(window.location.search).get('next');

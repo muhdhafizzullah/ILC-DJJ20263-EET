@@ -235,12 +235,15 @@
     if (session) {
       // Automatic Student Academic Session / Semester Expiry Check (never blocks Staff/Admin)
       if (!isStaffOrAdmin(session) && session.sessionEndDate) {
-        var nowD = new Date();
-        var todayStr = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
-        if (todayStr > String(session.sessionEndDate).slice(0, 10)) {
-          idleExpired = true;
-          setSession(null);
-          window.location.replace('login.html?expired=1');
+        var endYmd = String(session.sessionEndDate).trim().slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(endYmd)) {
+          var nowD = new Date();
+          var todayStr = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
+          if (todayStr > endYmd) {
+            idleExpired = true;
+            setSession(null);
+            window.location.replace('login.html?expired=1');
+          }
         }
       }
       if (!idleExpired && isIdleExpired()) {

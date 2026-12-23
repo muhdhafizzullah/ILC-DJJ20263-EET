@@ -162,10 +162,14 @@
     .hidden-ctrl { display: none !important; }
 
     /* Native 16:9 Slide Layout */
+    /* Fixed 1280x720 design box scaled to the wrapper, so text wraps the same on every screen
+       and the lecturer's cursor, laser and ink land on the same words for students */
     #slide-stage {
-      width: 100%; height: 100%;
+      width: 1280px; height: 720px; flex: none;
       display: flex; flex-direction: column;
-      position: relative;
+      position: absolute; left: 0; top: 0;
+      transform-origin: 0 0;
+      transform: scale(var(--stage-scale, 1));
       user-select: none;
     }
     .slide-cover {
@@ -189,8 +193,8 @@
       background: rgba(224,165,38,0.22); border: 1px solid #E0A526; color: #FFE6A8;
       padding: 5px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem;
     }
-    .cover-title { font-size: clamp(1.7rem, 3.2vw, 2.7rem); font-weight: 800; line-height: 1.2; margin-bottom: 0.8rem; max-width: 85%; }
-    .cover-sub { font-size: clamp(1rem, 1.5vw, 1.3rem); color: #DCE9F7; margin-bottom: 1.5rem; max-width: 85%; }
+    .cover-title { font-size: clamp(1.7rem, 41px, 2.7rem); font-weight: 800; line-height: 1.2; margin-bottom: 0.8rem; max-width: 85%; }
+    .cover-sub { font-size: clamp(1rem, 19.2px, 1.3rem); color: #DCE9F7; margin-bottom: 1.5rem; max-width: 85%; }
     .cover-meta { font-size: 0.95rem; font-weight: 700; color: #E0A526; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 0.9rem; }
 
     .slide-header-bar {
@@ -200,7 +204,7 @@
       display: flex; align-items: center; justify-content: space-between;
       min-height: 74px;
     }
-    .slide-h-title { font-size: clamp(1.15rem, 2.1vw, 1.7rem); font-weight: 800; padding-right: 120px; }
+    .slide-h-title { font-size: clamp(1.15rem, 26.9px, 1.7rem); font-weight: 800; padding-right: 120px; }
     .slide-tag {
       display: inline-block; font-size: 0.72rem; background: #E0A526; color: #0B2A4A;
       padding: 2px 9px; border-radius: 999px; font-weight: 800; margin-left: 8px; vertical-align: middle; text-transform: uppercase;
@@ -211,12 +215,12 @@
     .slide-formula {
       background: #F4F7FB; border: 1px solid #C9D3E0; border-left: 5px solid #1F5FA8;
       padding: 12px 18px; border-radius: 6px;
-      font-family: "Cambria Math", Georgia, serif; font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+      font-family: "Cambria Math", Georgia, serif; font-size: clamp(1.05rem, 23px, 1.45rem);
       font-weight: 700; color: #0B2A4A; text-align: center;
     }
     .slide-bullets { margin-left: 1.4rem; display: flex; flex-direction: column; gap: 10px; }
-    .slide-bullets li { font-size: clamp(0.95rem, 1.45vw, 1.22rem); line-height: 1.45; color: #1B2430; }
-    .slide-table { width: 100%; border-collapse: collapse; font-size: clamp(0.8rem, 1.15vw, 0.98rem); }
+    .slide-bullets li { font-size: clamp(0.95rem, 18.6px, 1.22rem); line-height: 1.45; color: #1B2430; }
+    .slide-table { width: 100%; border-collapse: collapse; font-size: clamp(0.8rem, 14.7px, 0.98rem); }
     .slide-table th { background: #1F5FA8; color: #FFFFFF; padding: 8px 10px; text-align: left; }
     .slide-table td { padding: 8px 10px; border-bottom: 1px solid #C9D3E0; }
     .slide-table tr:nth-child(even) td { background: #F4F7FB; }
@@ -237,8 +241,19 @@
     #laser-pointer {
       position: absolute; width: 20px; height: 20px;
       background: radial-gradient(circle, #FF2E2E 35%, rgba(255,46,46,0.8) 60%, rgba(255,46,46,0) 100%);
-      border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%);
+      border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%) scale(var(--inv-zoom, 1));
       box-shadow: 0 0 16px 5px rgba(255,46,46,0.95); display: none; z-index: 30;
+    }
+    #lecturer-cursor {
+      position: absolute; width: 0; height: 0; display: none; z-index: 31; pointer-events: none;
+      transform-origin: 0 0; transform: scale(var(--inv-zoom, 1));
+      transition: left 0.05s linear, top 0.05s linear;
+    }
+    #lecturer-cursor svg { position: absolute; left: -2px; top: -2px; filter: drop-shadow(0 2px 3px rgba(2,6,23,0.5)); }
+    #lecturer-cursor span {
+      position: absolute; left: 18px; top: 18px; white-space: nowrap;
+      background: #1F5FA8; color: #FFFFFF; border: 1px solid #E0A526; border-radius: 6px;
+      font-size: 11px; font-weight: 700; line-height: 1; padding: 4px 7px;
     }
   </style>
 </head>
@@ -316,6 +331,10 @@
         <div id="slide-stage"></div>
         <canvas id="drawing-canvas"></canvas>
         <div id="laser-pointer"></div>
+        <div id="lecturer-cursor" aria-hidden="true">
+          <svg width="22" height="26" viewBox="0 0 22 26"><path d="M2 2 L2 21 L7.5 16 L11 24 L14.5 22.5 L11 15 L18.5 15 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span>Lecturer</span>
+        </div>
       </div>
     </div>
   </main>
@@ -357,6 +376,7 @@
     const drawCanvas = document.getElementById('drawing-canvas');
     const drawCtx = drawCanvas.getContext('2d');
     const laser = document.getElementById('laser-pointer');
+    const lecturerCursor = document.getElementById('lecturer-cursor');
     const topicSelect = document.getElementById('topicSelect');
     const pageIndicator = document.getElementById('pageIndicator');
     const jumpInput = document.getElementById('jumpInput');
@@ -403,7 +423,9 @@
     let panStart = { x: 0, y: 0, px: 0, py: 0 };
     let lastNormPt = null;
     let penColor = '#EF4444';
-    let strokeSegments = [];
+    let strokeHistory = [];      // [{x1,y1,x2,y2,color}] normalised 0..1 for the slide on screen
+    let strokeKey = '';          // slide that strokeHistory belongs to
+    let renderToken = 0;         // guards against out-of-order async slide renders
 
     // MQTT Real-Time Sync State (wss://broker.emqx.io:8084/mqtt)
     let mqttClient = null;
@@ -413,6 +435,20 @@
     let followLocked = true;
     let viewerMap = {};
     let viewerTimer = null;
+    const MAX_SNAPSHOT_SEGMENTS = 1200;
+    const STALE_MS = 120000;     // ignore a retained state older than this
+    const OFFLINE_MS = 40000;    // lecturer counts as offline after this much silence
+    const OVERLAY_HIDE_MS = 5000;
+    let hostOnline = false;      // student: lecturer is broadcasting now
+    let lastHeard = 0;
+    let lastRemoteState = null;
+    let remoteTargetKey = '';
+    let remoteViewKey = '';
+    let pendingRemoteStrokes = null; // {key, strokes}: newest lecturer ink, kept even before we reach that slide
+    let overlayTimer = null;
+    let stateTimer = null;
+    let hostBeatTimer = null;
+    let lastHostPointer = null;
     const clientId = 'djj20263_' + Math.random().toString(16).slice(2, 10);
 
     mobileToolsBtn.addEventListener('click', () => toolsDrawer.classList.toggle('open'));
@@ -449,6 +485,75 @@
       mqttClient.publish(roomBase + '/' + subtopic, JSON.stringify(payload), { qos: 0, retain });
     }
 
+    // === LIVE SYNC HELPERS (all coordinates are 0..1 of the slide box) ===
+    function makeSlideKey(topic, src, slide) { return topic + '|' + src + '|' + slide; }
+    function currentSrc() { return usePdfMode ? 'pdf' : 'notes'; }
+    function viewKey() { return makeSlideKey(currentDeck, currentSrc(), currentSlide); }
+    function msgKey(d) { return makeSlideKey(d.topic, d.src || 'pdf', d.slide); }
+    function isFollowing() { return isJoinedLive && followLocked; }
+    function canNavigate() { return !isFollowing() || !hostOnline; }
+
+    function positionOverlay(el, nx, ny) {
+      el.style.left = (nx * 100) + '%';
+      el.style.top = (ny * 100) + '%';
+    }
+    function hideLecturerOverlays() {
+      if (overlayTimer) { clearTimeout(overlayTimer); overlayTimer = null; }
+      lecturerCursor.style.display = 'none';
+      if (!isAdminOrStaff) laser.style.display = 'none';
+    }
+
+    function buildState() {
+      const w = wrapper.clientWidth || 1, h = wrapper.clientHeight || 1;
+      return {
+        live: true, topic: currentDeck, src: currentSrc(), slide: currentSlide,
+        zoom: currentZoom, panX: panX / w, panY: panY / h, ts: Date.now()
+      };
+    }
+    function publishState() {
+      if (stateTimer) { clearTimeout(stateTimer); stateTimer = null; }
+      publishMqtt('state', buildState(), true);
+    }
+    function publishStateSoon() {
+      if (!isHostingLive || stateTimer) return;
+      stateTimer = setTimeout(publishState, 80);
+    }
+    // Retained snapshot so late joiners see the ink that is already on the slide
+    function publishStrokes() {
+      publishMqtt('strokes', {
+        topic: currentDeck, src: currentSrc(), slide: currentSlide,
+        strokes: strokeHistory.slice(-MAX_SNAPSHOT_SEGMENTS), n: strokeHistory.length, ts: Date.now()
+      }, true);
+    }
+
+    // Throttle that always sends the newest position last, so the pointer rests on the right spot
+    function makeThrottle(ms, send) {
+      let last = 0, timer = null, args = null;
+      const fire = () => { timer = null; last = Date.now(); send(...args); };
+      const run = (...a) => {
+        args = a;
+        if (timer) return;
+        const wait = ms - (Date.now() - last);
+        if (wait <= 0) fire(); else timer = setTimeout(fire, wait);
+      };
+      run.cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+      return run;
+    }
+    const sendCursorSoon = makeThrottle(35, (x, y) => publishMqtt('cursor', { visible: true, x, y, mode: currentMode, ts: Date.now() }));
+    const sendLaserSoon = makeThrottle(30, (x, y) => publishMqtt('laser', { visible: true, x, y, ts: Date.now() }));
+    function sendCursor(p) {
+      if (!isHostingLive) return;
+      lastHostPointer = p;
+      if (currentMode === 'laser') sendLaserSoon(p.nx, p.ny); else sendCursorSoon(p.nx, p.ny);
+    }
+    function sendPointerHidden() {
+      lastHostPointer = null;
+      sendCursorSoon.cancel();
+      sendLaserSoon.cancel();
+      publishMqtt('cursor', { visible: false, ts: Date.now() });
+      publishMqtt('laser', { visible: false, ts: Date.now() });
+    }
+
     function updateViewerCount() {
       const now = Date.now();
       Object.keys(viewerMap).forEach(k => { if (now - viewerMap[k] > 20000) delete viewerMap[k]; });
@@ -460,8 +565,14 @@
     startLiveBtn.addEventListener('click', () => {
       if (!isAdminOrStaff) return;
       if (isHostingLive) {
-        if (mqttClient) mqttClient.end(true);
+        sendPointerHidden();
+        publishMqtt('strokes', { topic: currentDeck, src: currentSrc(), slide: currentSlide, strokes: [], n: 0, ts: Date.now() }, true);
+        if (stateTimer) { clearTimeout(stateTimer); stateTimer = null; }
+        publishMqtt('state', { live: false, topic: currentDeck, src: currentSrc(), slide: currentSlide, ts: Date.now() }, true);
+        const closing = mqttClient;
+        setTimeout(() => closing.end(true), 400);
         if (viewerTimer) clearInterval(viewerTimer);
+        if (hostBeatTimer) clearInterval(hostBeatTimer);
         mqttClient = null; isHostingLive = false; viewerMap = {};
         startLiveBtn.textContent = '📡 Broadcast Live';
         startLiveBtn.style.background = '#16A34A';
@@ -472,6 +583,7 @@
       if (typeof mqtt === 'undefined') { setLiveStatus('✗ MQTT library failed to load', 'error'); return; }
       roomBase = getRoomBase(roomCodeInput.value);
       setLiveStatus('⏳ Connecting to MQTT TLS...');
+      if (mqttClient) mqttClient.end(true);
       mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId, clean: true, reconnectPeriod: 3000 });
       mqttClient.on('connect', () => {
         isHostingLive = true;
@@ -480,13 +592,27 @@
         copyLinkBtn.classList.remove('hidden-ctrl');
         mqttClient.subscribe(roomBase + '/presence');
         // Publish retained state so late-joining students jump straight to current slide
-        publishMqtt('state', { deck: currentDeck, slide: currentSlide, zoom: currentZoom, strokes: strokeSegments }, true);
+        publishState();
+        publishStrokes();
         updateViewerCount();
+        if (viewerTimer) clearInterval(viewerTimer);
         viewerTimer = setInterval(updateViewerCount, 5000);
+        if (hostBeatTimer) clearInterval(hostBeatTimer);
+        let beat = 0;
+        hostBeatTimer = setInterval(() => {
+          beat++;
+          if (beat % 5 === 0) publishState();              // heartbeat every 10 s
+          if (lastHostPointer) sendCursor(lastHostPointer); // keep a resting pointer visible
+        }, 2000);
       });
       mqttClient.on('message', (topic, buf) => {
         if (topic === roomBase + '/presence') {
-          try { const d = JSON.parse(buf.toString()); if (d.id) { viewerMap[d.id] = Date.now(); updateViewerCount(); } } catch (e) {}
+          try { const d = JSON.parse(buf.toString()); if (d.id) {
+            const isNew = !viewerMap[d.id];
+            viewerMap[d.id] = Date.now();
+            updateViewerCount();
+            if (isNew) { publishState(); publishStrokes(); }
+          } } catch (e) {}
         }
       });
       mqttClient.on('error', () => setLiveStatus('✗ MQTT connection error', 'error'));
@@ -519,63 +645,159 @@
       roomBase = getRoomBase(code);
       setLiveStatus('⏳ Joining Live Class...');
       if (mqttClient) mqttClient.end(true);
+      followLocked = true;
+      hostOnline = false; lastRemoteState = null; remoteTargetKey = ''; remoteViewKey = ''; pendingRemoteStrokes = null;
       mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId, clean: true, reconnectPeriod: 3000 });
       mqttClient.on('connect', () => {
         isJoinedLive = true;
-        followLocked = true;
         joinLiveBtn.classList.add('hidden-ctrl');
         followToggleBtn.classList.remove('hidden-ctrl');
         leaveLiveBtn.classList.remove('hidden-ctrl');
         updateFollowBtnUI();
-        mqttClient.subscribe([roomBase + '/state', roomBase + '/laser', roomBase + '/stroke', roomBase + '/clear', roomBase + '/focus']);
-        setLiveStatus(`🟢 LIVE (${code.toUpperCase()})`, 'online');
+        mqttClient.subscribe(['state', 'cursor', 'laser', 'draw', 'strokes', 'clear', 'focus'].map(t => roomBase + '/' + t));
+        refreshStudentStatus();
         const sendPing = () => { if (mqttClient && mqttClient.connected) mqttClient.publish(roomBase + '/presence', JSON.stringify({ id: clientId })); };
         sendPing();
-        viewerTimer = setInterval(sendPing, 8000);
+        if (viewerTimer) clearInterval(viewerTimer);
+        viewerTimer = setInterval(() => { sendPing(); checkHostAlive(); }, 8000);
       });
-      mqttClient.on('message', (topic, buf) => {
+      mqttClient.on('message', (topic, buf, packet) => {
         let msg = null;
         try { msg = JSON.parse(buf.toString()); } catch (e) { return; }
+        if (!msg) return;
         if (topic === roomBase + '/focus' && msg.url) {
           focusText.textContent = '📌 ' + (msg.text || 'Focus alert from lecturer');
           focusLink.href = msg.url;
           focusBanner.classList.add('show');
           return;
         }
-        if (!followLocked) return;
-        if (topic === roomBase + '/state') {
-          currentDeck = msg.deck || currentDeck;
-          topicSelect.value = currentDeck;
-          renderSlide(msg.slide || 1, true);
-          applyZoom(msg.zoom || 1.0, 0, 0, true);
-          strokeSegments = msg.strokes || [];
-          redrawAllStrokes();
-        } else if (topic === roomBase + '/laser') {
-          if (msg.visible) {
-            laser.style.display = 'block';
-            laser.style.left = (msg.nx * wrapper.clientWidth) + 'px';
-            laser.style.top = (msg.ny * wrapper.clientHeight) + 'px';
-          } else laser.style.display = 'none';
-        } else if (topic === roomBase + '/stroke' && msg.seg) {
-          strokeSegments.push(msg.seg);
-          drawSegment(msg.seg);
-        } else if (topic === roomBase + '/clear') {
-          strokeSegments = [];
-          drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-        }
+        handleLiveMessage(topic.slice(roomBase.length + 1), msg, !!(packet && packet.retain));
       });
+    }
+
+    function refreshStudentStatus() {
+      if (!isJoinedLive) return;
+      const code = roomBase.split('/').pop();
+      if (hostOnline) setLiveStatus(`🟢 LIVE (${code})`, 'online');
+      else setLiveStatus(`⏳ ${code}: Waiting for lecturer`);
+    }
+    function setHostOnline(on) {
+      if (on) lastHeard = Date.now();
+      if (hostOnline === on) return;
+      hostOnline = on;
+      if (!on) hideLecturerOverlays();
+      refreshStudentStatus();
+    }
+    function checkHostAlive() {
+      if (hostOnline && Date.now() - lastHeard > OFFLINE_MS) setHostOnline(false);
+    }
+
+    function showRemotePointer(el, other, msg) {
+      if (!msg.visible) { el.style.display = 'none'; return; }
+      if (!isFollowing() || !hostOnline) return;
+      positionOverlay(el, Number(msg.x) || 0, Number(msg.y) || 0);
+      el.style.display = 'block';
+      other.style.display = 'none';
+      if (overlayTimer) clearTimeout(overlayTimer);
+      overlayTimer = setTimeout(hideLecturerOverlays, OVERLAY_HIDE_MS);
+    }
+
+    // Show the lecturer's ink only while following and only on the slide it was drawn on
+    function applyRemoteStrokes() {
+      if (!isJoinedLive) return;
+      const match = followLocked && pendingRemoteStrokes && pendingRemoteStrokes.key === viewKey();
+      strokeHistory = match ? pendingRemoteStrokes.strokes : [];
+      strokeKey = viewKey();
+      redrawAllStrokes();
+    }
+
+    function applyRemoteState(data) {
+      // Work out what changed BEFORE touching the current deck, otherwise the change is lost
+      const topicChanged = Boolean(data.topic && data.topic !== currentDeck);
+      const srcChanged = Boolean(data.src && data.src !== currentSrc());
+      const slideChanged = data.slide !== currentSlide;
+      const targetKey = msgKey(data);
+      if ((topicChanged || srcChanged || slideChanged) && remoteTargetKey !== targetKey) {
+        remoteTargetKey = targetKey;
+        hideLecturerOverlays();
+        currentDeck = data.topic;
+        topicSelect.value = currentDeck;
+        usePdfMode = data.src !== 'notes' && typeof pdfjsLib !== 'undefined';
+        renderSlide(data.slide, true);
+      }
+      // Only when the lecturer zooms or pans, so a student's own zoom is not reset by heartbeats
+      const vKey = [data.zoom, data.panX, data.panY].join('|');
+      if (vKey !== remoteViewKey) {
+        remoteViewKey = vKey;
+        applyZoom(data.zoom || 1.0, (data.panX || 0) * wrapper.clientWidth, (data.panY || 0) * wrapper.clientHeight, true);
+      }
+    }
+
+    function handleLiveMessage(kind, msg, retained) {
+      if (kind === 'state') {
+        if (!msg.live) { lastRemoteState = null; pendingRemoteStrokes = null; setHostOnline(false); applyRemoteStrokes(); return; }
+        // Only a retained copy can be stale; a live message is current even if the clocks differ
+        if (retained && Date.now() - Number(msg.ts || 0) > STALE_MS) return;
+        const slide = parseInt(msg.slide, 10);
+        if (!DECKS[msg.topic] || !(slide >= 1)) return;
+        msg.slide = slide;
+        lastRemoteState = msg;
+        setHostOnline(true);
+        if (followLocked) applyRemoteState(msg);
+        return;
+      }
+      if (kind === 'strokes') {
+        const key = msgKey(msg);
+        const list = Array.isArray(msg.strokes) ? msg.strokes : [];
+        // A very long drawing is cut to the newest segments; keep our own complete copy if we have it
+        const have = pendingRemoteStrokes && pendingRemoteStrokes.key === key ? pendingRemoteStrokes.strokes.length : 0;
+        if (msg.n > list.length && have >= msg.n) return;
+        pendingRemoteStrokes = { key, strokes: list };
+        applyRemoteStrokes();
+        return;
+      }
+      setHostOnline(true);
+      if (kind === 'cursor') showRemotePointer(lecturerCursor, laser, msg);
+      else if (kind === 'laser') showRemotePointer(laser, lecturerCursor, msg);
+      else if (kind === 'draw' && msg.seg) {
+        const key = msgKey(msg);
+        if (!pendingRemoteStrokes || pendingRemoteStrokes.key !== key) {
+          pendingRemoteStrokes = { key, strokes: [] };
+          applyRemoteStrokes();
+        }
+        pendingRemoteStrokes.strokes.push(msg.seg);
+        if (followLocked && key === viewKey()) {
+          if (strokeHistory !== pendingRemoteStrokes.strokes) applyRemoteStrokes();
+          else drawSegment(msg.seg);
+        }
+      } else if (kind === 'clear') {
+        pendingRemoteStrokes = { key: msgKey(msg), strokes: [] };
+        applyRemoteStrokes();
+      }
     }
 
     function updateFollowBtnUI() {
       followToggleBtn.textContent = followLocked ? '🔒 Following' : '🔓 Free Browse';
       followToggleBtn.style.background = followLocked ? '#0F766E' : '#475569';
     }
-    followToggleBtn.addEventListener('click', () => { followLocked = !followLocked; updateFollowBtnUI(); });
+    followToggleBtn.addEventListener('click', () => {
+      followLocked = !followLocked;
+      updateFollowBtnUI();
+      if (followLocked) {
+        remoteTargetKey = ''; remoteViewKey = '';
+        if (lastRemoteState && hostOnline) applyRemoteState(lastRemoteState);
+      } else hideLecturerOverlays();
+      applyRemoteStrokes();
+    });
     joinLiveBtn.addEventListener('click', () => joinLiveRoom(roomCodeInput.value));
     leaveLiveBtn.addEventListener('click', () => {
       if (mqttClient) mqttClient.end(true);
+      mqttClient = null;
       if (viewerTimer) clearInterval(viewerTimer);
-      isJoinedLive = false; followLocked = false; laser.style.display = 'none';
+      hideLecturerOverlays();
+      pendingRemoteStrokes = null; lastRemoteState = null; hostOnline = false;
+      applyRemoteStrokes();
+      isJoinedLive = false; followLocked = false;
       followToggleBtn.classList.add('hidden-ctrl');
       leaveLiveBtn.classList.add('hidden-ctrl');
       joinLiveBtn.classList.remove('hidden-ctrl');
@@ -663,13 +885,12 @@
         panY = Math.round(newPanY);
         zoomStage.style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
       }
+      wrapper.style.setProperty('--inv-zoom', String(1 / currentZoom));
       const pct = Math.round(currentZoom * 100) + '%';
       zoomLabel.textContent = pct;
       document.getElementById('immZoomReset').textContent = pct;
       scheduleCrispPdfRender();
-      if (!fromRemote && isHostingLive) {
-        publishMqtt('state', { deck: currentDeck, slide: currentSlide, zoom: currentZoom, strokes: strokeSegments }, true);
-      }
+      if (isHostingLive) publishStateSoon();
     }
 
     zoomInBtn.addEventListener('click', () => applyZoom(currentZoom + 0.25));
@@ -703,23 +924,27 @@
     }
     fullscreenBtn.addEventListener('click', toggleImmersive);
     document.getElementById('immExit').addEventListener('click', toggleImmersive);
-    document.getElementById('immPrev').addEventListener('click', () => { if (!isJoinedLive || !followLocked) renderSlide(currentSlide - 1); });
-    document.getElementById('immNext').addEventListener('click', () => { if (!isJoinedLive || !followLocked) renderSlide(currentSlide + 1); });
+    document.getElementById('immPrev').addEventListener('click', () => { if (canNavigate()) renderSlide(currentSlide - 1); });
+    document.getElementById('immNext').addEventListener('click', () => { if (canNavigate()) renderSlide(currentSlide + 1); });
     document.getElementById('immZoomIn').addEventListener('click', () => applyZoom(currentZoom + 0.25));
     document.getElementById('immZoomOut').addEventListener('click', () => applyZoom(currentZoom - 0.25));
     document.getElementById('immZoomReset').addEventListener('click', () => applyZoom(1.0, 0, 0));
 
     // === CANVAS DRAWING & SLIDE RENDER ===
     function syncCanvas() {
-      drawCanvas.width = wrapper.clientWidth;
-      drawCanvas.height = wrapper.clientHeight;
+      const w = wrapper.clientWidth, h = wrapper.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      stage.style.setProperty('--stage-scale', String(w / 1280));
+      drawCanvas.width = Math.round(w * dpr);
+      drawCanvas.height = Math.round(h * dpr);
       redrawAllStrokes();
     }
     window.addEventListener('resize', syncCanvas);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncCanvas).observe(wrapper);
 
     function drawSegment(seg) {
       drawCtx.strokeStyle = seg.color || '#EF4444';
-      drawCtx.lineWidth = 4;
+      drawCtx.lineWidth = Math.max(1.5, 4 * drawCanvas.width / 1280); // same thickness relative to the slide
       drawCtx.lineCap = 'round';
       drawCtx.lineJoin = 'round';
       drawCtx.beginPath();
@@ -727,23 +952,44 @@
       drawCtx.lineTo(seg.x2 * drawCanvas.width, seg.y2 * drawCanvas.height);
       drawCtx.stroke();
     }
-    function redrawAllStrokes() { drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); strokeSegments.forEach(drawSegment); }
-    function clearDrawings(fromRemote = false) {
-      strokeSegments = [];
-      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-      if (!fromRemote && isHostingLive) {
-        publishMqtt('clear', {}, false);
-        publishMqtt('state', { deck: currentDeck, slide: currentSlide, zoom: currentZoom, strokes: [] }, true);
-      }
+    function redrawAllStrokes() { drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); strokeHistory.forEach(drawSegment); }
+    function addPenSegment(p) {
+      if (Math.hypot(p.nx - lastNormPt.nx, p.ny - lastNormPt.ny) < 0.0015) return;
+      const r4 = (v) => Math.round(v * 10000) / 10000;
+      const seg = { x1: r4(lastNormPt.nx), y1: r4(lastNormPt.ny), x2: r4(p.nx), y2: r4(p.ny), color: penColor };
+      strokeHistory.push(seg); drawSegment(seg);
+      publishMqtt('draw', { topic: currentDeck, src: currentSrc(), slide: currentSlide, seg });
+      lastNormPt = p;
+    }
+    function finishPen() {
+      if (isDrawing) publishStrokes();
+      isDrawing = false; isPanning = false; lastNormPt = null;
+    }
+    function clearDrawings() {
+      strokeHistory = [];
+      redrawAllStrokes();
+      publishMqtt('clear', { topic: currentDeck, src: currentSrc(), slide: currentSlide });
+      publishStrokes();
+    }
+    // Called once the slide number is final: reset or restore ink, then tell students
+    function onSlideShown() {
+      if (isJoinedLive) applyRemoteStrokes();
+      else if (strokeKey !== viewKey()) { strokeHistory = []; strokeKey = viewKey(); }
+      syncCanvas();
+      if (isHostingLive) { publishState(); publishStrokes(); }
     }
 
     async function renderSlide(num, fromRemote = false) {
+      const token = ++renderToken;
+      if (!fromRemote) remoteTargetKey = '';
       updateSourceUI();
 
       // Mode 1: Official PDF Deck via PDF.js (8K-sharp vector)
       if (usePdfMode && PDF_FILES[currentDeck] && typeof pdfjsLib !== 'undefined') {
         try {
-          activePdfDoc = await loadPdfDoc(currentDeck);
+          const doc = await loadPdfDoc(currentDeck);
+          if (token !== renderToken) return; // a newer slide was requested while this deck loaded
+          activePdfDoc = doc;
           if (activePdfDoc) {
             const total = activePdfDoc.numPages;
             if (num < 1) num = 1;
@@ -752,15 +998,12 @@
             pageIndicator.textContent = `${num} / ${total}`;
             jumpInput.max = total;
             jumpInput.value = num;
-            strokeSegments = [];
-            syncCanvas();
+            onSlideShown();
             await renderPdfPage(num);
-            if (!fromRemote && isHostingLive) {
-              publishMqtt('state', { deck: currentDeck, slide: currentSlide, zoom: currentZoom, strokes: [] }, true);
-            }
             return;
           }
         } catch (pdfErr) {
+          if (token !== renderToken) return;
           console.warn('PDF.js fallback to built-in vector slides:', pdfErr);
           usePdfMode = false;
           updateSourceUI();
@@ -815,11 +1058,7 @@
       pageIndicator.textContent = `${num} / ${total}`;
       jumpInput.max = total;
       jumpInput.value = num;
-      strokeSegments = [];
-      syncCanvas();
-      if (!fromRemote && isHostingLive) {
-        publishMqtt('state', { deck: currentDeck, slide: currentSlide, zoom: currentZoom, strokes: [] }, true);
-      }
+      onSlideShown();
     }
 
     function setMode(mode) {
@@ -829,17 +1068,17 @@
       penBtn.classList.toggle('active', mode === 'pen');
       laser.style.display = mode === 'laser' ? 'block' : 'none';
       drawCanvas.style.cursor = mode === 'laser' ? 'none' : (mode === 'pen' ? 'crosshair' : (currentZoom > 1 ? 'grab' : 'default'));
-      if (mode !== 'laser' && isHostingLive) publishMqtt('laser', { visible: false }, false);
+      if (isHostingLive) sendPointerHidden();
     }
 
-    prevBtn.addEventListener('click', () => { if (!isJoinedLive || !followLocked) renderSlide(currentSlide - 1); });
-    nextBtn.addEventListener('click', () => { if (!isJoinedLive || !followLocked) renderSlide(currentSlide + 1); });
-    jumpInput.addEventListener('change', (e) => { if (!isJoinedLive || !followLocked) renderSlide(parseInt(e.target.value, 10) || 1); });
-    topicSelect.addEventListener('change', (e) => { if (!isJoinedLive || !followLocked) { currentDeck = e.target.value; renderSlide(1); } });
+    prevBtn.addEventListener('click', () => { if (canNavigate()) renderSlide(currentSlide - 1); });
+    nextBtn.addEventListener('click', () => { if (canNavigate()) renderSlide(currentSlide + 1); });
+    jumpInput.addEventListener('change', (e) => { if (canNavigate()) renderSlide(parseInt(e.target.value, 10) || 1); });
+    topicSelect.addEventListener('change', (e) => { if (canNavigate()) { currentDeck = e.target.value; renderSlide(1); } });
     laserBtn.addEventListener('click', () => setMode(currentMode === 'laser' ? 'normal' : 'laser'));
     penBtn.addEventListener('click', () => setMode(currentMode === 'pen' ? 'normal' : 'pen'));
     penColorInput.addEventListener('input', (e) => penColor = e.target.value);
-    clearPenBtn.addEventListener('click', () => clearDrawings(false));
+    clearPenBtn.addEventListener('click', () => clearDrawings());
 
     window.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT') return;
@@ -850,7 +1089,7 @@
       else if (e.key === '0') applyZoom(1.0, 0, 0);
       else if (isAdminOrStaff && (e.key === 'l' || e.key === 'L')) setMode(currentMode === 'laser' ? 'normal' : 'laser');
       else if (isAdminOrStaff && (e.key === 'p' || e.key === 'P')) setMode(currentMode === 'pen' ? 'normal' : 'pen');
-      else if (!isJoinedLive || !followLocked) {
+      else if (canNavigate()) {
         if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); renderSlide(currentSlide + 1); }
         else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); renderSlide(currentSlide - 1); }
       }
@@ -874,22 +1113,18 @@
       }
     });
     drawCanvas.addEventListener('mousemove', (e) => {
+      if (isHostingLive) sendCursor(getNormPos(e));
       if (isAdminOrStaff && currentMode === 'laser') {
         const p = getNormPos(e);
-        laser.style.left = (p.nx * wrapper.clientWidth) + 'px';
-        laser.style.top = (p.ny * wrapper.clientHeight) + 'px';
-        if (isHostingLive) publishMqtt('laser', { visible: true, nx: p.nx, ny: p.ny }, false);
+        positionOverlay(laser, p.nx, p.ny);
       } else if (isAdminOrStaff && currentMode === 'pen' && isDrawing && lastNormPt) {
-        const p = getNormPos(e);
-        const seg = { x1: lastNormPt.nx, y1: lastNormPt.ny, x2: p.nx, y2: p.ny, color: penColor };
-        strokeSegments.push(seg); drawSegment(seg);
-        if (isHostingLive) publishMqtt('stroke', { seg }, false);
-        lastNormPt = p;
+        addPenSegment(getNormPos(e));
       } else if (isPanning && currentZoom > 1.0) {
         applyZoom(currentZoom, panStart.px + (e.clientX - panStart.x), panStart.py + (e.clientY - panStart.y), true);
       }
     });
-    window.addEventListener('mouseup', () => { isDrawing = false; isPanning = false; lastNormPt = null; });
+    drawCanvas.addEventListener('mouseleave', () => { if (isHostingLive) sendPointerHidden(); });
+    window.addEventListener('mouseup', finishPen);
 
     // Touch: 2-finger pinch zoom, 1-finger pan (zoomed) / swipe (100%) / double-tap / pen
     let touchStartX = 0, pinchDist0 = 0, pinchZoom0 = 1;
@@ -922,13 +1157,14 @@
         applyZoom(pinchZoom0 * (dist / pinchDist0), panX, panY, true);
         return;
       }
-      if (isAdminOrStaff && currentMode === 'pen' && isDrawing && lastNormPt) {
+      if (isAdminOrStaff && currentMode === 'laser') {
         e.preventDefault();
         const p = getNormPos(e);
-        const seg = { x1: lastNormPt.nx, y1: lastNormPt.ny, x2: p.nx, y2: p.ny, color: penColor };
-        strokeSegments.push(seg); drawSegment(seg);
-        if (isHostingLive) publishMqtt('stroke', { seg }, false);
-        lastNormPt = p;
+        positionOverlay(laser, p.nx, p.ny);
+        sendCursor(p);
+      } else if (isAdminOrStaff && currentMode === 'pen' && isDrawing && lastNormPt) {
+        e.preventDefault();
+        addPenSegment(getNormPos(e));
       } else if (isPanning && currentZoom > 1.0) {
         e.preventDefault();
         applyZoom(currentZoom, panStart.px + (e.touches[0].clientX - panStart.x), panStart.py + (e.touches[0].clientY - panStart.y), true);
@@ -936,11 +1172,11 @@
     }, { passive: false });
 
     drawCanvas.addEventListener('touchend', (e) => {
-      if (!isDrawing && !isPanning && currentZoom <= 1.0 && e.changedTouches.length === 1 && (!isJoinedLive || !followLocked)) {
+      if (currentMode !== 'laser' && !isDrawing && !isPanning && currentZoom <= 1.0 && e.changedTouches.length === 1 && canNavigate()) {
         const dx = e.changedTouches[0].clientX - touchStartX;
         if (Math.abs(dx) > 55) renderSlide(currentSlide + (dx < 0 ? 1 : -1));
       }
-      isDrawing = false; isPanning = false; lastNormPt = null; pinchDist0 = 0;
+      finishPen(); pinchDist0 = 0;
     });
 
     const urlParams = new URLSearchParams(window.location.search);

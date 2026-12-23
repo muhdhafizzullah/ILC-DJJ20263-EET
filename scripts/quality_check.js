@@ -75,7 +75,8 @@ console.log('\n=== 2. VERIFYING JS SYNTAX (vm.Script), ASSETS & OPTION B FALLBAC
 const jsFiles = [
   'assets/js/auth-config.js', 'assets/js/auth.js', 'assets/js/tracker.js',
   'assets/js/app.js', 'assets/js/quiz.js', 'assets/js/simulators.js',
-  'assets/js/labs-canvas.js', 'assets/js/calc-checker.js', 'assets/js/search-data.js'
+  'assets/js/labs-canvas.js', 'assets/js/calc-checker.js', 'assets/js/search-data.js',
+  'assets/js/live-page-sync.js'
 ];
 jsFiles.forEach(f => {
   const full = path.join(__dirname, '..', f);
@@ -147,6 +148,17 @@ check(!dashHtml.includes('—') && !dashHtml.includes('&mdash;'), 'lecturer_dash
 const slidesHtml = fs.readFileSync(path.join(__dirname, '..', 'interactive_slides.html'), 'utf8');
 check(slidesHtml.includes('pmm/djj20263/live/'), 'interactive_slides.html uses isolated MQTT topic pmm/djj20263/live/');
 check(slidesHtml.includes("transform = 'none'"), 'interactive_slides.html enforces transform = none at 100% zoom');
+check(
+  slidesHtml.includes('id="lecturer-cursor"') && slidesHtml.includes('function positionOverlay(') &&
+  slidesHtml.includes('pendingRemoteStrokes') && slidesHtml.indexOf('const topicChanged') < slidesHtml.indexOf('currentDeck = data.topic'),
+  'interactive_slides.html mirrors lecturer cursor/laser in %, keeps ink for late joiners, and detects topic change before applying it'
+);
+const liveSrc = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'live-page-sync.js'), 'utf8');
+const appSrc = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'app.js'), 'utf8');
+check(liveSrc.includes("'pmm/djj20263/page/'") && !liveSrc.includes('40352'), 'live-page-sync.js uses isolated MQTT topic pmm/djj20263/page/');
+check(!/[\u2014]/.test(liveSrc), 'live-page-sync.js contains zero em-dash characters');
+check(liveSrc.includes('isStaffOrAdmin()') && liveSrc.includes('isStaff ? staffApi'), 'live-page-sync.js exposes broadcasting to staff/admin only');
+check(appSrc.includes('assets/js/live-page-sync.js') && appSrc.includes('id="eet-ann-live"') && appSrc.includes('id="eet-ann-live-link"'), 'app.js loads Live Page Sync and adds Go Live + Student Link to the Laser / Annotate dock');
 const analyticsHtml = fs.readFileSync(path.join(__dirname, '..', 'student_analytics.html'), 'utf8');
 check(
   analyticsHtml.includes('id="selClass"') && analyticsHtml.includes('id="selSort"') &&

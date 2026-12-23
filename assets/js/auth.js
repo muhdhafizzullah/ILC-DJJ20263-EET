@@ -28,6 +28,12 @@
     }
   } catch (e) {}
 
+  // Remember ?liveroom= (Live Class link) so it survives a login or locked-topic redirect
+  try {
+    var liveRoom = new URLSearchParams(window.location.search).get('liveroom');
+    if (liveRoom) sessionStorage.setItem('djj20263_livepage_pending_room', JSON.stringify(liveRoom));
+  } catch (e) {}
+
   function getSession() {
     try {
       var raw = localStorage.getItem(cfg.PROFILE_KEY);

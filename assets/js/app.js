@@ -45,6 +45,17 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
+  // 0B. Live Page Sync (lecturer cursor, laser and annotations shown to students in real time)
+  (function loadLivePageSync() {
+    const page = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const skip = ['login.html', 'interactive_slides.html', 'lecturer_dashboard.html', 'student_analytics.html', 'diagnostic_analytics.html'];
+    if (skip.includes(page) || document.querySelector('script[data-eet-live-page]')) return;
+    const s = document.createElement('script');
+    s.src = 'assets/js/live-page-sync.js';
+    s.setAttribute('data-eet-live-page', '1');
+    document.head.appendChild(s);
+  })();
+
   // 1. Collapsible Sections
   const sectionHeaders = document.querySelectorAll('.section-header');
   sectionHeaders.forEach(header => {
@@ -230,6 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeLightbox() {
       lb.classList.remove('open');
       stageEl.innerHTML = '';
+      lb._sourceMedia = null;
       document.body.style.overflow = '';
     }
 
@@ -250,6 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cloned.style.maxWidth = '100%';
       }
       stageEl.appendChild(cloned);
+      lb._sourceMedia = media; // lets Live Page Sync map the pointer back to the figure on the page
 
       if (capText) {
         const capDiv = document.createElement('div');
@@ -496,6 +509,9 @@ document.addEventListener('DOMContentLoaded', () => {
       <button type="button" class="eet-ann-btn" id="eet-ann-undo" title="Undo Last Stroke (Ctrl+Z)">↩️ Undo</button>
       <button type="button" class="eet-ann-btn" id="eet-ann-vis" title="Hide or Show Drawings">👁️ Hide</button>
       <button type="button" class="eet-ann-btn danger" id="eet-ann-clear" title="Clear All Drawings on This Page">🗑️ Clear</button>
+      <span class="eet-ann-sep"></span>
+      <button type="button" class="eet-ann-btn" id="eet-ann-live" title="Broadcast cursor, laser, annotations and scrolling to students in real time">📡 Go Live</button>
+      <button type="button" class="eet-ann-btn" id="eet-ann-live-link" title="Copy the student join link for this live room" style="display:none;">🔗 Student Link</button>
       <button type="button" class="eet-ann-btn" id="eet-ann-collapse" title="Collapse Toolbar">✕</button>
     `;
 
@@ -600,6 +616,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return true;
       });
       if (removed) redrawAnnotations();
+      return removed;
     }
 
     function renderLaserFrame() {
@@ -690,7 +707,23 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         laserActivePos = null;
       }
+      if (tool === 'cursor') live('pointerHide');
     }
+
+    // Live Page Sync bridge (assets/js/live-page-sync.js loads asynchronously)
+    function live(method, ...args) {
+      const api = window.EETLivePage;
+      if (api && typeof api[method] === 'function') api[method](...args);
+    }
+    function notifyStrokes() {
+      live('strokesChanged', inkVisible);
+    }
+    function bindLiveSource() {
+      live('registerStrokeSource', () => strokes);
+    }
+    const liveScript = document.querySelector('script[data-eet-live-page]');
+    if (window.EETLivePage) bindLiveSource();
+    else if (liveScript) liveScript.addEventListener('load', bindLiveSource);
 
     function openDock() {
       dock.classList.add('open');
@@ -728,10 +761,14 @@ document.addEventListener('DOMContentLoaded', () => {
       sizeBtn.textContent = 'Size: ' + SIZES[sizeIdx].label;
     });
 
+    dock.querySelector('#eet-ann-live').addEventListener('click', () => live('toggleBroadcast'));
+    dock.querySelector('#eet-ann-live-link').addEventListener('click', () => live('copyStudentLink'));
+
     dock.querySelector('#eet-ann-undo').addEventListener('click', () => {
       if (strokes.length > 0) {
         strokes.pop();
         redrawAnnotations();
+        notifyStrokes();
       }
     });
 
@@ -740,12 +777,14 @@ document.addEventListener('DOMContentLoaded', () => {
       inkVisible = !inkVisible;
       visBtn.textContent = inkVisible ? '👁️ Hide' : '👁️ Show';
       redrawAnnotations();
+      notifyStrokes();
     });
 
     dock.querySelector('#eet-ann-clear').addEventListener('click', () => {
       strokes = [];
       activeStroke = null;
       redrawAnnotations();
+      notifyStrokes();
     });
 
     // Drawing / Eraser pointer events on annCanvas
@@ -757,12 +796,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const px = e.clientX + (window.scrollX || 0);
       const py = e.clientY + (window.scrollY || 0);
       if (tool === 'eraser') {
-        eraseNear(px, py);
+        if (eraseNear(px, py)) notifyStrokes();
         return;
       }
       if (!inkVisible) {
         inkVisible = true;
         visBtn.textContent = '👁️ Hide';
+        notifyStrokes();
       }
       const cfg = SIZES[sizeIdx];
       activeStroke = {
@@ -772,7 +812,9 @@ document.addEventListener('DOMContentLoaded', () => {
         alpha: tool === 'highlighter' ? 0.32 : 0.95,
         points: [{ x: px, y: py }]
       };
+      live('beginStroke', activeStroke, e.clientX, e.clientY);
       redrawAnnotations();
+      live('ink', activeStroke);
     });
 
     annCanvas.addEventListener('pointermove', (e) => {
@@ -780,7 +822,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const px = e.clientX + (window.scrollX || 0);
       const py = e.clientY + (window.scrollY || 0);
       if (tool === 'eraser') {
-        eraseNear(px, py);
+        if (eraseNear(px, py)) notifyStrokes();
         return;
       }
       if (!activeStroke) return;
@@ -790,6 +832,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (dx * dx + dy * dy >= 4) {
         activeStroke.points.push({ x: px, y: py });
         redrawAnnotations();
+        live('ink', activeStroke);
       }
     });
 
@@ -797,9 +840,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!isPointerDown) return;
       isPointerDown = false;
       if (activeStroke) {
+        live('endStroke', activeStroke);
         strokes.push(activeStroke);
         activeStroke = null;
         redrawAnnotations();
+        notifyStrokes();
       }
     }
     annCanvas.addEventListener('pointerup', finishStroke);
@@ -807,6 +852,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Laser pointer global tracking (non-blocking)
     window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' || tool !== 'cursor') live('pointer', e.clientX, e.clientY, tool);
       if (tool !== 'laser') return;
       laserActivePos = { x: e.clientX, y: e.clientY };
       laserTrail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
@@ -818,6 +864,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.target.closest('#eet-ann-dock') || e.target.closest('#eet-ann-fab')) return;
       laserRipples.push({ x: e.clientX, y: e.clientY, t: performance.now() });
       ensureLaserLoop();
+      live('pointerClick', e.clientX, e.clientY, 'laser');
     }, { passive: true });
 
     window.addEventListener('scroll', () => {
@@ -841,6 +888,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         strokes.pop();
         redrawAnnotations();
+        notifyStrokes();
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;

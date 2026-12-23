@@ -619,7 +619,7 @@
       if (u) return u;
     }
     try {
-      var ls = localStorage.getItem('djj20263_google_script_url');
+      var ls = localStorage.getItem('djj20263_google_script_url_v2');
       if (ls) return ls;
     } catch (e) {}
     if (window.EET_AUTH_CONFIG && window.EET_AUTH_CONFIG.DEFAULT_WEB_APP_URL) {

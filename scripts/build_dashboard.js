@@ -124,7 +124,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
     <section class="dash-card" id="sec-connection">
       <h2>1. Google Sheets Connection (Apps Script Web App URL)</h2>
       <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.75rem;">
-        Paste your Google Apps Script <strong>Web App URL</strong> (<code>/exec</code>) below, then click <strong>Save &amp; Load Data</strong>. Share the <strong>Copy Student Registration Link</strong> with your class so students connect automatically to your Google Sheet.
+        Paste your Google Apps Script <strong>Web App URL</strong> (<code>/exec</code>) below, then click <strong>Save &amp; Load Data</strong>. Share the <strong>Copy Student Registration Link</strong> with your class. Students always connect to the official URL in <code>assets/js/auth-config.js</code>; a different URL saved here is used only in this browser.
       </p>
       <div class="url-row">
         <input type="url" id="gs-url-input" class="url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
@@ -1780,11 +1780,16 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           return;
         }
         const base = window.location.origin + window.location.pathname.replace('lecturer_dashboard.html', 'login.html');
-        const invite = base + '?api=' + encodeURIComponent(url);
+        const official = (window.EET_AUTH_CONFIG || {}).DEFAULT_WEB_APP_URL || '';
+        if (url !== official) {
+          alert('This Web App URL is only used in your own browser. Students always use the official URL in assets/js/auth-config.js, so update DEFAULT_WEB_APP_URL there first.');
+          return;
+        }
+        const invite = base;
         if (navigator.clipboard) {
           navigator.clipboard.writeText(invite).then(() => {
             statusEl.style.color = '#166534';
-            statusEl.textContent = '✓ Student Registration Link (Auto-Sync Google Sheet) copied! Share it in your class WhatsApp group.';
+            statusEl.textContent = '✓ Student Registration Link copied! Share it in your class WhatsApp group.';
           });
         } else {
           prompt('Copy this registration link for students:', invite);

@@ -196,15 +196,15 @@ const html = `${getHead('Tutorial 2.1 — Electromagnetism & Electrostatics Asse
     const TUT21_BANK = ${JSON.stringify(TUTORIAL_2_1_BANK)};
 
     document.addEventListener('DOMContentLoaded', () => {
-      const user = (typeof EETAuth !== 'undefined' && EETAuth.getUser) ? EETAuth.getUser() : null;
+      const user = window.EETAuth ? window.EETAuth.getSession() : null;
       const role = user ? String(user.role || 'student').toLowerCase() : 'student';
       const isStaffOrAdmin = (role === 'admin' || role === 'staff');
       const userEmail = user ? String(user.email || 'guest').toLowerCase() : 'guest';
       const userName = user ? String(user.name || 'STUDENT').toUpperCase() : 'STUDENT';
       let activeMatric = user ? String(user.matric || userEmail).toUpperCase() : 'DEMO001';
       const userClass = user ? String(user.student_class || user.studentClass || 'DKM').toUpperCase() : 'DKM';
-      const endpoint = (typeof EET_AUTH_CONFIG !== 'undefined' && EET_AUTH_CONFIG.appsScriptUrl) ? EET_AUTH_CONFIG.appsScriptUrl : '';
-      const token = (typeof EETAuth !== 'undefined' && EETAuth.getToken) ? EETAuth.getToken() : '';
+      const endpoint = window.EETAuth ? window.EETAuth.getApiUrl() : '';
+      const token = (user && user.token) || '';
 
       const START_KEY = 'djj20263_tut21_start_v1::' + userEmail;
       const STATE_KEY = 'djj20263_tut21_state_v1::' + userEmail;
@@ -584,28 +584,27 @@ const html = `${getHead('Tutorial 2.1 — Electromagnetism & Electrostatics Asse
         const summaryEl = document.getElementById('final-summary-card');
         const bodyEl = document.getElementById('final-summary-body');
         try {
-          if (endpoint) {
-            const payload = {
-              action: 'log_activity',
-              token: token,
-              email: userEmail,
-              name: userName,
-              matric: activeMatric,
-              student_class: userClass,
-              activity: 'Tutorial 2.1 Submission',
-              topic: 'Topic 2',
-              progress: Math.round((stats.count / 5) * 100) + '% (Tutorial 2.1)',
-              score: stats.sum.toFixed(1) + '/50 (' + stats.pct + '%)',
-              detail: 'Set: ' + assignedSet.map((q) => q.id).join(', ') + ' | ' + integrityTxt
-            };
-            const res = await fetch(endpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-              body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            if (!data || !data.ok) throw new Error((data && data.error) || 'Failed to save record.');
-          }
+          if (!endpoint) throw new Error('Google Sheets connection is not configured. Your score was not saved.');
+          const payload = {
+            action: 'log_activity',
+            token: token,
+            email: userEmail,
+            name: userName,
+            matric: activeMatric,
+            student_class: userClass,
+            activity: 'Tutorial 2.1 Submission',
+            topic: 'Topic 2',
+            progress: Math.round((stats.count / 5) * 100) + '% (Tutorial 2.1)',
+            score: stats.sum.toFixed(1) + '/50 (' + stats.pct + '%)',
+            detail: 'Set: ' + assignedSet.map((q) => q.id).join(', ') + ' | ' + integrityTxt
+          };
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!data || !data.ok) throw new Error((data && data.error) || 'Failed to save record.');
           summaryEl.style.display = 'block';
           bodyEl.innerHTML =
             '<strong>Student:</strong> ' + escapeHtml(userName) + ' (' + escapeHtml(activeMatric) + ' &bull; ' + escapeHtml(userClass) + ')<br>' +

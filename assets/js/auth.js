@@ -5,7 +5,7 @@
 (function() {
   var cfg = window.EET_AUTH_CONFIG || {
     PROFILE_KEY: 'djj20263_student_profile',
-    ENDPOINT_KEY: 'djj20263_google_script_url',
+    ENDPOINT_KEY: 'djj20263_google_script_url_v2',
     DEFAULT_WEB_APP_URL: ''
   };
 
@@ -17,16 +17,10 @@
   var IDLE_MIN_CEIL = 1440;
   var DEFAULT_IDLE_MIN = Number(cfg.IDLE_LOGOUT_DEFAULT_MIN) || 30;
 
-  // Auto-save ?api= Web App URL if provided in invite link
-  try {
-    if (window.location && window.location.search) {
-      var apiParam = new URLSearchParams(window.location.search).get('api');
-      if (apiParam && apiParam.indexOf('https://script.google.com/') === 0) {
-        localStorage.setItem(cfg.ENDPOINT_KEY, apiParam);
-        window.__eet_api_synced = true;
-      }
-    }
-  } catch (e) {}
+  // The backend address never comes from a link: a forged ?api= link could send passwords to
+  // someone else's script. Only the Admin Dashboard (setApiUrl) can override DEFAULT_WEB_APP_URL.
+  // The old key may hold an address saved from such a link, so it is dropped.
+  try { localStorage.removeItem('djj20263_google_script_url'); } catch (e) {}
 
   // Remember ?liveroom= (Live Class link) so it survives a login or locked-topic redirect
   try {

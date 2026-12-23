@@ -8,19 +8,9 @@ const EETTracker = (function() {
   const cfg = (typeof window !== 'undefined' && window.EET_AUTH_CONFIG) || {};
   const STORAGE_KEY = cfg.PROGRESS_KEY || 'djj20263_progress_v2025';
   const PROFILE_KEY = cfg.PROFILE_KEY || 'djj20263_student_profile';
-  const ENDPOINT_KEY = cfg.ENDPOINT_KEY || 'djj20263_google_script_url';
+  const ENDPOINT_KEY = cfg.ENDPOINT_KEY || 'djj20263_google_script_url_v2';
 
   let googleScriptUrl = cfg.DEFAULT_WEB_APP_URL || 'https://script.google.com/macros/s/AKfycbzyqMinna8Q8riamGqnuskBXo4JR-19wZFWuN_zg6l734vY0aA67VH_0cldyS2kOUjA/exec';
-
-  try {
-    if (typeof window !== 'undefined' && window.location && window.location.search) {
-      const apiParam = new URLSearchParams(window.location.search).get('api');
-      if (apiParam && apiParam.startsWith('https://script.google.com/')) {
-        localStorage.setItem(ENDPOINT_KEY, apiParam);
-        googleScriptUrl = apiParam;
-      }
-    }
-  } catch (e) {}
 
   // Active study timer (counts only while tab is visible)
   let activeStudySec = 0;

@@ -8,7 +8,7 @@ window.EET_AUTH_CONFIG = {
   COURSE_TITLE: 'DJJ20263 - Electrical & Electronic Technology',
   PROFILE_KEY: 'djj20263_student_profile',
   PROGRESS_KEY: 'djj20263_progress_v2025',
-  ENDPOINT_KEY: 'djj20263_google_script_url',
+  ENDPOINT_KEY: 'djj20263_google_script_url_v2',
   DEFAULT_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbzyqMinna8Q8riamGqnuskBXo4JR-19wZFWuN_zg6l734vY0aA67VH_0cldyS2kOUjA/exec',
   IDLE_LOGOUT_DEFAULT_MIN: 30,
   BROWSER_SESSION_COOKIE: 'djj20263_browser_session',

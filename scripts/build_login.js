@@ -99,11 +99,6 @@ const loginHtml = `<!DOCTYPE html>
       border-radius: 8px; padding: 0.75rem 0.95rem; margin-bottom: 0.95rem;
       font-size: 0.85rem; display: none;
     }
-    .api-sync-banner {
-      background: #DBEAFE; border: 1px solid #93C5FD; color: #1E3A8A;
-      border-radius: 8px; padding: 0.65rem 0.85rem; margin-bottom: 0.9rem;
-      font-size: 0.83rem; font-weight: 600; display: none;
-    }
     .login-footer-note {
       margin-top: 1.1rem; padding-top: 0.85rem; border-top: 1px solid #E6EFF8;
       font-size: 0.8rem; color: #5B6675; text-align: center;
@@ -119,7 +114,6 @@ const loginHtml = `<!DOCTYPE html>
     </div>
 
     <div class="login-body">
-      <div id="api-sync-banner" class="api-sync-banner"></div>
       <div id="already-logged" class="logged-banner"></div>
 
       <!-- Unified Role Dropdown -->
@@ -254,13 +248,6 @@ const loginHtml = `<!DOCTYPE html>
     document.addEventListener('DOMContentLoaded', () => {
       const cfg = window.EET_AUTH_CONFIG || {};
       const STAFF_DIRECTORY = cfg.STAFF_DIRECTORY || {};
-
-      // Show auto-sync confirmation if opened via lecturer's ?api=... invite link
-      if (window.__eet_api_synced) {
-        const apiBanner = document.getElementById('api-sync-banner');
-        apiBanner.style.display = 'block';
-        apiBanner.textContent = "✓ Cloud connection synced automatically from your lecturer's registration link!";
-      }
 
       const roleDropdown = document.getElementById('role-dropdown');
       const secStudent = document.getElementById('section-student');

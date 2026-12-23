@@ -346,6 +346,42 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
         return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
+      // Submissions come from students' browsers, so treat every field as untrusted before display
+      function cleanSubmission(raw) {
+        if (!raw || typeof raw !== 'object' || !raw.studentId) return null;
+        function str(v, max) { return (v == null || typeof v === 'object') ? '' : String(v).slice(0, max); }
+        function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+        function numOrNull(v) { return (v == null || v === '' || !isFinite(Number(v))) ? null : Number(v); }
+        function url(v) { var s = str(v, 2000); return /^https:\\/\\//i.test(s) ? s : ''; }
+        var out = Object.assign({}, raw);
+        out.studentId = str(raw.studentId, 60);
+        out.studentName = str(raw.studentName, 200);
+        out.studentClass = str(raw.studentClass, 60);
+        out.submittedAt = str(raw.submittedAt, 60);
+        out.ocrAvgConfidence = numOrNull(raw.ocrAvgConfidence);
+        out.questions = (Array.isArray(raw.questions) ? raw.questions : []).map(function(q) {
+          var meta = q && QUESTIONS.find(function(x) { return x.id === q.qid; });
+          if (!meta) return null;
+          return Object.assign({}, q, {
+            qid: meta.id, domain: meta.domain, bloom: meta.bloom,
+            maxMarks: meta.marks,
+            awardedMarks: Math.max(0, Math.min(meta.marks, num(q.awardedMarks))),
+            actualTimeSec: numOrNull(q.actualTimeSec),
+            expectedTimeSec: numOrNull(q.expectedTimeSec),
+            ocrConfidence: numOrNull(q.ocrConfidence),
+            rawResponses: (q.rawResponses && typeof q.rawResponses === 'object') ? q.rawResponses : {},
+            workingText: str(q.workingText, 20000),
+            ocrText: str(q.ocrText, 20000),
+            scanImageUrl: url(q.scanImageUrl),
+            scanViewUrl: url(q.scanViewUrl),
+            errorTags: (Array.isArray(q.errorTags) ? q.errorTags : []).filter(function(t) { return typeof t === 'string' && /^[A-Z0-9_]{1,60}$/.test(t); }),
+            reviewedBy: str(q.reviewedBy, 300),
+            reviewerNote: str(q.reviewerNote, 5000)
+          });
+        }).filter(Boolean);
+        return out;
+      }
+
       function computeStats(sub) {
         var dom = {};
         var bloom = { C1: { got: 0, max: 0 }, C2: { got: 0, max: 0 }, C3: { got: 0, max: 0 }, C4: { got: 0, max: 0 } };
@@ -404,6 +440,7 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
         var statusEl = document.getElementById('da-status-bar');
         var localList = [];
         try { localList = JSON.parse(localStorage.getItem(LOCAL_STORE_KEY) || '[]'); } catch (e) {}
+        localList = (Array.isArray(localList) ? localList : []).map(cleanSubmission).filter(Boolean);
 
         var apiUrl = (window.EETAuth && window.EETAuth.getApiUrl()) || '';
         if (!apiUrl || !profile || !profile.token) {
@@ -422,7 +459,7 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
             if (res && res.ok && Array.isArray(res.diagnostics)) {
               res.diagnostics.forEach(function(row) {
                 try {
-                  var parsed = typeof row.payloadJson === 'string' ? JSON.parse(row.payloadJson) : row;
+                  var parsed = cleanSubmission(typeof row.payloadJson === 'string' ? JSON.parse(row.payloadJson) : row);
                   if (parsed && parsed.studentId) merged[parsed.studentId] = parsed;
                 } catch (e) {}
               });
@@ -528,7 +565,7 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
         var maxTag = sortedTags.length ? sortedTags[0][1] : 1;
         document.getElementById('chart-errors').innerHTML = sortedTags.length
           ? sortedTags.map(function(pair) {
-              return renderBar(pair[0], Math.round((pair[1] / maxTag) * 100), pair[1] + ' occurrence(s)', '#B45309');
+              return renderBar(escHtml(pair[0]), Math.round((pair[1] / maxTag) * 100), pair[1] + ' occurrence(s)', '#B45309');
             }).join('')
           : '<p style="color:#64748B; font-size:0.86rem;">No error tags recorded yet.</p>';
 
@@ -596,7 +633,7 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
             + '<td><strong>' + s.totalMarks + '</strong></td>'
             + '<td>' + s.foundMarks + ' / 50</td>'
             + '<td>' + s.appMarks + ' / 50</td>'
-            + '<td>' + (topT.length ? topT.map(function(t) { return '<span class="da-tag-chip">' + t + '</span>'; }).join('') : '&mdash;') + '</td>'
+            + '<td>' + (topT.length ? topT.map(function(t) { return '<span class="da-tag-chip">' + escHtml(t) + '</span>'; }).join('') : '&mdash;') + '</td>'
             + '<td><span class="da-pill ' + pCls + '">' + s.priority + (s.hiddenGap ? ' (Hidden Gap)' : '') + '</span></td>'
             + '<td>' + (s.reviewFlags > 0 ? ('<span class="da-pill da-pill-mid">' + s.reviewFlags + ' flag(s)</span>') : '<span class="da-pill da-pill-ok">Verified</span>') + '</td>'
             + '<td><button type="button" class="sim-btn btn-open-ind" data-sid="' + escHtml(s.studentId) + '" style="padding:3px 9px; font-size:0.76rem; background:#1F5FA8; color:#FFF;">View Reports</button></td>'
@@ -652,7 +689,7 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
         }
         var topErrors = Object.entries(sub.tagCounts || {}).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 5);
         if (topErrors.length) {
-          evidenceBullets.push('Repeated error patterns: ' + topErrors.map(function(e) { return '<code>' + e[0] + '</code> (&times;' + e[1] + ')'; }).join(', ') + '.');
+          evidenceBullets.push('Repeated error patterns: ' + topErrors.map(function(e) { return '<code>' + escHtml(e[0]) + '</code> (&times;' + e[1] + ')'; }).join(', ') + '.');
         }
         if (sub.hiddenGap) {
           evidenceBullets.push('<strong>Hidden-Gap Flag:</strong> Moderate overall score masks a critical prerequisite weakness that may impede DJJ20263 Topic 2 calculations.');
@@ -701,7 +738,7 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
           + '</div>'
           + '<div>'
           + '<h3 style="font-size:0.9rem; color:#0B2A4A; margin:0 0 0.45rem;">Identified Error Tags</h3>'
-          + (topErrors.length ? topErrors.map(function(e) { return '<span class="da-tag-chip">' + e[0] + ' (&times;' + e[1] + ')</span>'; }).join('') : '<p style="color:#166534; font-size:0.86rem;">No recurring error tags recorded.</p>')
+          + (topErrors.length ? topErrors.map(function(e) { return '<span class="da-tag-chip">' + escHtml(e[0]) + ' (&times;' + e[1] + ')</span>'; }).join('') : '<p style="color:#166534; font-size:0.86rem;">No recurring error tags recorded.</p>')
           + '</div></div>'
           + '<div style="overflow-x:auto; margin-top:0.85rem;"><table class="da-table"><thead><tr><th>QID</th><th>Domain</th><th>Bloom</th><th>Marks</th><th>Time (Actual / Target) &amp; Efficiency</th><th>Student Response &amp; Working Evidence</th><th>Error Tags</th><th>Review</th></tr></thead><tbody>'
           + (sub.questions || []).map(function(qr) {
@@ -713,7 +750,7 @@ const html = `${getHead('Lecturer Diagnostic Analytics, Marking & Answer Scheme'
               return '<tr><td><strong>' + qr.qid + '</strong></td><td>' + qr.domain + '</td><td>' + qr.bloom + '</td><td><strong>' + qr.awardedMarks + '/' + qr.maxMarks + '</strong></td>'
                 + '<td style="font-size:0.77rem;">' + timeCell + '</td>'
                 + '<td style="font-size:0.79rem;"><div>' + escHtml(respStr) + (qr.unableToAnswer ? ' <span class="da-pill da-pill-mid">Unable to Answer</span>' : '') + '</div>' + (qr.workingText ? ('<div style="color:#475569;">Work: ' + escHtml(qr.workingText.slice(0, 140)) + '</div>') : '') + '</td>'
-                + '<td>' + (qr.errorTags || []).map(function(t) { return '<span class="da-tag-chip">' + t + '</span>'; }).join('') + '</td>'
+                + '<td>' + (qr.errorTags || []).map(function(t) { return '<span class="da-tag-chip">' + escHtml(t) + '</span>'; }).join('') + '</td>'
                 + '<td>' + (qr.needsReview ? '<span class="da-pill da-pill-mid">Review</span>' : '<span class="da-pill da-pill-ok">OK</span>') + '</td></tr>';
             }).join('')
           + '</tbody></table></div></div>'

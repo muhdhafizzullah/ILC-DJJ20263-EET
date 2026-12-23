@@ -314,6 +314,20 @@ const calcCheckerSrc = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js'
 check(calcCheckerSrc.includes('scanPaperPhoto') && calcCheckerSrc.includes('tesseract.js'), 'calc-checker.js integrates Tesseract.js OCR photo scanner');
 check(calcCheckerSrc.includes('MAX_ATTEMPTS = 3') && calcCheckerSrc.includes('qualityErrors'), 'calc-checker.js enforces 3-submission limit and explicit image/handwriting error diagnostics');
 
+// Security and wiring regressions (three-tier review, Dec 2026)
+['auth.js', 'tracker.js'].forEach(f => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', f), 'utf8');
+  check(!/\.get\(['"]api['"]\)/.test(src), `${f} never takes the backend address from a ?api= link`);
+});
+const authApi = authSrc.slice(authSrc.indexOf('window.EETAuth = {'));
+['tutorial1_1.html', 'tutorial2_1.html', 'tutorial3_1.html', 'tutorial4_1.html', 'diagnostic.html', 'diagnostic_analytics.html'].forEach(p => {
+  const src = fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+  const missing = [...new Set([...src.matchAll(/EETAuth\.([A-Za-z0-9]+)/g)].map(m => m[1]))].filter(m => !new RegExp('\\b' + m + ':').test(authApi));
+  check(missing.length === 0 && !src.includes('appsScriptUrl'), `${p} calls only functions that EETAuth really has${missing.length ? ' (missing: ' + missing.join(', ') + ')' : ''}`);
+});
+const diagPortalSrc = fs.readFileSync(path.join(__dirname, '..', 'diagnostic_analytics.html'), 'utf8');
+check(diagPortalSrc.includes('map(cleanSubmission)') && diagPortalSrc.includes('parsed = cleanSubmission(') && !diagPortalSrc.includes(`da-tag-chip">' + t + '`), 'diagnostic_analytics.html cleans and escapes student submissions before display');
+
 console.log('\n=== SUMMARY ===');
 console.log(`Total failures: ${failures}`);
 if (failures === 0) {

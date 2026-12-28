@@ -2493,11 +2493,11 @@
             result: 'R<sub>h</sub> = 4 &Omega; (only R<sub>1</sub> = 6 &Omega; and R<sub>h</sub> = 4 &Omega; left in series!)'
           },
           {
-            title: 'Final Reduction: R1 + Rh = R_EQ',
+            title: 'Final Reduction: R1 + Rh = R_EQ (Basic Circuit!)',
             tag: 'FINAL ANSWER',
-            explain: 'Only two resistors remain in a simple series loop from Terminal <strong>A</strong> to Terminal <strong>B</strong>: <strong>R<sub>1</sub> = 6 &Omega;</strong> and <strong>R<sub>h</sub> = 4 &Omega;</strong>. Add them to get the final equivalent resistance!',
-            formula: 'R<sub>EQ</sub> = R<sub>1</sub> + R<sub>h</sub> = 6 + 4 = <strong style="color:#4ADE80; font-size:1.08rem;">10 &Omega;</strong>',
-            result: '🎉 Simplified to a single basic resistor: R<sub>EQ</sub> = 10 &Omega; across terminals A–B!'
+            explain: 'Only two resistors remain in a simple series loop across the <strong>20 V DC supply</strong>: <strong>R<sub>1</sub> = 6 &Omega;</strong> and <strong>R<sub>h</sub> = 4 &Omega;</strong>. Add them to reduce the entire 10-resistor network into one basic single-resistor circuit!',
+            formula: 'R<sub>EQ</sub> = R<sub>1</sub> + R<sub>h</sub> = 6 + 4 = <strong style="color:#4ADE80; font-size:1.08rem;">10 &Omega;</strong> &nbsp;|&nbsp; Total Current: I<sub>T</sub> = V<sub>S</sub> / R<sub>EQ</sub> = 20 V / 10 &Omega; = <strong style="color:#38BDF8;">2.0 A</strong>',
+            result: '🎉 Reduced to the simplest basic circuit: V<sub>S</sub> = 20 V driving R<sub>EQ</sub> = 10 &Omega; (I<sub>T</sub> = 2.0 A)!'
           }
         ];
 
@@ -2638,16 +2638,28 @@
           ctx.fillStyle = '#FBBF24'; ctx.fillText('● Amber = Combining Next', W - 185, 22);
           ctx.fillStyle = '#4ADE80'; ctx.fillText('● Green = Newly Reduced', W - 16, 22);
 
-          // Terminal A-B REQ arrow on left
+          // DC Voltage Supply connected across terminals A (+) and B (-) on the left
           ctx.save();
-          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(64, 92); ctx.lineTo(64, 216); ctx.stroke();
+          ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(64, 72); ctx.lineTo(64, 134);
+          ctx.moveTo(64, 174); ctx.lineTo(64, 236);
+          ctx.stroke();
+          // Source circle
+          ctx.fillStyle = '#0F172A';
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(64, 154, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // + and - polarity inside source
+          ctx.fillStyle = '#F87171'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('+', 64, 149);
           ctx.fillStyle = '#38BDF8';
-          ctx.beginPath(); ctx.moveTo(64, 88); ctx.lineTo(59, 98); ctx.lineTo(69, 98); ctx.closePath(); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(64, 220); ctx.lineTo(59, 210); ctx.lineTo(69, 210); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#0F172A'; ctx.fillRect(42, 141, 44, 22);
-          ctx.fillStyle = '#BAE6FD'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(step === 9 ? '10 Ω' : 'REQ', 64, 156);
+          ctx.fillText('−', 64, 167);
+          // Voltage label to the left
+          ctx.fillStyle = '#BAE6FD'; ctx.font = 'bold 11.5px system-ui, sans-serif'; ctx.textAlign = 'right';
+          ctx.fillText('VS', 38, 150);
+          ctx.fillStyle = '#FDE68A';
+          ctx.fillText('20 V', 38, 165);
           ctx.restore();
 
           if (step === 9) {

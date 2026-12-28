@@ -115,6 +115,16 @@ const html = `${getHead('Tutorial 4.1 — Automation Control System Assessment (
           <button type="button" id="btn-staff-preview" class="sim-btn" style="background:#1F5FA8; color:#FFF;">👁️ Preview Set</button>
         </div>
       </div>
+      <div style="margin-top:0.65rem; padding-top:0.6rem; border-top:1px solid rgba(255,255,255,0.18); display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; font-size:0.8rem;">
+        <strong style="color:#FFE6A8;">📅 Session / Period Schedule:</strong>
+        <select id="tut-sched-session" style="padding:0.35rem 0.55rem; border-radius:6px; border:none; font-size:0.8rem; max-width:220px;">
+          <option value="">-- Custom Dates / No Session --</option>
+        </select>
+        <label style="color:#E2E8F0;">From: <input type="date" id="tut-sched-start" style="padding:0.3rem 0.45rem; border-radius:6px; border:none; font-size:0.8rem;"></label>
+        <label style="color:#E2E8F0;">Until: <input type="date" id="tut-sched-end" style="padding:0.3rem 0.45rem; border-radius:6px; border:none; font-size:0.8rem;"></label>
+        <button type="button" id="btn-save-sched" class="sim-btn" style="background:#16A34A; color:#FFF; padding:0.36rem 0.75rem; font-size:0.78rem; font-weight:800;">💾 Save Schedule &amp; Open</button>
+        <button type="button" id="btn-clear-sched" class="sim-btn" style="background:#475569; color:#FFF; padding:0.36rem 0.7rem; font-size:0.78rem;">✖ Clear Dates</button>
+      </div>
       <div id="staff-release-msg" style="margin-top:0.55rem; font-size:0.84rem; font-weight:700; color:#FFE6A8;"></div>
     </section>
 
@@ -122,7 +132,7 @@ const html = `${getHead('Tutorial 4.1 — Automation Control System Assessment (
     <section id="student-locked-view" class="tut-lock-box" style="display:none;">
       <div style="font-size:2.6rem; margin-bottom:0.5rem;">🔒</div>
       <h2 style="color:#92400E; margin:0 0 0.5rem; font-size:1.3rem;">Tutorial 4.1 Is Currently Locked</h2>
-      <p style="color:#78350F; max-width:560px; margin:0 auto 1rem; font-size:0.93rem;">
+      <p id="student-lock-reason" style="color:#78350F; max-width:560px; margin:0 auto 1rem; font-size:0.93rem;">
         Your lecturer (Admin / Staff) has not released <strong>Tutorial 4.1</strong> yet. Please wait for your lecturer&rsquo;s instruction during the tutorial session, then click refresh below.
       </p>
       <button type="button" id="btn-recheck-lock" class="sim-btn" style="background:#0B2A4A; color:#FFF;">🔄 Check Release Status</button>
@@ -177,6 +187,7 @@ const html = `${getHead('Tutorial 4.1 — Automation Control System Assessment (
         <div id="final-summary-body" style="font-size:0.92rem; line-height:1.65;"></div>
         <div style="margin-top:0.85rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
           <button type="button" id="btn-download-report" class="sim-btn" style="background:#0B2A4A; color:#FFE6A8; font-weight:700;">📥 Download Submission Report (Printable)</button>
+          <button type="button" id="btn-new-random-set" class="sim-btn" style="background:#7C3AED; color:#FFF; font-weight:800;">🎲 Generate New Random Set (Extra Practice)</button>
         </div>
       </section>
     </div>
@@ -618,6 +629,24 @@ const html = `${getHead('Tutorial 4.1 — Automation Control System Assessment (
         }
       }
 
+      let currentSchedule = { open: false, enabled: false, session_code: '', session_label: '', start_date: '', end_date: '', reason: '' };
+      let activeSessionsList = [];
+      let practiceRound = 0;
+      let customSeed = '';
+
+      function populateScheduleControls() {
+        const sel = document.getElementById('tut-sched-session');
+        const inpS = document.getElementById('tut-sched-start');
+        const inpE = document.getElementById('tut-sched-end');
+        if (sel) {
+          sel.innerHTML = '<option value="">-- Custom Dates / No Session --</option>' +
+            activeSessionsList.map(s => '<option value="' + s.session_code + '">' + (s.label || s.session_code) + ' (' + (s.start_date || '?') + ' to ' + (s.end_date || '?') + ')</option>').join('');
+          if (currentSchedule.session_code) sel.value = currentSchedule.session_code;
+        }
+        if (inpS) inpS.value = currentSchedule.start_date || '';
+        if (inpE) inpE.value = currentSchedule.end_date || '';
+      }
+
       async function checkReleaseStatus() {
         const statusEl = document.getElementById('staff-release-status');
         const toggleBtn = document.getElementById('btn-toggle-release');
@@ -635,14 +664,19 @@ const html = `${getHead('Tutorial 4.1 — Automation Control System Assessment (
             const j = await r.json();
             if (j && j.ok) {
               tutorialEnabled = !!j.tutorial_4_1_enabled;
+              if (j.tutorial_schedules && j.tutorial_schedules['4.1']) currentSchedule = j.tutorial_schedules['4.1'];
+              if (Array.isArray(j.active_sessions)) { activeSessionsList = j.active_sessions; populateScheduleControls(); }
             }
           }
         } catch (e) {}
 
         if (statusEl && toggleBtn) {
+          const schedSummary = (currentSchedule.start_date || currentSchedule.end_date)
+            ? (' • Schedule: ' + (currentSchedule.session_label || currentSchedule.session_code || 'Custom') + ' (' + (currentSchedule.start_date || 'Any') + ' → ' + (currentSchedule.end_date || 'Any') + ')')
+            : '';
           statusEl.textContent = tutorialEnabled
-            ? '🟢 Tutorial 4.1 is UNLOCKED (Visible to all students)'
-            : '🔴 Tutorial 4.1 is LOCKED (Hidden from students)';
+            ? ('🟢 Tutorial 4.1 is OPEN' + schedSummary)
+            : ('🔴 Tutorial 4.1 is LOCKED (' + (currentSchedule.reason || 'Locked by lecturer') + ')' + schedSummary);
           toggleBtn.textContent = tutorialEnabled ? '🔒 Lock from Students' : '🔓 Unlock for Students';
           toggleBtn.style.background = tutorialEnabled ? '#DC2626' : '#16A34A';
           toggleBtn.style.color = '#FFFFFF';
@@ -650,16 +684,21 @@ const html = `${getHead('Tutorial 4.1 — Automation Control System Assessment (
 
         if (!tutorialEnabled && !isStaffOrAdmin) {
           lockView.style.display = 'block';
+          const reasonEl = document.getElementById('student-lock-reason');
+          if (reasonEl && currentSchedule && currentSchedule.reason && currentSchedule.reason !== 'Locked by lecturer') {
+            reasonEl.innerHTML = '<strong>📅 Schedule Notice:</strong> ' + currentSchedule.reason + '<br>Please return during the active tutorial period or check with your lecturer.';
+          }
           briefView.style.display = 'none';
           workView.style.display = 'none';
           return;
         }
 
         lockView.style.display = 'none';
-        assignedSet = pickFiveQuestions(activeMatric);
+        assignedSet = pickFiveQuestions(customSeed || activeMatric);
         loadSavedState();
+        const pracTag = practiceRound > 0 ? (' • 🎲 Extra Practice Set #' + practiceRound) : '';
         document.getElementById('student-id-banner').textContent =
-          'Assigned to: ' + userName + ' (' + activeMatric + ' • ' + userClass + ') — Unique Set: ' + assignedSet.map((q) => q.id).join(', ');
+          'Assigned to: ' + userName + ' (' + activeMatric + ' • ' + userClass + pracTag + ') — Unique Set: ' + assignedSet.map((q) => q.id).join(', ');
 
         if (localStorage.getItem(START_KEY) || isStaffOrAdmin) {
           briefView.style.display = 'block';
@@ -670,6 +709,62 @@ const html = `${getHead('Tutorial 4.1 — Automation Control System Assessment (
           briefView.style.display = 'block';
           workView.style.display = 'none';
         }
+      }
+
+      const btnNewRandom = document.getElementById('btn-new-random-set');
+      if (btnNewRandom) {
+        btnNewRandom.addEventListener('click', () => {
+          if (!confirm('Generate a brand-new random set of 5 questions from the 100-question bank for extra practice? (Your previous submitted score remains safely recorded.)')) return;
+          practiceRound++;
+          customSeed = activeMatric + '#PRACTICE-' + practiceRound + '-' + Date.now();
+          try { localStorage.removeItem(STATE_KEY); localStorage.setItem(START_KEY, String(Date.now())); } catch (e) {}
+          document.getElementById('final-summary-card').style.display = 'none';
+          assignedSet = pickFiveQuestions(customSeed);
+          document.getElementById('student-id-banner').textContent =
+            'Assigned to: ' + userName + ' (' + activeMatric + ' • ' + userClass + ' • 🎲 Extra Practice Set #' + practiceRound + ') — Unique Set: ' + assignedSet.map((q) => q.id).join(', ');
+          renderQuestions();
+          startTimer();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      const selSched = document.getElementById('tut-sched-session');
+      if (selSched) {
+        selSched.addEventListener('change', () => {
+          const picked = activeSessionsList.find(s => s.session_code === selSched.value);
+          if (picked) {
+            if (picked.start_date) document.getElementById('tut-sched-start').value = picked.start_date;
+            if (picked.end_date) document.getElementById('tut-sched-end').value = picked.end_date;
+          }
+        });
+      }
+      if (isStaffOrAdmin) {
+        const saveSched = async (payloadObj, okTxt) => {
+          const msgEl = document.getElementById('staff-release-msg');
+          msgEl.textContent = '⏳ Saving Tutorial 4.1 schedule...';
+          try {
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+              body: JSON.stringify(Object.assign({ action: 'staff_set_tutorial_access', token: token, tutorial_id: '4.1' }, payloadObj))
+            });
+            const data = await res.json();
+            if (!data || !data.ok) throw new Error((data && data.error) || 'Update failed.');
+            msgEl.textContent = okTxt;
+            checkReleaseStatus();
+          } catch (err) { msgEl.textContent = '❌ Error: ' + err.message; }
+        };
+        document.getElementById('btn-save-sched').addEventListener('click', () => {
+          saveSched({
+            enabled: true,
+            session_code: document.getElementById('tut-sched-session').value,
+            start_date: document.getElementById('tut-sched-start').value,
+            end_date: document.getElementById('tut-sched-end').value
+          }, '✅ Schedule saved! Tutorial 4.1 opens automatically within the configured period.');
+        });
+        document.getElementById('btn-clear-sched').addEventListener('click', () => {
+          saveSched({ enabled: tutorialEnabled, clear_schedule: true }, '✅ Schedule cleared (manual Lock/Unlock mode).');
+        });
       }
 
       document.getElementById('btn-recheck-lock').addEventListener('click', checkReleaseStatus);

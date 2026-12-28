@@ -122,6 +122,16 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
           <button type="button" id="btn-staff-preview" class="sim-btn" style="background:#1F5FA8; color:#FFF;">👁️ Preview Set</button>
         </div>
       </div>
+      <div style="margin-top:0.65rem; padding-top:0.6rem; border-top:1px solid rgba(255,255,255,0.18); display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; font-size:0.8rem;">
+        <strong style="color:#FFE6A8;">📅 Session / Period Schedule:</strong>
+        <select id="tut-sched-session" style="padding:0.35rem 0.55rem; border-radius:6px; border:none; font-size:0.8rem; max-width:220px;">
+          <option value="">-- Custom Dates / No Session --</option>
+        </select>
+        <label style="color:#E2E8F0;">From: <input type="date" id="tut-sched-start" style="padding:0.3rem 0.45rem; border-radius:6px; border:none; font-size:0.8rem;"></label>
+        <label style="color:#E2E8F0;">Until: <input type="date" id="tut-sched-end" style="padding:0.3rem 0.45rem; border-radius:6px; border:none; font-size:0.8rem;"></label>
+        <button type="button" id="btn-save-sched" class="sim-btn" style="background:#16A34A; color:#FFF; padding:0.36rem 0.75rem; font-size:0.78rem; font-weight:800;">💾 Save Schedule &amp; Open</button>
+        <button type="button" id="btn-clear-sched" class="sim-btn" style="background:#475569; color:#FFF; padding:0.36rem 0.7rem; font-size:0.78rem;">✖ Clear Dates</button>
+      </div>
       <div id="staff-release-msg" style="margin-top:0.55rem; font-size:0.84rem; font-weight:700; color:#FFE6A8;"></div>
     </section>
 
@@ -129,7 +139,7 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
     <section id="student-locked-view" class="tut-lock-box" style="display:none;">
       <div style="font-size:2.6rem; margin-bottom:0.5rem;">🔒</div>
       <h2 style="color:#92400E; margin:0 0 0.5rem; font-size:1.3rem;">Tutorial 1.1 Is Currently Locked</h2>
-      <p style="color:#78350F; max-width:560px; margin:0 auto 1rem; font-size:0.93rem;">
+      <p id="student-lock-reason" style="color:#78350F; max-width:560px; margin:0 auto 1rem; font-size:0.93rem;">
         Your lecturer (Admin / Staff) has not released <strong>Tutorial 1.1</strong> yet. Please wait for your lecturer&rsquo;s instruction during the tutorial session, then click refresh below.
       </p>
       <button type="button" id="btn-recheck-lock" class="sim-btn" style="background:#0B2A4A; color:#FFF;">🔄 Check Release Status</button>
@@ -216,6 +226,7 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
         </p>
         <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
           <button type="button" id="btn-final-submit" class="sim-btn" style="background:#16A34A; color:#FFF; font-size:0.95rem;">✅ Submit Final Tutorial 1.1 Score</button>
+          <button type="button" id="btn-new-random-set" class="sim-btn" style="background:#7C3AED; color:#FFF; font-size:0.92rem; font-weight:800; display:none;">🎲 Generate New Random Set (Extra Practice)</button>
           <button type="button" id="btn-download-report-bottom" class="sim-btn" style="background:#0B2A4A; color:#FFF;">📥 Download Submission Receipt</button>
           <button type="button" id="btn-download-json" class="sim-btn" style="background:#1F5FA8; color:#FFF;">📦 Download JSON Records</button>
         </div>
@@ -928,6 +939,8 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
         state.submitted = true;
         saveState();
         if (!isStaff) lockUploadsOnExpire();
+        const btnRandAfter = document.getElementById('btn-new-random-set');
+        if (btnRandAfter) btnRandAfter.style.display = 'inline-block';
 
         const elapsedSec = state.startedAt ? Math.min(DURATION_SEC, Math.floor((Date.now() - state.startedAt) / 1000)) : 0;
         const timeStr = EETTracker.formatDuration ? EETTracker.formatDuration(elapsedSec) : (Math.floor(elapsedSec / 60) + 'm');
@@ -1062,18 +1075,30 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
         startClock();
       });
 
+      let currentSchedule = { open: false, enabled: false, session_code: '', session_label: '', start_date: '', end_date: '', reason: '' };
+      let activeSessionsList = [];
+
       function refreshViewForRole() {
-        assignedQuestions = pickQuestionsForMatric(activeMatric);
+        const seedStr = (state && state.customSeed) ? state.customSeed : activeMatric;
+        assignedQuestions = pickQuestionsForMatric(seedStr);
         const banner = document.getElementById('student-id-banner');
         if (banner) {
-          banner.textContent = 'Assigned Set for ' + String(profile.name || 'User').toUpperCase() + ' (' + activeMatric + '): [' + assignedQuestions.map(q => q.id).join(', ') + ']';
+          const pracTag = (state && state.practiceRound > 0) ? (' • 🎲 Extra Practice Set #' + state.practiceRound) : '';
+          banner.textContent = 'Assigned Set for ' + String(profile.name || 'User').toUpperCase() + ' (' + activeMatric + pracTag + '): [' + assignedQuestions.map(q => q.id).join(', ') + ']';
+        }
+        const btnRand = document.getElementById('btn-new-random-set');
+        if (btnRand) {
+          btnRand.style.display = (isStaff || (state && state.submitted)) ? 'inline-block' : 'none';
         }
 
         if (isStaff) {
           staffPanel.style.display = 'block';
+          const schedSummary = (currentSchedule.start_date || currentSchedule.end_date)
+            ? (' • Schedule: ' + (currentSchedule.session_label || currentSchedule.session_code || 'Custom') + ' (' + (currentSchedule.start_date || 'Any') + ' → ' + (currentSchedule.end_date || 'Any') + ')')
+            : '';
           staffStatus.textContent = isUnlocked
-            ? '🔓 UNLOCKED — Students can currently view and attempt Tutorial 1.1'
-            : '🔒 LOCKED — Hidden from students until you click Unlock';
+            ? ('🔓 OPEN FOR STUDENTS' + schedSummary)
+            : ('🔒 LOCKED (' + (currentSchedule.reason || 'Locked by lecturer') + ')' + schedSummary);
           btnToggleRelease.textContent = isUnlocked ? '🔒 Lock Tutorial 1.1' : '🔓 Unlock for Students';
           btnToggleRelease.style.background = isUnlocked ? '#DC2626' : '#16A34A';
           btnToggleRelease.style.color = '#FFFFFF';
@@ -1087,6 +1112,10 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
 
         if (!isUnlocked) {
           lockedView.style.display = 'block';
+          const reasonEl = document.getElementById('student-lock-reason');
+          if (reasonEl && currentSchedule && currentSchedule.reason && currentSchedule.reason !== 'Locked by lecturer') {
+            reasonEl.innerHTML = '<strong>📅 Schedule Notice:</strong> ' + currentSchedule.reason + '<br>Please return during the active tutorial period or check with your lecturer.';
+          }
           briefingCard.style.display = 'none';
           workspace.style.display = 'none';
           return;
@@ -1105,6 +1134,19 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
         }
       }
 
+      function populateScheduleControls() {
+        const sel = document.getElementById('tut-sched-session');
+        const inpS = document.getElementById('tut-sched-start');
+        const inpE = document.getElementById('tut-sched-end');
+        if (sel) {
+          sel.innerHTML = '<option value="">-- Custom Dates / No Session --</option>' +
+            activeSessionsList.map(s => '<option value="' + s.session_code + '">' + (s.label || s.session_code) + ' (' + (s.start_date || '?') + ' to ' + (s.end_date || '?') + ')</option>').join('');
+          if (currentSchedule.session_code) sel.value = currentSchedule.session_code;
+        }
+        if (inpS) inpS.value = currentSchedule.start_date || '';
+        if (inpE) inpE.value = currentSchedule.end_date || '';
+      }
+
       function fetchReleaseStatus() {
         const url = EETTracker.getScriptUrl();
         if (!url) {
@@ -1116,12 +1158,94 @@ const html = `${getHead('Tutorial 1.1 — Individual DC Network Assessment (Topi
           .then(r => r.json())
           .then(d => {
             isUnlocked = !!(d && d.tutorial_1_1_enabled === true);
+            if (d && d.tutorial_schedules && d.tutorial_schedules['1.1']) {
+              currentSchedule = d.tutorial_schedules['1.1'];
+            }
+            if (d && Array.isArray(d.active_sessions)) {
+              activeSessionsList = d.active_sessions;
+              populateScheduleControls();
+            }
             refreshViewForRole();
           })
           .catch(() => {
             isUnlocked = false;
             refreshViewForRole();
           });
+      }
+
+      const selSched = document.getElementById('tut-sched-session');
+      if (selSched) {
+        selSched.addEventListener('change', () => {
+          const picked = activeSessionsList.find(s => s.session_code === selSched.value);
+          if (picked) {
+            const inpS = document.getElementById('tut-sched-start');
+            const inpE = document.getElementById('tut-sched-end');
+            if (inpS && picked.start_date) inpS.value = picked.start_date;
+            if (inpE && picked.end_date) inpE.value = picked.end_date;
+          }
+        });
+      }
+
+      function saveTutorialSchedule(payloadObj, okMsg) {
+        const url = EETTracker.getScriptUrl();
+        if (!url) return;
+        staffMsg.textContent = '⏳ Saving Tutorial 1.1 schedule to Google Apps Script...';
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          body: JSON.stringify(Object.assign({
+            action: 'staff_set_tutorial_access',
+            token: profile.token || '',
+            tutorial_id: '1.1'
+          }, payloadObj))
+        })
+          .then(r => r.json())
+          .then(res => {
+            if (!res || !res.ok) {
+              staffMsg.textContent = '✗ ' + ((res && res.error) || 'Failed — ensure the latest Code.gs is deployed as a New version.');
+              return;
+            }
+            isUnlocked = !!res.tutorial_1_1_enabled;
+            if (res.schedule) { currentSchedule = res.schedule; populateScheduleControls(); }
+            staffMsg.textContent = okMsg;
+            refreshViewForRole();
+          })
+          .catch(() => { staffMsg.textContent = '✗ Connection error saving schedule.'; });
+      }
+
+      const btnSaveSched = document.getElementById('btn-save-sched');
+      if (btnSaveSched) {
+        btnSaveSched.addEventListener('click', () => {
+          const sc = (document.getElementById('tut-sched-session') || {}).value || '';
+          const sd = (document.getElementById('tut-sched-start') || {}).value || '';
+          const ed = (document.getElementById('tut-sched-end') || {}).value || '';
+          saveTutorialSchedule({ enabled: true, session_code: sc, start_date: sd, end_date: ed }, '✓ Schedule saved! Tutorial 1.1 will open automatically within the set period.');
+        });
+      }
+
+      const btnClearSched = document.getElementById('btn-clear-sched');
+      if (btnClearSched) {
+        btnClearSched.addEventListener('click', () => {
+          saveTutorialSchedule({ enabled: isUnlocked, clear_schedule: true }, '✓ Date schedule cleared (manual Lock/Unlock mode).');
+        });
+      }
+
+      const btnNewRandom = document.getElementById('btn-new-random-set');
+      if (btnNewRandom) {
+        btnNewRandom.addEventListener('click', () => {
+          if (!confirm('Generate a brand-new random set of 5 questions from the 100-question bank for extra practice? (Your previous submitted score remains safely recorded.)')) return;
+          state.practiceRound = (state.practiceRound || 0) + 1;
+          state.customSeed = activeMatric + '#PRACTICE-' + state.practiceRound + '-' + Date.now();
+          state.startedAt = Date.now();
+          state.submitted = false;
+          state.answers = {};
+          state.hashes = {};
+          saveState();
+          finalStatus.textContent = '🎲 Loaded Extra Practice Set #' + state.practiceRound + '! Good luck!';
+          finalStatus.style.color = '#7C3AED';
+          refreshViewForRole();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
       }
 
       if (btnToggleRelease) {

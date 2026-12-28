@@ -486,20 +486,79 @@ function isTutorialEnabled_(tutId) {
   return String(PropertiesService.getScriptProperties().getProperty(key) || 'false').toLowerCase() === 'true';
 }
 
-function isTutorial11Enabled_() {
-  return isTutorialEnabled_('1.1');
+function getTutorialSchedule_(tutId) {
+  var key = 'TUTORIAL_' + String(tutId || '1.1').replace(/[^A-Za-z0-9]+/g, '_').toUpperCase() + '_SCHEDULE';
+  var raw = String(PropertiesService.getScriptProperties().getProperty(key) || '').trim();
+  if (!raw) return { session_code: '', start_date: '', end_date: '' };
+  try {
+    var obj = JSON.parse(raw);
+    return {
+      session_code: String(obj.session_code || '').trim().toUpperCase(),
+      start_date: toYmd_(obj.start_date),
+      end_date: toYmd_(obj.end_date)
+    };
+  } catch (e) {
+    return { session_code: '', start_date: '', end_date: '' };
+  }
 }
 
-function isTutorial21Enabled_() {
-  return isTutorialEnabled_('2.1');
+function getTutorialEffectiveStatus_(tutId, sessSheet) {
+  var enabled = isTutorialEnabled_(tutId);
+  var sched = getTutorialSchedule_(tutId);
+  var sCode = sched.session_code;
+  var sLabel = '';
+  var sStart = sched.start_date;
+  var sEnd = sched.end_date;
+  var sStatus = 'active';
+  if (sCode && sessSheet) {
+    var sObj = findSessionRow_(sessSheet, sCode);
+    if (sObj) {
+      sLabel = String(sObj.row[1] || sCode).trim();
+      sStatus = String(sObj.row[4] || 'active').trim().toLowerCase();
+      if (!sStart) sStart = toYmd_(sObj.row[2]);
+      if (!sEnd) sEnd = toYmd_(sObj.row[3]);
+    }
+  }
+  var today = todayMyDate_();
+  var open = enabled;
+  var reason = enabled ? 'Open for students' : 'Locked by lecturer';
+  if (enabled) {
+    if (sCode && sStatus !== 'active') {
+      open = false;
+      reason = 'Academic Session ' + (sLabel || sCode) + ' is closed.';
+    } else if (/^\d{4}-\d{2}-\d{2}$/.test(sStart) && today < sStart) {
+      open = false;
+      reason = 'Scheduled to open on ' + sStart + (sLabel ? ' (' + sLabel + ')' : '') + '.';
+    } else if (/^\d{4}-\d{2}-\d{2}$/.test(sEnd) && today > sEnd) {
+      open = false;
+      reason = 'Access period ended on ' + sEnd + (sLabel ? ' (' + sLabel + ')' : '') + '.';
+    }
+  }
+  return {
+    open: open,
+    enabled: enabled,
+    session_code: sCode,
+    session_label: sLabel,
+    start_date: sStart,
+    end_date: sEnd,
+    reason: reason
+  };
 }
 
-function isTutorial31Enabled_() {
-  return isTutorialEnabled_('3.1');
+function isTutorial11Enabled_(sessSheet) {
+  return getTutorialEffectiveStatus_('1.1', sessSheet).open;
 }
 
-function isTutorial41Enabled_() {
-  return isTutorialEnabled_('4.1');
+function isTutorial21Enabled_(sessSheet) {
+  return getTutorialEffectiveStatus_('2.1', sessSheet).open;
+}
+
+function isTutorial31Enabled_(sessSheet) {
+  return getTutorialEffectiveStatus_('3.1', sessSheet).open;
+}
+
+function isTutorial41Enabled_(sessSheet) {
+  return getTutorialEffectiveStatus_('4.1', sessSheet).open;
 }
 
 function doGet(e) {
@@ -513,13 +572,19 @@ function doGet(e) {
     }
 
     if (action === 'get_settings') {
+      var st11 = getTutorialEffectiveStatus_('1.1', s.sess);
+      var st21 = getTutorialEffectiveStatus_('2.1', s.sess);
+      var st31 = getTutorialEffectiveStatus_('3.1', s.sess);
+      var st41 = getTutorialEffectiveStatus_('4.1', s.sess);
       return out_({
         ok: true,
         idle_logout_min: getIdleMin_(),
-        tutorial_1_1_enabled: isTutorial11Enabled_(),
-        tutorial_2_1_enabled: isTutorial21Enabled_(),
-        tutorial_3_1_enabled: isTutorial31Enabled_(),
-        tutorial_4_1_enabled: isTutorial41Enabled_(),
+        tutorial_1_1_enabled: st11.open,
+        tutorial_2_1_enabled: st21.open,
+        tutorial_3_1_enabled: st31.open,
+        tutorial_4_1_enabled: st41.open,
+        tutorial_schedules: { '1.1': st11, '2.1': st21, '3.1': st31, '4.1': st41 },
+        active_sessions: listAllSessions_(s.sess),
         diagnostic_1_enabled: isTutorialEnabled_('diagnostic_1'),
         chatbot_ai_enabled: !!String(PropertiesService.getScriptProperties().getProperty(GEMINI_KEY_PROP) || '').trim()
       });
@@ -1280,16 +1345,31 @@ function doPost(e) {
       if (!tutActor) return denied_('Staff or Admin');
       var enabledVal = !!b.enabled;
       var tutId = String(b.tutorial_id || '1.1');
-      var propKey = 'TUTORIAL_' + tutId.replace(/[^A-Za-z0-9]+/g, '_').toUpperCase() + '_ENABLED';
-      PropertiesService.getScriptProperties().setProperty(propKey, enabledVal ? 'true' : 'false');
+      var cleanId = tutId.replace(/[^A-Za-z0-9]+/g, '_').toUpperCase();
+      var propKey = 'TUTORIAL_' + cleanId + '_ENABLED';
+      var schedKey = 'TUTORIAL_' + cleanId + '_SCHEDULE';
+      var props = PropertiesService.getScriptProperties();
+      props.setProperty(propKey, enabledVal ? 'true' : 'false');
+      if (b.clear_schedule) {
+        props.deleteProperty(schedKey);
+      } else if (typeof b.session_code !== 'undefined' || typeof b.start_date !== 'undefined' || typeof b.end_date !== 'undefined') {
+        var schedObj = {
+          session_code: normalizeSessionCode_(b.session_code || ''),
+          start_date: toYmd_(b.start_date || ''),
+          end_date: toYmd_(b.end_date || '')
+        };
+        props.setProperty(schedKey, JSON.stringify(schedObj));
+      }
+      var eff = getTutorialEffectiveStatus_(tutId, s.sess);
       return out_({
         ok: true,
         tutorial_id: tutId,
-        enabled: enabledVal,
-        tutorial_1_1_enabled: isTutorial11Enabled_(),
-        tutorial_2_1_enabled: isTutorial21Enabled_(),
-        tutorial_3_1_enabled: isTutorial31Enabled_(),
-        tutorial_4_1_enabled: isTutorial41Enabled_(),
+        enabled: eff.open,
+        schedule: eff,
+        tutorial_1_1_enabled: isTutorial11Enabled_(s.sess),
+        tutorial_2_1_enabled: isTutorial21Enabled_(s.sess),
+        tutorial_3_1_enabled: isTutorial31Enabled_(s.sess),
+        tutorial_4_1_enabled: isTutorial41Enabled_(s.sess),
         updated_by: String(tutActor.row[4] || tutActor.row[0] || '')
       });
     }

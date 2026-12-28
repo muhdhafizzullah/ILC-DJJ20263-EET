@@ -1578,18 +1578,30 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             <div class="sim-header"><span>⚡ DC Circuit Component Lab: R, L &amp; C Response (Voltage, Current &amp; Power)</span><span>Interactive Visual Lab</span></div>
             <div class="sim-body">
               <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.85rem;">Compare how a <strong>Resistor (R)</strong>, <strong>Inductor (L)</strong>, and <strong>Capacitor (C)</strong> behave when a DC voltage is switched ON — watch Voltage v(t), Current i(t), and Power p(t) over time:</p>
-              <div class="sim-controls">
-                <div class="sim-field">
-                  <label for="rlc-comp">Component in DC Circuit</label>
-                  <select id="rlc-comp">
-                    <option value="R">Resistor (R) — Constant Current &amp; Power</option>
-                    <option value="L">Inductor (L) — Opposes Current Change</option>
-                    <option value="C">Capacitor (C) — Opposes Voltage Change</option>
-                  </select>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(305px, 1fr)); gap:0.85rem; align-items:stretch; margin-bottom:0.75rem;">
+                <!-- LEFT: 2x2 Compact DC Controls -->
+                <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0.55rem; align-content:start; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.65rem 0.75rem;">
+                  <div class="sim-field" style="margin:0;">
+                    <label for="rlc-comp" style="font-size:0.78rem;">Component in DC Circuit</label>
+                    <select id="rlc-comp" style="font-size:0.78rem; padding:0.32rem 0.4rem;">
+                      <option value="R">Resistor (R) — Constant Current &amp; Power</option>
+                      <option value="L">Inductor (L) — Opposes Current Change</option>
+                      <option value="C">Capacitor (C) — Opposes Voltage Change</option>
+                    </select>
+                  </div>
+                  <div class="sim-field" style="margin:0;"><label for="rlc-vdc" style="font-size:0.78rem;">DC Supply V<sub>DC</sub> (V)</label><input type="number" id="rlc-vdc" value="12" min="1" step="1" style="font-size:0.82rem; padding:0.32rem 0.5rem;"></div>
+                  <div class="sim-field" style="margin:0;"><label for="rlc-r" style="font-size:0.78rem;">Series Resistance R (&Omega;)</label><input type="number" id="rlc-r" value="100" min="1" step="10" style="font-size:0.82rem; padding:0.32rem 0.5rem;"></div>
+                  <div class="sim-field" style="margin:0;"><label for="rlc-val" id="rlc-val-label" style="font-size:0.78rem;">Inductance / Capacitance</label><input type="number" id="rlc-val" value="100" min="1" step="10" style="font-size:0.82rem; padding:0.32rem 0.5rem;"></div>
                 </div>
-                <div class="sim-field"><label for="rlc-vdc">DC Supply V<sub>DC</sub> (V)</label><input type="number" id="rlc-vdc" value="12" min="1" step="1"></div>
-                <div class="sim-field"><label for="rlc-r">Series Resistance R (&Omega;)</label><input type="number" id="rlc-r" value="100" min="1" step="10"></div>
-                <div class="sim-field"><label for="rlc-val" id="rlc-val-label">Inductance / Capacitance</label><input type="number" id="rlc-val" value="100" min="1" step="10"></div>
+
+                <!-- RIGHT: Live Animated Component Physics (R / L / C) -->
+                <div style="background:#0F172A; border:1.5px solid #334155; border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+                  <div style="background:#1E293B; padding:0.3rem 0.65rem; border-bottom:1px solid #334155; display:flex; justify-content:space-between; align-items:center; gap:0.4rem; font-size:0.75rem; font-weight:800; color:#F8FAFC;">
+                    <span id="rlc-anim-title">🎬 Live Component Animation: Resistor (R)</span>
+                    <button type="button" id="rlc-anim-replay" style="background:#1F5FA8; color:#FFF; border:none; border-radius:5px; padding:2px 8px; font-size:0.7rem; font-weight:700; cursor:pointer;">↻ Replay DC ON</button>
+                  </div>
+                  <canvas id="lab-rlc-anim-canvas" width="440" height="162" style="width:100%; height:auto; display:block; flex:1;"></canvas>
+                </div>
               </div>
               <div style="border-radius:8px; overflow:hidden; border:1px solid #334155; background:#0F172A;">
                 <canvas id="lab-rlc-canvas" width="760" height="290" style="width:100%; height:auto; display:block;"></canvas>
@@ -2322,6 +2334,194 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
         if (btnNext) btnNext.addEventListener('click', () => { if (step < getSteps().length - 1) { step++; updateUI(); } });
         if (btnReset) btnReset.addEventListener('click', () => { step = 0; updateUI(); });
         updateUI();
+      })();
+
+      // ================================================================
+      // LIVE ANIMATED COMPONENT PHYSICS (R, L, C) FOR DC COMPONENT LAB
+      // ================================================================
+      (function initDCComponentAnim() {
+        const cv = document.getElementById('lab-rlc-anim-canvas');
+        const selComp = document.getElementById('rlc-comp');
+        const inpV = document.getElementById('rlc-vdc');
+        const inpR = document.getElementById('rlc-r');
+        const inpVal = document.getElementById('rlc-val');
+        const titleEl = document.getElementById('rlc-anim-title');
+        const btnReplay = document.getElementById('rlc-anim-replay');
+        if (!cv || !cv.getContext || !selComp) return;
+        const ctx = cv.getContext('2d');
+
+        let simTau = 0; // 0..6 tau
+        let flowPos = 0;
+        let heatPhase = 0;
+        let lastTs = 0;
+
+        function resetAnim() { simTau = 0; }
+        selComp.addEventListener('change', resetAnim);
+        if (inpV) inpV.addEventListener('input', resetAnim);
+        if (inpR) inpR.addEventListener('input', resetAnim);
+        if (inpVal) inpVal.addEventListener('input', resetAnim);
+        if (btnReplay) btnReplay.addEventListener('click', resetAnim);
+
+        function ptLoop(u) {
+          const x1 = 44, x2 = 396, y1 = 38, y2 = 126;
+          const top = x2 - x1, side = y2 - y1, perim = 2 * (top + side);
+          let d = ((u % 1) + 1) % 1 * perim;
+          if (d < top) return { x: x1 + d, y: y1 };
+          d -= top;
+          if (d < side) return { x: x2, y: y1 + d };
+          d -= side;
+          if (d < top) return { x: x2 - d, y: y2 };
+          d -= top;
+          return { x: x1, y: y2 - d };
+        }
+
+        function render(ts) {
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+
+          const comp = selComp.value || 'R';
+          const V = Math.max(1, parseFloat(inpV && inpV.value) || 12);
+          const R = Math.max(1, parseFloat(inpR && inpR.value) || 100);
+          const val = Math.max(1, parseFloat(inpVal && inpVal.value) || 100);
+
+          // Loop transient smoothly (resets automatically after pausing briefly at steady state)
+          simTau += dt * 1.1;
+          if (simTau > 7.8) simTau = 0;
+          const tEff = Math.min(6, simTau);
+          heatPhase += dt * 4;
+
+          let iNorm = 1;
+          if (comp === 'L') iNorm = 1 - Math.exp(-tEff);
+          else if (comp === 'C') iNorm = Math.exp(-tEff);
+          flowPos += dt * 0.36 * iNorm;
+
+          if (titleEl) {
+            if (comp === 'R') titleEl.textContent = '🎬 Live Animation: Resistor (R) — Constant Current & Heat';
+            else if (comp === 'L') titleEl.textContent = '🎬 Live Animation: Inductor (L) — Expanding Magnetic Flux';
+            else titleEl.textContent = '🎬 Live Animation: Capacitor (C) — Plate Charging → DC Blocked';
+          }
+
+          const W = cv.width, H = cv.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(0, 0, W, H);
+
+          // Wire loop
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 2.2;
+          ctx.strokeRect(44, 38, 352, 88);
+
+          // Animated current particles
+          for (let i = 0; i < 14; i++) {
+            const pt = ptLoop(flowPos + i / 14);
+            if (comp === 'C' && Math.abs(pt.y - 38) < 6 && pt.x > 206 && pt.x < 234) continue;
+            ctx.fillStyle = comp === 'R' ? '#4ADE80' : (comp === 'L' ? '#38BDF8' : '#C084FC');
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 3.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // DC Battery on left wire (x=44, y=82)
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(28, 62, 32, 40);
+          ctx.strokeStyle = '#F87171'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(31, 74); ctx.lineTo(57, 74); ctx.stroke();
+          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 4.2;
+          ctx.beginPath(); ctx.moveTo(37, 88); ctx.lineTo(51, 88); ctx.stroke();
+          ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(V + 'V DC', 22, 85);
+
+          // Component centered on top wire (x=220, y=38)
+          const cx = 220, cy = 38;
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(cx - 48, cy - 20, 96, 40);
+
+          if (comp === 'R') {
+            // Physical 4-band resistor body + rising animated heat waves
+            ctx.fillStyle = '#D97706';
+            ctx.strokeStyle = '#FDE68A';
+            ctx.lineWidth = 1.6;
+            ctx.fillRect(cx - 38, cy - 11, 76, 22);
+            ctx.strokeRect(cx - 38, cy - 11, 76, 22);
+            // Color bands
+            ['#78350F', '#0F172A', '#DC2626', '#FBBF24'].forEach((col, bi) => {
+              ctx.fillStyle = col;
+              ctx.fillRect(cx - 26 + bi * 16, cy - 10, 6, 20);
+            });
+            // Rising heat waves
+            for (let w = -1; w <= 1; w++) {
+              const hx = cx + w * 22;
+              const offset = (heatPhase + w * 1.1) % 3;
+              const alpha = Math.max(0, 1 - offset / 3);
+              ctx.strokeStyle = 'rgba(251,146,60,' + alpha.toFixed(2) + ')';
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.moveTo(hx, cy - 14 - offset * 5);
+              ctx.quadraticCurveTo(hx + 5, cy - 18 - offset * 5, hx, cy - 23 - offset * 5);
+              ctx.stroke();
+            }
+            ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 10.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('R = ' + R + ' Ω  (Constant I = ' + (V / R * 1000).toFixed(0) + ' mA • Heat)', cx, cy + 31);
+          } else if (comp === 'L') {
+            // Expanding magnetic flux rings around copper coil
+            for (let ring = 1; ring <= 3; ring++) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(56,189,248,' + (iNorm * (0.65 - ring * 0.14)).toFixed(2) + ')';
+              ctx.lineWidth = 1.6;
+              ctx.setLineDash([4, 3]);
+              ctx.beginPath();
+              ctx.ellipse(cx, cy, 42 + ring * 10 * iNorm, 12 + ring * 8 * iNorm, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+            // Copper solenoid arcs
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let k = 0; k < 5; k++) ctx.arc(cx - 32 + k * 16, cy, 8, Math.PI, 0, false);
+            ctx.stroke();
+            ctx.fillStyle = '#BAE6FD'; ctx.font = 'bold 10.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('L = ' + val + ' mH  (Flux: ' + Math.round(iNorm * 100) + '% • i rising → steady)', cx, cy + 34);
+          } else {
+            // Parallel plates + accumulating +/- charges & purple E-field
+            const qNorm = 1 - Math.exp(-tEff);
+            ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 48, cy); ctx.lineTo(cx - 10, cy);
+            ctx.moveTo(cx + 10, cy); ctx.lineTo(cx + 48, cy);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(192,132,252,' + (qNorm * 0.35).toFixed(2) + ')';
+            ctx.fillRect(cx - 9, cy - 16, 18, 32);
+            ctx.strokeStyle = '#C084FC'; ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 10, cy - 17); ctx.lineTo(cx - 10, cy + 17);
+            ctx.moveTo(cx + 10, cy - 17); ctx.lineTo(cx + 10, cy + 17);
+            ctx.stroke();
+            if (qNorm > 0.08) {
+              ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+              ctx.fillStyle = '#F87171'; ctx.fillText('+', cx - 18, cy - 6); ctx.fillText('+', cx - 18, cy + 13);
+              ctx.fillStyle = '#38BDF8'; ctx.fillText('−', cx + 18, cy - 6); ctx.fillText('−', cx + 18, cy + 13);
+            }
+            ctx.fillStyle = '#E9D5FF'; ctx.font = 'bold 10.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('C = ' + val + ' µF  (Charge: ' + Math.round(qNorm * 100) + '% • ' + (qNorm > 0.96 ? 'DC Blocked!' : 'Charging...') + ')', cx, cy + 34);
+          }
+
+          // Bottom mini status bar
+          ctx.fillStyle = '#CBD5E1';
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          const statusMsg = comp === 'R'
+            ? 'Steady DC current flows immediately (v, i, p constant)'
+            : (comp === 'L'
+                ? (tEff < 4.5 ? 'Switch ON: Back-EMF slows i(t) while magnetic field builds...' : 'Steady DC (5τ): Flux full, L acts as short circuit!')
+                : (tEff < 4.5 ? 'Switch ON: Surge current charges plates as vC(t) rises...' : 'Fully Charged (5τ): Current stops (i = 0 A, open circuit)!'));
+          ctx.fillText(statusMsg, W / 2, H - 10);
+
+          requestAnimationFrame(render);
+        }
+
+        requestAnimationFrame(render);
       })();
     });
   </script>

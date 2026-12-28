@@ -1870,20 +1870,32 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
                 <button type="button" class="sim-btn" id="acw-pause" style="background:#475569; color:#FFF; margin-left:auto;">⏸ Pause</button>
               </div>
 
-              <div class="sim-controls" style="margin-bottom:0.7rem;">
-                <div class="sim-field"><label for="acw-vs">Supply Voltage V<sub>S</sub>: <strong id="acw-vs-val">230 V</strong></label><input type="range" id="acw-vs" min="1" max="240" value="230" step="1"></div>
-                <div class="sim-field"><label for="acw-r">Resistance R: <strong id="acw-r-val">40 &Omega;</strong></label><input type="range" id="acw-r" min="10" max="200" value="40" step="5"></div>
-                <div class="sim-field"><label for="acw-l">Inductance L: <strong id="acw-l-val">200 mH</strong></label><input type="range" id="acw-l" min="20" max="500" value="200" step="10"></div>
-                <div class="sim-field"><label for="acw-c">Capacitance C: <strong id="acw-c-val">100 &mu;F</strong></label><input type="range" id="acw-c" min="10" max="400" value="100" step="10"></div>
-                <div class="sim-field"><label for="acw-f">AC Frequency f: <strong id="acw-f-val">50 Hz</strong></label><input type="range" id="acw-f" min="10" max="150" value="50" step="5"></div>
-                <div class="sim-field">
-                  <label for="acw-probe">Output Load Probe (V<sub>out</sub>)</label>
-                  <select id="acw-probe">
-                    <option value="VR" selected>Load across R (V_R — Real Output)</option>
-                    <option value="VL">Load across L (V_L — Inductive Output)</option>
-                    <option value="VC">Load across C (V_C — Capacitive Output)</option>
-                    <option value="VS">Total Circuit Voltage (V_S — Supply)</option>
-                  </select>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(305px, 1fr)); gap:0.85rem; align-items:stretch; margin-bottom:0.7rem;">
+                <!-- LEFT: Compact 2-Column Parameter Controls -->
+                <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0.55rem; align-content:start; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.65rem 0.75rem;">
+                  <div class="sim-field" id="acw-box-vs" style="margin:0;"><label for="acw-vs" style="font-size:0.78rem;">Supply V<sub>S</sub>: <strong id="acw-vs-val">230 V</strong></label><input type="range" id="acw-vs" min="1" max="240" value="230" step="1"></div>
+                  <div class="sim-field" id="acw-box-r" style="margin:0;"><label for="acw-r" style="font-size:0.78rem;">Resistance R: <strong id="acw-r-val">40 &Omega;</strong></label><input type="range" id="acw-r" min="10" max="200" value="40" step="5"></div>
+                  <div class="sim-field" id="acw-box-l" style="margin:0;"><label for="acw-l" style="font-size:0.78rem;">Inductance L: <strong id="acw-l-val">200 mH</strong></label><input type="range" id="acw-l" min="20" max="500" value="200" step="10"></div>
+                  <div class="sim-field" id="acw-box-c" style="margin:0;"><label for="acw-c" style="font-size:0.78rem;">Capacitance C: <strong id="acw-c-val">100 &mu;F</strong></label><input type="range" id="acw-c" min="10" max="400" value="100" step="10"></div>
+                  <div class="sim-field" id="acw-box-f" style="margin:0;"><label for="acw-f" style="font-size:0.78rem;">Frequency f: <strong id="acw-f-val">50 Hz</strong></label><input type="range" id="acw-f" min="10" max="150" value="50" step="5"></div>
+                  <div class="sim-field" style="margin:0;">
+                    <label for="acw-probe" style="font-size:0.78rem;">Output Load Probe (V<sub>out</sub>)</label>
+                    <select id="acw-probe" style="font-size:0.78rem; padding:0.32rem 0.45rem;">
+                      <option value="VR" selected>Load across R (V_R)</option>
+                      <option value="VL">Load across L (V_L)</option>
+                      <option value="VC">Load across C (V_C)</option>
+                      <option value="VS">Total Supply (V_S)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- RIGHT: Live Interactive Circuit Diagram (Matches Active Mode) -->
+                <div style="background:#0F172A; border:1.5px solid #334155; border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+                  <div style="background:#1E293B; padding:0.32rem 0.65rem; border-bottom:1px solid #334155; display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; font-weight:800; color:#F8FAFC;">
+                    <span>🔌 LIVE INTERACTIVE CIRCUIT</span>
+                    <span id="acw-ckt-badge" style="color:#FDE68A;">Series R–L–C</span>
+                  </div>
+                  <canvas id="lab-acw-circuit-canvas" width="440" height="218" style="width:100%; height:auto; display:block; flex:1;"></canvas>
                 </div>
               </div>
 
@@ -2312,6 +2324,11 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
       // Interactive AC R / L / C / R-L / R-C / R-L-C Waveform & Leading/Lagging Phasor Lab
       (function initACWaveformLab() {
         const canvas = document.getElementById('lab-acw-canvas');
+        const cktCanvas = document.getElementById('lab-acw-circuit-canvas');
+        const cktBadge = document.getElementById('acw-ckt-badge');
+        const boxR = document.getElementById('acw-box-r');
+        const boxL = document.getElementById('acw-box-l');
+        const boxC = document.getElementById('acw-box-c');
         const infoEl = document.getElementById('lab-acw-info');
         const vsSlider = document.getElementById('acw-vs');
         const rSlider = document.getElementById('acw-r');
@@ -2327,10 +2344,12 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
         const chkVc = document.getElementById('acw-chk-vc');
         if (!canvas || !canvas.getContext) return;
         const ctx = canvas.getContext('2d');
+        const cktCtx = cktCanvas && cktCanvas.getContext ? cktCanvas.getContext('2d') : null;
 
         let mode = 'RLC';
         let paused = false;
         let tPhase = 0;
+        let cktFlow = 0;
 
         document.querySelectorAll('.acw-mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -2382,11 +2401,16 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
           const VR = I * R;
           const VL = I * XL;
           const VC = I * XC;
-          return { Vs, R, XL, XC, Xnet, Z, I, phiRad, phiDeg, pf, VR, VL, VC, f, hasR, hasL, hasC };
+          return { Vs, R, Lraw, Craw, XL, XC, Xnet, Z, I, phiRad, phiDeg, pf, VR, VL, VC, f, hasR, hasL, hasC };
         }
 
         function updateReadout() {
           const p = getParams();
+          if (boxR) boxR.style.opacity = p.hasR ? '1' : '0.42';
+          if (boxL) boxL.style.opacity = p.hasL ? '1' : '0.42';
+          if (boxC) boxC.style.opacity = p.hasC ? '1' : '0.42';
+          const modeTitles = { R: 'Pure R Circuit', L: 'Pure L Circuit', C: 'Pure C Circuit', RL: 'Series R–L Circuit', RC: 'Series R–C Circuit', RLC: 'Series R–L–C Circuit' };
+          if (cktBadge) cktBadge.textContent = (modeTitles[mode] || mode) + ' • I = ' + p.I.toFixed(2) + ' A';
           let stateBadge = '<strong style="color:#16A34A;">IN PHASE / RESONANCE (Unity PF)</strong>';
           if (p.phiDeg > 1.0) {
             stateBadge = '<strong style="color:#EA580C;">LAGGING (Current lags Voltage by ' + p.phiDeg.toFixed(1) + '&deg; — Inductive)</strong>';
@@ -2437,9 +2461,175 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
           ctx.restore();
         }
 
+        function drawLiveCircuit(p) {
+          if (!cktCtx || !cktCanvas) return;
+          const cw = cktCanvas.width, ch = cktCanvas.height;
+          cktCtx.clearRect(0, 0, cw, ch);
+          cktCtx.fillStyle = '#0F172A';
+          cktCtx.fillRect(0, 0, cw, ch);
+
+          // Instantaneous current synced with oscilloscope tPhase (i(t) = sin(-tPhase))
+          const iNorm = Math.sin(-tPhase);
+          const speedScale = Math.min(1.6, Math.max(0.35, p.I / 6));
+          if (!paused) cktFlow += 0.0085 * speedScale * iNorm;
+
+          const x1 = 56, x2 = 398, y1 = 56, y2 = 166;
+          // Active elements list
+          const elems = [];
+          if (p.hasR) elems.push({ key: 'R', probe: 'VR', val: p.R + ' Ω', vVal: p.VR, color: '#38BDF8', label: 'R' });
+          if (p.hasL) elems.push({ key: 'L', probe: 'VL', val: p.Lraw + ' mH (' + p.XL.toFixed(0) + 'Ω)', vVal: p.VL, color: '#FB923C', label: 'L' });
+          if (p.hasC) elems.push({ key: 'C', probe: 'VC', val: p.Craw + ' µF (' + p.XC.toFixed(0) + 'Ω)', vVal: p.VC, color: '#C084FC', label: 'C' });
+
+          // Compute X positions along top rail for 1, 2, or 3 elements
+          const span = x2 - x1;
+          elems.forEach((el, idx) => {
+            el.cx = x1 + (span * (idx + 1)) / (elems.length + 1);
+          });
+
+          // Draw outer wire loop
+          cktCtx.strokeStyle = '#94A3B8';
+          cktCtx.lineWidth = 2.4;
+          cktCtx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+
+          // Moving AC current particles around loop
+          const topLen = x2 - x1, sideLen = y2 - y1, perim = 2 * (topLen + sideLen);
+          function ptOnLoop(u) {
+            let d = ((u % 1) + 1) % 1 * perim;
+            if (d < topLen) return { x: x1 + d, y: y1 };
+            d -= topLen;
+            if (d < sideLen) return { x: x2, y: y1 + d };
+            d -= sideLen;
+            if (d < topLen) return { x: x2 - d, y: y2 };
+            d -= topLen;
+            return { x: x1, y: y2 - d };
+          }
+          for (let i = 0; i < 16; i++) {
+            const pt = ptOnLoop(cktFlow + i / 16);
+            cktCtx.fillStyle = iNorm >= 0 ? '#4ADE80' : '#FB923C';
+            cktCtx.beginPath();
+            cktCtx.arc(pt.x, pt.y, 3.6, 0, Math.PI * 2);
+            cktCtx.fill();
+          }
+
+          // AC Supply Source on left wire (x1, (y1+y2)/2)
+          const sy = (y1 + y2) / 2;
+          const isProbeVS = probeSel && probeSel.value === 'VS';
+          cktCtx.fillStyle = '#0F172A';
+          cktCtx.fillRect(x1 - 22, sy - 22, 44, 44);
+          cktCtx.save();
+          if (isProbeVS) { cktCtx.shadowColor = '#FBBF24'; cktCtx.shadowBlur = 10; }
+          cktCtx.strokeStyle = '#FBBF24';
+          cktCtx.lineWidth = isProbeVS ? 3 : 2.2;
+          cktCtx.beginPath(); cktCtx.arc(x1, sy, 18, 0, Math.PI * 2); cktCtx.stroke();
+          cktCtx.restore();
+          cktCtx.fillStyle = '#FDE68A';
+          cktCtx.font = 'bold 14px system-ui, sans-serif';
+          cktCtx.textAlign = 'center';
+          cktCtx.fillText('~', x1, sy + 5);
+          cktCtx.fillStyle = '#FDE68A';
+          cktCtx.font = 'bold 10px system-ui, sans-serif';
+          cktCtx.fillText('VS = ' + p.Vs + 'V', x1, sy - 25);
+          cktCtx.fillStyle = '#94A3B8';
+          cktCtx.font = '9.5px system-ui, sans-serif';
+          cktCtx.fillText(p.f + ' Hz', x1, sy + 30);
+
+          // Draw each active component along top wire with live voltage badge
+          const activeProbe = probeSel ? probeSel.value : 'VR';
+          elems.forEach((el) => {
+            const isSelected = activeProbe === el.probe;
+            cktCtx.fillStyle = '#0F172A';
+            cktCtx.fillRect(el.cx - 28, y1 - 15, 56, 30);
+
+            cktCtx.save();
+            if (isSelected) { cktCtx.shadowColor = el.color; cktCtx.shadowBlur = 12; }
+            if (el.key === 'R') {
+              cktCtx.fillStyle = '#1E293B';
+              cktCtx.strokeStyle = el.color;
+              cktCtx.lineWidth = isSelected ? 2.8 : 2.2;
+              cktCtx.fillRect(el.cx - 24, y1 - 9, 48, 18);
+              cktCtx.strokeRect(el.cx - 24, y1 - 9, 48, 18);
+            } else if (el.key === 'L') {
+              // Pulsing magnetic flux ellipse
+              if (Math.abs(iNorm) > 0.05) {
+                cktCtx.save();
+                cktCtx.strokeStyle = 'rgba(251,146,60,' + (Math.abs(iNorm) * 0.55).toFixed(2) + ')';
+                cktCtx.setLineDash([3, 3]);
+                cktCtx.lineWidth = 1.4;
+                cktCtx.beginPath(); cktCtx.ellipse(el.cx, y1, 30, 17, 0, 0, Math.PI * 2); cktCtx.stroke();
+                cktCtx.restore();
+              }
+              cktCtx.strokeStyle = el.color;
+              cktCtx.lineWidth = isSelected ? 3.2 : 2.6;
+              cktCtx.beginPath();
+              for (let k = 0; k < 4; k++) cktCtx.arc(el.cx - 18 + k * 12, y1, 6, Math.PI, 0, false);
+              cktCtx.stroke();
+            } else {
+              // Capacitor plates + pulsing +/- charges
+              cktCtx.strokeStyle = '#94A3B8';
+              cktCtx.lineWidth = 2.4;
+              cktCtx.beginPath();
+              cktCtx.moveTo(el.cx - 28, y1); cktCtx.lineTo(el.cx - 6, y1);
+              cktCtx.moveTo(el.cx + 6, y1); cktCtx.lineTo(el.cx + 28, y1);
+              cktCtx.stroke();
+              cktCtx.strokeStyle = el.color;
+              cktCtx.lineWidth = isSelected ? 3.4 : 2.8;
+              cktCtx.beginPath();
+              cktCtx.moveTo(el.cx - 6, y1 - 13); cktCtx.lineTo(el.cx - 6, y1 + 13);
+              cktCtx.moveTo(el.cx + 6, y1 - 13); cktCtx.lineTo(el.cx + 6, y1 + 13);
+              cktCtx.stroke();
+              const qSign = Math.sin(-tPhase - Math.PI / 2);
+              if (Math.abs(qSign) > 0.1) {
+                cktCtx.font = 'bold 10px system-ui, sans-serif';
+                cktCtx.fillStyle = qSign >= 0 ? '#F87171' : '#38BDF8';
+                cktCtx.fillText(qSign >= 0 ? '+' : '−', el.cx - 13, y1 - 7);
+                cktCtx.fillStyle = qSign >= 0 ? '#38BDF8' : '#F87171';
+                cktCtx.fillText(qSign >= 0 ? '−' : '+', el.cx + 13, y1 - 7);
+              }
+            }
+            cktCtx.restore();
+
+            // Component Name & Value above
+            cktCtx.textAlign = 'center';
+            cktCtx.fillStyle = el.color;
+            cktCtx.font = 'bold 10.5px system-ui, sans-serif';
+            cktCtx.fillText(el.label + ' = ' + el.val, el.cx, y1 - 22);
+
+            // Voltage drop pill below component
+            const vTxt = el.probe + ' = ' + el.vVal.toFixed(1) + ' V';
+            cktCtx.fillStyle = isSelected ? 'rgba(251,191,36,0.22)' : 'rgba(30,41,59,0.9)';
+            cktCtx.fillRect(el.cx - 42, y1 + 20, 84, 18);
+            cktCtx.strokeStyle = isSelected ? '#FBBF24' : el.color;
+            cktCtx.lineWidth = isSelected ? 1.6 : 1;
+            cktCtx.strokeRect(el.cx - 42, y1 + 20, 84, 18);
+            cktCtx.fillStyle = isSelected ? '#FDE68A' : '#FFFFFF';
+            cktCtx.font = 'bold 9.8px system-ui, sans-serif';
+            cktCtx.fillText(vTxt, el.cx, y1 + 32);
+          });
+
+          // Live Ammeter (A) on bottom wire center
+          const ax = (x1 + x2) / 2;
+          cktCtx.fillStyle = '#064E3B';
+          cktCtx.strokeStyle = '#34D399';
+          cktCtx.lineWidth = 2.2;
+          cktCtx.beginPath(); cktCtx.arc(ax, y2, 14, 0, Math.PI * 2); cktCtx.fill(); cktCtx.stroke();
+          cktCtx.fillStyle = '#A7F3D0';
+          cktCtx.font = 'bold 11px system-ui, sans-serif';
+          cktCtx.textAlign = 'center';
+          cktCtx.fillText('A', ax, y2 + 4);
+          cktCtx.fillStyle = '#4ADE80';
+          cktCtx.font = 'bold 10.5px system-ui, sans-serif';
+          cktCtx.fillText('I = ' + p.I.toFixed(2) + ' A  |  Z = ' + p.Z.toFixed(1) + ' Ω', ax, y2 + 27);
+
+          // Bottom status bar (current direction)
+          cktCtx.fillStyle = iNorm >= 0 ? '#86EFAC' : '#FDBA74';
+          cktCtx.font = 'bold 10px system-ui, sans-serif';
+          cktCtx.fillText(iNorm >= 0 ? 'AC Current Direction: → Clockwise (+Half-Cycle)' : 'AC Current Direction: ← Counter-Clockwise (−Half-Cycle)', cw / 2, ch - 8);
+        }
+
         function render() {
           if (!paused) tPhase += 0.032;
           const p = getParams();
+          drawLiveCircuit(p);
           const W = canvas.width;
           const H = canvas.height;
           ctx.clearRect(0, 0, W, H);

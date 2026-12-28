@@ -1481,6 +1481,7 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
               <button type="button" id="t1-rs-ex1" class="sim-btn" style="background:#0B2A4A; color:#FFE6A8; font-weight:800;">Example 1: 10-Resistor Ladder (R<sub>EQ</sub> = 10 &Omega;)</button>
               <button type="button" id="t1-rs-ex2" class="sim-btn" style="background:#E2E8F0; color:#0B2A4A; font-weight:800;">Example 2: 6-Resistor Multi-Branch (R<sub>ab</sub> = 57.1 &Omega;)</button>
+              <button type="button" id="t1-rs-ex3" class="sim-btn" style="background:#E2E8F0; color:#0B2A4A; font-weight:800;">Example 3: Dual-Side Source Network (R<sub>ab</sub> = 7.5 &Omega;)</button>
             </div>
 
             <!-- 3-Step Reduction Strategy -->
@@ -1667,6 +1668,7 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
         const btnReset = document.getElementById('t1-rs-reset');
         const btnEx1 = document.getElementById('t1-rs-ex1');
         const btnEx2 = document.getElementById('t1-rs-ex2');
+        const btnEx3 = document.getElementById('t1-rs-ex3');
         const badgeEl = document.getElementById('t1-rs-step-badge');
         const pillsEl = document.getElementById('t1-rs-pills');
         const panelEl = document.getElementById('t1-rs-panel');
@@ -1791,9 +1793,68 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
           }
         ];
 
+        const STEPS_EX3 = [
+          {
+            title: 'Original Dual-Side Circuit (Source E Between a & b)',
+            tag: 'START',
+            explain: 'Notice source <strong>E (15 V)</strong> sits in the <strong>middle</strong> between nodes <strong>a</strong> and <strong>b</strong>, feeding BOTH a <strong>left branch</strong> (10 &Omega;, 5 &Omega;) and a <strong>right network</strong>! Start at the far-right parallel pair: diagonal <strong>12 &Omega;</strong> and vertical <strong>4 &Omega;</strong>.',
+            formula: 'Target: Reduce the right network and left branch separately, then combine both across a–b.',
+            result: 'Next: Combine far-right 12 &Omega; || 4 &Omega; (Parallel)'
+          },
+          {
+            title: 'Combine 12 Ω || 4 Ω (Far-Right Parallel)',
+            tag: 'PARALLEL',
+            explain: 'Diagonal <strong>12 &Omega;</strong> and far-right vertical <strong>4 &Omega;</strong> share the exact same top-right node and bottom rail <strong>b</strong> &mdash; they are in <strong>parallel</strong>.',
+            formula: 'R<sub>a</sub> = (12 &times; 4) / (12 + 4) = 48 / 16 = <strong>3 &Omega;</strong>',
+            result: 'R<sub>a</sub> = 3 &Omega; (now in series with top-right 9 &Omega;!)'
+          },
+          {
+            title: 'Combine 9 Ω + Ra (Right Corner Series)',
+            tag: 'SERIES',
+            explain: '<strong>9 &Omega;</strong> and <strong>R<sub>a</sub> (3 &Omega;)</strong> meet at the top-right corner with no other branch, so they add directly in <strong>series</strong>.',
+            formula: 'R<sub>b</sub> = 9 + R<sub>a</sub> = 9 + 3 = <strong>12 &Omega;</strong>',
+            result: 'R<sub>b</sub> = 12 &Omega; (now in parallel with middle vertical 12 &Omega;!)'
+          },
+          {
+            title: 'Combine 12 Ω || Rb (Middle Vertical Parallel)',
+            tag: 'PARALLEL',
+            explain: 'The middle vertical <strong>12 &Omega;</strong> and <strong>R<sub>b</sub> (12 &Omega;)</strong> connect between the exact same top node and bottom rail <strong>b</strong>. Equal parallel resistors halve!',
+            formula: 'R<sub>c</sub> = (12 &times; 12) / (12 + 12) = 144 / 24 = <strong>6 &Omega;</strong>',
+            result: 'R<sub>c</sub> = 6 &Omega; (next: reduce the top-middle 90 &Omega; || 10 &Omega; pair!)'
+          },
+          {
+            title: 'Combine 90 Ω || 10 Ω (Top-Middle Parallel)',
+            tag: 'PARALLEL',
+            explain: 'Upper <strong>90 &Omega;</strong> and lower <strong>10 &Omega;</strong> connect between the exact same left node <strong>a</strong> and middle node &mdash; combine them in <strong>parallel</strong>.',
+            formula: 'R<sub>d</sub> = (90 &times; 10) / (90 + 10) = 900 / 100 = <strong>9 &Omega;</strong>',
+            result: 'R<sub>d</sub> = 9 &Omega; (now in series with R<sub>c</sub> = 6 &Omega;!)'
+          },
+          {
+            title: 'Combine Rd + Rc (Complete Right Side Series)',
+            tag: 'SERIES',
+            explain: '<strong>R<sub>d</sub> (9 &Omega;)</strong> and <strong>R<sub>c</sub> (6 &Omega;)</strong> form one unbroken series path from node <strong>a</strong> down to node <strong>b</strong> on the right side.',
+            formula: 'R<sub>right</sub> = R<sub>d</sub> + R<sub>c</sub> = 9 + 6 = <strong>15 &Omega;</strong>',
+            result: 'R<sub>right</sub> = 15 &Omega; (next: simplify the left side 10 &Omega; + 5 &Omega;!)'
+          },
+          {
+            title: 'Combine 10 Ω + 5 Ω (Left Side Series)',
+            tag: 'SERIES',
+            explain: 'On the left of source <strong>E</strong>, <strong>10 &Omega;</strong> and <strong>5 &Omega;</strong> form a single unbroken loop from node <strong>a</strong> to node <strong>b</strong> &mdash; add them in <strong>series</strong>.',
+            formula: 'R<sub>left</sub> = 10 + 5 = <strong>15 &Omega;</strong>',
+            result: 'R<sub>left</sub> = 15 &Omega; (now R<sub>left</sub> = 15 &Omega; and R<sub>right</sub> = 15 &Omega; are in parallel across E!)'
+          },
+          {
+            title: 'Final Reduction: R_left || R_right = R_ab (Basic Circuit!)',
+            tag: 'FINAL ANSWER',
+            explain: 'Both <strong>R<sub>left</sub> (15 &Omega;)</strong> and <strong>R<sub>right</sub> (15 &Omega;)</strong> connect directly across terminals <strong>a</strong> and <strong>b</strong> (in parallel with source <strong>E</strong>). Combine them to get <strong>R<sub>ab</sub></strong>!',
+            formula: 'R<sub>ab</sub> = (15 &times; 15) / (15 + 15) = 225 / 30 = <strong style="color:#4ADE80; font-size:1.08rem;">7.5 &Omega;</strong> &nbsp;|&nbsp; I<sub>T</sub> = 15 V / 7.5 &Omega; = <strong style="color:#38BDF8;">2.0 A</strong>',
+            result: '🎉 Reduced to the simplest basic circuit: E = 15 V driving R<sub>ab</sub> = 7.5 &Omega; (I<sub>T</sub> = 2.0 A)!'
+          }
+        ];
+
         let activeEx = 1;
         let step = 0;
-        function getSteps() { return activeEx === 1 ? STEPS_EX1 : STEPS_EX2; }
+        function getSteps() { return activeEx === 1 ? STEPS_EX1 : (activeEx === 2 ? STEPS_EX2 : STEPS_EX3); }
 
         // Node coordinates matching the exam diagram geometry
         const N = {
@@ -2017,6 +2078,91 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
           drawNode(n1, false); drawNode(n1b, false);
         }
 
+        function drawEx3Step() {
+          // Source E vertically at x=240 between a(240,122) and b(240,248)
+          const lT = { x: 74, y: 122 }, lB = { x: 74, y: 248 };
+          const a  = { x: 240, y: 122 }, b  = { x: 240, y: 248 };
+          const tA = { x: 240, y: 48 },  t1 = { x: 430, y: 48 };
+          const n1 = { x: 430, y: 122 }, n1b = { x: 430, y: 248 };
+          const n2 = { x: 640, y: 122 }, n2b = { x: 640, y: 248 };
+
+          // Center DC Voltage Supply E = 15 V between a and b
+          ctx.save();
+          ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y); ctx.lineTo(a.x, 165);
+          ctx.moveTo(a.x, 205); ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+          ctx.fillStyle = '#0F172A'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(a.x, 185, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F87171'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('+', a.x, 180);
+          ctx.fillStyle = '#38BDF8'; ctx.fillText('−', a.x, 198);
+          ctx.fillStyle = '#BAE6FD'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'right';
+          ctx.fillText('E=15V', a.x - 25, 189);
+          ctx.restore();
+
+          if (step === 7) {
+            // Final single resistor R_ab = 7.5 Ohm on right of E
+            drawWire(a, n1); drawWire(b, n1b);
+            drawResistorBetween(n1, n1b, 'R_ab = 7.5 Ω', 'new');
+            drawNode(a, true, 'a'); drawNode(b, true, 'b');
+            return;
+          }
+
+          // LEFT BRANCH (steps 0..5: 10 Ohm + 5 Ohm; step 6: R_left = 15 Ohm)
+          if (step <= 5) {
+            drawWire(lT, lB);
+            drawResistorBetween(lT, a, '10 Ω', step === 5 ? 'highlight' : 'normal');
+            drawResistorBetween(lB, b, '5 Ω', step === 5 ? 'highlight' : 'normal');
+          } else if (step === 6) {
+            drawWire(lT, a); drawWire(lB, b);
+            drawResistorBetween(lT, lB, 'R_left = 15 Ω', 'new');
+          }
+
+          // RIGHT NETWORK
+          if (step <= 4) {
+            drawWire(b, n1b);
+            // Top-middle 90 Ohm || 10 Ohm (steps 0..3) -> Rd = 9 Ohm (step 4)
+            if (step <= 3) {
+              drawWire(a, tA); drawWire(n1, t1);
+              drawResistorBetween(tA, t1, '90 Ω', step === 3 ? 'highlight' : 'normal');
+              drawResistorBetween(a, n1, '10 Ω', step === 3 ? 'highlight' : 'normal');
+            } else {
+              drawResistorBetween(a, n1, 'Rd = 9 Ω', 'new');
+            }
+
+            // Vertical middle 12 Ohm (steps 0..2) -> Rc = 6 Ohm (steps 3..4)
+            if (step <= 2) {
+              drawResistorBetween(n1, n1b, '12 Ω', step === 2 ? 'highlight' : 'normal');
+            } else {
+              drawResistorBetween(n1, n1b, 'Rc = 6 Ω', step === 3 ? 'new' : 'highlight');
+            }
+
+            // Far-right section (steps 0..2)
+            if (step === 0) {
+              drawWire(n1b, n2b);
+              drawResistorBetween(n1, n2, '9 Ω', 'normal');
+              drawResistorBetween(n1b, n2, '12 Ω', 'highlight');
+              drawResistorBetween(n2, n2b, '4 Ω', 'highlight');
+              drawNode(n2, false);
+            } else if (step === 1) {
+              drawResistorBetween(n1, n2, '9 Ω', 'highlight');
+              drawResistorBetween(n1b, n2, 'Ra = 3 Ω', 'new');
+              drawNode(n2, false);
+            } else if (step === 2) {
+              drawCurvedResistor(n1, n1b, 560, 185, 'Rb = 12 Ω', 'new');
+            }
+            drawNode(n1, false); drawNode(n1b, false);
+          } else {
+            // Steps 5..6: Right side reduced to R_right = 15 Ohm
+            drawWire(a, n1); drawWire(b, n1b);
+            drawResistorBetween(n1, n1b, 'R_right = 15 Ω', step === 5 ? 'new' : 'highlight');
+          }
+
+          drawNode(a, true, 'a'); drawNode(b, true, 'b');
+        }
+
         function drawStep() {
           const W = cv.width, H = cv.height;
           ctx.clearRect(0, 0, W, H);
@@ -2030,6 +2176,7 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
           ctx.fillStyle = '#4ADE80'; ctx.fillText('● Green = Newly Reduced', W - 16, 22);
 
           if (activeEx === 2) { drawEx2Step(); return; }
+          if (activeEx === 3) { drawEx3Step(); return; }
 
           drawSupplyLeft('20 V');
 
@@ -2124,7 +2271,7 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
           if (btnPrev) btnPrev.disabled = step === 0;
           if (btnNext) {
             btnNext.disabled = step === STEPS.length - 1;
-            const doneTxt = activeEx === 1 ? '✓ Completed (R_EQ = 10 Ω)' : '✓ Completed (R_ab = 57.1 Ω)';
+            const doneTxt = activeEx === 1 ? '✓ Completed (R_EQ = 10 Ω)' : (activeEx === 2 ? '✓ Completed (R_ab = 57.1 Ω)' : '✓ Completed (R_ab = 7.5 Ω)');
             btnNext.textContent = step === STEPS.length - 1 ? doneTxt : 'Next Step →';
           }
           if (badgeEl) badgeEl.textContent = 'Step ' + step + ' / ' + (STEPS.length - 1) + ' — ' + s.title;
@@ -2159,13 +2306,18 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
         function switchEx(n) {
           activeEx = n;
           step = 0;
-          if (btnEx1) { btnEx1.style.background = n === 1 ? '#0B2A4A' : '#E2E8F0'; btnEx1.style.color = n === 1 ? '#FFE6A8' : '#0B2A4A'; }
-          if (btnEx2) { btnEx2.style.background = n === 2 ? '#0B2A4A' : '#E2E8F0'; btnEx2.style.color = n === 2 ? '#FFE6A8' : '#0B2A4A'; }
+          [btnEx1, btnEx2, btnEx3].forEach((b, idx) => {
+            if (!b) return;
+            const on = (idx + 1) === n;
+            b.style.background = on ? '#0B2A4A' : '#E2E8F0';
+            b.style.color = on ? '#FFE6A8' : '#0B2A4A';
+          });
           updateUI();
         }
 
         if (btnEx1) btnEx1.addEventListener('click', () => switchEx(1));
         if (btnEx2) btnEx2.addEventListener('click', () => switchEx(2));
+        if (btnEx3) btnEx3.addEventListener('click', () => switchEx(3));
         if (btnPrev) btnPrev.addEventListener('click', () => { if (step > 0) { step--; updateUI(); } });
         if (btnNext) btnNext.addEventListener('click', () => { if (step < getSteps().length - 1) { step++; updateUI(); } });
         if (btnReset) btnReset.addEventListener('click', () => { step = 0; updateUI(); });

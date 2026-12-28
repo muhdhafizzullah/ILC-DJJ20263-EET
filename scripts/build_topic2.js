@@ -868,6 +868,126 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             </div>
           </div>
 
+          <!-- 2.4C COMBINED R, L & C CIRCUITS DEEP-DIVE (COMPARISON, IMPEDANCE, RESONANCE & INTERACTIVE LAB 2.4E) -->
+          <div id="sec-2-4-rlc-intro" style="background:linear-gradient(180deg,#ECFDF5 0%,#FFFFFF 100%); border:1.5px solid #6EE7B7; border-radius:12px; padding:1.1rem 1.15rem; margin-bottom:1.25rem;">
+            <h3 style="color:#0B2A4A; margin:0 0 0.45rem; font-size:1.08rem;">🔗 2.4C Combining R, L &amp; C in One Circuit: Impedance (Z), Phase &amp; Resonance</h3>
+            <p style="margin:0 0 0.75rem; font-size:0.92rem;">Now that you understand the <strong>inductor (<em>L</em>)</strong> and <strong>capacitor (<em>C</em>)</strong> individually, we combine <strong>Resistor (<em>R</em>)</strong>, <strong>Inductor (<em>L</em>)</strong>, and <strong>Capacitor (<em>C</em>)</strong> into a single AC circuit. Because <em>X<sub>L</sub></em> (+90&deg;) and <em>X<sub>C</sub></em> (&minus;90&deg;) act in <strong>exact opposite phase directions</strong>, they partially cancel each other — and when <em>X<sub>L</sub> = X<sub>C</sub></em>, the circuit hits <strong>Resonance</strong>!</p>
+
+            <!-- R vs L vs C Quick Comparison Table -->
+            <div class="eet-table-wrap" style="margin-bottom:0.9rem;">
+              <table class="eet-table">
+                <thead>
+                  <tr>
+                    <th>Component</th>
+                    <th>Energy Storage</th>
+                    <th>DC Steady State (<em>f</em> = 0 Hz)</th>
+                    <th>AC Opposition (&Omega;)</th>
+                    <th>Phase Rule (<em>CIVIL</em>)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Resistor (<em>R</em>)</strong></td>
+                    <td>Dissipates as heat (<em>P = I<sup>2</sup>R</em>)</td>
+                    <td>Limits current (<em>I = V/R</em>)</td>
+                    <td><em>R</em> (constant, independent of <em>f</em>)</td>
+                    <td><em>I</em> and <em>V</em> are <strong>in phase</strong> (<em>&phi; = 0&deg;</em>)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Inductor (<em>L</em>)</strong></td>
+                    <td>Magnetic field (<em>W<sub>L</sub> = &frac12;LI<sup>2</sup></em>)</td>
+                    <td><strong>Short circuit</strong> (<em>X<sub>L</sub> = 0 &Omega;</em>)</td>
+                    <td><em>X<sub>L</sub> = 2&pi;fL</em> (rises with <em>f</em>)</td>
+                    <td><em>V</em> leads <em>I</em> &rarr; <strong><em>I</em> lags <em>V</em> by 90&deg;</strong> (<em>V I L</em>)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Capacitor (<em>C</em>)</strong></td>
+                    <td>Electric field (<em>W<sub>C</sub> = &frac12;CV<sup>2</sup></em>)</td>
+                    <td><strong>Open circuit</strong> (<em>X<sub>C</sub> = &infin; &Omega;</em>)</td>
+                    <td><em>X<sub>C</sub> = 1/(2&pi;fC)</em> (drops with <em>f</em>)</td>
+                    <td><em>I</em> leads <em>V</em> &rarr; <strong><em>I</em> leads <em>V</em> by 90&deg;</strong> (<em>C I V</em>)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 4 Key Combined RLC Equations -->
+            <div class="formula-grid" style="margin-bottom:0.95rem;">
+              <div class="formula-card">
+                <div class="formula-label">Total Series RLC Impedance (Z)</div>
+                <div class="formula-math"><var>Z</var> = &radic;(<var>R</var><sup>2</sup> + (<var>X</var><sub>L</sub> &minus; <var>X</var><sub>C</sub>)<sup>2</sup>)</div>
+                <div class="formula-units"><em>Z</em> in Ohms (&Omega;). Phasor combination of <em>R</em> and net reactance (<em>X<sub>L</sub> &minus; X<sub>C</sub></em>).</div>
+              </div>
+              <div class="formula-card">
+                <div class="formula-label">AC Current, Phase &amp; Power Factor</div>
+                <div class="formula-math"><var>I</var> = <span class="frac"><span><var>V</var></span><span><var>Z</var></span></span> &nbsp;|&nbsp; cos &phi; = <span class="frac"><span><var>R</var></span><span><var>Z</var></span></span></div>
+                <div class="formula-units">Phase angle: tan &phi; = (<em>X<sub>L</sub> &minus; X<sub>C</sub></em>)/<em>R</em>. Lagging if <em>X<sub>L</sub> &gt; X<sub>C</sub></em>; Leading if <em>X<sub>C</sub> &gt; X<sub>L</sub></em>.</div>
+              </div>
+              <div class="formula-card">
+                <div class="formula-label">Series Voltage Drops (Phasor Sum)</div>
+                <div class="formula-math"><var>V</var><sub>S</sub> = &radic;(<var>V</var><sub>R</sub><sup>2</sup> + (<var>V</var><sub>L</sub> &minus; <var>V</var><sub>C</sub>)<sup>2</sup>)</div>
+                <div class="formula-units"><em>V<sub>R</sub> = IR</em>, <em>V<sub>L</sub> = IX<sub>L</sub></em>, <em>V<sub>C</sub> = IX<sub>C</sub></em>. Note: <em>V<sub>S</sub> &ne; V<sub>R</sub> + V<sub>L</sub> + V<sub>C</sub></em> arithmetically!</div>
+              </div>
+              <div class="formula-card">
+                <div class="formula-label">Series Resonance Frequency (X<sub>L</sub> = X<sub>C</sub>)</div>
+                <div class="formula-math"><var>f</var><sub>r</sub> = <span class="frac"><span>1</span><span>2&pi;&radic;(<var>L</var><var>C</var>)</span></span></div>
+                <div class="formula-units">At <em>f = f<sub>r</sub></em>: <em>X<sub>L</sub> = X<sub>C</sub></em>, <em>Z<sub>min</sub> = R</em>, <strong>current peaks</strong>, and <em>PF = 1.0</em> (Unity).</div>
+              </div>
+            </div>
+
+            <!-- INTERACTIVE LAB 2.4E: COMBINED SERIES R-L-C CIRCUIT & RESONANCE SIMULATOR -->
+            <div class="sim-box" style="margin-bottom:0; border-color:#059669;">
+              <div class="sim-header">
+                <div>
+                  <h4 class="sim-title">🎛️ Interactive Lab 2.4E: Series R–L–C Circuit — Current Motion, Impedance Triangle &amp; Resonance Curve</h4>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Tune <strong>V</strong>, <strong>f</strong>, <strong>R</strong>, <strong>L</strong>, and <strong>C</strong> — or click <strong>🎯 Jump to Resonance (f<sub>r</sub>)</strong> to watch <em>X<sub>L</sub></em> cancel <em>X<sub>C</sub></em> and current surge to maximum!</p>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+                <button type="button" id="t2-rlc-jump-res" class="sim-btn" style="background:#059669; color:#FFFFFF; font-weight:800;">🎯 Jump to Resonance (f = f<sub>r</sub>)</button>
+                <button type="button" id="t2-rlc-pre-ind" class="sim-btn" style="background:#FEF3C7; color:#92400E; border:1px solid #F59E0B; font-weight:700;">Inductive (X<sub>L</sub> &gt; X<sub>C</sub>)</button>
+                <button type="button" id="t2-rlc-pre-cap" class="sim-btn" style="background:#F3E8FF; color:#6B21A8; border:1px solid #C084FC; font-weight:700;">Capacitive (X<sub>C</sub> &gt; X<sub>L</sub>)</button>
+                <button type="button" id="t2-rlc-pause" class="sim-btn" style="background:#334155; color:#FFFFFF; font-weight:700;">⏸ Pause</button>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:0.6rem; margin-bottom:0.75rem;">
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.5rem 0.65rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-rlc-V">V (RMS):</label><span id="t2-rlc-V-val" style="color:#1F5FA8;">230 V</span>
+                  </div>
+                  <input type="range" id="t2-rlc-V" min="10" max="240" step="5" value="230" style="width:100%;">
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.5rem 0.65rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-rlc-f">Freq (f):</label><span id="t2-rlc-f-val" style="color:#059669;">50 Hz</span>
+                  </div>
+                  <input type="range" id="t2-rlc-f" min="10" max="200" step="1" value="50" style="width:100%;">
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.5rem 0.65rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-rlc-R">R (&Omega;):</label><span id="t2-rlc-R-val" style="color:#16A34A;">30 &Omega;</span>
+                  </div>
+                  <input type="range" id="t2-rlc-R" min="5" max="100" step="5" value="30" style="width:100%;">
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.5rem 0.65rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-rlc-L">L (mH):</label><span id="t2-rlc-L-val" style="color:#D97706;">200 mH</span>
+                  </div>
+                  <input type="range" id="t2-rlc-L" min="10" max="500" step="10" value="200" style="width:100%;">
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.5rem 0.65rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-rlc-C">C (&mu;F):</label><span id="t2-rlc-C-val" style="color:#7C3AED;">50 &mu;F</span>
+                  </div>
+                  <input type="range" id="t2-rlc-C" min="10" max="500" step="5" value="50" style="width:100%;">
+                </div>
+              </div>
+              <div id="t2-rlc-readout" style="background:#0B2A4A; color:#F8FAFC; border-radius:8px; padding:0.65rem 0.9rem; margin-bottom:0.65rem; font-size:0.82rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.45rem;"></div>
+              <div style="overflow-x:auto;">
+                <canvas id="t2-rlc-sim-canvas" width="760" height="340" style="width:100%; max-width:760px; height:auto; display:block; margin:0 auto; border-radius:8px; background:#0F172A; border:1px solid #334155;"></canvas>
+              </div>
+            </div>
+          </div>
+
           <ul>
             <li><strong>2.4.1 Self-Inductance (<em>L</em>):</strong> Property of a coil to oppose current changes in itself by inducing a back-EMF: <em>e = &minus;L (dI/dt)</em>.</li>
             <li><strong>2.4.2 Mutual Inductance (<em>M</em>):</strong> Changing current in Coil 1 induces EMF in nearby Coil 2: <em>M = k&radic;(L<sub>1</sub>L<sub>2</sub>)</em> (transformer principle).</li>
@@ -3235,6 +3355,319 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
         if (btnPause) btnPause.addEventListener('click', () => { paused = !paused; btnPause.textContent = paused ? '▶ Play' : '⏸ Pause'; });
 
         setMode('DC');
+        requestAnimationFrame(render);
+      })();
+
+      // ================================================================
+      // 2.4E: COMBINED SERIES R-L-C CIRCUIT, IMPEDANCE TRIANGLE & RESONANCE SIM
+      // ================================================================
+      (function initCombinedRLCSim() {
+        const cv = document.getElementById('t2-rlc-sim-canvas');
+        const slV = document.getElementById('t2-rlc-V');
+        const slF = document.getElementById('t2-rlc-f');
+        const slR = document.getElementById('t2-rlc-R');
+        const slL = document.getElementById('t2-rlc-L');
+        const slC = document.getElementById('t2-rlc-C');
+        const valV = document.getElementById('t2-rlc-V-val');
+        const valF = document.getElementById('t2-rlc-f-val');
+        const valR = document.getElementById('t2-rlc-R-val');
+        const valL = document.getElementById('t2-rlc-L-val');
+        const valC = document.getElementById('t2-rlc-C-val');
+        const readout = document.getElementById('t2-rlc-readout');
+        const btnRes = document.getElementById('t2-rlc-jump-res');
+        const btnInd = document.getElementById('t2-rlc-pre-ind');
+        const btnCap = document.getElementById('t2-rlc-pre-cap');
+        const btnPause = document.getElementById('t2-rlc-pause');
+        if (!cv || !slV || !slF || !slR || !slL || !slC) return;
+        const ctx = cv.getContext('2d');
+
+        let paused = false;
+        let simT = 0;
+        let particlePhase = 0;
+        let lastTs = 0;
+
+        function getParams() {
+          const V = Number(slV.value) || 230;
+          const f = Number(slF.value) || 50;
+          const R = Number(slR.value) || 30;
+          const LmH = Number(slL.value) || 200;
+          const CuF = Number(slC.value) || 50;
+          const L = LmH / 1000;
+          const C = CuF * 1e-6;
+          const XL = 2 * Math.PI * f * L;
+          const XC = 1 / (2 * Math.PI * f * C);
+          const Xnet = XL - XC;
+          const Z = Math.hypot(R, Xnet);
+          const I = V / Z;
+          const VR = I * R;
+          const VL = I * XL;
+          const VC = I * XC;
+          const phiRad = Math.atan2(Xnet, R); // >0 lagging, <0 leading
+          const phiDeg = (phiRad * 180) / Math.PI;
+          const pf = R / Z;
+          const fr = 1 / (2 * Math.PI * Math.sqrt(L * C));
+          return { V, f, R, LmH, CuF, L, C, XL, XC, Xnet, Z, I, VR, VL, VC, phiRad, phiDeg, pf, fr };
+        }
+
+        function updateStats() {
+          const p = getParams();
+          if (valV) valV.textContent = p.V + ' V';
+          if (valF) valF.textContent = p.f + ' Hz';
+          if (valR) valR.textContent = p.R + ' Ω';
+          if (valL) valL.textContent = p.LmH + ' mH';
+          if (valC) valC.textContent = p.CuF + ' μF';
+
+          const isRes = Math.abs(p.Xnet) < Math.max(1.5, p.R * 0.05);
+          const badge = isRes
+            ? '<span style="background:#16A34A;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">🎯 RESONANCE (XL ≈ XC, PF = 1.00)</span>'
+            : (p.Xnet > 0
+                ? '<span style="background:#D97706;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">Inductive (XL &gt; XC • I lags V by ' + p.phiDeg.toFixed(1) + '°)</span>'
+                : '<span style="background:#7C3AED;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">Capacitive (XC &gt; XL • I leads V by ' + Math.abs(p.phiDeg).toFixed(1) + '°)</span>');
+
+          if (readout) {
+            readout.innerHTML = '<span><strong>X<sub>L</sub>:</strong> ' + p.XL.toFixed(1) + '&Omega; | <strong>X<sub>C</sub>:</strong> ' + p.XC.toFixed(1) + '&Omega; | <strong>Z:</strong> <strong style="color:#FDE68A;">' + p.Z.toFixed(1) + '&Omega;</strong></span>'
+              + '<span><strong>I:</strong> <strong style="color:#4ADE80;">' + p.I.toFixed(2) + ' A</strong> (V<sub>R</sub>=' + p.VR.toFixed(0) + 'V, V<sub>L</sub>=' + p.VL.toFixed(0) + 'V, V<sub>C</sub>=' + p.VC.toFixed(0) + 'V)</span>'
+              + '<span><strong>f<sub>r</sub>:</strong> <strong style="color:#6EE7B7;">' + p.fr.toFixed(1) + ' Hz</strong> | <strong>PF:</strong> ' + p.pf.toFixed(2) + '</span>'
+              + badge;
+          }
+        }
+
+        function loopPoint(u) {
+          const x1 = 38, x2 = 294, y1 = 54, y2 = 196;
+          const top = x2 - x1, side = y2 - y1;
+          const perim = 2 * (top + side);
+          let d = ((u % 1) + 1) % 1 * perim;
+          if (d < top) return { x: x1 + d, y: y1 };
+          d -= top;
+          if (d < side) return { x: x2, y: y1 + d };
+          d -= side;
+          if (d < top) return { x: x2 - d, y: y2 };
+          d -= top;
+          return { x: x1, y: y2 - d };
+        }
+
+        function render(ts) {
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          const p = getParams();
+
+          const iPeakRatio = Math.min(1, p.R / p.Z); // 1.0 at resonance
+          if (!paused) simT += dt * 2.2;
+          const iNorm = Math.sin(simT - p.phiRad);
+          if (!paused) particlePhase += dt * (0.14 + 0.34 * iPeakRatio) * iNorm;
+
+          const W = cv.width, H = cv.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(0, 0, W, H);
+
+          // Vertical divider
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(332, 10); ctx.lineTo(332, H - 10); ctx.stroke();
+
+          // === LEFT TOP: SERIES R-L-C ANIMATED CIRCUIT ===
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Series R–L–C AC Circuit (' + p.f + ' Hz)', 166, 24);
+
+          // Loop wire (leave gap on bottom for C at x=156..176, y=196)
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(156, 196);
+          ctx.lineTo(38, 196);
+          ctx.lineTo(38, 54);
+          ctx.lineTo(294, 54);
+          ctx.lineTo(294, 196);
+          ctx.lineTo(176, 196);
+          ctx.stroke();
+
+          // AC Source on left (x=38, y=125)
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(20, 104, 36, 42);
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(38, 125, 16, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.fillText('~', 38, 130);
+          ctx.fillStyle = '#BAE6FD'; ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.fillText(p.V + 'V', 38, 154);
+
+          // Resistor R on top wire (x=128..192, y=54)
+          ctx.fillStyle = '#1E293B'; ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 2;
+          ctx.fillRect(130, 46, 62, 16); ctx.strokeRect(130, 46, 62, 16);
+          ctx.fillStyle = '#BBF7D0'; ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.fillText('R=' + p.R + 'Ω', 161, 41);
+
+          // Inductor L on right wire (x=294, y=86..164)
+          ctx.fillStyle = '#0F172A'; ctx.fillRect(280, 84, 28, 82);
+          const fluxMag = Math.abs(iNorm) * iPeakRatio;
+          if (fluxMag > 0.04) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(251,191,36,' + (fluxMag * 0.55).toFixed(2) + ')';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.ellipse(294, 125, 18, 42, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+          ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let k = 0; k < 4; k++) ctx.arc(294, 96 + k * 19, 9.5, -Math.PI / 2, Math.PI / 2, false);
+          ctx.stroke();
+          ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.fillText('L=' + p.LmH + 'mH', 260, 77);
+
+          // Capacitor C on bottom wire (x=156 & x=176, y=180..212)
+          ctx.strokeStyle = '#C084FC'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(156, 180); ctx.lineTo(156, 212);
+          ctx.moveTo(176, 180); ctx.lineTo(176, 212);
+          ctx.stroke();
+          ctx.fillStyle = '#E9D5FF'; ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.fillText('C=' + p.CuF + 'μF', 166, 224);
+
+          // Moving AC current particles (skip capacitor gap)
+          for (let i = 0; i < 14; i++) {
+            const pt = loopPoint(particlePhase + i / 14);
+            if (Math.abs(pt.y - 196) < 6 && pt.x > 152 && pt.x < 180) continue;
+            ctx.fillStyle = iNorm >= 0 ? '#4ADE80' : '#FB923C';
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.6, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // === LEFT BOTTOM: LIVE IMPEDANCE TRIANGLE ===
+          const tx0 = 56, ty0 = 290;
+          ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('Impedance Triangle (R, XL−XC, Z):', 26, 246);
+          const maxLeg = Math.max(p.R, Math.abs(p.Xnet), 10);
+          const scaleT = 95 / maxLeg;
+          const rLen = Math.max(18, Math.min(130, p.R * scaleT));
+          const xLen = Math.max(-44, Math.min(44, p.Xnet * scaleT));
+          // R horizontal (Green)
+          ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(tx0, ty0); ctx.lineTo(tx0 + rLen, ty0); ctx.stroke();
+          // Xnet vertical (Amber if +XL, Purple if -XC)
+          ctx.strokeStyle = p.Xnet >= 0 ? '#F59E0B' : '#C084FC'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(tx0 + rLen, ty0); ctx.lineTo(tx0 + rLen, ty0 - xLen); ctx.stroke();
+          // Z hypotenuse (Gold)
+          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(tx0, ty0); ctx.lineTo(tx0 + rLen, ty0 - xLen); ctx.stroke();
+
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillStyle = '#4ADE80'; ctx.fillText('R=' + p.R + 'Ω', tx0 + rLen / 2 - 16, ty0 + 14);
+          ctx.fillStyle = p.Xnet >= 0 ? '#FDE68A' : '#E9D5FF';
+          ctx.fillText('X=' + p.Xnet.toFixed(0) + 'Ω', tx0 + rLen + 6, ty0 - xLen / 2 + 3);
+          ctx.fillStyle = '#38BDF8';
+          ctx.fillText('Z=' + p.Z.toFixed(1) + 'Ω  (φ=' + p.phiDeg.toFixed(0) + '°)', tx0 + rLen + 6, ty0 + 16);
+
+          // === RIGHT TOP: LIVE WAVEFORMS v(t) vs i(t) ===
+          const rx = 356, ry1 = 36, rw = W - rx - 18, rh1 = 122;
+          ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 11.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('AC Waveforms: Supply v(t) vs Current i(t)', rx + rw / 2, 24);
+          ctx.fillStyle = '#020617'; ctx.fillRect(rx, ry1, rw, rh1);
+          ctx.strokeStyle = '#334155'; ctx.strokeRect(rx, ry1, rw, rh1);
+          const mid1 = ry1 + rh1 / 2;
+          ctx.strokeStyle = 'rgba(148,163,184,0.25)';
+          ctx.beginPath(); ctx.moveTo(rx, mid1); ctx.lineTo(rx + rw, mid1); ctx.stroke();
+
+          // Supply v(t)
+          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let px = 0; px <= rw; px += 2) {
+            const ang = (px / rw) * Math.PI * 4 - simT;
+            const y = mid1 - Math.sin(ang) * (rh1 * 0.38);
+            if (px === 0) ctx.moveTo(rx + px, y); else ctx.lineTo(rx + px, y);
+          }
+          ctx.stroke();
+
+          // Current i(t) scaled by resonance ratio
+          const iAmp = rh1 * (0.14 + 0.24 * iPeakRatio);
+          ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (let px = 0; px <= rw; px += 2) {
+            const ang = (px / rw) * Math.PI * 4 - simT - p.phiRad;
+            const y = mid1 - Math.sin(ang) * iAmp;
+            if (px === 0) ctx.moveTo(rx + px, y); else ctx.lineTo(rx + px, y);
+          }
+          ctx.stroke();
+
+          ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'left';
+          ctx.fillStyle = '#38BDF8'; ctx.fillText('— v(t)', rx + 6, ry1 + 14);
+          ctx.fillStyle = '#4ADE80'; ctx.fillText('— i(t) (' + (Math.abs(p.phiDeg) < 2 ? 'In-Phase!' : (p.phiDeg > 0 ? 'Lags ' + p.phiDeg.toFixed(0) + '°' : 'Leads ' + Math.abs(p.phiDeg).toFixed(0) + '°')) + ')', rx + 58, ry1 + 14);
+
+          // === RIGHT BOTTOM: RESONANCE CURVE (CURRENT I vs FREQUENCY f) ===
+          const ry2 = 186, rh2 = 122;
+          ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 11.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('Series Resonance Curve: Current I (A) vs Frequency f (Hz)', rx + rw / 2, 178);
+          ctx.fillStyle = '#020617'; ctx.fillRect(rx, ry2, rw, rh2);
+          ctx.strokeStyle = '#334155'; ctx.strokeRect(rx, ry2, rw, rh2);
+
+          const fMin = 10, fMax = 200;
+          const iMaxRes = p.V / p.R;
+          // Draw curve
+          ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let fp = fMin; fp <= fMax; fp += 1) {
+            const xl = 2 * Math.PI * fp * p.L;
+            const xc = 1 / (2 * Math.PI * fp * p.C);
+            const z = Math.hypot(p.R, xl - xc);
+            const cur = p.V / z;
+            const x = rx + ((fp - fMin) / (fMax - fMin)) * rw;
+            const y = ry2 + rh2 - 12 - (cur / iMaxRes) * (rh2 - 26);
+            if (fp === fMin) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Resonance frequency dashed line if in range
+          if (p.fr >= fMin && p.fr <= fMax) {
+            const fx = rx + ((p.fr - fMin) / (fMax - fMin)) * rw;
+            ctx.save();
+            ctx.strokeStyle = '#FBBF24'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(fx, ry2 + 4); ctx.lineTo(fx, ry2 + rh2); ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 9.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('fr=' + p.fr.toFixed(1) + 'Hz', Math.min(rx + rw - 34, Math.max(rx + 34, fx)), ry2 + 13);
+          }
+
+          // Current operating dot (f, I)
+          const opX = rx + ((p.f - fMin) / (fMax - fMin)) * rw;
+          const opY = ry2 + rh2 - 12 - (p.I / iMaxRes) * (rh2 - 26);
+          ctx.fillStyle = '#F59E0B';
+          ctx.beginPath(); ctx.arc(opX, opY, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.8; ctx.stroke();
+
+          // X-axis tick labels
+          ctx.fillStyle = '#94A3B8'; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
+          [10, 50, 100, 150, 200].forEach(tk => {
+            const tx = rx + ((tk - fMin) / (fMax - fMin)) * rw;
+            ctx.fillText(tk + ' Hz', tx, ry2 + rh2 + 14);
+          });
+
+          requestAnimationFrame(render);
+        }
+
+        [slV, slF, slR, slL, slC].forEach(s => s.addEventListener('input', updateStats));
+        if (btnRes) {
+          btnRes.addEventListener('click', () => {
+            const p = getParams();
+            const clamped = Math.max(10, Math.min(200, Math.round(p.fr)));
+            slF.value = clamped;
+            updateStats();
+          });
+        }
+        if (btnInd) {
+          btnInd.addEventListener('click', () => { slF.value = 120; slL.value = 250; slC.value = 50; updateStats(); });
+        }
+        if (btnCap) {
+          btnCap.addEventListener('click', () => { slF.value = 25; slL.value = 100; slC.value = 40; updateStats(); });
+        }
+        if (btnPause) {
+          btnPause.addEventListener('click', () => { paused = !paused; btnPause.textContent = paused ? '▶ Play' : '⏸ Pause'; });
+        }
+
+        updateStats();
         requestAnimationFrame(render);
       })();
     });

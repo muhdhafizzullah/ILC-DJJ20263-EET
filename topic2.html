@@ -607,6 +607,252 @@
             </div>
           </div>
 
+          <!-- 2.4B CAPACITOR COMPONENT DEEP-DIVE (CONSTRUCTION, EQUATIONS, VISUALS, VIDEO, XC GRAPH & DC/AC LAB) -->
+          <div id="sec-2-4-capacitor-intro" style="background:linear-gradient(180deg,#F5F3FF 0%,#FFFFFF 100%); border:1.5px solid #C4B5FD; border-radius:12px; padding:1.1rem 1.15rem; margin-bottom:1.25rem;">
+            <h3 style="color:#0B2A4A; margin:0 0 0.45rem; font-size:1.08rem;">🔋 2.4B Capacitor Component Deep-Dive: Construction, Equations, Symbols &amp; Plate Behaviour</h3>
+            <p style="margin:0 0 0.75rem; font-size:0.92rem;">Next, we focus on the <strong>capacitor (<em>C</em>)</strong> — the electrical dual of an inductor. A capacitor stores electrical energy in an <strong>electric field</strong> between two conductive plates and opposes any sudden change in <strong>voltage</strong>.</p>
+
+            <!-- Construction + Plate Physics Grid -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:0.85rem; margin-bottom:0.9rem;">
+              <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-left:4px solid #7C3AED; border-radius:9px; padding:0.8rem 0.95rem;">
+                <strong style="color:#0B2A4A; font-size:0.92rem; display:block; margin-bottom:0.35rem;">🔧 How a Capacitor Is Constructed</strong>
+                <ul style="margin:0; padding-left:1.15rem; font-size:0.86rem; line-height:1.55;">
+                  <li><strong>Two Conductive Plates (Area <em>A</em>):</strong> Thin metal plates or rolled aluminium foils that accumulate equal and opposite electric charges (<em>+Q</em> and <em>&minus;Q</em>).</li>
+                  <li><strong>Dielectric Insulator (Permittivity &varepsilon;<sub>r</sub>, Thickness <em>d</em>):</strong>
+                    <ul>
+                      <li><em>Ceramic (&varepsilon;<sub>r</sub> &approx; 10–1000+):</em> Non-polarised, compact, ideal for high-frequency noise filtering &amp; decoupling.</li>
+                      <li><em>Polyester / Polypropylene Film (&varepsilon;<sub>r</sub> &approx; 2.2–3.5):</em> Non-polarised, stable, used in AC motor-run &amp; power factor correction.</li>
+                      <li><em>Aluminium Oxide Electrolytic (&varepsilon;<sub>r</sub> &approx; 7–10, ultra-thin d):</em> Very high capacitance (&mu;F–mF) for DC power-supply smoothing; <strong>strictly polarised (+/&minus;)</strong>.</li>
+                    </ul>
+                  </li>
+                  <li><strong>Geometry Factors:</strong> Larger plate area (<em>A</em>) and higher permittivity (&varepsilon;<sub>r</sub>) increase <em>C</em>; smaller spacing (<em>d</em>) increases <em>C</em>.</li>
+                </ul>
+              </div>
+              <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-left:4px solid #0D9488; border-radius:9px; padding:0.8rem 0.95rem;">
+                <strong style="color:#0B2A4A; font-size:0.92rem; display:block; margin-bottom:0.35rem;">⚡ What Happens Between the Plates &amp; Frequency Link</strong>
+                <ul style="margin:0; padding-left:1.15rem; font-size:0.86rem; line-height:1.55;">
+                  <li><strong>Charge &amp; Electric Field Buildup:</strong> Voltage pushes electrons onto the negative plate and pulls them off the positive plate — creating a strong electric field across the dielectric (electrons do <em>not</em> cross the insulator).</li>
+                  <li><strong>DC Supply (<em>f</em> = 0 Hz):</strong> At switch-ON, charging current starts high (<em>V/R</em>) and falls exponentially (<em>&tau; = RC</em>) as plate voltage rises to <em>V</em>. Once fully charged, current stops (<em>i = 0 A</em>) &rarr; <strong><em>X<sub>C</sub></em> = &infin; &Omega;</strong> (acts like an <em>open circuit — blocks steady DC</em>).</li>
+                  <li><strong>AC Supply (<em>f</em> &gt; 0 Hz):</strong> Reversing AC polarity continuously charges and discharges the plates, so AC current passes through with opposition <strong>Capacitive Reactance (<em>X<sub>C</sub> = 1 / (2&pi;fC)</em>)</strong>.</li>
+                  <li><strong>Inverse Frequency Rule:</strong> Higher frequency = <strong>lower</strong> opposition (exact opposite of an inductor), and <strong>current leads voltage</strong>!</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Key Equations for Capacitor Component -->
+            <div class="formula-grid" style="margin-bottom:0.95rem;">
+              <div class="formula-card">
+                <div class="formula-label">Physical Capacitance (Construction)</div>
+                <div class="formula-math"><var>C</var> = <span class="frac"><span>&varepsilon;<sub>0</sub>&varepsilon;<sub>r</sub><var>A</var></span><span><var>d</var></span></span></div>
+                <div class="formula-units"><em>C</em> in Farad (F); &varepsilon;<sub>0</sub> = 8.854&times;10<sup>&minus;12</sup> F/m; <em>A</em> = plate area (m<sup>2</sup>); <em>d</em> = separation (m).</div>
+              </div>
+              <div class="formula-card">
+                <div class="formula-label">Charge &amp; Dynamic Current</div>
+                <div class="formula-math"><var>Q</var> = <var>C</var><var>V</var> &nbsp;|&nbsp; <var>i</var><sub>C</sub> = <var>C</var><span class="frac"><span>d<var>v</var></span><span>d<var>t</var></span></span></div>
+                <div class="formula-units">1 Farad (F) = 1 Coulomb/Volt (C/V). Faster voltage change &rarr; larger capacitor current.</div>
+              </div>
+              <div class="formula-card">
+                <div class="formula-label">Capacitive Reactance (AC Opposition)</div>
+                <div class="formula-math"><var>X</var><sub>C</sub> = <span class="frac"><span>1</span><span>2&pi;<var>f</var><var>C</var></span></span></div>
+                <div class="formula-units"><em>X<sub>C</sub></em> in Ohms (&Omega;); <em>f</em> in Hz; <em>C</em> in F. <strong>Inversely</strong> proportional to frequency <em>f</em>.</div>
+              </div>
+              <div class="formula-card">
+                <div class="formula-label">Electric Energy &amp; DC Time Constant</div>
+                <div class="formula-math"><var>W</var><sub>C</sub> = &frac12;<var>CV</var><sup>2</sup> &nbsp;|&nbsp; &tau; = <var>RC</var></div>
+                <div class="formula-units"><em>W<sub>C</sub></em> in Joules (J); &tau; in seconds (s) — charges to 63.2% of supply voltage in 1&tau;.</div>
+              </div>
+            </div>
+
+            <!-- Real-World Visuals + IEC Symbols + SI Units SVG -->
+            <div class="diagram-frame" style="margin-bottom:0.95rem;">
+              <svg viewBox="0 0 780 265" style="width:100%; height:auto; display:block; font-family:system-ui,-apple-system,sans-serif;" role="img" aria-label="Real-world capacitor component visuals, IEC schematic symbols, and SI units">
+                <!-- Left Panel: Real-World Physical Capacitor Visuals -->
+                <rect x="8" y="8" width="430" height="249" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+                <text x="223" y="29" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A">Physical Capacitor Components (Real-World Appearance)</text>
+
+                <!-- 1. Ceramic Disc Capacitor -->
+                <rect x="20" y="42" width="196" height="96" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+                <text x="118" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7C3AED">1. Ceramic Disc Capacitor</text>
+                <circle cx="118" cy="87" r="19" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+                <text x="118" y="91" text-anchor="middle" font-size="9" font-weight="800" fill="#78350F">104</text>
+                <line x1="110" y1="106" x2="110" y2="122" stroke="#64748B" stroke-width="2.2"/>
+                <line x1="126" y1="106" x2="126" y2="122" stroke="#64748B" stroke-width="2.2"/>
+                <text x="118" y="133" text-anchor="middle" font-size="9" fill="#475569">Non-polar (pF–nF, RF / decoupling)</text>
+
+                <!-- 2. Polyester Film Box Capacitor -->
+                <rect x="228" y="42" width="198" height="96" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+                <text x="327" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7C3AED">2. Film / Polyester Capacitor</text>
+                <rect x="299" y="69" width="56" height="34" rx="4" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.8"/>
+                <text x="327" y="90" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">100nF 250V</text>
+                <line x1="311" y1="103" x2="311" y2="120" stroke="#64748B" stroke-width="2.2"/>
+                <line x1="343" y1="103" x2="343" y2="120" stroke="#64748B" stroke-width="2.2"/>
+                <text x="327" y="133" text-anchor="middle" font-size="9" fill="#475569">Non-polar (nF–μF, AC filters)</text>
+
+                <!-- 3. Aluminium Electrolytic Capacitor -->
+                <rect x="20" y="148" width="196" height="98" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+                <text x="118" y="165" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7C3AED">3. Electrolytic Capacitor (Polar)</text>
+                <rect x="96" y="173" width="44" height="44" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="1.6"/>
+                <rect x="128" y="174" width="10" height="42" rx="2" fill="#CBD5E1"/>
+                <text x="133" y="191" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">−</text>
+                <text x="133" y="207" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">−</text>
+                <text x="111" y="198" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FDE68A">1000μF</text>
+                <line x1="108" y1="217" x2="108" y2="233" stroke="#DC2626" stroke-width="2.4"/>
+                <line x1="128" y1="217" x2="128" y2="229" stroke="#64748B" stroke-width="2.4"/>
+                <text x="98" y="232" font-size="9" font-weight="800" fill="#DC2626">+</text>
+                <text x="118" y="242" text-anchor="middle" font-size="8.8" fill="#475569">Polarised (+ longer leg), DC smoothing</text>
+
+                <!-- 4. AC Motor-Run / PFC Cylinder Capacitor -->
+                <rect x="228" y="148" width="198" height="98" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+                <text x="327" y="165" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7C3AED">4. AC Motor-Run / PFC Capacitor</text>
+                <rect x="303" y="178" width="48" height="46" rx="6" fill="#E2E8F0" stroke="#475569" stroke-width="1.8"/>
+                <rect x="312" y="170" width="8" height="8" rx="1" fill="#64748B"/>
+                <rect x="334" y="170" width="8" height="8" rx="1" fill="#64748B"/>
+                <text x="327" y="199" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0B2A4A">20 μF</text>
+                <text x="327" y="212" text-anchor="middle" font-size="8" font-weight="700" fill="#1F5FA8">450 VAC</text>
+                <text x="327" y="240" text-anchor="middle" font-size="9" fill="#475569">Non-polar AC (motors &amp; PFC banks)</text>
+
+                <!-- Right Panel: IEC/IEEE Symbols & SI Units -->
+                <rect x="448" y="8" width="324" height="249" rx="10" fill="#F5F3FF" stroke="#C4B5FD"/>
+                <text x="610" y="29" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A">Standard Schematic Symbols &amp; SI Units</text>
+
+                <!-- Non-Polarised Capacitor Symbol -->
+                <text x="464" y="62" font-size="10.5" font-weight="700" fill="#0B2A4A">Fixed Capacitor (Non-Polar)</text>
+                <line x1="636" y1="58" x2="676" y2="58" stroke="#0B2A4A" stroke-width="2.2"/>
+                <line x1="676" y1="45" x2="676" y2="71" stroke="#7C3AED" stroke-width="3"/>
+                <line x1="688" y1="45" x2="688" y2="71" stroke="#7C3AED" stroke-width="3"/>
+                <line x1="688" y1="58" x2="732" y2="58" stroke="#0B2A4A" stroke-width="2.2"/>
+
+                <!-- Polarised Electrolytic Capacitor Symbol -->
+                <text x="464" y="106" font-size="10.5" font-weight="700" fill="#0B2A4A">Polarised (Electrolytic)</text>
+                <line x1="636" y1="102" x2="672" y2="102" stroke="#0B2A4A" stroke-width="2.2"/>
+                <rect x="672" y="89" width="6" height="26" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="1.8"/>
+                <rect x="688" y="89" width="6" height="26" fill="#0B2A4A"/>
+                <line x1="694" y1="102" x2="732" y2="102" stroke="#0B2A4A" stroke-width="2.2"/>
+                <text x="659" y="96" font-size="12" font-weight="800" fill="#DC2626">+</text>
+
+                <!-- Variable Capacitor Symbol -->
+                <text x="464" y="150" font-size="10.5" font-weight="700" fill="#0B2A4A">Variable Capacitor</text>
+                <line x1="636" y1="146" x2="676" y2="146" stroke="#0B2A4A" stroke-width="2.2"/>
+                <line x1="676" y1="133" x2="676" y2="159" stroke="#7C3AED" stroke-width="3"/>
+                <line x1="688" y1="133" x2="688" y2="159" stroke="#7C3AED" stroke-width="3"/>
+                <line x1="688" y1="146" x2="732" y2="146" stroke="#0B2A4A" stroke-width="2.2"/>
+                <line x1="664" y1="160" x2="704" y2="132" stroke="#DC2626" stroke-width="1.8"/>
+                <polygon points="707,130 698,131 702,138" fill="#DC2626"/>
+
+                <!-- Parallel Plate Concept Mini-Note -->
+                <text x="464" y="186" font-size="10" font-weight="700" fill="#4C1D95">Dielectric blocks DC electrons; passes AC field!</text>
+
+                <!-- SI Unit Reference Box -->
+                <rect x="460" y="201" width="300" height="46" rx="7" fill="#FFFFFF" stroke="#C4B5FD"/>
+                <text x="472" y="219" font-size="10" font-weight="800" fill="#0B2A4A">SI Unit: Farad (F)  •  Symbol: C</text>
+                <text x="472" y="236" font-size="9.2" fill="#1E293B">1 F = 1 C/V  |  1 mF = 10⁻³ F  |  1 μF = 10⁻⁶ F  |  1 nF = 10⁻⁹ F</text>
+              </svg>
+              <div class="diagram-caption">Figure 2.2B: Real-world physical capacitor types (ceramic, film, polarised electrolytic, AC motor-run), standard IEC/IEEE circuit symbols, and SI units.</div>
+            </div>
+
+            <!-- Short Explainer Video (Authentic Engineering Channel: The Engineering Mindset) -->
+            <div style="background:#0F172A; border:2px solid #5B21B6; border-radius:10px; padding:0.9rem; color:#F8FAFC; margin-bottom:1.1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.55rem;">
+                <div>
+                  <strong style="color:#E9D5FF; font-size:0.94rem; display:block;">🎬 Short Video Explainer: Capacitors Explained — How Capacitors Work (The Engineering Mindset)</strong>
+                  <span style="font-size:0.8rem; color:#CBD5E1;">Visual animation of parallel plates, dielectric electric field, DC charging/blocking, and AC current flow.</span>
+                </div>
+                <a href="https://www.youtube.com/watch?v=X4EUwTwZ110" target="_blank" rel="noopener noreferrer" style="background:#DC2626; color:#FFFFFF; padding:5px 11px; border-radius:6px; font-size:0.78rem; font-weight:700; text-decoration:none;">▶ Open on YouTube ↗</a>
+              </div>
+              <div style="position:relative; width:100%; max-width:680px; margin:0 auto; padding-bottom:min(56.25%, 382px); height:0; overflow:hidden; border-radius:8px; background:#000;">
+                <iframe src="https://www.youtube.com/embed/X4EUwTwZ110?rel=0" title="Capacitors Explained - The basics how capacitors work working principle" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+              </div>
+            </div>
+
+            <!-- INTERACTIVE LAB 2.4C: CAPACITIVE REACTANCE (XC = 1 / 2*pi*f*C) LIVE GRAPH & OHM CALCULATOR -->
+            <div class="sim-box" style="margin-bottom:1.1rem; border-color:#7C3AED;">
+              <div class="sim-header">
+                <div>
+                  <h4 class="sim-title">📈 Interactive Lab 2.4C: Capacitive Reactance (X<sub>C</sub> = 1 / 2&pi;fC) Graph &amp; Ohm Calculator</h4>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Adjust <strong>Capacitance (&mu;F)</strong> and <strong>Frequency (Hz)</strong> to see how opposition <strong>X<sub>C</sub> (&Omega;)</strong> drops inversely as frequency rises.</p>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.8rem; margin-bottom:0.75rem;">
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.65rem 0.8rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-xc-C">Capacitance (C):</label>
+                    <span id="t2-xc-C-val" style="color:#7C3AED;">100 &mu;F (0.000100 F)</span>
+                  </div>
+                  <input type="range" id="t2-xc-C" min="10" max="1000" step="10" value="100" style="width:100%; margin:0.35rem 0;">
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button type="button" class="sim-btn t2-xc-C-pre" data-val="10" style="padding:2px 7px; font-size:0.73rem;">10 &mu;F</button>
+                    <button type="button" class="sim-btn t2-xc-C-pre" data-val="47" style="padding:2px 7px; font-size:0.73rem;">47 &mu;F</button>
+                    <button type="button" class="sim-btn t2-xc-C-pre" data-val="100" style="padding:2px 7px; font-size:0.73rem;">100 &mu;F</button>
+                    <button type="button" class="sim-btn t2-xc-C-pre" data-val="220" style="padding:2px 7px; font-size:0.73rem;">220 &mu;F</button>
+                    <button type="button" class="sim-btn t2-xc-C-pre" data-val="470" style="padding:2px 7px; font-size:0.73rem;">470 &mu;F</button>
+                    <button type="button" class="sim-btn t2-xc-C-pre" data-val="1000" style="padding:2px 7px; font-size:0.73rem;">1000 &mu;F</button>
+                  </div>
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.65rem 0.8rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-xc-f">Frequency (f):</label>
+                    <span id="t2-xc-f-val" style="color:#0D9488;">50 Hz (Malaysia TNB)</span>
+                  </div>
+                  <input type="range" id="t2-xc-f" min="0" max="200" step="1" value="50" style="width:100%; margin:0.35rem 0;">
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button type="button" class="sim-btn t2-xc-f-pre" data-val="0" style="padding:2px 7px; font-size:0.73rem;">0 Hz (DC)</button>
+                    <button type="button" class="sim-btn t2-xc-f-pre" data-val="50" style="padding:2px 7px; font-size:0.73rem;">50 Hz</button>
+                    <button type="button" class="sim-btn t2-xc-f-pre" data-val="60" style="padding:2px 7px; font-size:0.73rem;">60 Hz</button>
+                    <button type="button" class="sim-btn t2-xc-f-pre" data-val="100" style="padding:2px 7px; font-size:0.73rem;">100 Hz</button>
+                    <button type="button" class="sim-btn t2-xc-f-pre" data-val="200" style="padding:2px 7px; font-size:0.73rem;">200 Hz</button>
+                  </div>
+                </div>
+              </div>
+              <div id="t2-xc-readout" style="background:#0B2A4A; color:#F8FAFC; border-radius:8px; padding:0.65rem 0.9rem; margin-bottom:0.65rem; font-size:0.85rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem;"></div>
+              <div style="overflow-x:auto;">
+                <canvas id="t2-xc-canvas" width="760" height="260" style="width:100%; max-width:760px; height:auto; display:block; margin:0 auto; border-radius:8px; background:#0F172A; border:1px solid #334155;"></canvas>
+              </div>
+            </div>
+
+            <!-- INTERACTIVE LAB 2.4D: BASIC CAPACITOR CIRCUIT SIMULATOR (DC vs AC, V & C CONTROLS, CURRENT MOTION & WAVEFORMS) -->
+            <div class="sim-box" style="margin-bottom:0; border-color:#0D9488;">
+              <div class="sim-header">
+                <div>
+                  <h4 class="sim-title">⚡ Interactive Lab 2.4D: Basic Capacitor Circuit — DC vs AC Current Motion &amp; Waveforms</h4>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Set <strong>Supply Type (DC / AC)</strong>, <strong>Voltage (V)</strong>, and <strong>Capacitance (&mu;F)</strong> to observe live plate charging, electric field, current movement, and waveforms.</p>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+                <button type="button" id="t2-cap-mode-dc" class="sim-btn" style="background:#7C3AED; color:#FFFFFF; font-weight:800;">🔋 DC Supply (Charging Transient)</button>
+                <button type="button" id="t2-cap-mode-ac" class="sim-btn" style="background:#E2E8F0; color:#0B2A4A; font-weight:800;">⚡ AC Supply (50 Hz Sine Wave)</button>
+                <button type="button" id="t2-cap-replay" class="sim-btn" style="background:#0D9488; color:#FFFFFF; font-weight:700;">↻ Replay DC Charging</button>
+                <button type="button" id="t2-cap-pause" class="sim-btn" style="background:#334155; color:#FFFFFF; font-weight:700;">⏸ Pause</button>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.7rem; margin-bottom:0.75rem;">
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.55rem 0.75rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-cap-V">Supply Voltage (V):</label>
+                    <span id="t2-cap-V-val" style="color:#7C3AED;">24 V</span>
+                  </div>
+                  <input type="range" id="t2-cap-V" min="5" max="240" step="1" value="24" style="width:100%;">
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.55rem 0.75rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-cap-C">Capacitance (C):</label>
+                    <span id="t2-cap-C-val" style="color:#0D9488;">100 &mu;F</span>
+                  </div>
+                  <input type="range" id="t2-cap-C" min="10" max="1000" step="10" value="100" style="width:100%;">
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.55rem 0.75rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-cap-R">Series Resistance (R):</label>
+                    <span id="t2-cap-R-val" style="color:#16A34A;">20 &Omega;</span>
+                  </div>
+                  <input type="range" id="t2-cap-R" min="5" max="200" step="5" value="20" style="width:100%;">
+                </div>
+              </div>
+              <div id="t2-cap-readout" style="background:#0B2A4A; color:#F8FAFC; border-radius:8px; padding:0.65rem 0.9rem; margin-bottom:0.65rem; font-size:0.83rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem;"></div>
+              <div style="overflow-x:auto;">
+                <canvas id="t2-cap-sim-canvas" width="760" height="310" style="width:100%; max-width:760px; height:auto; display:block; margin:0 auto; border-radius:8px; background:#0F172A; border:1px solid #334155;"></canvas>
+              </div>
+            </div>
+          </div>
+
           <ul>
             <li><strong>2.4.1 Self-Inductance (<em>L</em>):</strong> Property of a coil to oppose current changes in itself by inducing a back-EMF: <em>e = &minus;L (dI/dt)</em>.</li>
             <li><strong>2.4.2 Mutual Inductance (<em>M</em>):</strong> Changing current in Coil 1 induces EMF in nearby Coil 2: <em>M = k&radic;(L<sub>1</sub>L<sub>2</sub>)</em> (transformer principle).</li>
@@ -4482,6 +4728,476 @@
 
         slV.addEventListener('input', updateStats);
         slL.addEventListener('input', updateStats);
+        slR.addEventListener('input', updateStats);
+        if (btnDC) btnDC.addEventListener('click', () => setMode('DC'));
+        if (btnAC) btnAC.addEventListener('click', () => setMode('AC'));
+        if (btnReplay) btnReplay.addEventListener('click', () => { simT = 0; paused = false; if (btnPause) btnPause.textContent = '⏸ Pause'; });
+        if (btnPause) btnPause.addEventListener('click', () => { paused = !paused; btnPause.textContent = paused ? '▶ Play' : '⏸ Pause'; });
+
+        setMode('DC');
+        requestAnimationFrame(render);
+      })();
+
+      // ================================================================
+      // 2.4C: INTERACTIVE XC = 1 / (2*pi*f*C) GRAPH & OHM CALCULATOR
+      // ================================================================
+      (function initCapacitiveReactanceGraph() {
+        const cv = document.getElementById('t2-xc-canvas');
+        const slC = document.getElementById('t2-xc-C');
+        const slF = document.getElementById('t2-xc-f');
+        const valC = document.getElementById('t2-xc-C-val');
+        const valF = document.getElementById('t2-xc-f-val');
+        const readout = document.getElementById('t2-xc-readout');
+        if (!cv || !slC || !slF) return;
+        const ctx = cv.getContext('2d');
+
+        function draw() {
+          const CuF = Number(slC.value) || 100;
+          const C = CuF * 1e-6;
+          const f = Number(slF.value) || 0;
+          const XC = f > 0 ? (1 / (2 * Math.PI * f * C)) : Infinity;
+
+          if (valC) valC.textContent = CuF + ' μF (' + C.toFixed(6) + ' F)';
+          if (valF) valF.textContent = f === 0 ? '0 Hz (DC Steady)' : (f === 50 ? '50 Hz (Malaysia TNB)' : (f + ' Hz'));
+
+          const i230 = isFinite(XC) ? (230 / XC).toFixed(2) + ' A' : '0.00 A (DC Blocked)';
+          const badge = f === 0
+            ? '<span style="background:#DC2626;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">DC Open Circuit (X_C = ∞ Ω)</span>'
+            : (XC < 35
+                ? '<span style="background:#16A34A;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">Low AC Opposition (Passes High f)</span>'
+                : '<span style="background:#7C3AED;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">Moderate / High AC Opposition</span>');
+
+          if (readout) {
+            const xcStr = isFinite(XC) ? (XC.toFixed(2) + ' &Omega;') : '&infin; &Omega;';
+            readout.innerHTML = '<span><strong>Formula:</strong> X<sub>C</sub> = 1 / (2&pi; &times; ' + f + ' &times; ' + CuF + '&mu;F) = <strong style="color:#E9D5FF; font-size:1rem;">' + xcStr + '</strong></span>'
+              + '<span><strong>Ref. Current @ 230 V:</strong> ' + i230 + '</span>'
+              + badge;
+          }
+
+          const W = cv.width, H = cv.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(0, 0, W, H);
+
+          const padL = 68, padR = 26, padT = 26, padB = 44;
+          const gW = W - padL - padR;
+          const gH = H - padT - padB;
+          const fMax = 200;
+          // Scale Y-axis neatly around f=10 Hz value so curve is always readable
+          const xcAt10 = 1 / (2 * Math.PI * 10 * C);
+          const yMax = Math.max(50, Math.ceil(Math.min(xcAt10, 2000) / 50) * 50);
+
+          // Grid lines
+          ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+          ctx.lineWidth = 1;
+          for (let i = 0; i <= 5; i++) {
+            const y = padT + (gH * i) / 5;
+            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + gW, y); ctx.stroke();
+            const yVal = Math.round(yMax * (1 - i / 5));
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '11px system-ui, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(yVal + ' Ω', padL - 8, y + 4);
+          }
+          for (let fTick = 0; fTick <= fMax; fTick += 25) {
+            const x = padL + (fTick / fMax) * gW;
+            ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + gH); ctx.stroke();
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '11px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(fTick + ' Hz', x, padT + gH + 17);
+          }
+
+          // Axes
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(padL, padT);
+          ctx.lineTo(padL, padT + gH);
+          ctx.lineTo(padL + gW, padT + gH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Supply Frequency, f (Hz)', padL + gW / 2, H - 8);
+          ctx.save();
+          ctx.translate(16, padT + gH / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText('Capacitive Reactance, XC (Ω)', 0, 0);
+          ctx.restore();
+
+          // Inverse hyperbola curve XC = 1 / (2*pi*f*C)
+          ctx.strokeStyle = '#C084FC';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          let started = false;
+          for (let fPt = 1; fPt <= fMax; fPt += 1) {
+            const val = 1 / (2 * Math.PI * fPt * C);
+            if (val > yMax) continue;
+            const x = padL + (fPt / fMax) * gW;
+            const y = padT + gH - (val / yMax) * gH;
+            if (!started) { ctx.moveTo(x, y); started = true; }
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Operating point (f, XC)
+          if (f > 0 && isFinite(XC)) {
+            const px = padL + (f / fMax) * gW;
+            const clampedY = Math.min(XC, yMax);
+            const py = padT + gH - (clampedY / yMax) * gH;
+            ctx.save();
+            ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = '#2DD4BF';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(px, padT + gH); ctx.lineTo(px, py); ctx.lineTo(padL, py); ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#14B8A6';
+            ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+
+            const lblX = px > padL + gW - 165 ? px - 158 : px + 12;
+            const lblY = py < padT + 26 ? py + 22 : py - 12;
+            ctx.fillStyle = 'rgba(15,23,42,0.92)';
+            ctx.fillRect(lblX - 4, lblY - 14, 156, 22);
+            ctx.strokeStyle = '#2DD4BF';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(lblX - 4, lblY - 14, 156, 22);
+            ctx.fillStyle = '#99F6E4';
+            ctx.font = 'bold 11.5px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('(' + f + ' Hz, ' + XC.toFixed(1) + ' Ω)', lblX + 2, lblY + 1);
+          } else {
+            ctx.fillStyle = 'rgba(220,38,38,0.9)';
+            ctx.fillRect(padL + 12, padT + 8, 220, 24);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 11.5px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('f = 0 Hz (DC) → XC = ∞ Ω (Open)', padL + 20, padT + 24);
+          }
+        }
+
+        slC.addEventListener('input', draw);
+        slF.addEventListener('input', draw);
+        document.querySelectorAll('.t2-xc-C-pre').forEach(b => b.addEventListener('click', () => { slC.value = b.dataset.val; draw(); }));
+        document.querySelectorAll('.t2-xc-f-pre').forEach(b => b.addEventListener('click', () => { slF.value = b.dataset.val; draw(); }));
+        draw();
+      })();
+
+      // ================================================================
+      // 2.4D: BASIC CAPACITOR CIRCUIT SIMULATOR (DC vs AC, V & C, MOTION & WAVEFORMS)
+      // ================================================================
+      (function initBasicCapacitorSim() {
+        const cv = document.getElementById('t2-cap-sim-canvas');
+        const slV = document.getElementById('t2-cap-V');
+        const slC = document.getElementById('t2-cap-C');
+        const slR = document.getElementById('t2-cap-R');
+        const valV = document.getElementById('t2-cap-V-val');
+        const valC = document.getElementById('t2-cap-C-val');
+        const valR = document.getElementById('t2-cap-R-val');
+        const readout = document.getElementById('t2-cap-readout');
+        const btnDC = document.getElementById('t2-cap-mode-dc');
+        const btnAC = document.getElementById('t2-cap-mode-ac');
+        const btnReplay = document.getElementById('t2-cap-replay');
+        const btnPause = document.getElementById('t2-cap-pause');
+        if (!cv || !slV || !slC || !slR) return;
+        const ctx = cv.getContext('2d');
+
+        let mode = 'DC';
+        let paused = false;
+        let simT = 0;
+        let particlePhase = 0;
+        let lastTs = 0;
+
+        function setMode(m) {
+          mode = m;
+          simT = 0;
+          if (btnDC) {
+            btnDC.style.background = mode === 'DC' ? '#7C3AED' : '#E2E8F0';
+            btnDC.style.color = mode === 'DC' ? '#FFFFFF' : '#0B2A4A';
+          }
+          if (btnAC) {
+            btnAC.style.background = mode === 'AC' ? '#0D9488' : '#E2E8F0';
+            btnAC.style.color = mode === 'AC' ? '#FFFFFF' : '#0B2A4A';
+          }
+          if (btnReplay) btnReplay.style.display = mode === 'DC' ? 'inline-block' : 'none';
+          updateStats();
+        }
+
+        function getParams() {
+          const V = Number(slV.value) || 24;
+          const CuF = Number(slC.value) || 100;
+          const C = CuF * 1e-6;
+          const R = Number(slR.value) || 20;
+          const f = 50;
+          const XC = 1 / (2 * Math.PI * f * C);
+          const Z = Math.hypot(R, XC);
+          const tau = R * C;
+          const iDCInit = V / R;
+          const iACrms = V / Z;
+          const phiRad = Math.atan2(XC, R);
+          const phiDeg = (phiRad * 180) / Math.PI;
+          const WC = 0.5 * C * V * V;
+          return { V, CuF, C, R, f, XC, Z, tau, iDCInit, iACrms, phiRad, phiDeg, WC };
+        }
+
+        function updateStats() {
+          const p = getParams();
+          if (valV) valV.textContent = p.V + ' V' + (mode === 'AC' ? ' RMS' : ' DC');
+          if (valC) valC.textContent = p.CuF + ' μF';
+          if (valR) valR.textContent = p.R + ' Ω';
+          if (readout) {
+            if (mode === 'DC') {
+              readout.innerHTML = '<span><strong>Initial Surge I<sub>0</sub>:</strong> V/R = <strong style="color:#4ADE80;">' + p.iDCInit.toFixed(2) + ' A</strong> &rarr; 0 A (charged)</span>'
+                + '<span><strong>Time Constant:</strong> &tau; = RC = <strong style="color:#E9D5FF;">' + (p.tau * 1000).toFixed(2) + ' ms</strong> (5&tau; = ' + (p.tau * 5000).toFixed(1) + ' ms)</span>'
+                + '<span><strong>Stored Energy:</strong> W<sub>C</sub> = ' + (p.WC * 1000).toFixed(2) + ' mJ</span>';
+            } else {
+              readout.innerHTML = '<span><strong>X<sub>C</sub> (50 Hz):</strong> <strong style="color:#C084FC;">' + p.XC.toFixed(2) + ' &Omega;</strong></span>'
+                + '<span><strong>Z = &radic;(R&sup2;+X<sub>C</sub>&sup2;):</strong> ' + p.Z.toFixed(2) + ' &Omega;</span>'
+                + '<span><strong>I<sub>RMS</sub>:</strong> <strong style="color:#4ADE80;">' + p.iACrms.toFixed(2) + ' A</strong></span>'
+                + '<span><strong>Phase Lead (&phi;):</strong> <strong style="color:#99F6E4;">' + p.phiDeg.toFixed(1) + '&deg; (I leads V)</strong></span>';
+            }
+          }
+        }
+
+        function loopPoint(u) {
+          const x1 = 44, x2 = 272, y1 = 68, y2 = 240;
+          const top = x2 - x1, side = y2 - y1;
+          const perim = 2 * (top + side);
+          let d = ((u % 1) + 1) % 1 * perim;
+          if (d < top) return { x: x1 + d, y: y1 };
+          d -= top;
+          if (d < side) return { x: x2, y: y1 + d };
+          d -= side;
+          if (d < top) return { x: x2 - d, y: y2 };
+          d -= top;
+          return { x: x1, y: y2 - d };
+        }
+
+        function render(ts) {
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          const p = getParams();
+
+          let iNorm = 0;
+          let qNorm = 0; // normalized plate charge in [-1, 1]
+          if (mode === 'DC') {
+            if (!paused) simT = Math.min(6, simT + dt * 1.15);
+            qNorm = 1 - Math.exp(-simT);
+            iNorm = Math.exp(-simT);
+            if (!paused) particlePhase += dt * 0.48 * iNorm;
+          } else {
+            if (!paused) simT += dt * 2.2;
+            iNorm = Math.sin(simT + p.phiRad);
+            qNorm = Math.sin(simT + p.phiRad - Math.PI / 2);
+            if (!paused) particlePhase += dt * 0.38 * iNorm;
+          }
+
+          const W = cv.width, H = cv.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(318, 12); ctx.lineTo(318, H - 12); ctx.stroke();
+
+          // === LEFT PANEL: ANIMATED BASIC CAPACITOR CIRCUIT ===
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(mode === 'DC' ? 'Basic DC Capacitor Circuit (R-C)' : 'Basic AC Capacitor Circuit (50 Hz R-C)', 158, 28);
+
+          // Wire loop (leave gap at capacitor plates on right wire x=272, y=144..164)
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(272, 144);
+          ctx.lineTo(272, 68);
+          ctx.lineTo(44, 68);
+          ctx.lineTo(44, 240);
+          ctx.lineTo(272, 240);
+          ctx.lineTo(272, 164);
+          ctx.stroke();
+
+          // Source symbol on left wire
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(24, 130, 40, 48);
+          ctx.strokeStyle = mode === 'DC' ? '#C084FC' : '#2DD4BF';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(44, 154, 19, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.fillText(mode === 'DC' ? '+  −' : '~', 44, 158);
+          ctx.fillStyle = '#E9D5FF';
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.fillText(p.V + ' V', 44, 188);
+
+          // Resistor R on top wire
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(122, 56, 68, 24);
+          ctx.fillStyle = '#1E293B';
+          ctx.strokeStyle = '#4ADE80';
+          ctx.lineWidth = 2;
+          ctx.fillRect(126, 60, 60, 16);
+          ctx.strokeRect(126, 60, 60, 16);
+          ctx.fillStyle = '#BBF7D0';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillText('R = ' + p.R + ' Ω', 156, 52);
+
+          // Parallel Capacitor Plates on right wire (y=144 top plate, y=164 bottom plate)
+          ctx.strokeStyle = '#C084FC';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(246, 144); ctx.lineTo(298, 144);
+          ctx.moveTo(246, 164); ctx.lineTo(298, 164);
+          ctx.stroke();
+
+          // Electric field glow & +/- charge signs between plates
+          const qAbs = Math.abs(qNorm);
+          if (qAbs > 0.05) {
+            ctx.fillStyle = 'rgba(192,132,252,' + (qAbs * 0.28).toFixed(2) + ')';
+            ctx.fillRect(248, 146, 48, 16);
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            const topSign = qNorm >= 0 ? '+' : '−';
+            const botSign = qNorm >= 0 ? '−' : '+';
+            ctx.fillStyle = qNorm >= 0 ? '#F87171' : '#38BDF8';
+            ctx.fillText(topSign + '  ' + topSign + '  ' + topSign, 272, 139);
+            ctx.fillStyle = qNorm >= 0 ? '#38BDF8' : '#F87171';
+            ctx.fillText(botSign + '  ' + botSign + '  ' + botSign, 272, 177);
+          }
+          ctx.fillStyle = '#E9D5FF';
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.fillText('C = ' + p.CuF + ' μF', 236, 118);
+
+          // Moving current particles (skip gap between plates)
+          const numDots = 14;
+          for (let i = 0; i < numDots; i++) {
+            const pt = loopPoint(particlePhase + i / numDots);
+            if (Math.abs(pt.x - 272) < 6 && pt.y > 140 && pt.y < 168) continue;
+            ctx.fillStyle = iNorm >= 0 ? '#4ADE80' : '#FB923C';
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = '#CBD5E1';
+          ctx.font = '10.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          const dirTxt = mode === 'DC'
+            ? (simT < 4.5 ? 'Charging plates: vC = ' + Math.round(qNorm * 100) + '% V, i(t) decaying' : 'Fully Charged (DC Blocked): vC = ' + p.V + ' V, i = 0 A')
+            : (iNorm >= 0 ? 'AC Charging: Current → (Leads Voltage)' : 'AC Discharging: Current ← (Reverses)');
+          ctx.fillText(dirTxt, 158, H - 20);
+
+          // === RIGHT PANEL: LIVE OSCILLOSCOPE WAVEFORMS ===
+          const ox = 352, oy = 46, ow = W - ox - 20, oh = H - oy - 54;
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(mode === 'DC' ? 'DC Charging Transient: V, vC(t) & Decaying i(t)' : 'AC Waveforms (50 Hz): Supply v(t) vs Leading i(t)', ox + ow / 2, 28);
+
+          ctx.fillStyle = '#020617';
+          ctx.fillRect(ox, oy, ow, oh);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(ox, oy, ow, oh);
+
+          if (mode === 'DC') {
+            const baseY = oy + oh - 18;
+            const spanY = oh - 36;
+            ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+            for (let g = 1; g <= 5; g++) {
+              const gx = ox + (g / 6) * ow;
+              ctx.beginPath(); ctx.moveTo(gx, oy); ctx.lineTo(gx, oy + oh); ctx.stroke();
+              ctx.fillStyle = '#94A3B8'; ctx.font = '10px system-ui, sans-serif';
+              ctx.fillText(g + 'τ', gx, oy + oh + 14);
+            }
+            ctx.beginPath(); ctx.moveTo(ox, baseY); ctx.lineTo(ox + ow, baseY); ctx.stroke();
+
+            // Constant DC Supply V (Blue)
+            ctx.strokeStyle = '#38BDF8';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(ox, baseY - spanY); ctx.lineTo(ox + ow, baseY - spanY); ctx.stroke();
+
+            // Capacitor Voltage rise vC(t) = V(1 - e^(-t/tau)) (Purple/Amber)
+            ctx.strokeStyle = '#C084FC';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let px = 0; px <= ow; px += 2) {
+              const tTau = (px / ow) * 6;
+              const y = baseY - spanY * (1 - Math.exp(-tTau));
+              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            }
+            ctx.stroke();
+
+            // Decaying Charging Current i(t) = (V/R)e^(-t/tau) (Green dashed)
+            ctx.save();
+            ctx.strokeStyle = '#4ADE80';
+            ctx.lineWidth = 2.2;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            for (let px = 0; px <= ow; px += 2) {
+              const tTau = (px / ow) * 6;
+              const y = baseY - spanY * Math.exp(-tTau);
+              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            const cx = ox + (simT / 6) * ow;
+            const cyV = baseY - spanY * (1 - Math.exp(-simT));
+            ctx.fillStyle = '#C084FC';
+            ctx.beginPath(); ctx.arc(cx, cyV, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+
+            ctx.font = 'bold 10.5px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#38BDF8'; ctx.fillText('— Supply V (' + p.V + 'V)', ox + 4, H - 14);
+            ctx.fillStyle = '#C084FC'; ctx.fillText('— Cap Voltage vC(t)', ox + 126, H - 14);
+            ctx.fillStyle = '#4ADE80'; ctx.fillText('-- Current i(t)', ox + 262, H - 14);
+          } else {
+            const midY = oy + oh / 2;
+            const ampV = oh * 0.40;
+            const ampI = oh * 0.34;
+            ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+            ctx.beginPath(); ctx.moveTo(ox, midY); ctx.lineTo(ox + ow, midY); ctx.stroke();
+
+            // Supply Voltage v(t) (Blue)
+            ctx.strokeStyle = '#38BDF8';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            for (let px = 0; px <= ow; px += 2) {
+              const ang = (px / ow) * Math.PI * 4 - simT;
+              const y = midY - Math.sin(ang) * ampV;
+              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            }
+            ctx.stroke();
+
+            // Leading Current i(t) (Green, +phiRad)
+            ctx.strokeStyle = '#4ADE80';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let px = 0; px <= ow; px += 2) {
+              const ang = (px / ow) * Math.PI * 4 - simT + p.phiRad;
+              const y = midY - Math.sin(ang) * ampI;
+              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            }
+            ctx.stroke();
+
+            ctx.font = 'bold 10.5px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#38BDF8'; ctx.fillText('— Supply v(t)', ox + 4, H - 14);
+            ctx.fillStyle = '#4ADE80'; ctx.fillText('— Current i(t) (leads by ' + p.phiDeg.toFixed(1) + '°)', ox + 115, H - 14);
+          }
+
+          requestAnimationFrame(render);
+        }
+
+        slV.addEventListener('input', updateStats);
+        slC.addEventListener('input', updateStats);
         slR.addEventListener('input', updateStats);
         if (btnDC) btnDC.addEventListener('click', () => setMode('DC'));
         if (btnAC) btnAC.addEventListener('click', () => setMode('AC'));

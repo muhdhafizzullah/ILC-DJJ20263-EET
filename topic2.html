@@ -77,6 +77,7 @@
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-capacitor-intro" class="toc-link">&rdsh; 2.4B Capacitor Component &amp; X<sub>C</sub> Lab</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-rlc-intro" class="toc-link">&rdsh; 2.4C Combined R–L–C &amp; Resonance Lab</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-measure" class="toc-link">&rdsh; 2.4D Measuring V, Voltage Drop &amp; I (DMM Guide)</a></div></li>
+        <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-qi-app" class="toc-link">&rdsh; 📱 Real-World App: Qi Wireless Charging</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-inductor" class="toc-link">&rdsh; 2.4.7A Inductor (L) Circuits (4 Types)</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-capacitor" class="toc-link">&rdsh; 2.4.7B Capacitor (C) Circuits (4 Types)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-ac-rlc-wave" class="toc-link">📈 AC Waveforms: R, L, C &amp; Leading/Lagging</a></div></li>
@@ -1191,6 +1192,75 @@
                   </tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <!-- REAL-WORLD MODERN APPLICATION: QI WIRELESS SMARTPHONE CHARGING -->
+          <div id="sec-2-4-qi-app" style="background:linear-gradient(180deg,#ECFEFF 0%,#FFFFFF 100%); border:1.5px solid #67E8F9; border-radius:12px; padding:1.1rem 1.15rem; margin-bottom:1.25rem;">
+            <h3 style="color:#0B2A4A; margin:0 0 0.45rem; font-size:1.08rem;">📱 Modern Engineering Application: How Qi Wireless Smartphone Charging Uses Electromagnetism</h3>
+            <p style="margin:0 0 0.75rem; font-size:0.92rem;">Every time you place a smartphone on a <strong>Qi wireless charging pad</strong> (or MagSafe / Qi2 charger), you are operating an <strong>air-core transformer + resonant L–C circuit</strong> right in your hand — transferring up to <strong>15 W</strong> of power across an air gap with zero copper contact!</p>
+
+            <!-- 4-Step Energy Transfer Chain -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:0.65rem; margin-bottom:0.9rem;">
+              <div style="background:#FFFFFF; border:1px solid #A5F3FC; border-top:4px solid #0891B2; border-radius:8px; padding:0.65rem 0.75rem; font-size:0.82rem;">
+                <strong style="color:#0E7490; display:block; margin-bottom:2px;">Step 1: High-Freq AC (Tx Pad)</strong>
+                DC USB power (5–9 V) is inverted into <strong>110–205 kHz AC</strong> driving the flat copper <strong>Transmitter Coil (T<sub>x</sub>)</strong> to create a rapidly oscillating magnetic field.
+              </div>
+              <div style="background:#FFFFFF; border:1px solid #A5F3FC; border-top:4px solid #1F5FA8; border-radius:8px; padding:0.65rem 0.75rem; font-size:0.82rem;">
+                <strong style="color:#1F5FA8; display:block; margin-bottom:2px;">Step 2: Mutual Induction</strong>
+                The oscillating flux crosses the 3–5 mm air/glass gap and cuts the phone's <strong>Receiver Coil (R<sub>x</sub>)</strong>, inducing AC voltage via <strong>Faraday's Law (<em>e = &minus;N d&Phi;/dt</em>)</strong>.
+              </div>
+              <div style="background:#FFFFFF; border:1px solid #A5F3FC; border-top:4px solid #7C3AED; border-radius:8px; padding:0.65rem 0.75rem; font-size:0.82rem;">
+                <strong style="color:#6D28D9; display:block; margin-bottom:2px;">Step 3: L–C Resonance</strong>
+                Tuning capacitors in both T<sub>x</sub> and R<sub>x</sub> match <strong><em>f<sub>r</sub> = 1/(2&pi;&radic;LC)</em></strong>, cancelling reactance so maximum power transfers efficiently across the gap.
+              </div>
+              <div style="background:#FFFFFF; border:1px solid #A5F3FC; border-top:4px solid #16A34A; border-radius:8px; padding:0.65rem 0.75rem; font-size:0.82rem;">
+                <strong style="color:#166534; display:block; margin-bottom:2px;">Step 4: Rectify to DC Battery</strong>
+                Inside the phone, a rectifier + smoothing capacitor + regulator converts induced AC into clean <strong>5 V / 9 V DC</strong> to charge the Li-ion battery safely.
+              </div>
+            </div>
+
+            <!-- INTERACTIVE LAB 2.4G: QI WIRELESS CHARGER SIMULATOR -->
+            <div class="sim-box" style="margin-bottom:0.8rem; border-color:#0891B2;">
+              <div class="sim-header">
+                <div>
+                  <h4 class="sim-title">📡 Interactive Lab 2.4G: Qi Wireless Smartphone Charger Explorer (Coupling k, Distance &amp; Eddy Currents)</h4>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Adjust <strong>Air-Gap Distance</strong>, <strong>Coil Misalignment</strong>, and <strong>Case Material</strong> to see how magnetic coupling <em>k</em> controls wireless charging power.</p>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.65rem; margin-bottom:0.75rem;">
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.55rem 0.75rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-qi-dist">Air-Gap Distance (d):</label>
+                    <span id="t2-qi-dist-val" style="color:#0891B2;">4 mm</span>
+                  </div>
+                  <input type="range" id="t2-qi-dist" min="1" max="15" step="1" value="4" style="width:100%;">
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.55rem 0.75rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-qi-off">Coil Offset (Misalignment):</label>
+                    <span id="t2-qi-off-val" style="color:#1F5FA8;">0 mm (Aligned)</span>
+                  </div>
+                  <input type="range" id="t2-qi-off" min="0" max="20" step="1" value="0" style="width:100%;">
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.55rem 0.75rem; display:flex; flex-direction:column; justify-content:center; gap:5px;">
+                  <span style="font-size:0.78rem; font-weight:800; color:#0B2A4A;">Material Between Coils:</span>
+                  <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                    <button type="button" id="t2-qi-case-ok" class="sim-btn" style="padding:3px 8px; font-size:0.74rem; background:#16A34A; color:#FFF;">Plastic / Glass</button>
+                    <button type="button" id="t2-qi-case-metal" class="sim-btn" style="padding:3px 8px; font-size:0.74rem; background:#E2E8F0; color:#0B2A4A;">⚠️ Metal Coin / Case</button>
+                  </div>
+                </div>
+              </div>
+              <div id="t2-qi-readout" style="background:#0B2A4A; color:#F8FAFC; border-radius:8px; padding:0.65rem 0.9rem; margin-bottom:0.65rem; font-size:0.83rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.45rem;"></div>
+              <div style="overflow-x:auto;">
+                <canvas id="t2-qi-canvas" width="760" height="270" style="width:100%; max-width:760px; height:auto; display:block; margin:0 auto; border-radius:8px; background:#0F172A; border:1px solid #334155;"></canvas>
+              </div>
+            </div>
+
+            <div style="background:#FFFBEB; border:1px solid #FCD34D; border-left:4px solid #D97706; border-radius:8px; padding:0.65rem 0.85rem; font-size:0.83rem; color:#78350F;">
+              <strong>💡 Why Qi2 / MagSafe Uses Magnets &amp; Why Metal Cases Don't Work:</strong>
+              (1) A ring of alignment magnets locks the T<sub>x</sub> and R<sub>x</sub> coils directly centered (<em>offset = 0 mm</em>) to maximize mutual inductance <em>M = k&radic;(L<sub>1</sub>L<sub>2</sub>)</em>.
+              (2) A solid metal plate or coin between the coils intercepts the alternating magnetic field and generates circulating <strong>eddy currents</strong> (just like an induction cooker!), causing dangerous heat — modern Qi pads detect this via <strong>Foreign Object Detection (FOD)</strong> and shut off power automatically.
             </div>
           </div>
 
@@ -6076,6 +6146,211 @@
         }));
 
         render();
+      })();
+
+      // ================================================================
+      // 2.4G: INTERACTIVE QI WIRELESS SMARTPHONE CHARGING SIMULATOR
+      // ================================================================
+      (function initQiWirelessSim() {
+        const cv = document.getElementById('t2-qi-canvas');
+        const slDist = document.getElementById('t2-qi-dist');
+        const slOff = document.getElementById('t2-qi-off');
+        const valDist = document.getElementById('t2-qi-dist-val');
+        const valOff = document.getElementById('t2-qi-off-val');
+        const btnOk = document.getElementById('t2-qi-case-ok');
+        const btnMetal = document.getElementById('t2-qi-case-metal');
+        const readout = document.getElementById('t2-qi-readout');
+        if (!cv || !slDist || !slOff) return;
+        const ctx = cv.getContext('2d');
+
+        let metalBlocked = false;
+        let phase = 0;
+        let lastTs = 0;
+
+        function getQiState() {
+          const d = Number(slDist.value) || 4; // 1..15 mm
+          const off = Number(slOff.value) || 0; // 0..20 mm
+          // Coupling coefficient k drops with distance and misalignment
+          const kDist = Math.exp(-(d - 1) * 0.14);
+          const kOff = Math.max(0.08, 1 - (off / 24) * (off / 24));
+          const k = metalBlocked ? 0.05 : Math.max(0.04, Math.min(0.85, 0.85 * kDist * kOff));
+          const eff = metalBlocked ? 0 : Math.round(Math.min(82, k * 96));
+          const watts = metalBlocked ? 0 : +(15 * Math.pow(k / 0.85, 1.35)).toFixed(1);
+          return { d, off, k, eff, watts };
+        }
+
+        function updateReadout() {
+          const s = getQiState();
+          if (valDist) valDist.textContent = s.d + ' mm';
+          if (valOff) valOff.textContent = s.off === 0 ? '0 mm (Centered)' : (s.off + ' mm off-center');
+          let badge = '';
+          if (metalBlocked) {
+            badge = '<span style="background:#DC2626;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">🛑 FOD Shutdown: Eddy Current Heating!</span>';
+          } else if (s.watts >= 10) {
+            badge = '<span style="background:#16A34A;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">⚡ Qi Fast Wireless Charging</span>';
+          } else if (s.watts >= 3.5) {
+            badge = '<span style="background:#D97706;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">🔋 Standard / Slow Charging</span>';
+          } else {
+            badge = '<span style="background:#64748B;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">⚠️ Weak Coupling — Move Phone Closer</span>';
+          }
+          if (readout) {
+            readout.innerHTML = '<span><strong>Coupling (k):</strong> ' + s.k.toFixed(2) + '</span>'
+              + '<span><strong>Delivered Power:</strong> <strong style="color:#4ADE80;">' + s.watts.toFixed(1) + ' W</strong></span>'
+              + '<span><strong>Efficiency:</strong> ' + s.eff + '% @ 150 kHz</span>'
+              + badge;
+          }
+        }
+
+        function render(ts) {
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          phase += dt * 4.5;
+
+          const s = getQiState();
+          const W = cv.width, H = cv.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(0, 0, W, H);
+
+          const cx = 270;
+          const padY = 204;
+          const gapPx = 12 + s.d * 3.6;
+          const phoneX = cx + s.off * 3.2;
+          const phoneY = padY - gapPx - 46;
+
+          // Oscillating Magnetic Field Lines from Tx Pad
+          const pulse = Math.sin(phase);
+          const fieldAlpha = metalBlocked ? 0.22 : (0.28 + 0.38 * Math.abs(pulse));
+          for (let ring = 1; ring <= 4; ring++) {
+            ctx.save();
+            ctx.strokeStyle = pulse >= 0
+              ? 'rgba(56,189,248,' + (fieldAlpha * (1 - ring * 0.16)).toFixed(2) + ')'
+              : 'rgba(251,191,36,' + (fieldAlpha * (1 - ring * 0.16)).toFixed(2) + ')';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.ellipse(cx, padY - 6, 42 + ring * 26, 20 + ring * 18, 0, Math.PI, 0, false);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Qi Charging Pad (Bottom)
+          ctx.fillStyle = '#1E293B';
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 2;
+          ctx.fillRect(cx - 110, padY, 220, 34);
+          ctx.strokeRect(cx - 110, padY, 220, 34);
+          // Tx Copper Coil inside pad
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let k = -3; k <= 3; k++) {
+            ctx.arc(cx + k * 14, padY + 12, 7, Math.PI, 0, false);
+          }
+          ctx.stroke();
+          ctx.fillStyle = '#BAE6FD';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Qi Charging Pad — Primary Coil (Tx • 150 kHz AC)', cx, padY + 28);
+
+          // Metal obstacle if toggled
+          if (metalBlocked) {
+            const my = (padY + phoneY + 46) / 2;
+            ctx.fillStyle = '#94A3B8';
+            ctx.strokeStyle = '#EF4444';
+            ctx.lineWidth = 2;
+            ctx.fillRect(cx - 56, my - 6, 112, 12);
+            ctx.strokeRect(cx - 56, my - 6, 112, 12);
+            // Red eddy current swirl indicator
+            ctx.fillStyle = '#FCA5A5';
+            ctx.font = 'bold 10.5px system-ui, sans-serif';
+            ctx.fillText('🔥 METAL: Eddy Currents Heating!', cx, my - 10);
+          }
+
+          // Smartphone (Top)
+          ctx.fillStyle = '#0B2A4A';
+          ctx.strokeStyle = metalBlocked ? '#EF4444' : (s.watts >= 10 ? '#4ADE80' : '#94A3B8');
+          ctx.lineWidth = 2.4;
+          ctx.fillRect(phoneX - 96, phoneY, 192, 46);
+          ctx.strokeRect(phoneX - 96, phoneY, 192, 46);
+          // Rx Copper Coil inside phone back
+          ctx.strokeStyle = '#FBBF24';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          for (let k = -3; k <= 3; k++) {
+            ctx.arc(phoneX + k * 13, phoneY + 38, 6.5, 0, Math.PI, false);
+          }
+          ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.fillText('📱 Smartphone — Secondary Coil (Rx)', phoneX, phoneY + 18);
+          ctx.fillStyle = '#CBD5E1';
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.fillText('Air-Core Mutual Induction + Rectifier', phoneX, phoneY + 31);
+
+          // Right Side Panel: Live Power & Battery Meter
+          const rx = 515;
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(494, 16); ctx.lineTo(494, H - 16); ctx.stroke();
+
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('Phone Charging Status', rx, 36);
+
+          // Battery graphic
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 2.2;
+          ctx.strokeRect(rx, 52, 180, 52);
+          ctx.fillStyle = '#94A3B8';
+          ctx.fillRect(rx + 180, 68, 8, 20);
+          const fillPct = metalBlocked ? 0 : Math.min(1, s.watts / 15);
+          const animFill = metalBlocked ? 0 : (0.18 + 0.82 * fillPct * (0.85 + 0.15 * Math.sin(phase * 0.7)));
+          ctx.fillStyle = metalBlocked ? '#DC2626' : (s.watts >= 10 ? '#22C55E' : (s.watts >= 3.5 ? '#F59E0B' : '#64748B'));
+          ctx.fillRect(rx + 4, 56, Math.round(172 * animFill), 44);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 14px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(metalBlocked ? 'PAUSED (FOD)' : ('⚡ ' + s.watts.toFixed(1) + ' W'), rx + 90, 83);
+
+          // Key physics readouts on right
+          ctx.textAlign = 'left';
+          ctx.font = '11px system-ui, sans-serif';
+          ctx.fillStyle = '#BAE6FD';
+          ctx.fillText('• Air Gap (d): ' + s.d + ' mm', rx, 134);
+          ctx.fillText('• Alignment Offset: ' + s.off + ' mm', rx, 154);
+          ctx.fillText('• Coupling Factor (k): ' + s.k.toFixed(2), rx, 174);
+          ctx.fillText('• M = k√(L₁L₂)  |  fr ≈ 150 kHz', rx, 194);
+          ctx.fillStyle = metalBlocked ? '#FCA5A5' : '#86EFAC';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.fillText(metalBlocked ? '• Metal blocks flux → eddy heat!' : '• Induced AC → Rectified 5V/9V DC', rx, 222);
+
+          requestAnimationFrame(render);
+        }
+
+        slDist.addEventListener('input', updateReadout);
+        slOff.addEventListener('input', updateReadout);
+        if (btnOk) {
+          btnOk.addEventListener('click', () => {
+            metalBlocked = false;
+            btnOk.style.background = '#16A34A'; btnOk.style.color = '#FFF';
+            if (btnMetal) { btnMetal.style.background = '#E2E8F0'; btnMetal.style.color = '#0B2A4A'; }
+            updateReadout();
+          });
+        }
+        if (btnMetal) {
+          btnMetal.addEventListener('click', () => {
+            metalBlocked = true;
+            btnMetal.style.background = '#DC2626'; btnMetal.style.color = '#FFF';
+            if (btnOk) { btnOk.style.background = '#E2E8F0'; btnOk.style.color = '#0B2A4A'; }
+            updateReadout();
+          });
+        }
+
+        updateReadout();
+        requestAnimationFrame(render);
       })();
     });
   </script>

@@ -78,7 +78,22 @@
     'glossary', 'glosari', 'worked example', 'contoh', 'calculation', 'pengiraan', 'kira',
     'conductor', 'konduktor', 'insulator', 'penebat', 'semiconductor', 'semikonduktor',
     'silicon', 'silikon', 'germanium', 'copper', 'kuprum', 'periodic table', 'jadual berkala',
-    'valence', 'valens', 'band gap', 'doping', 'p-type', 'n-type', 'material class'
+    'valence', 'valens', 'band gap', 'doping', 'p-type', 'n-type', 'material class',
+    'motion', 'gerak', 'pergerakan', 'force', 'daya', 'thrust', 'rotation', 'putaran',
+    'speed', 'laju', 'velocity', 'acceleration', 'rpm', 'coil', 'gegelung', 'winding',
+    'belitan', 'field', 'medan', 'armature', 'angker', 'pole', 'kutub', 'emf', 'dge',
+    'back emf', 'induced', 'teraruh', 'battery', 'bateri', 'cell', 'sel', 'supply',
+    'bekalan', 'source', 'sumber', 'load', 'beban', 'switch', 'suis', 'relay', 'geganti',
+    'led', 'charge', 'cas', 'electron', 'elektron', 'proton', 'atom', 'phasor', 'waveform',
+    'gelombang', 'sine', 'sinus', 'kirchhoff', 'kvl', 'kcl', 'resonance', 'resonans',
+    'qi', 'wireless', 'eddy', 'hysteresis', 'ammeter', 'voltmeter', 'ohmmeter',
+    'voltage drop', 'susutan voltan', 'short circuit', 'litar pintas', 'open circuit',
+    'litar terbuka', 'actuator', 'penggerak', 'feedback', 'maklum balas', 'proximity',
+    'thermocouple', 'ldr', 'potentiometer', 'encoder', 'stepper', 'servo', 'alternator',
+    'neutral', 'live', 'earth', 'ground', 'gnd', 'active high', 'active low', 'flyback',
+    'heat', 'haba', 'work', 'kerja', 'pressure', 'tekanan', 'density', 'ketumpatan',
+    'mass', 'jisim', 'area', 'luas', 'length', 'panjang', 'diameter', 'radius',
+    'mechanical', 'mekanikal', 'electrical', 'elektrik', 'electronic', 'elektronik'
   ];
 
   // --------------------------------------------------------------------------
@@ -307,16 +322,17 @@
     {
       id: 'fleming-motor-basics',
       topic: 'Topic 3.0 (Motor & Generator Principles)',
-      title: 'Fleming\'s Rules, Motor Components & Efficiency',
-      phrases: ['fleming', 'left hand rule', 'right hand rule', 'motor vs generator', 'commutator', 'slip ring', 'efficiency'],
-      keywords: ['fleming', 'generator', 'penjana', 'stator', 'commutator', 'brush', 'torque', 'tork', 'efficiency', 'kecekapan'],
+      title: 'Fleming\'s Rules, Motion/Force, Motor Components & Efficiency',
+      phrases: ['fleming', 'left hand rule', 'right hand rule', 'motor vs generator', 'commutator', 'slip ring', 'efficiency', 'maksud motion', 'what is motion', 'apa itu motion'],
+      keywords: ['fleming', 'motion', 'gerak', 'pergerakan', 'force', 'daya', 'thrust', 'rotation', 'putaran', 'armature', 'field', 'medan', 'generator', 'penjana', 'stator', 'commutator', 'brush', 'torque', 'tork', 'efficiency', 'kecekapan', 'back emf'],
       answerHtml:
-        '<strong>Fleming\'s Rules (Easy Memory Trick):</strong><br>' +
-        '• <strong>Left-Hand Rule &rarr; MOTOR</strong> (Force/Motion from Current + Field).<br>' +
-        '• <strong>Right-Hand Rule &rarr; GENERATOR</strong> (Induced Current from Motion + Field).<br>' +
-        '• Fingers: <strong>Thumb</strong> = Motion/Force, <strong>First</strong> = Magnetic Field (N&rarr;S), <strong>Second</strong> = Current.<br><br>' +
-        '<strong>Motor Efficiency:</strong> <code>&eta; = (P<sub>out</sub> / P<sub>in</sub>) × 100%</code> (always &lt; 100% due to copper, iron &amp; friction losses).',
-      summary: 'Explained Fleming\'s Left-Hand (Motor) & Right-Hand (Generator) rules and motor efficiency.',
+        '<strong>Motion / Force in DJJ20263 (Fleming\'s Rules &amp; Automation):</strong><br>' +
+        '• <strong>Motion</strong> means mechanical movement (linear thrust or shaft rotation).<br>' +
+        '• <strong>Fleming\'s Left-Hand Rule &rarr; MOTOR:</strong> Electrical Current + Magnetic Field produce <strong>Motion / Force</strong> (Thumb = Motion/Force, First = Field N&rarr;S, Second = Current).<br>' +
+        '• <strong>Fleming\'s Right-Hand Rule &rarr; GENERATOR:</strong> Mechanical <strong>Motion</strong> cutting a Magnetic Field induces Current (EMF).<br>' +
+        '• In <strong>Topic 4 (Automation)</strong>, motion is also detected by <strong>Motion / Proximity Sensors</strong> and produced by <strong>Actuators / Motors</strong>.<br>' +
+        '• <strong>Motor Efficiency:</strong> <code>&eta; = (P<sub>out</sub> / P<sub>in</sub>) × 100%</code> (always &lt; 100% due to copper, iron &amp; friction losses).',
+      summary: 'Explained Motion/Force in Fleming\'s Left-Hand (Motor) & Right-Hand (Generator) rules, automation sensors/actuators, and motor efficiency.',
       linkUrl: 'topic3.html#sec-3-3',
       linkLabel: 'Open Topic 3.3: Operating Principles & Fleming\'s Rules'
     },
@@ -443,6 +459,10 @@
   // --------------------------------------------------------------------------
   function normalizeQuery(q) {
     return String(q || '').toLowerCase().replace(/[^a-z0-9\s\-\/\+\=\.\u00b2\u00b3\u00b5\u03a9]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function isDefinitionQuery(raw) {
+    return /^\s*(maksud|apa\s+itu|apakah|definisi|erti|terangkan|jelaskan|huraikan|beza|perbezaan|what\s+is|what\s+are|what\s+does|meaning\s+of|define|explain|difference\s+between)\b/i.test(String(raw || ''));
   }
 
   function hasEetRelevance(raw) {
@@ -584,8 +604,8 @@
       }
     }
 
-    // 6. If EET-related but no exact card matched -> mark UNANSWERED so lecturer sees it!
-    if (isEet) {
+    // 6. If EET-related or a general terminology/definition query (not off-topic) -> let Gemini AI answer (or log UNANSWERED if offline)
+    if (isEet || isDefinitionQuery(trimmed)) {
       return {
         status: 'UNANSWERED',
         matchedTopic: 'EET Follow-Up Needed',

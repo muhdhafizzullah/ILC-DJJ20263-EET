@@ -109,14 +109,17 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-1-fleming" class="toc-link">&rdsh; 2.1.4 Fleming's Left vs. Right-Hand Rule</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-2" class="section-chk" data-topic="2" data-section="sec-2-2"><a href="#sec-2-2" class="toc-link">2.2 Magnetic Quantities, Faraday's &amp; Lenz's Law</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-3" class="section-chk" data-topic="2" data-section="sec-2-3"><a href="#sec-2-3" class="toc-link">2.3 Magnetic Flux from Current</a></div></li>
-        <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-4" class="section-chk" data-topic="2" data-section="sec-2-4"><a href="#sec-2-4" class="toc-link">2.4 Inductance, Capacitors &amp; Transformers</a></div></li>
+        <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-sim" class="section-chk" data-topic="2" data-section="sec-2-sim"><a href="#sec-2-sim" class="toc-link">⚡ Interactive Transformer Simulator</a></div></li>
+        <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-4" class="section-chk" data-topic="2" data-section="sec-2-4"><a href="#sec-2-4" class="toc-link">2.4 Inductance, Capacitors &amp; R–L–C</a></div></li>
+        <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-inductance-intro" class="toc-link">&rdsh; 2.4A Inductor Component &amp; X<sub>L</sub> Lab</a></div></li>
+        <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-capacitor-intro" class="toc-link">&rdsh; 2.4B Capacitor Component &amp; X<sub>C</sub> Lab</a></div></li>
+        <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-rlc-intro" class="toc-link">&rdsh; 2.4C Combined R–L–C &amp; Resonance Lab</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-inductor" class="toc-link">&rdsh; 2.4.7A Inductor (L) Circuits (4 Types)</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-capacitor" class="toc-link">&rdsh; 2.4.7B Capacitor (C) Circuits (4 Types)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-ac-rlc-wave" class="toc-link">📈 AC Waveforms: R, L, C &amp; Leading/Lagging</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-dc-vs-ac" class="toc-link">2.5 DC vs AC Behaviour (R–C, R–L, R–L–C)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-rc-circuits" class="toc-link">2.7–2.9 R–C, R–L &amp; R–L–C (4 Topologies)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-live-calc" class="toc-link">2.10 🔒 Fixed-Value Reference Studio (24)</a></div></li>
-        <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-sim" class="section-chk" data-topic="2" data-section="sec-2-sim"><a href="#sec-2-sim" class="toc-link">⚡ Interactive Transformer Simulator</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-tut-2-1" class="toc-link">📋 Tutorial 2.1 (Timed Assessment)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-quiz" class="section-chk" data-topic="2" data-section="sec-2-quiz"><a href="#sec-2-quiz" class="toc-link">📝 Reinforcement Quiz (10 Qs)</a></div></li>
       </ul>
@@ -358,6 +361,66 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
                 <canvas id="lab-mag-canvas" width="760" height="250" style="width:100%; height:auto; display:block;"></canvas>
               </div>
               <div id="lab-mag-info" class="sim-output"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE TRANSFORMER SIMULATOR (COIL / MUTUAL-INDUCTION APPLICATION BEFORE INDUCTOR COMPONENT) -->
+      <section id="sec-2-sim" class="topic-section open">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-toggle-icon">▶</span>
+            <h2 class="section-title">⚡ Interactive Ideal Transformer Simulator <span class="auth-badge badge-supp">Interactive Lab</span></h2>
+          </div>
+          <label class="section-done-control"><input type="checkbox" class="section-chk" data-topic="2" data-section="sec-2-sim"><span>Mark as done</span></label>
+        </div>
+        <div class="section-body">
+          <div class="sim-card">
+            <div class="sim-header"><span>Transformer Turns Ratio &amp; Load Explorer</span><span>Coil &amp; Mutual Induction Application</span></div>
+            <div class="sim-body">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-bottom:0.75rem; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.5rem 0.75rem;">
+                <label for="t2-solve-mode" style="font-size:0.86rem; font-weight:700; color:#0B2A4A;">Solve Mode (Auto-Compute):</label>
+                <select id="t2-solve-mode" style="padding:0.32rem 0.6rem; border:1px solid #94A3B8; border-radius:6px; font-weight:700; color:#0B2A4A; background:#FFFFFF;">
+                  <option value="v2">Set V1, N1, N2 &rarr; Solve V2</option>
+                  <option value="v1">Set V2, N1, N2 &rarr; Solve V1</option>
+                  <option value="n2">Set V1, V2, N1 &rarr; Solve N2</option>
+                  <option value="n1">Set V1, V2, N2 &rarr; Solve N1</option>
+                </select>
+                <span style="font-size:0.82rem; color:#475569;">Adjust any unlocked value below to watch the coil turns &amp; magnetic flux update live!</span>
+              </div>
+              <div class="sim-controls">
+                <div class="sim-field"><label for="t2-v1">Primary Voltage V<sub>1</sub> (V AC)</label><input type="number" id="t2-v1" value="230" min="1" step="10"></div>
+                <div class="sim-field"><label for="t2-v2">Secondary Voltage V<sub>2</sub> (V AC)</label><input type="number" id="t2-v2" value="23" min="1" step="5" readonly style="background:#EFF6FF; font-weight:700;"></div>
+                <div class="sim-field"><label for="t2-n1">Primary Turns N<sub>1</sub></label><input type="number" id="t2-n1" value="800" min="10" step="50"></div>
+                <div class="sim-field"><label for="t2-n2">Secondary Turns N<sub>2</sub></label><input type="number" id="t2-n2" value="80" min="10" step="10"></div>
+                <div class="sim-field"><label for="t2-i2">Secondary Load Current I<sub>2</sub> (A)</label><input type="number" id="t2-i2" value="5" min="0" step="0.5"></div>
+              </div>
+              <button type="button" class="sim-btn" id="sim-t2-calc" style="margin-bottom:0.75rem;">Calculate &amp; Update Transformer Visual</button>
+              <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:0.65rem; margin-bottom:0.75rem;">
+                <canvas id="t2-tf-visual" width="680" height="275" style="width:100%; max-width:680px; height:auto; display:block; margin:0 auto; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px;"></canvas>
+              </div>
+              <div id="sim-t2-out" class="sim-output"></div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE LAB 3: TRANSFORMER STEP-UP / STEP-DOWN INPUT & OUTPUT WAVEFORMS -->
+          <div class="sim-card">
+            <div class="sim-header"><span>📈 Transformer Input vs Output Waveform Lab (Step-Up / Step-Down)</span><span>Dual-Trace Oscilloscope</span></div>
+            <div class="sim-body">
+              <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.85rem;">Adjust primary turns (N<sub>1</sub>) and secondary turns (N<sub>2</sub>) to compare the <strong>Input Primary Waveform v<sub>1</sub>(t) (Red)</strong> and <strong>Output Secondary Waveform v<sub>2</sub>(t) (Blue)</strong> in real time. Notice how amplitude scales with N<sub>2</sub>/N<sub>1</sub> while frequency stays unchanged!</p>
+              <div class="sim-controls">
+                <div class="sim-field"><label for="tf-v1">Input V<sub>1</sub> (V RMS)</label><input type="number" id="tf-v1" value="230" min="10" step="10"></div>
+                <div class="sim-field"><label for="tf-freq">Frequency f (Hz)</label><input type="number" id="tf-freq" value="50" min="10" step="10"></div>
+                <div class="sim-field"><label for="tf-n1">Primary Turns N<sub>1</sub></label><input type="number" id="tf-n1" value="800" min="10" step="50"></div>
+                <div class="sim-field"><label for="tf-n2">Secondary Turns N<sub>2</sub></label><input type="number" id="tf-n2" value="200" min="10" step="50"></div>
+                <div class="sim-field"><label for="tf-rl">Load Resistance R<sub>L</sub> (&Omega;)</label><input type="number" id="tf-rl" value="50" min="1" step="5"></div>
+                <div class="sim-field"><label for="tf-ymax">Y-Axis Scale (&plusmn;V, 0 = Auto)</label><input type="number" id="tf-ymax" value="0" min="0" step="50"></div>
+              </div>
+              <div style="border-radius:8px; overflow:hidden; border:1px solid #334155; background:#0F172A;">
+                <canvas id="lab-tf-canvas" width="760" height="290" style="width:100%; height:auto; display:block;"></canvas>
+              </div>
+              <div id="lab-tf-info" class="sim-output"></div>
             </div>
           </div>
         </div>
@@ -1563,67 +1626,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
         </div>
       </section>
 
-      <!-- INTERACTIVE TRANSFORMER SIMULATOR -->
-      <section id="sec-2-sim" class="topic-section open">
-        <div class="section-header">
-          <div class="section-title-wrap">
-            <span class="section-toggle-icon">▶</span>
-            <h2 class="section-title">⚡ Interactive Ideal Transformer Simulator <span class="auth-badge badge-supp">Interactive Lab</span></h2>
-          </div>
-          <label class="section-done-control"><input type="checkbox" class="section-chk" data-topic="2" data-section="sec-2-sim"><span>Mark as done</span></label>
-        </div>
-        <div class="section-body">
-          <div class="sim-card">
-            <div class="sim-header"><span>Transformer Turns Ratio &amp; Load Explorer</span><span>Topic 2.4.8 Interactive Visual</span></div>
-            <div class="sim-body">
-              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-bottom:0.75rem; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.5rem 0.75rem;">
-                <label for="t2-solve-mode" style="font-size:0.86rem; font-weight:700; color:#0B2A4A;">Solve Mode (Auto-Compute):</label>
-                <select id="t2-solve-mode" style="padding:0.32rem 0.6rem; border:1px solid #94A3B8; border-radius:6px; font-weight:700; color:#0B2A4A; background:#FFFFFF;">
-                  <option value="v2">Set V1, N1, N2 &rarr; Solve V2</option>
-                  <option value="v1">Set V2, N1, N2 &rarr; Solve V1</option>
-                  <option value="n2">Set V1, V2, N1 &rarr; Solve N2</option>
-                  <option value="n1">Set V1, V2, N2 &rarr; Solve N1</option>
-                </select>
-                <span style="font-size:0.82rem; color:#475569;">Adjust any unlocked value below to watch the coil turns &amp; magnetic flux update live!</span>
-              </div>
-              <div class="sim-controls">
-                <div class="sim-field"><label for="t2-v1">Primary Voltage V<sub>1</sub> (V AC)</label><input type="number" id="t2-v1" value="230" min="1" step="10"></div>
-                <div class="sim-field"><label for="t2-v2">Secondary Voltage V<sub>2</sub> (V AC)</label><input type="number" id="t2-v2" value="23" min="1" step="5" readonly style="background:#EFF6FF; font-weight:700;"></div>
-                <div class="sim-field"><label for="t2-n1">Primary Turns N<sub>1</sub></label><input type="number" id="t2-n1" value="800" min="10" step="50"></div>
-                <div class="sim-field"><label for="t2-n2">Secondary Turns N<sub>2</sub></label><input type="number" id="t2-n2" value="80" min="10" step="10"></div>
-                <div class="sim-field"><label for="t2-i2">Secondary Load Current I<sub>2</sub> (A)</label><input type="number" id="t2-i2" value="5" min="0" step="0.5"></div>
-              </div>
-              <button type="button" class="sim-btn" id="sim-t2-calc" style="margin-bottom:0.75rem;">Calculate &amp; Update Transformer Visual</button>
-              <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:0.65rem; margin-bottom:0.75rem;">
-                <canvas id="t2-tf-visual" width="680" height="275" style="width:100%; max-width:680px; height:auto; display:block; margin:0 auto; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px;"></canvas>
-              </div>
-              <div id="sim-t2-out" class="sim-output"></div>
-            </div>
-          </div>
-
-          <!-- INTERACTIVE LAB 3: TRANSFORMER STEP-UP / STEP-DOWN INPUT & OUTPUT WAVEFORMS -->
-          <div class="sim-card">
-            <div class="sim-header"><span>📈 Transformer Input vs Output Waveform Lab (Step-Up / Step-Down)</span><span>Dual-Trace Oscilloscope</span></div>
-            <div class="sim-body">
-              <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.85rem;">Adjust primary turns (N<sub>1</sub>) and secondary turns (N<sub>2</sub>) to compare the <strong>Input Primary Waveform v<sub>1</sub>(t) (Red)</strong> and <strong>Output Secondary Waveform v<sub>2</sub>(t) (Blue)</strong> in real time. Notice how amplitude scales with N<sub>2</sub>/N<sub>1</sub> while frequency stays unchanged!</p>
-              <div class="sim-controls">
-                <div class="sim-field"><label for="tf-v1">Input V<sub>1</sub> (V RMS)</label><input type="number" id="tf-v1" value="230" min="10" step="10"></div>
-                <div class="sim-field"><label for="tf-freq">Frequency f (Hz)</label><input type="number" id="tf-freq" value="50" min="10" step="10"></div>
-                <div class="sim-field"><label for="tf-n1">Primary Turns N<sub>1</sub></label><input type="number" id="tf-n1" value="800" min="10" step="50"></div>
-                <div class="sim-field"><label for="tf-n2">Secondary Turns N<sub>2</sub></label><input type="number" id="tf-n2" value="200" min="10" step="50"></div>
-                <div class="sim-field"><label for="tf-rl">Load Resistance R<sub>L</sub> (&Omega;)</label><input type="number" id="tf-rl" value="50" min="1" step="5"></div>
-                <div class="sim-field"><label for="tf-ymax">Y-Axis Scale (&plusmn;V, 0 = Auto)</label><input type="number" id="tf-ymax" value="0" min="0" step="50"></div>
-              </div>
-              <div style="border-radius:8px; overflow:hidden; border:1px solid #334155; background:#0F172A;">
-                <canvas id="lab-tf-canvas" width="760" height="290" style="width:100%; height:auto; display:block;"></canvas>
-              </div>
-              <div id="lab-tf-info" class="sim-output"></div>
-            </div>
-          </div>
-
-          <div id="calc-checker-2"></div>
-        </div>
-      </section>
+      <div id="calc-checker-2" style="margin-bottom:1.25rem;"></div>
 
       <!-- INTERACTIVE AC R / L / C / R-L / R-C / R-L-C WAVEFORM & LEADING/LAGGING PHASOR LAB -->
       <section id="sec-ac-rlc-wave" class="topic-section open">

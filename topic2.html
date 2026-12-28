@@ -358,6 +358,255 @@
           <label class="section-done-control"><input type="checkbox" class="section-chk" data-topic="2" data-section="sec-2-4"><span>Mark as done</span></label>
         </div>
         <div class="section-body">
+          <!-- 2.4A INDUCTANCE COMPONENT DEEP-DIVE (CONSTRUCTION, EQUATIONS, VISUALS, VIDEO, XL GRAPH & DC/AC LAB) -->
+          <div id="sec-2-4-inductance-intro" style="background:linear-gradient(180deg,#F8FBFE 0%,#FFFFFF 100%); border:1.5px solid #BFDBFE; border-radius:12px; padding:1.1rem 1.15rem; margin-bottom:1.25rem;">
+            <h3 style="color:#0B2A4A; margin:0 0 0.45rem; font-size:1.08rem;">🧲 2.4A Inductance Component Deep-Dive: Construction, Equations, Symbols &amp; Coil Behaviour</h3>
+            <p style="margin:0 0 0.75rem; font-size:0.92rem;">Before analysing combined circuits or transformers, we first focus on the <strong>inductor (<em>L</em>)</strong> — a fundamental passive component that stores electrical energy in a <strong>magnetic field</strong> whenever electric current flows through its coil, and opposes any sudden change in current.</p>
+
+            <!-- Construction + Coil Physics Grid -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:0.85rem; margin-bottom:0.9rem;">
+              <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-left:4px solid #1F5FA8; border-radius:9px; padding:0.8rem 0.95rem;">
+                <strong style="color:#0B2A4A; font-size:0.92rem; display:block; margin-bottom:0.35rem;">🔧 How an Inductor Is Constructed</strong>
+                <ul style="margin:0; padding-left:1.15rem; font-size:0.86rem; line-height:1.55;">
+                  <li><strong>Conductive Winding (Coil):</strong> Enamelled (insulated) copper wire wound tightly into <strong><em>N</em> turns</strong> so each turn's magnetic field reinforces its neighbours.</li>
+                  <li><strong>Magnetic Core (Material &mu;<sub>r</sub>):</strong>
+                    <ul>
+                      <li><em>Air Core (&mu;<sub>r</sub> &approx; 1):</em> Hollow/plastic former — zero core loss, used in high-frequency RF circuits.</li>
+                      <li><em>Ferrite Core (&mu;<sub>r</sub> &approx; 100–3000):</em> Ceramic iron-oxide powder — high inductance, low eddy currents for switch-mode power supplies (SMPS).</li>
+                      <li><em>Laminated Silicon-Steel Core (&mu;<sub>r</sub> &approx; 2000–5000):</em> Thin insulated steel sheets for 50 Hz mains chokes, motors &amp; ballasts.</li>
+                    </ul>
+                  </li>
+                  <li><strong>Geometry Factors:</strong> Inductance rises steeply with turns squared (<em>N<sup>2</sup></em>) and core area (<em>A</em>), and drops with longer magnetic path length (<em>l</em>).</li>
+                </ul>
+              </div>
+              <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-left:4px solid #D97706; border-radius:9px; padding:0.8rem 0.95rem;">
+                <strong style="color:#0B2A4A; font-size:0.92rem; display:block; margin-bottom:0.35rem;">⚡ What Happens Inside the Coil &amp; Frequency Link</strong>
+                <ul style="margin:0; padding-left:1.15rem; font-size:0.86rem; line-height:1.55;">
+                  <li><strong>Magnetic Flux Buildup:</strong> Current <em>i(t)</em> flowing through the turns creates magnetic flux <em>&Phi;</em> around the coil.</li>
+                  <li><strong>Lenz's Law Back-EMF:</strong> Whenever current tries to rise or fall (<em>di/dt &ne; 0</em>), the changing flux cuts the coil's own turns and induces an opposing <strong>back-EMF</strong> (<em>e = &minus;L di/dt</em>) that resists the change.</li>
+                  <li><strong>DC Supply (<em>f</em> = 0 Hz):</strong> After a brief switch-ON rise (<em>&tau; = L/R</em>), current becomes steady (<em>di/dt = 0</em>) &rarr; back-EMF drops to <strong>0 V</strong> &rarr; <strong><em>X<sub>L</sub></em> = 0 &Omega;</strong> (acts like a <em>short circuit / plain wire</em>).</li>
+                  <li><strong>AC Supply (<em>f</em> &gt; 0 Hz):</strong> Current reverses every half-cycle, so magnetic flux constantly expands and collapses &rarr; continuous opposition called <strong>Inductive Reactance (<em>X<sub>L</sub> = 2&pi;fL</em>)</strong>. Higher frequency = stronger opposition; <strong>current lags voltage</strong>!</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Key Equations for Inductor Component -->
+            <div class="formula-grid" style="margin-bottom:0.95rem;">
+              <div class="formula-card">
+                <div class="formula-label">Physical Inductance (Construction)</div>
+                <div class="formula-math"><var>L</var> = <span class="frac"><span>&mu;<sub>0</sub>&mu;<sub>r</sub><var>N</var><sup>2</sup><var>A</var></span><span><var>l</var></span></span></div>
+                <div class="formula-units"><em>L</em> in Henry (H); &mu;<sub>0</sub> = 4&pi;&times;10<sup>&minus;7</sup> H/m; <em>N</em> = turns; <em>A</em> = core area (m<sup>2</sup>); <em>l</em> = coil length (m).</div>
+              </div>
+              <div class="formula-card">
+                <div class="formula-label">Self-Induced Back-EMF</div>
+                <div class="formula-math"><var>v</var><sub>L</sub> = <var>L</var><span class="frac"><span>d<var>i</var></span><span>d<var>t</var></span></span> &nbsp;|&nbsp; <var>e</var> = &minus;<var>L</var><span class="frac"><span>d<var>i</var></span><span>d<var>t</var></span></span></div>
+                <div class="formula-units">1 Henry (H) = 1 V&middot;s/A = 1 Wb/A. Faster current change &rarr; larger opposing voltage.</div>
+              </div>
+              <div class="formula-card">
+                <div class="formula-label">Inductive Reactance (AC Opposition)</div>
+                <div class="formula-math"><var>X</var><sub>L</sub> = 2&pi;<var>f</var><var>L</var></div>
+                <div class="formula-units"><em>X<sub>L</sub></em> in Ohms (&Omega;); <em>f</em> in Hz; <em>L</em> in H. Directly proportional to frequency <em>f</em>.</div>
+              </div>
+              <div class="formula-card">
+                <div class="formula-label">Magnetic Energy &amp; DC Time Constant</div>
+                <div class="formula-math"><var>W</var><sub>L</sub> = &frac12;<var>LI</var><sup>2</sup> &nbsp;|&nbsp; &tau; = <span class="frac"><span><var>L</var></span><span><var>R</var></span></span></div>
+                <div class="formula-units"><em>W<sub>L</sub></em> in Joules (J); &tau; in seconds (s) — reaches 63.2% of final DC current in 1&tau;.</div>
+              </div>
+            </div>
+
+            <!-- Real-World Visuals + IEC Symbols + SI Units SVG -->
+            <div class="diagram-frame" style="margin-bottom:0.95rem;">
+              <svg viewBox="0 0 780 265" style="width:100%; height:auto; display:block; font-family:system-ui,-apple-system,sans-serif;" role="img" aria-label="Real-world inductor component visuals, IEC schematic symbols, and SI units">
+                <!-- Left Panel: Real-World Physical Inductor Visuals -->
+                <rect x="8" y="8" width="430" height="249" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+                <text x="223" y="29" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A">Physical Inductor Components (Real-World Appearance)</text>
+
+                <!-- 1. Air-Core Coil -->
+                <rect x="20" y="42" width="196" height="96" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+                <text x="118" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1F5FA8">1. Air-Core Solenoid Coil</text>
+                <line x1="40" y1="95" x2="64" y2="95" stroke="#B45309" stroke-width="3"/>
+                <path d="M64 95 C64 72, 82 72, 82 95 C82 114, 72 114, 74 95 C76 72, 96 72, 96 95 C96 114, 86 114, 88 95 C90 72, 110 72, 110 95 C110 114, 100 114, 102 95 C104 72, 124 72, 124 95 C124 114, 114 114, 116 95 C118 72, 138 72, 138 95 C138 114, 128 114, 130 95 C132 72, 152 72, 152 95" fill="none" stroke="#D97706" stroke-width="3.2" stroke-linecap="round"/>
+                <line x1="152" y1="95" x2="178" y2="95" stroke="#B45309" stroke-width="3"/>
+                <text x="118" y="129" text-anchor="middle" font-size="9" fill="#475569">Hollow copper helix (μH range, RF)</text>
+
+                <!-- 2. Toroidal Ferrite Inductor -->
+                <rect x="228" y="42" width="198" height="96" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+                <text x="327" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1F5FA8">2. Toroidal Ferrite-Core Coil</text>
+                <circle cx="327" cy="92" r="24" fill="none" stroke="#475569" stroke-width="11"/>
+                <circle cx="327" cy="92" r="24" fill="none" stroke="#D97706" stroke-width="3" stroke-dasharray="4 5"/>
+                <line x1="316" y1="115" x2="316" y2="132" stroke="#B45309" stroke-width="2.5"/>
+                <line x1="338" y1="115" x2="338" y2="132" stroke="#B45309" stroke-width="2.5"/>
+                <text x="327" y="131" text-anchor="middle" font-size="9" fill="#475569">Low EMI, SMPS filters (μH–mH)</text>
+
+                <!-- 3. Drum / Radial Power Choke -->
+                <rect x="20" y="148" width="196" height="98" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+                <text x="118" y="165" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1F5FA8">3. Drum / Radial Choke</text>
+                <rect x="94" y="174" width="48" height="9" rx="3" fill="#334155"/>
+                <rect x="102" y="183" width="32" height="24" fill="#D97706" stroke="#92400E" stroke-width="1.2"/>
+                <line x1="102" y1="188" x2="134" y2="188" stroke="#FDE68A" stroke-width="1.2"/>
+                <line x1="102" y1="194" x2="134" y2="194" stroke="#FDE68A" stroke-width="1.2"/>
+                <line x1="102" y1="200" x2="134" y2="200" stroke="#FDE68A" stroke-width="1.2"/>
+                <rect x="94" y="207" width="48" height="9" rx="3" fill="#334155"/>
+                <line x1="108" y1="216" x2="108" y2="230" stroke="#64748B" stroke-width="2.4"/>
+                <line x1="128" y1="216" x2="128" y2="230" stroke="#64748B" stroke-width="2.4"/>
+                <text x="118" y="241" text-anchor="middle" font-size="9" fill="#475569">PCB power choke (100 μH–10 mH)</text>
+
+                <!-- 4. Laminated Iron-Core Choke -->
+                <rect x="228" y="148" width="198" height="98" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+                <text x="327" y="165" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1F5FA8">4. Laminated Iron-Core Choke</text>
+                <rect x="289" y="176" width="76" height="42" rx="4" fill="#64748B" stroke="#334155" stroke-width="1.6"/>
+                <rect x="301" y="184" width="52" height="26" rx="2" fill="#FFFFFF"/>
+                <rect x="311" y="173" width="32" height="48" rx="3" fill="#D97706" stroke="#92400E" stroke-width="1.5"/>
+                <line x1="311" y1="183" x2="343" y2="183" stroke="#FEF08A" stroke-width="1.2"/>
+                <line x1="311" y1="192" x2="343" y2="192" stroke="#FEF08A" stroke-width="1.2"/>
+                <line x1="311" y1="201" x2="343" y2="201" stroke="#FEF08A" stroke-width="1.2"/>
+                <line x1="311" y1="210" x2="343" y2="210" stroke="#FEF08A" stroke-width="1.2"/>
+                <text x="327" y="239" text-anchor="middle" font-size="9" fill="#475569">50 Hz mains filter / ballast (mH–H)</text>
+
+                <!-- Right Panel: IEC/IEEE Symbols & SI Units -->
+                <rect x="448" y="8" width="324" height="249" rx="10" fill="#EFF6FB" stroke="#93C5FD"/>
+                <text x="610" y="29" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A">Standard Schematic Symbols &amp; SI Units</text>
+
+                <!-- Air Core Symbol -->
+                <text x="464" y="61" font-size="10.5" font-weight="700" fill="#0B2A4A">Air-Core Inductor (L)</text>
+                <line x1="628" y1="58" x2="646" y2="58" stroke="#0B2A4A" stroke-width="2.2"/>
+                <path d="M646 58 A9 9 0 0 1 664 58 A9 9 0 0 1 682 58 A9 9 0 0 1 700 58 A9 9 0 0 1 718 58" fill="none" stroke="#1F5FA8" stroke-width="2.4"/>
+                <line x1="718" y1="58" x2="742" y2="58" stroke="#0B2A4A" stroke-width="2.2"/>
+
+                <!-- Iron Core Symbol -->
+                <text x="464" y="102" font-size="10.5" font-weight="700" fill="#0B2A4A">Iron-Core Inductor</text>
+                <line x1="646" y1="84" x2="718" y2="84" stroke="#0B2A4A" stroke-width="1.8"/>
+                <line x1="646" y1="88" x2="718" y2="88" stroke="#0B2A4A" stroke-width="1.8"/>
+                <line x1="628" y1="101" x2="646" y2="101" stroke="#0B2A4A" stroke-width="2.2"/>
+                <path d="M646 101 A9 9 0 0 1 664 101 A9 9 0 0 1 682 101 A9 9 0 0 1 700 101 A9 9 0 0 1 718 101" fill="none" stroke="#1F5FA8" stroke-width="2.4"/>
+                <line x1="718" y1="101" x2="742" y2="101" stroke="#0B2A4A" stroke-width="2.2"/>
+
+                <!-- Ferrite Core Symbol -->
+                <text x="464" y="143" font-size="10.5" font-weight="700" fill="#0B2A4A">Ferrite-Core Inductor</text>
+                <line x1="646" y1="125" x2="718" y2="125" stroke="#0B2A4A" stroke-width="1.8" stroke-dasharray="6 4"/>
+                <line x1="646" y1="129" x2="718" y2="129" stroke="#0B2A4A" stroke-width="1.8" stroke-dasharray="6 4"/>
+                <line x1="628" y1="142" x2="646" y2="142" stroke="#0B2A4A" stroke-width="2.2"/>
+                <path d="M646 142 A9 9 0 0 1 664 142 A9 9 0 0 1 682 142 A9 9 0 0 1 700 142 A9 9 0 0 1 718 142" fill="none" stroke="#1F5FA8" stroke-width="2.4"/>
+                <line x1="718" y1="142" x2="742" y2="142" stroke="#0B2A4A" stroke-width="2.2"/>
+
+                <!-- Variable Inductor Symbol -->
+                <text x="464" y="184" font-size="10.5" font-weight="700" fill="#0B2A4A">Variable Inductor</text>
+                <line x1="628" y1="181" x2="646" y2="181" stroke="#0B2A4A" stroke-width="2.2"/>
+                <path d="M646 181 A9 9 0 0 1 664 181 A9 9 0 0 1 682 181 A9 9 0 0 1 700 181 A9 9 0 0 1 718 181" fill="none" stroke="#1F5FA8" stroke-width="2.4"/>
+                <line x1="718" y1="181" x2="742" y2="181" stroke="#0B2A4A" stroke-width="2.2"/>
+                <line x1="658" y1="191" x2="708" y2="165" stroke="#DC2626" stroke-width="1.8"/>
+                <polygon points="711,163 702,163 706,170" fill="#DC2626"/>
+
+                <!-- SI Unit Reference Box -->
+                <rect x="460" y="201" width="300" height="46" rx="7" fill="#FFFFFF" stroke="#93C5FD"/>
+                <text x="472" y="219" font-size="10" font-weight="800" fill="#0B2A4A">SI Unit: Henry (H)  •  Symbol: L</text>
+                <text x="472" y="236" font-size="9.5" fill="#1E293B">1 H = 1 V·s/A = 1 Wb/A  |  1 mH = 10⁻³ H  |  1 μH = 10⁻⁶ H</text>
+              </svg>
+              <div class="diagram-caption">Figure 2.2A: Real-world physical inductor types (air, toroidal ferrite, drum choke, laminated iron), standard IEC/IEEE circuit symbols, and SI units.</div>
+            </div>
+
+            <!-- Short Explainer Video (Authentic Engineering Channel: The Engineering Mindset) -->
+            <div style="background:#0F172A; border:2px solid #1E3A8A; border-radius:10px; padding:0.9rem; color:#F8FAFC; margin-bottom:1.1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.55rem;">
+                <div>
+                  <strong style="color:#FFE6A8; font-size:0.94rem; display:block;">🎬 Short Video Explainer: Inductors Explained — How Inductors Work (The Engineering Mindset)</strong>
+                  <span style="font-size:0.8rem; color:#CBD5E1;">Visual animation of copper coil construction, magnetic field expansion/collapse, back-EMF, and DC vs AC behaviour.</span>
+                </div>
+                <a href="https://www.youtube.com/watch?v=KSylo01n5FY" target="_blank" rel="noopener noreferrer" style="background:#DC2626; color:#FFFFFF; padding:5px 11px; border-radius:6px; font-size:0.78rem; font-weight:700; text-decoration:none;">▶ Open on YouTube ↗</a>
+              </div>
+              <div style="position:relative; width:100%; max-width:680px; margin:0 auto; padding-bottom:min(56.25%, 382px); height:0; overflow:hidden; border-radius:8px; background:#000;">
+                <iframe src="https://www.youtube.com/embed/KSylo01n5FY?rel=0" title="Inductors Explained - The basics how inductors work working principle" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+              </div>
+            </div>
+
+            <!-- INTERACTIVE LAB 2.4A-1: INDUCTIVE REACTANCE (XL = 2*pi*f*L) LIVE GRAPH & CALCULATOR -->
+            <div class="sim-box" style="margin-bottom:1.1rem; border-color:#1F5FA8;">
+              <div class="sim-header">
+                <div>
+                  <h4 class="sim-title">📈 Interactive Lab 2.4A: Inductive Reactance (X<sub>L</sub> = 2&pi;fL) Graph &amp; Ohm Calculator</h4>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Adjust <strong>Inductance (H)</strong> and <strong>Frequency (Hz)</strong> to see how coil opposition <strong>X<sub>L</sub> (&Omega;)</strong> scales linearly with frequency.</p>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.8rem; margin-bottom:0.75rem;">
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.65rem 0.8rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-xl-L">Inductance (L):</label>
+                    <span id="t2-xl-L-val" style="color:#1F5FA8;">100 mH (0.100 H)</span>
+                  </div>
+                  <input type="range" id="t2-xl-L" min="5" max="500" step="5" value="100" style="width:100%; margin:0.35rem 0;">
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button type="button" class="sim-btn t2-xl-L-pre" data-val="10" style="padding:2px 7px; font-size:0.73rem;">10 mH</button>
+                    <button type="button" class="sim-btn t2-xl-L-pre" data-val="50" style="padding:2px 7px; font-size:0.73rem;">50 mH</button>
+                    <button type="button" class="sim-btn t2-xl-L-pre" data-val="100" style="padding:2px 7px; font-size:0.73rem;">100 mH</button>
+                    <button type="button" class="sim-btn t2-xl-L-pre" data-val="250" style="padding:2px 7px; font-size:0.73rem;">250 mH</button>
+                    <button type="button" class="sim-btn t2-xl-L-pre" data-val="500" style="padding:2px 7px; font-size:0.73rem;">500 mH</button>
+                  </div>
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.65rem 0.8rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-xl-f">Frequency (f):</label>
+                    <span id="t2-xl-f-val" style="color:#D97706;">50 Hz (Malaysia TNB)</span>
+                  </div>
+                  <input type="range" id="t2-xl-f" min="0" max="200" step="1" value="50" style="width:100%; margin:0.35rem 0;">
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button type="button" class="sim-btn t2-xl-f-pre" data-val="0" style="padding:2px 7px; font-size:0.73rem;">0 Hz (DC)</button>
+                    <button type="button" class="sim-btn t2-xl-f-pre" data-val="50" style="padding:2px 7px; font-size:0.73rem;">50 Hz</button>
+                    <button type="button" class="sim-btn t2-xl-f-pre" data-val="60" style="padding:2px 7px; font-size:0.73rem;">60 Hz</button>
+                    <button type="button" class="sim-btn t2-xl-f-pre" data-val="100" style="padding:2px 7px; font-size:0.73rem;">100 Hz</button>
+                    <button type="button" class="sim-btn t2-xl-f-pre" data-val="200" style="padding:2px 7px; font-size:0.73rem;">200 Hz</button>
+                  </div>
+                </div>
+              </div>
+              <div id="t2-xl-readout" style="background:#0B2A4A; color:#F8FAFC; border-radius:8px; padding:0.65rem 0.9rem; margin-bottom:0.65rem; font-size:0.85rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem;"></div>
+              <div style="overflow-x:auto;">
+                <canvas id="t2-xl-canvas" width="760" height="260" style="width:100%; max-width:760px; height:auto; display:block; margin:0 auto; border-radius:8px; background:#0F172A; border:1px solid #334155;"></canvas>
+              </div>
+            </div>
+
+            <!-- INTERACTIVE LAB 2.4B: BASIC INDUCTOR CIRCUIT SIMULATOR (DC vs AC, V & H CONTROLS, CURRENT MOTION & WAVEFORMS) -->
+            <div class="sim-box" style="margin-bottom:0; border-color:#D97706;">
+              <div class="sim-header">
+                <div>
+                  <h4 class="sim-title">⚡ Interactive Lab 2.4B: Basic Inductor Circuit — DC vs AC Current Motion &amp; Waveforms</h4>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Set <strong>Supply Type (DC / AC)</strong>, <strong>Voltage (V)</strong>, and <strong>Inductance (H)</strong> to watch live current movement, coil magnetic flux, and voltage/current waveforms.</p>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+                <button type="button" id="t2-ind-mode-dc" class="sim-btn" style="background:#1F5FA8; color:#FFFFFF; font-weight:800;">🔋 DC Supply (Switch-ON Transient)</button>
+                <button type="button" id="t2-ind-mode-ac" class="sim-btn" style="background:#E2E8F0; color:#0B2A4A; font-weight:800;">⚡ AC Supply (50 Hz Sine Wave)</button>
+                <button type="button" id="t2-ind-replay" class="sim-btn" style="background:#D97706; color:#FFFFFF; font-weight:700;">↻ Replay DC Switch-ON</button>
+                <button type="button" id="t2-ind-pause" class="sim-btn" style="background:#334155; color:#FFFFFF; font-weight:700;">⏸ Pause</button>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.7rem; margin-bottom:0.75rem;">
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.55rem 0.75rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-ind-V">Supply Voltage (V):</label>
+                    <span id="t2-ind-V-val" style="color:#1F5FA8;">24 V</span>
+                  </div>
+                  <input type="range" id="t2-ind-V" min="5" max="240" step="1" value="24" style="width:100%;">
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.55rem 0.75rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-ind-L">Inductance (L):</label>
+                    <span id="t2-ind-L-val" style="color:#D97706;">100 mH (0.10 H)</span>
+                  </div>
+                  <input type="range" id="t2-ind-L" min="10" max="500" step="10" value="100" style="width:100%;">
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.55rem 0.75rem;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:#0B2A4A;">
+                    <label for="t2-ind-R">Coil / Load Resistance (R):</label>
+                    <span id="t2-ind-R-val" style="color:#16A34A;">10 &Omega;</span>
+                  </div>
+                  <input type="range" id="t2-ind-R" min="5" max="50" step="5" value="10" style="width:100%;">
+                </div>
+              </div>
+              <div id="t2-ind-readout" style="background:#0B2A4A; color:#F8FAFC; border-radius:8px; padding:0.65rem 0.9rem; margin-bottom:0.65rem; font-size:0.83rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem;"></div>
+              <div style="overflow-x:auto;">
+                <canvas id="t2-ind-sim-canvas" width="760" height="310" style="width:100%; max-width:760px; height:auto; display:block; margin:0 auto; border-radius:8px; background:#0F172A; border:1px solid #334155;"></canvas>
+              </div>
+            </div>
+          </div>
+
           <ul>
             <li><strong>2.4.1 Self-Inductance (<em>L</em>):</strong> Property of a coil to oppose current changes in itself by inducing a back-EMF: <em>e = &minus;L (dI/dt)</em>.</li>
             <li><strong>2.4.2 Mutual Inductance (<em>M</em>):</strong> Changing current in Coil 1 induces EMF in nearby Coil 2: <em>M = k&radic;(L<sub>1</sub>L<sub>2</sub>)</em> (transformer principle).</li>
@@ -3779,6 +4028,467 @@
         }
 
         updateReadout();
+        requestAnimationFrame(render);
+      })();
+
+      // ================================================================
+      // 2.4A-1: INTERACTIVE XL = 2*pi*f*L GRAPH & OHM CALCULATOR
+      // ================================================================
+      (function initInductiveReactanceGraph() {
+        const cv = document.getElementById('t2-xl-canvas');
+        const slL = document.getElementById('t2-xl-L');
+        const slF = document.getElementById('t2-xl-f');
+        const valL = document.getElementById('t2-xl-L-val');
+        const valF = document.getElementById('t2-xl-f-val');
+        const readout = document.getElementById('t2-xl-readout');
+        if (!cv || !slL || !slF) return;
+        const ctx = cv.getContext('2d');
+
+        function draw() {
+          const LmH = Number(slL.value) || 100;
+          const L = LmH / 1000;
+          const f = Number(slF.value) || 0;
+          const XL = 2 * Math.PI * f * L;
+
+          if (valL) valL.textContent = LmH + ' mH (' + L.toFixed(3) + ' H)';
+          if (valF) valF.textContent = f === 0 ? '0 Hz (DC Steady)' : (f === 50 ? '50 Hz (Malaysia TNB)' : (f + ' Hz'));
+
+          const i230 = XL > 0.01 ? (230 / XL).toFixed(2) + ' A' : 'Limited by R only (DC Short)';
+          const badge = f === 0
+            ? '<span style="background:#16A34A;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">DC Short Circuit (X_L = 0 Ω)</span>'
+            : (XL < 25
+                ? '<span style="background:#2563EB;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">Low AC Opposition</span>'
+                : '<span style="background:#D97706;color:#FFF;padding:2px 8px;border-radius:999px;font-weight:800;">Strong AC Opposition</span>');
+
+          if (readout) {
+            readout.innerHTML = '<span><strong>Formula:</strong> X<sub>L</sub> = 2&pi;fL = 2&pi; &times; ' + f + ' &times; ' + L.toFixed(3) + ' = <strong style="color:#FDE68A; font-size:1rem;">' + XL.toFixed(2) + ' &Omega;</strong></span>'
+              + '<span><strong>Ref. Current @ 230 V:</strong> ' + i230 + '</span>'
+              + badge;
+          }
+
+          const W = cv.width, H = cv.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(0, 0, W, H);
+
+          const padL = 68, padR = 26, padT = 26, padB = 44;
+          const gW = W - padL - padR;
+          const gH = H - padT - padB;
+          const fMax = 200;
+          const xlAtMax = 2 * Math.PI * fMax * L;
+          const yMax = Math.max(50, Math.ceil(xlAtMax / 50) * 50);
+
+          // Grid lines
+          ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+          ctx.lineWidth = 1;
+          for (let i = 0; i <= 5; i++) {
+            const y = padT + (gH * i) / 5;
+            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + gW, y); ctx.stroke();
+            const yVal = Math.round(yMax * (1 - i / 5));
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '11px system-ui, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(yVal + ' Ω', padL - 8, y + 4);
+          }
+          for (let fTick = 0; fTick <= fMax; fTick += 25) {
+            const x = padL + (fTick / fMax) * gW;
+            ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + gH); ctx.stroke();
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '11px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(fTick + ' Hz', x, padT + gH + 17);
+          }
+
+          // Axes
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(padL, padT);
+          ctx.lineTo(padL, padT + gH);
+          ctx.lineTo(padL + gW, padT + gH);
+          ctx.stroke();
+
+          // Axis labels
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Supply Frequency, f (Hz)', padL + gW / 2, H - 8);
+          ctx.save();
+          ctx.translate(16, padT + gH / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText('Inductive Reactance, XL (Ω)', 0, 0);
+          ctx.restore();
+
+          // Linear slope line XL = 2*pi*f*L
+          const xEnd = padL + gW;
+          const yEnd = padT + gH - (xlAtMax / yMax) * gH;
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(padL, padT + gH);
+          ctx.lineTo(xEnd, yEnd);
+          ctx.stroke();
+
+          // Operating point (f, XL)
+          const px = padL + (f / fMax) * gW;
+          const py = padT + gH - (XL / yMax) * gH;
+
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = '#FBBF24';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(px, padT + gH); ctx.lineTo(px, py); ctx.lineTo(padL, py); ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#F59E0B';
+          ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+
+          const lblX = px > padL + gW - 155 ? px - 148 : px + 12;
+          const lblY = py < padT + 26 ? py + 22 : py - 12;
+          ctx.fillStyle = 'rgba(15,23,42,0.92)';
+          ctx.fillRect(lblX - 4, lblY - 14, 146, 22);
+          ctx.strokeStyle = '#FBBF24';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(lblX - 4, lblY - 14, 146, 22);
+          ctx.fillStyle = '#FDE68A';
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('(' + f + ' Hz, ' + XL.toFixed(1) + ' Ω)', lblX + 2, lblY + 1);
+        }
+
+        slL.addEventListener('input', draw);
+        slF.addEventListener('input', draw);
+        document.querySelectorAll('.t2-xl-L-pre').forEach(b => b.addEventListener('click', () => { slL.value = b.dataset.val; draw(); }));
+        document.querySelectorAll('.t2-xl-f-pre').forEach(b => b.addEventListener('click', () => { slF.value = b.dataset.val; draw(); }));
+        draw();
+      })();
+
+      // ================================================================
+      // 2.4B: BASIC INDUCTOR CIRCUIT SIMULATOR (DC vs AC, V & H, MOTION & WAVEFORMS)
+      // ================================================================
+      (function initBasicInductorSim() {
+        const cv = document.getElementById('t2-ind-sim-canvas');
+        const slV = document.getElementById('t2-ind-V');
+        const slL = document.getElementById('t2-ind-L');
+        const slR = document.getElementById('t2-ind-R');
+        const valV = document.getElementById('t2-ind-V-val');
+        const valL = document.getElementById('t2-ind-L-val');
+        const valR = document.getElementById('t2-ind-R-val');
+        const readout = document.getElementById('t2-ind-readout');
+        const btnDC = document.getElementById('t2-ind-mode-dc');
+        const btnAC = document.getElementById('t2-ind-mode-ac');
+        const btnReplay = document.getElementById('t2-ind-replay');
+        const btnPause = document.getElementById('t2-ind-pause');
+        if (!cv || !slV || !slL || !slR) return;
+        const ctx = cv.getContext('2d');
+
+        let mode = 'DC';
+        let paused = false;
+        let simT = 0; // seconds (scaled for smooth visual observation)
+        let particlePhase = 0;
+        let lastTs = 0;
+
+        function setMode(m) {
+          mode = m;
+          simT = 0;
+          if (btnDC) {
+            btnDC.style.background = mode === 'DC' ? '#1F5FA8' : '#E2E8F0';
+            btnDC.style.color = mode === 'DC' ? '#FFFFFF' : '#0B2A4A';
+          }
+          if (btnAC) {
+            btnAC.style.background = mode === 'AC' ? '#D97706' : '#E2E8F0';
+            btnAC.style.color = mode === 'AC' ? '#FFFFFF' : '#0B2A4A';
+          }
+          if (btnReplay) btnReplay.style.display = mode === 'DC' ? 'inline-block' : 'none';
+          updateStats();
+        }
+
+        function getParams() {
+          const V = Number(slV.value) || 24;
+          const LmH = Number(slL.value) || 100;
+          const L = LmH / 1000;
+          const R = Number(slR.value) || 10;
+          const f = 50;
+          const XL = 2 * Math.PI * f * L;
+          const Z = Math.hypot(R, XL);
+          const tau = L / R;
+          const iDCMax = V / R;
+          const iACrms = V / Z;
+          const phiRad = Math.atan2(XL, R);
+          const phiDeg = (phiRad * 180) / Math.PI;
+          const WL = 0.5 * L * (mode === 'DC' ? iDCMax * iDCMax : iACrms * iACrms);
+          return { V, LmH, L, R, f, XL, Z, tau, iDCMax, iACrms, phiRad, phiDeg, WL };
+        }
+
+        function updateStats() {
+          const p = getParams();
+          if (valV) valV.textContent = p.V + ' V' + (mode === 'AC' ? ' RMS' : ' DC');
+          if (valL) valL.textContent = p.LmH + ' mH (' + p.L.toFixed(2) + ' H)';
+          if (valR) valR.textContent = p.R + ' Ω';
+          if (readout) {
+            if (mode === 'DC') {
+              readout.innerHTML = '<span><strong>DC Steady Current:</strong> I = V/R = <strong style="color:#4ADE80;">' + p.iDCMax.toFixed(2) + ' A</strong></span>'
+                + '<span><strong>Time Constant:</strong> &tau; = L/R = <strong style="color:#FDE68A;">' + (p.tau * 1000).toFixed(1) + ' ms</strong> (5&tau; = ' + (p.tau * 5000).toFixed(0) + ' ms)</span>'
+                + '<span><strong>Stored Energy:</strong> W<sub>L</sub> = ' + p.WL.toFixed(3) + ' J</span>';
+            } else {
+              readout.innerHTML = '<span><strong>X<sub>L</sub> (50 Hz):</strong> <strong style="color:#38BDF8;">' + p.XL.toFixed(2) + ' &Omega;</strong></span>'
+                + '<span><strong>Z = &radic;(R&sup2;+X<sub>L</sub>&sup2;):</strong> ' + p.Z.toFixed(2) + ' &Omega;</span>'
+                + '<span><strong>I<sub>RMS</sub>:</strong> <strong style="color:#4ADE80;">' + p.iACrms.toFixed(2) + ' A</strong></span>'
+                + '<span><strong>Phase Lag (&phi;):</strong> <strong style="color:#FDE68A;">' + p.phiDeg.toFixed(1) + '&deg; (I lags V)</strong></span>';
+            }
+          }
+        }
+
+        function loopPoint(u) {
+          // Rectangular loop: (44,68) -> (272,68) -> (272,240) -> (44,240) -> (44,68)
+          const x1 = 44, x2 = 272, y1 = 68, y2 = 240;
+          const top = x2 - x1, side = y2 - y1;
+          const perim = 2 * (top + side);
+          let d = ((u % 1) + 1) % 1 * perim;
+          if (d < top) return { x: x1 + d, y: y1 };
+          d -= top;
+          if (d < side) return { x: x2, y: y1 + d };
+          d -= side;
+          if (d < top) return { x: x2 - d, y: y2 };
+          d -= top;
+          return { x: x1, y: y2 - d };
+        }
+
+        function render(ts) {
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          const p = getParams();
+
+          // Normalized instantaneous current in [-1, 1] for visual animation
+          let iNorm = 0;
+          if (mode === 'DC') {
+            if (!paused) simT = Math.min(6, simT + dt * 1.15); // visual time in units of tau (0..6 tau)
+            iNorm = 1 - Math.exp(-simT);
+            if (!paused) particlePhase += dt * 0.42 * iNorm;
+          } else {
+            if (!paused) simT += dt * 2.2; // visual angular progress
+            iNorm = Math.sin(simT - p.phiRad);
+            if (!paused) particlePhase += dt * 0.38 * iNorm;
+          }
+
+          const W = cv.width, H = cv.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(0, 0, W, H);
+
+          // Divider
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(318, 12); ctx.lineTo(318, H - 12); ctx.stroke();
+
+          // === LEFT PANEL: ANIMATED BASIC INDUCTOR CIRCUIT ===
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(mode === 'DC' ? 'Basic DC Inductor Circuit (R-L)' : 'Basic AC Inductor Circuit (50 Hz R-L)', 158, 28);
+
+          // Wire loop
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 2.6;
+          ctx.strokeRect(44, 68, 228, 172);
+
+          // Source symbol on left wire (x=44, y=154)
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(24, 130, 40, 48);
+          ctx.strokeStyle = mode === 'DC' ? '#38BDF8' : '#FBBF24';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(44, 154, 19, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(mode === 'DC' ? '+  −' : '~', 44, 158);
+          ctx.fillStyle = '#BAE6FD';
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.fillText(p.V + ' V', 44, 188);
+
+          // Resistor R on top wire (x=122..190, y=68)
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(122, 56, 68, 24);
+          ctx.fillStyle = '#1E293B';
+          ctx.strokeStyle = '#4ADE80';
+          ctx.lineWidth = 2;
+          ctx.fillRect(126, 60, 60, 16);
+          ctx.strokeRect(126, 60, 60, 16);
+          ctx.fillStyle = '#BBF7D0';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillText('R = ' + p.R + ' Ω', 156, 52);
+
+          // Inductor Coil L on right wire (x=272, y=110..198) + Animated Magnetic Flux Rings
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(256, 108, 32, 92);
+          const fluxMag = Math.abs(iNorm);
+          if (fluxMag > 0.04) {
+            for (let ring = 1; ring <= 3; ring++) {
+              ctx.save();
+              ctx.strokeStyle = iNorm >= 0
+                ? 'rgba(56,189,248,' + (fluxMag * (0.55 - ring * 0.12)).toFixed(2) + ')'
+                : 'rgba(251,146,60,' + (fluxMag * (0.55 - ring * 0.12)).toFixed(2) + ')';
+              ctx.lineWidth = 1.6;
+              ctx.setLineDash([4, 3]);
+              ctx.beginPath();
+              ctx.ellipse(272, 154, 14 + ring * 9, 44 + ring * 6, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+          // Draw 4 inductor arcs vertically along x=272
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let k = 0; k < 4; k++) {
+            const cy = 122 + k * 21;
+            ctx.arc(272, cy, 10.5, -Math.PI / 2, Math.PI / 2, false);
+          }
+          ctx.stroke();
+          ctx.fillStyle = '#FDE68A';
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('L = ' + p.LmH + ' mH', 240, 102);
+
+          // Moving current particles around loop
+          const numDots = 14;
+          for (let i = 0; i < numDots; i++) {
+            const pt = loopPoint(particlePhase + i / numDots);
+            ctx.fillStyle = iNorm >= 0 ? '#4ADE80' : '#FB923C';
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Direction & status legend at bottom of left panel
+          ctx.fillStyle = '#CBD5E1';
+          ctx.font = '10.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          const dirTxt = mode === 'DC'
+            ? (simT < 4.5 ? 'Charging flux: i(t) rising (' + Math.round(iNorm * 100) + '% of I_max)' : 'Steady DC: Flux locked, i(t) = ' + p.iDCMax.toFixed(2) + ' A')
+            : (iNorm >= 0 ? 'AC +Half-Cycle: Current → (Clockwise)' : 'AC −Half-Cycle: Current ← (Counter-Clockwise)');
+          ctx.fillText(dirTxt, 158, H - 20);
+
+          // === RIGHT PANEL: LIVE OSCILLOSCOPE WAVEFORMS ===
+          const ox = 352, oy = 46, ow = W - ox - 20, oh = H - oy - 54;
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(mode === 'DC' ? 'DC Switch-ON Transient: V, i(t) & Back-EMF vL(t)' : 'AC Waveforms (50 Hz): Supply v(t) vs Lagging i(t)', ox + ow / 2, 28);
+
+          // Scope box & grid
+          ctx.fillStyle = '#020617';
+          ctx.fillRect(ox, oy, ow, oh);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(ox, oy, ow, oh);
+
+          if (mode === 'DC') {
+            const baseY = oy + oh - 18;
+            const spanY = oh - 36;
+            // Grid lines
+            ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+            for (let g = 1; g <= 5; g++) {
+              const gx = ox + (g / 6) * ow;
+              ctx.beginPath(); ctx.moveTo(gx, oy); ctx.lineTo(gx, oy + oh); ctx.stroke();
+              ctx.fillStyle = '#94A3B8'; ctx.font = '10px system-ui, sans-serif';
+              ctx.fillText(g + 'τ', gx, oy + oh + 14);
+            }
+            ctx.beginPath(); ctx.moveTo(ox, baseY); ctx.lineTo(ox + ow, baseY); ctx.stroke();
+
+            // Constant DC Supply V (Blue)
+            ctx.strokeStyle = '#38BDF8';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(ox, baseY - spanY); ctx.lineTo(ox + ow, baseY - spanY); ctx.stroke();
+
+            // Current rise i(t) = 1 - e^(-t/tau) (Green)
+            ctx.strokeStyle = '#4ADE80';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let px = 0; px <= ow; px += 2) {
+              const tTau = (px / ow) * 6;
+              const y = baseY - spanY * (1 - Math.exp(-tTau));
+              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            }
+            ctx.stroke();
+
+            // Decaying Inductor Back-EMF vL(t) = V * e^(-t/tau) (Red dashed)
+            ctx.save();
+            ctx.strokeStyle = '#F87171';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            for (let px = 0; px <= ow; px += 2) {
+              const tTau = (px / ow) * 6;
+              const y = baseY - spanY * Math.exp(-tTau);
+              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Live cursor dot at simT
+            const cx = ox + (simT / 6) * ow;
+            const cyI = baseY - spanY * (1 - Math.exp(-simT));
+            ctx.fillStyle = '#4ADE80';
+            ctx.beginPath(); ctx.arc(cx, cyI, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+
+            // Legend
+            ctx.font = 'bold 10.5px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#38BDF8'; ctx.fillText('— Supply V (' + p.V + 'V)', ox + 4, H - 14);
+            ctx.fillStyle = '#4ADE80'; ctx.fillText('— Current i(t)', ox + 132, H - 14);
+            ctx.fillStyle = '#F87171'; ctx.fillText('-- Back-EMF vL(t)', ox + 240, H - 14);
+          } else {
+            const midY = oy + oh / 2;
+            const ampV = oh * 0.40;
+            const ampI = oh * 0.34;
+            ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+            ctx.beginPath(); ctx.moveTo(ox, midY); ctx.lineTo(ox + ow, midY); ctx.stroke();
+
+            // Supply Voltage v(t) (Blue)
+            ctx.strokeStyle = '#38BDF8';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            for (let px = 0; px <= ow; px += 2) {
+              const ang = (px / ow) * Math.PI * 4 - simT;
+              const y = midY - Math.sin(ang) * ampV;
+              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            }
+            ctx.stroke();
+
+            // Lagging Current i(t) (Green)
+            ctx.strokeStyle = '#4ADE80';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let px = 0; px <= ow; px += 2) {
+              const ang = (px / ow) * Math.PI * 4 - simT - p.phiRad;
+              const y = midY - Math.sin(ang) * ampI;
+              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            }
+            ctx.stroke();
+
+            // Legend
+            ctx.font = 'bold 10.5px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#38BDF8'; ctx.fillText('— Supply v(t)', ox + 4, H - 14);
+            ctx.fillStyle = '#4ADE80'; ctx.fillText('— Current i(t) (lags by ' + p.phiDeg.toFixed(1) + '°)', ox + 115, H - 14);
+          }
+
+          requestAnimationFrame(render);
+        }
+
+        slV.addEventListener('input', updateStats);
+        slL.addEventListener('input', updateStats);
+        slR.addEventListener('input', updateStats);
+        if (btnDC) btnDC.addEventListener('click', () => setMode('DC'));
+        if (btnAC) btnAC.addEventListener('click', () => setMode('AC'));
+        if (btnReplay) btnReplay.addEventListener('click', () => { simT = 0; paused = false; if (btnPause) btnPause.textContent = '⏸ Pause'; });
+        if (btnPause) btnPause.addEventListener('click', () => { paused = !paused; btnPause.textContent = paused ? '▶ Play' : '⏸ Pause'; });
+
+        setMode('DC');
         requestAnimationFrame(render);
       })();
     });

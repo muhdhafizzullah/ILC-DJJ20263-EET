@@ -264,7 +264,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const elValLbl = document.getElementById('rlc-val-label');
     const elOut = document.getElementById('lab-rlc-info');
 
-    function renderRlcLab() {
+    let sweepFrac = 0; // 0..1 live sweep from 0 to 5*tau
+    let hoverFrac = null; // non-null when user hovers/scrubs the graph
+    let lastRlcTs = 0;
+
+    function updateRlcKpi() {
       const comp = elComp.value; // 'R', 'L', 'C'
       const V = Math.max(1, parseFloat(elVdc.value) || 12);
       const R = Math.max(1, parseFloat(elR.value) || 100);
@@ -287,57 +291,18 @@ document.addEventListener('DOMContentLoaded', () => {
       let storedJ = 0;
 
       if (comp === 'L') {
-        const L = val / 1000; // H
+        const L = val / 1000;
         tauMs = (L / R) * 1000;
         storedJ = 0.5 * L * Imax * Imax;
       } else if (comp === 'C') {
-        const C = val * 1e-6; // F
+        const C = val * 1e-6;
         tauMs = R * C * 1000;
         storedJ = 0.5 * C * V * V;
       }
 
-      const tMaxMs = Math.max(1, 5 * tauMs);
-      const pad = { l: 54, r: 22, t: 24, b: 36 };
-      const g = drawGrid(ctx, rlcCanvas.width, rlcCanvas.height, pad, 0, tMaxMs, 0, 100, 'Time t (ms) [0 to 5τ]', 'Normalized Level (% of Max)');
-
-      const samples = 240;
-      const curves = [
-        { name: 'Voltage v(t)', color: '#38BDF8', fn: (t) => comp === 'R' ? 100 : (comp === 'L' ? 100 * Math.exp(-t / tauMs) : 100 * (1 - Math.exp(-t / tauMs))) },
-        { name: 'Current i(t)', color: '#EF4444', fn: (t) => comp === 'R' ? 100 : (comp === 'L' ? 100 * (1 - Math.exp(-t / tauMs)) : 100 * Math.exp(-t / tauMs)) },
-        { name: 'Power p(t)', color: '#E0A526', fn: (t) => {
-            if (comp === 'R') return 100;
-            const e = Math.exp(-t / tauMs);
-            // Peak transient power in L or C is 0.25*V*Imax at t = tau*ln(2) -> scale to % of V*Imax
-            return 100 * e * (1 - e);
-          }
-        }
-      ];
-
-      curves.forEach(c => {
-        ctx.strokeStyle = c.color;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        for (let i = 0; i <= samples; i++) {
-          const t = (tMaxMs * i) / samples;
-          const y = c.fn(t);
-          const px = g.mapX(t);
-          const py = g.mapY(y);
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-      });
-
-      // Legend
-      ctx.font = 'bold 12px "Segoe UI", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#38BDF8'; ctx.fillText('━ Voltage v(t)', pad.l + 12, pad.t + 16);
-      ctx.fillStyle = '#EF4444'; ctx.fillText('━ Current i(t)', pad.l + 125, pad.t + 16);
-      ctx.fillStyle = '#E0A526'; ctx.fillText('━ Power p(t)', pad.l + 238, pad.t + 16);
-
       let explain = '';
       if (comp === 'R') {
-        explain = `<strong>Resistor (R) in DC:</strong> Current jumps <em>instantly</em> to I = V/R = ${(Imax * 1000).toFixed(1)} mA and stays constant. Voltage across R stays ${V} V, and power P = ${Pmax.toFixed(2)} W is continuously dissipated as heat.`;
+        explain = `<strong>Resistor (R) in DC:</strong> Current jumps <em>instantly</em> to I = V/R = ${(Imax * 1000).toFixed(1)} mA and stays constant. Voltage across R stays ${V} V, and power P = ${Pmax.toFixed(2)} W is continuously dissipated as heat. <em>(Hover over the graph to inspect exact values at any time t!)</em>`;
       } else if (comp === 'L') {
         explain = `<strong>Inductor (L) in DC (τ = L/R = ${tauMs.toFixed(2)} ms):</strong> Opposes sudden current change! At t = 0, i(0) = 0 A and v<sub>L</sub> = ${V} V. Current rises smoothly toward ${(Imax * 1000).toFixed(1)} mA while v<sub>L</sub> drops to 0 V (acts like a <em>short circuit</em> at DC steady state, storing W<sub>L</sub> = ${(storedJ * 1000).toFixed(3)} mJ in its magnetic field).`;
       } else {
@@ -355,11 +320,160 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     }
 
+    function drawRlcFrame(ts) {
+      if (!lastRlcTs) lastRlcTs = ts;
+      const dt = Math.min(0.05, (ts - lastRlcTs) / 1000);
+      lastRlcTs = ts;
+
+      if (hoverFrac === null) {
+        sweepFrac += dt * 0.24;
+        if (sweepFrac > 1.28) sweepFrac = 0;
+      }
+      const activeFrac = hoverFrac !== null ? hoverFrac : Math.min(1, sweepFrac);
+
+      const comp = elComp.value;
+      const V = Math.max(1, parseFloat(elVdc.value) || 12);
+      const R = Math.max(1, parseFloat(elR.value) || 100);
+      const val = Math.max(1, parseFloat(elVal.value) || 100);
+      const Imax = V / R;
+      const Pmax = V * Imax;
+      let tauMs = 10;
+      if (comp === 'L') tauMs = ((val / 1000) / R) * 1000;
+      else if (comp === 'C') tauMs = (R * val * 1e-6) * 1000;
+
+      const tMaxMs = Math.max(1, 5 * tauMs);
+      const pad = { l: 54, r: 22, t: 32, b: 36 };
+      const yAxisLbl = comp === 'R' ? 'Live Scale (% of Ref Range)' : 'Normalized Level (% of Max)';
+      const g = drawGrid(ctx, rlcCanvas.width, rlcCanvas.height, pad, 0, tMaxMs, 0, 100, 'Time t (ms) [0 to 5τ] — Hover to inspect', yAxisLbl);
+
+      // In R mode, scale against fixed reference ranges so changing V or R visibly moves each trace!
+      const vRef = Math.max(30, Math.ceil((V * 1.15) / 10) * 10);
+      const iRef = Math.max(0.30, Math.ceil((Imax * 1.25) * 10) / 10);
+      const pRef = Math.max(6, Math.ceil(Pmax * 1.25));
+
+      function evalActual(t) {
+        if (comp === 'R') {
+          return { v: V, i: Imax, p: Pmax, vPct: Math.min(96, (V / vRef) * 100), iPct: Math.min(96, (Imax / iRef) * 100), pPct: Math.min(96, (Pmax / pRef) * 100) };
+        }
+        const e = Math.exp(-t / tauMs);
+        if (comp === 'L') {
+          const v = V * e;
+          const i = Imax * (1 - e);
+          const p = v * i;
+          return { v, i, p, vPct: 100 * e, iPct: 100 * (1 - e), pPct: 100 * e * (1 - e) };
+        }
+        const v = V * (1 - e);
+        const i = Imax * e;
+        const p = v * i;
+        return { v, i, p, vPct: 100 * (1 - e), iPct: 100 * e, pPct: 100 * e * (1 - e) };
+      }
+
+      // Mark 1*tau reference line for L and C
+      if (comp !== 'R') {
+        const tx1 = g.mapX(tauMs);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(tx1, pad.t); ctx.lineTo(tx1, rlcCanvas.height - pad.b); ctx.stroke();
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = 'bold 10px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('1τ (63.2%)', tx1, pad.t + 12);
+        ctx.restore();
+      }
+
+      const samples = 220;
+      const curves = [
+        { key: 'vPct', color: '#38BDF8', lbl: 'v(t)' },
+        { key: 'iPct', color: '#EF4444', lbl: 'i(t)' },
+        { key: 'pPct', color: '#E0A526', lbl: 'p(t)' }
+      ];
+
+      // Draw faint full preview + bright animated sweep up to activeFrac
+      curves.forEach(c => {
+        ctx.save();
+        ctx.strokeStyle = c.color;
+        ctx.globalAlpha = 0.25;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const t = (tMaxMs * i) / samples;
+          const ev = evalActual(t);
+          const px = g.mapX(t), py = g.mapY(ev[c.key]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const maxIdx = Math.max(1, Math.round(samples * activeFrac));
+        for (let i = 0; i <= maxIdx; i++) {
+          const t = (tMaxMs * i) / samples;
+          const ev = evalActual(t);
+          const px = g.mapX(t), py = g.mapY(ev[c.key]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Live vertical probe line + glowing dots at current sweep/hover time
+      const tCur = tMaxMs * activeFrac;
+      const evCur = evalActual(tCur);
+      const curX = g.mapX(tCur);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(curX, pad.t); ctx.lineTo(curX, rlcCanvas.height - pad.b); ctx.stroke();
+      ctx.restore();
+
+      curves.forEach(c => {
+        const py = g.mapY(evCur[c.key]);
+        ctx.fillStyle = c.color;
+        ctx.beginPath(); ctx.arc(curX, py, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+      });
+
+      // Top live readout banner inside canvas
+      ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#38BDF8'; ctx.fillText('━ v(t) = ' + evCur.v.toFixed(1) + ' V', pad.l + 8, 19);
+      ctx.fillStyle = '#EF4444'; ctx.fillText('━ i(t) = ' + (evCur.i * 1000).toFixed(1) + ' mA', pad.l + 150, 19);
+      ctx.fillStyle = '#E0A526'; ctx.fillText('━ p(t) = ' + evCur.p.toFixed(2) + ' W', pad.l + 308, 19);
+      ctx.fillStyle = '#CBD5E1'; ctx.textAlign = 'right';
+      ctx.fillText('t = ' + tCur.toFixed(1) + ' ms', rlcCanvas.width - pad.r - 4, 19);
+
+      requestAnimationFrame(drawRlcFrame);
+    }
+
+    function onRlcInput() {
+      sweepFrac = 0;
+      updateRlcKpi();
+    }
+
     [elComp, elVdc, elR, elVal].forEach(el => {
-      if (el) el.addEventListener('input', renderRlcLab);
-      if (el) el.addEventListener('change', renderRlcLab);
+      if (el) {
+        el.addEventListener('input', onRlcInput);
+        el.addEventListener('change', onRlcInput);
+      }
     });
-    renderRlcLab();
+    const replayBtn = document.getElementById('rlc-anim-replay');
+    if (replayBtn) replayBtn.addEventListener('click', () => { hoverFrac = null; sweepFrac = 0; });
+
+    rlcCanvas.addEventListener('pointermove', (e) => {
+      const rect = rlcCanvas.getBoundingClientRect();
+      const scaleX = rlcCanvas.width / rect.width;
+      const x = (e.clientX - rect.left) * scaleX;
+      const frac = (x - 54) / (rlcCanvas.width - 54 - 22);
+      hoverFrac = Math.max(0, Math.min(1, frac));
+    });
+    rlcCanvas.addEventListener('pointerleave', () => { hoverFrac = null; });
+
+    updateRlcKpi();
+    requestAnimationFrame(drawRlcFrame);
   }
 
   // =========================================================================

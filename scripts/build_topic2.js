@@ -109,7 +109,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-1-fleming" class="toc-link">&rdsh; 2.1.4 Fleming's Left vs. Right-Hand Rule</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-2" class="section-chk" data-topic="2" data-section="sec-2-2"><a href="#sec-2-2" class="toc-link">2.2 Magnetic Quantities, Faraday's &amp; Lenz's Law</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-3" class="section-chk" data-topic="2" data-section="sec-2-3"><a href="#sec-2-3" class="toc-link">2.3 Magnetic Flux from Current</a></div></li>
-        <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-sim" class="section-chk" data-topic="2" data-section="sec-2-sim"><a href="#sec-2-sim" class="toc-link">⚡ Interactive Transformer Simulator</a></div></li>
+        <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-sim" class="section-chk" data-topic="2" data-section="sec-2-sim"><a href="#sec-2-sim" class="toc-link">⚡ Transformer Theory &amp; Interactive Simulator</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-4" class="section-chk" data-topic="2" data-section="sec-2-4"><a href="#sec-2-4" class="toc-link">2.4 Inductance, Capacitors &amp; R–L–C</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-inductance-intro" class="toc-link">&rdsh; 2.4A Inductor Component &amp; X<sub>L</sub> Lab</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-capacitor-intro" class="toc-link">&rdsh; 2.4B Capacitor Component &amp; X<sub>C</sub> Lab</a></div></li>
@@ -371,11 +371,42 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
         <div class="section-header">
           <div class="section-title-wrap">
             <span class="section-toggle-icon">▶</span>
-            <h2 class="section-title">⚡ Interactive Ideal Transformer Simulator <span class="auth-badge badge-supp">Interactive Lab</span></h2>
+            <h2 class="section-title">⚡ Single-Phase Transformer Theory &amp; Interactive Simulator <span class="auth-badge badge-official">Official Syllabus</span></h2>
           </div>
           <label class="section-done-control"><input type="checkbox" class="section-chk" data-topic="2" data-section="sec-2-sim"><span>Mark as done</span></label>
         </div>
         <div class="section-body">
+          <!-- 2.4.8 SINGLE-PHASE TRANSFORMER THEORY, VIDEO & WORKED EXAMPLE -->
+          <h3 id="sec-2-4-transformer" style="color:#0B2A4A; margin:0 0 0.55rem;">Single-Phase Transformer Operation, Construction &amp; Turns Ratio (Mutual Induction Application)</h3>
+          <p style="margin:0 0 0.65rem; font-size:0.92rem;">Applying the magnetic flux of a coil from <strong>Section 2.3</strong> to two magnetically coupled windings produces a <strong>single-phase transformer</strong>: alternating current in the <strong>Primary Winding (<em>N<sub>1</sub></em>)</strong> creates an alternating magnetic flux (<em>&Phi;<sub>m</sub></em>) inside a laminated silicon-steel core, which induces voltage in the electrically isolated <strong>Secondary Winding (<em>N<sub>2</sub></em>)</strong>.</p>
+          <ul style="margin:0 0 0.85rem; padding-left:1.2rem; font-size:0.88rem; line-height:1.55;">
+            <li><strong>Step-Up Transformer (<em>N<sub>2</sub> &gt; N<sub>1</sub></em>):</strong> Increases secondary voltage (<em>V<sub>2</sub> &gt; V<sub>1</sub></em>) while reducing secondary current (<em>I<sub>2</sub> &lt; I<sub>1</sub></em>).</li>
+            <li><strong>Step-Down Transformer (<em>N<sub>2</sub> &lt; N<sub>1</sub></em>):</strong> Decreases secondary voltage (<em>V<sub>2</sub> &lt; V<sub>1</sub></em>) while increasing secondary current (<em>I<sub>2</sub> &gt; I<sub>1</sub></em>).</li>
+            <li><strong>Isolation / Impedance Transformer (<em>N<sub>2</sub> = N<sub>1</sub></em>):</strong> 1:1 voltage ratio for electrical safety isolation and impedance matching.</li>
+            <li><strong>Ideal Transformer Equations:</strong> <em>V<sub>1</sub>/V<sub>2</sub> = N<sub>1</sub>/N<sub>2</sub> = I<sub>2</sub>/I<sub>1</sub></em> &nbsp;|&nbsp; <em>E<sub>1</sub> = 4.44 f N<sub>1</sub> &Phi;<sub>m</sub></em> &nbsp;|&nbsp; <em>E<sub>2</sub> = 4.44 f N<sub>2</sub> &Phi;<sub>m</sub></em>.</li>
+          </ul>
+
+          <div class="diagram-frame">
+            <video controls playsinline preload="metadata" style="width:100%; max-width:760px; border-radius:8px; background:#0F172A; display:block; margin:0 auto; box-shadow:0 4px 14px rgba(11,42,74,0.18);">
+              <source src="assets/video/001-how-single-phase-transformer-works.mp4" type="video/mp4">
+              Your browser does not support HTML5 video playback. <a href="assets/video/001-how-single-phase-transformer-works.mp4" download>Download video (MP4)</a>.
+            </video>
+            <div class="diagram-caption">Figure 2.2: Video explanation — How a single-phase transformer works, linking primary (N<sub>1</sub>) and secondary (N<sub>2</sub>) windings via alternating magnetic flux &Phi;<sub>m</sub>.</div>
+          </div>
+
+          ${formatWorkedExample({
+            id: "we-2-3",
+            title: "Single-Phase Transformer Turns Ratio, Current & Peak Flux",
+            level: "Challenging",
+            problem: "A 230 V / 23 V, 50 Hz ideal single-phase transformer has 800 primary turns and supplies a secondary load current of 5.0 A. Calculate (a) secondary turns N<sub>2</sub>, (b) primary current I<sub>1</sub>, and (c) maximum core flux &Phi;<sub>m</sub>.",
+            given: "<em>V<sub>1</sub></em> = 230 V, <em>V<sub>2</sub></em> = 23 V, <em>f</em> = 50 Hz, <em>N<sub>1</sub></em> = 800 turns, <em>I<sub>2</sub></em> = 5.0 A",
+            required: "(a) <em>N<sub>2</sub></em>, (b) <em>I<sub>1</sub></em> (A), (c) <em>&Phi;<sub>m</sub></em> (Wb or mWb)",
+            formula: "<em>N<sub>2</sub> = N<sub>1</sub> (V<sub>2</sub>/V<sub>1</sub>)</em><br><em>I<sub>1</sub> = I<sub>2</sub> (V<sub>2</sub>/V<sub>1</sub>)</em><br><em>E<sub>1</sub> = 4.44 f N<sub>1</sub> &Phi;<sub>m</sub></em>",
+            steps: "(a) <em>N<sub>2</sub></em> = 800 &times; (23 / 230) = <strong>80 turns</strong><br>(b) <em>I<sub>1</sub></em> = 5.0 &times; (23 / 230) = <strong>0.50 A</strong><br>(c) <em>&Phi;<sub>m</sub></em> = 230 / (4.44 &times; 50 &times; 800) = 230 / 177600 = <strong>0.001295 Wb = 1.30 mWb</strong>",
+            answer: "N<sub>2</sub> = 80 turns | I<sub>1</sub> = 0.50 A | &Phi;<sub>m</sub> = 1.30 mWb",
+            interpretation: "Because this is a 10:1 step-down transformer, voltage decreases 10-fold while current increases 10-fold, conserving apparent power (230 V &times; 0.50 A = 23 V &times; 5.0 A = 115 VA)."
+          })}
+
           <div class="sim-card">
             <div class="sim-header"><span>Transformer Turns Ratio &amp; Load Explorer</span><span>Coil &amp; Mutual Induction Application</span></div>
             <div class="sim-body">
@@ -1347,6 +1378,19 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
           <h3 id="sec-2-4-capacitor" style="color:#0B2A4A; margin:1.4rem 0 0.55rem;">2.4.7B Capacitor (C) Circuits: Series, Parallel, Series–Parallel &amp; Parallel–Series <span class="auth-badge badge-official">Official Syllabus</span></h3>
           <p>A <strong>capacitor (<em>C</em>)</strong> stores energy in an electric field (<em>W<sub>C</sub> = &frac12; C V<sup>2</sup></em>) with electric charge <em>Q = C V</em>. Because <em>C = &varepsilon;<sub>0</sub>&varepsilon;<sub>r</sub>A / d</em>, connecting capacitors in <strong>parallel</strong> increases total effective plate area <em>A</em> (so capacitances <strong>add</strong>), whereas connecting them in <strong>series</strong> increases effective dielectric thickness <em>d</em> (so capacitances combine <strong>reciprocally</strong>) — the <strong>exact opposite</strong> of resistors and inductors!</p>
 
+          <div class="formula-grid" style="margin:0.75rem 0 0.9rem;">
+            <div class="formula-card">
+              <div class="formula-label">Series Capacitor Charge &amp; Voltage Drops</div>
+              <div class="formula-math"><var>Q</var><sub>T</sub> = <var>Q</var><sub>1</sub> = <var>Q</var><sub>2</sub> = <var>C</var><sub>T</sub><var>V</var><sub>T</sub> &nbsp;|&nbsp; <var>V</var><sub>C1</sub> = <span class="frac"><span><var>Q</var><sub>T</sub></span><span><var>C</var><sub>1</sub></span></span></div>
+              <div class="formula-units">All series capacitors carry the <strong>exact same charge <em>Q<sub>T</sub></em></strong>; voltage drops sum to <em>V<sub>T</sub> = V<sub>C1</sub> + V<sub>C2</sub> + V<sub>C3</sub></em>.</div>
+            </div>
+            <div class="formula-card">
+              <div class="formula-label">2-Capacitor Series Voltage Divider Rule</div>
+              <div class="formula-math"><var>V</var><sub>C1</sub> = (<span class="frac"><span><var>C</var><sub>2</sub></span><span><var>C</var><sub>1</sub> + <var>C</var><sub>2</sub></span></span>)<var>V</var><sub>T</sub> &nbsp;|&nbsp; <var>V</var><sub>C2</sub> = (<span class="frac"><span><var>C</var><sub>1</sub></span><span><var>C</var><sub>1</sub> + <var>C</var><sub>2</sub></span></span>)<var>V</var><sub>T</sub></div>
+              <div class="formula-units">Notice the <strong>opposite numerator</strong>: the <em>smaller</em> capacitor drops the <em>larger</em> share of supply voltage!</div>
+            </div>
+          </div>
+
           <!-- 4-Panel Capacitor Circuit Topologies SVG -->
           <div class="diagram-frame">
             <svg viewBox="0 0 740 245" width="740" height="245" role="img" aria-label="Capacitor Series, Parallel, Series-Parallel, and Parallel-Series Circuits">
@@ -1590,29 +1634,6 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             steps: "(a) Branch A (series): <em>C<sub>A</sub></em> = (12 &times; 6) / (12 + 6) = 72 / 18 = <strong>4.0 &mu;F</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;Branch B (series): <em>C<sub>B</sub></em> = (16 &times; 16) / (16 + 16) = 256 / 32 = <strong>8.0 &mu;F</strong><br>(b) Total capacitance (parallel branches ADD): <em>C<sub>T</sub></em> = 4.0 + 8.0 = <strong>12.0 &mu;F</strong><br>(c) <em>Q<sub>T</sub></em> = 12.0 &mu;F &times; 20 V = <strong>240.0 &mu;C</strong><br>(d) <em>W<sub>C</sub></em> = 0.5 &times; (12 &times; 10<sup>&minus;6</sup>) &times; 20<sup>2</sup> = 0.5 &times; 12 &times; 10<sup>&minus;6</sup> &times; 400 = <strong>0.0024 J = 2.40 mJ</strong>",
             answer: "C<sub>A</sub> = 4.0 &mu;F, C<sub>B</sub> = 8.0 &mu;F | C<sub>T</sub> = 12.0 &mu;F | Q<sub>T</sub> = 240.0 &mu;C | W<sub>C</sub> = 2.40 mJ",
             interpretation: "Always remember that capacitor combination rules are the exact dual (opposite) of resistor and inductor rules: solve series branches reciprocally first, then add the parallel branches."
-          })}
-
-          <!-- 2.4.8 SINGLE-PHASE TRANSFORMER -->
-          <h3 id="sec-2-4-transformer" style="color:#0B2A4A; margin:1.4rem 0 0.55rem;">2.4.8 Single-Phase Transformer Operation &amp; Calculation <span class="auth-badge badge-official">Official Syllabus</span></h3>
-          <div class="diagram-frame">
-            <video controls playsinline preload="metadata" style="width:100%; max-width:760px; border-radius:8px; background:#0F172A; display:block; margin:0 auto; box-shadow:0 4px 14px rgba(11,42,74,0.18);">
-              <source src="assets/video/001-how-single-phase-transformer-works.mp4" type="video/mp4">
-              Your browser does not support HTML5 video playback. <a href="assets/video/001-how-single-phase-transformer-works.mp4" download>Download video (MP4)</a>.
-            </video>
-            <div class="diagram-caption">Figure 2.2: Video explanation — How a single-phase transformer works, linking primary (N<sub>1</sub>) and secondary (N<sub>2</sub>) windings via alternating magnetic flux &Phi;<sub>m</sub>.</div>
-          </div>
-
-          ${formatWorkedExample({
-            id: "we-2-3",
-            title: "Single-Phase Transformer Turns Ratio, Current & Peak Flux",
-            level: "Challenging",
-            problem: "A 230 V / 23 V, 50 Hz ideal single-phase transformer has 800 primary turns and supplies a secondary load current of 5.0 A. Calculate (a) secondary turns N<sub>2</sub>, (b) primary current I<sub>1</sub>, and (c) maximum core flux &Phi;<sub>m</sub>.",
-            given: "<em>V<sub>1</sub></em> = 230 V, <em>V<sub>2</sub></em> = 23 V, <em>f</em> = 50 Hz, <em>N<sub>1</sub></em> = 800 turns, <em>I<sub>2</sub></em> = 5.0 A",
-            required: "(a) <em>N<sub>2</sub></em>, (b) <em>I<sub>1</sub></em> (A), (c) <em>&Phi;<sub>m</sub></em> (Wb or mWb)",
-            formula: "<em>N<sub>2</sub> = N<sub>1</sub> (V<sub>2</sub>/V<sub>1</sub>)</em><br><em>I<sub>1</sub> = I<sub>2</sub> (V<sub>2</sub>/V<sub>1</sub>)</em><br><em>E<sub>1</sub> = 4.44 f N<sub>1</sub> &Phi;<sub>m</sub></em>",
-            steps: "(a) <em>N<sub>2</sub></em> = 800 &times; (23 / 230) = <strong>80 turns</strong><br>(b) <em>I<sub>1</sub></em> = 5.0 &times; (23 / 230) = <strong>0.50 A</strong><br>(c) <em>&Phi;<sub>m</sub></em> = 230 / (4.44 &times; 50 &times; 800) = 230 / 177600 = <strong>0.001295 Wb = 1.30 mWb</strong>",
-            answer: "N<sub>2</sub> = 80 turns | I<sub>1</sub> = 0.50 A | &Phi;<sub>m</sub> = 1.30 mWb",
-            interpretation: "Because this is a 10:1 step-down transformer, voltage decreases 10-fold while current increases 10-fold, conserving apparent power (230 V &times; 0.50 A = 23 V &times; 5.0 A = 115 VA)."
           })}
 
           <div class="mistake-box">

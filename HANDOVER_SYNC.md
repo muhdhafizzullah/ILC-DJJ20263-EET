@@ -1,7 +1,7 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-28 12:51 (+08:00)  
-> **Latest Synced Commits (`61b9468`, `58f1b8a`, `9a5fb42`, `252246a`, `125a6cb`, `b638002`, `4aed41a`):** **Student Login Fixes & Topic 2.4 Component-First Interactive Upgrade (Transformer → Inductor → Capacitor → R–L–C → DMM Measurement Guide):**
+> **Last Updated:** 2026-12-28 12:54 (+08:00)  
+> **Latest Synced Commits (`28be2ec`, `61b9468`, `58f1b8a`, `9a5fb42`, `252246a`, `125a6cb`, `b638002`, `4aed41a`):** **Student Login Fixes & Topic 2.4 Component-First Interactive Upgrade (Transformer → Inductor → Capacitor → R–L–C → DMM Measurement Guide → Qi Wireless Charging):**
 > - **Student Login Fixes (`assets/js/auth.js`, `google-sheets/Code.gs`, `lecturer_dashboard.html`, `4aed41a`):**
 >   - `Code.gs` (`checkBatchSessionAccess_`): Registration `Access_Codes` expiry/disable now only blocks *new registrations*, never already-registered students logging in when no `Academic_Sessions` row is linked (cohort expiry is governed solely by `Academic_Sessions`). *(Remember to deploy `Code.gs` → New version in Apps Script to activate server-side.)*
 >   - `assets/js/auth.js`: Added `sessionStorage` fallback alongside `document.cookie` for `djj20263_browser_session` so mobile in-app browsers (WhatsApp/Telegram) and Safari with blocked cookies no longer bounce students back to `login.html`.
@@ -11,6 +11,7 @@
 >   - **2.4B Capacitor Component Deep-Dive (`125a6cb`, `58f1b8a`):** Construction, 4 equations (`C = ε₀εᵣA/d`, `Q = CV`, `X_C = 1/(2πfC)`, `W_C = ½CV²` & `τ = RC`), real-world visuals & IEC symbols (`Figure 2.2B`), *The Engineering Mindset* video (`X4EUwTwZ110`), **Lab 2.4C** (`X_C` vs `f` inverse hyperbola graph & calculator), **Lab 2.4D** (DC charging transient vs AC 50 Hz basic capacitor circuit simulator with animated plate charge & electric field), plus **Capacitive Voltage Divider** formulas in `2.4.7B`.
 >   - **2.4C Combined R–L–C Circuits Deep-Dive (`252246a`):** R vs L vs C comparison table (`CIVIL` phase rule), impedance/phasor/resonance equations, and **Lab 2.4E** (Series R–L–C simulator with `V, f, R, L, C` sliders, `🎯 Jump to Resonance`, Impedance Triangle, live waveforms & `I` vs `f` resonance curve).
 >   - **2.4D Practical DMM Measurement Guide (`61b9468`):** 3 golden DMM rules (Voltmeter in parallel, Ammeter in series, DC vs AC RMS & phasor warning), **Lab 2.4F** (Interactive DMM Voltmeter & Ammeter Hookup Explorer across 4 topologies × `R`/`L`/`C`/`R–L–C` × 4 meter views), and complete arithmetic vs phasor verification table.
+>   - **Modern Application — Qi Wireless Smartphone Charging (`#sec-2-4-qi-app`, `28be2ec`):** 4-step energy transfer chain (110–205 kHz `Tx` AC → air-core mutual induction → `L–C` resonance → rectified 5 V/9 V DC), **Lab 2.4G** interactive Qi charger simulator (air-gap distance `1–15 mm`, alignment offset `0–20 mm`, coupling `k`, efficiency, and metal coin/case eddy-current FOD shutdown), plus Qi2/MagSafe alignment note.
 > - **Previous Sync (`8fa5e09`, `a5ab122`):** **Real-Time Lecturer Cursor, Laser, Annotation, Scroll & Page Sync for Students + Security Fixes:**
 > - **Three security/wiring fixes from the three-tier review (website only, no `Code.gs` change):**
 > - **Diagnostic Portal (`scripts/build_diagnostic_analytics.js`):** every submission passes `cleanSubmission()` before display (known question IDs only, numeric marks, `https:` photo links, plain tag names). Never render a field from `payloadJson` without it.

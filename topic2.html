@@ -242,6 +242,216 @@
             </table>
           </div>
 
+          <!-- DETAILED EXPLANATION OF ALL 6 MAGNETIC QUANTITIES (ALIGNED TO NOTA DJJ20263.pdf pp. 27-30) -->
+          <div class="diagram-frame" style="margin:0.85rem 0 1rem;">
+            <svg viewBox="0 0 760 220" style="width:100%; height:auto; display:block; font-family:system-ui,-apple-system,sans-serif;" role="img" aria-label="Visual diagram of Magnetic Flux Density through Area A and Wound Iron Ring Magnetic Circuit">
+              <!-- Left Panel: Flux & Flux Density (B = Phi / A) -->
+              <rect x="8" y="8" width="358" height="204" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+              <text x="187" y="29" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A">Magnetic Flux (&Phi;) &amp; Flux Density (B = &Phi; / A)</text>
+              <!-- Cross-sectional Area A plane (parallelogram) -->
+              <polygon points="155,56 225,74 225,168 155,150" fill="#DBEAFE" fill-opacity="0.72" stroke="#1D4ED8" stroke-width="2"/>
+              <text x="190" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1E3A8A">Area A (m²)</text>
+              <!-- Parallel Flux Lines cutting Area A -->
+              <g stroke="#0284C7" stroke-width="2">
+                <line x1="58" y1="84" x2="310" y2="84"/>
+                <line x1="58" y1="106" x2="310" y2="106"/>
+                <line x1="58" y1="128" x2="310" y2="128"/>
+                <line x1="58" y1="150" x2="310" y2="150"/>
+              </g>
+              <g fill="#0284C7">
+                <polygon points="314,84 304,80 304,88"/>
+                <polygon points="314,106 304,102 304,110"/>
+                <polygon points="314,128 304,124 304,132"/>
+                <polygon points="314,150 304,146 304,154"/>
+              </g>
+              <text x="86" y="75" font-size="10" font-weight="700" fill="#0369A1">Flux lines (&Phi;)</text>
+              <text x="187" y="192" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0B2A4A">More flux lines (&Phi;) in smaller area (A) &rarr; Higher B (Tesla)</text>
+
+              <!-- Right Panel: Wound Iron Ring Magnetic Circuit (MMF, H, l, mu, S) -->
+              <rect x="378" y="8" width="374" height="204" rx="10" fill="#EFF6FB" stroke="#93C5FD"/>
+              <text x="565" y="29" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A">Toroidal Magnetic Circuit (MMF, H, &mu; &amp; Reluctance S)</text>
+              <!-- Iron Ring Core -->
+              <circle cx="578" cy="116" r="56" fill="none" stroke="#64748B" stroke-width="20"/>
+              <!-- Mean magnetic path dashed circle -->
+              <circle cx="578" cy="116" r="56" fill="none" stroke="#FEF08A" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <!-- Copper Coil Windings on left arc -->
+              <g stroke="#D97706" stroke-width="3.2" fill="none">
+                <path d="M510 92 Q522 86 534 92"/>
+                <path d="M508 104 Q520 98 532 104"/>
+                <path d="M508 116 Q520 110 532 116"/>
+                <path d="M508 128 Q520 122 532 128"/>
+                <path d="M510 140 Q522 134 534 140"/>
+              </g>
+              <!-- Leads to DC Supply -->
+              <line x1="512" y1="92" x2="432" y2="92" stroke="#0B2A4A" stroke-width="2"/>
+              <line x1="512" y1="140" x2="432" y2="140" stroke="#0B2A4A" stroke-width="2"/>
+              <circle cx="432" cy="116" r="15" fill="#FFFFFF" stroke="#1F5FA8" stroke-width="2"/>
+              <text x="432" y="120" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0B2A4A">V</text>
+              <text x="468" y="85" text-anchor="middle" font-size="10" font-weight="800" fill="#DC2626">I &rarr;</text>
+              <text x="480" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400E">N turns</text>
+              <!-- Diameter d arrow across ring -->
+              <line x1="528" y1="116" x2="628" y2="116" stroke="#0B2A4A" stroke-width="1.3" stroke-dasharray="3 2"/>
+              <text x="578" y="111" text-anchor="middle" font-size="10" font-weight="800" fill="#0B2A4A">mean d</text>
+              <text x="578" y="128" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E3A8A">l = &pi;d</text>
+              <!-- Labels on right -->
+              <text x="692" y="88" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B2A4A">F_m = NI</text>
+              <text x="692" y="106" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1F5FA8">H = NI / l</text>
+              <text x="692" y="124" text-anchor="middle" font-size="9.5" font-weight="700" fill="#065F46">&mu; = &mu;₀&mu;ᵣ</text>
+              <text x="692" y="142" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991B1B">S = l / (&mu;A)</text>
+              <text x="565" y="195" text-anchor="middle" font-size="10" font-weight="700" fill="#1E3A8A">Ohm's Law for Magnetism: &Phi; = F_m / S (like I = V / R)</text>
+            </svg>
+            <div class="diagram-caption">Figure 2.1B: Visual relationship between Magnetic Flux (&Phi;), Flux Density (B = &Phi;/A), Magnetomotive Force (F<sub>m</sub> = NI), Field Strength (H = NI/l), Permeability (&mu;), and Reluctance (S).</div>
+          </div>
+
+          <!-- 6 Concept Breakdown Cards (Matching NOTA DJJ20263.pdf pp. 27-30) -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:0.8rem; margin-bottom:1rem;">
+            <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-left:4px solid #0284C7; border-radius:9px; padding:0.75rem 0.9rem; font-size:0.86rem; line-height:1.55;">
+              <strong style="color:#0B2A4A; font-size:0.92rem; display:block; margin-bottom:3px;">1. Magnetic Flux (&Phi;) — Unit: Weber (Wb)</strong>
+              The total number of magnetic field lines passing through a region or magnetic core (visualised using iron filings or a small compass).<br>
+              <strong>Formula:</strong> <code>&Phi; = B &times; A</code> &nbsp;(where <em>B</em> = flux density in T, <em>A</em> = cross-sectional area in m<sup>2</sup>).
+            </div>
+
+            <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-left:4px solid #1F5FA8; border-radius:9px; padding:0.75rem 0.9rem; font-size:0.86rem; line-height:1.55;">
+              <strong style="color:#0B2A4A; font-size:0.92rem; display:block; margin-bottom:3px;">2. Magnetic Flux Density (B) — Unit: Tesla (T) or Wb/m<sup>2</sup></strong>
+              The concentration of magnetic flux passing perpendicularly through a unit cross-sectional area <em>A</em> of a core or pole face.<br>
+              <strong>Formula:</strong> <code>B = &Phi; / A</code> &nbsp;(1 T = 1 Wb/m<sup>2</sup>; always convert mm<sup>2</sup> &rarr; &times;10<sup>&minus;6</sup> m<sup>2</sup> and cm<sup>2</sup> &rarr; &times;10<sup>&minus;4</sup> m<sup>2</sup>).
+            </div>
+
+            <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-left:4px solid #D97706; border-radius:9px; padding:0.75rem 0.9rem; font-size:0.86rem; line-height:1.55;">
+              <strong style="color:#0B2A4A; font-size:0.92rem; display:block; margin-bottom:3px;">3. Magnetomotive Force (MMF, F<sub>m</sub>) — Unit: Ampere-turn (At)</strong>
+              The magnetic driving "pressure" that establishes magnetic flux inside a magnetic circuit — analogous to Voltage (EMF) in an electric circuit.<br>
+              <strong>Formula:</strong> <code>F<sub>m</sub> = N &times; I</code> &nbsp;(<em>N</em> = number of coil turns, <em>I</em> = current in Amperes).
+            </div>
+
+            <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-left:4px solid #7C3AED; border-radius:9px; padding:0.75rem 0.9rem; font-size:0.86rem; line-height:1.55;">
+              <strong style="color:#0B2A4A; font-size:0.92rem; display:block; margin-bottom:3px;">4. Magnetic Field Strength (H) — Unit: At/m (or A/m)</strong>
+              The magnetomotive force (MMF) applied per unit length <em>l</em> of the magnetic path (for a circular ring of mean diameter <em>d</em>, <em>l = &pi;d</em>).<br>
+              <strong>Formula:</strong> <code>H = F<sub>m</sub> / l = (N &times; I) / l</code>.
+            </div>
+
+            <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-left:4px solid #16A34A; border-radius:9px; padding:0.75rem 0.9rem; font-size:0.86rem; line-height:1.55;">
+              <strong style="color:#0B2A4A; font-size:0.92rem; display:block; margin-bottom:3px;">5. Permeability (&mu;) — Unit: Henry/metre (H/m)</strong>
+              Measures how easily a material allows magnetic flux to be established inside it.<br>
+              <strong>Formula:</strong> <code>&mu; = &mu;<sub>0</sub>&mu;<sub>r</sub> = B / H</code>, where <strong>&mu;<sub>0</sub> = 4&pi; &times; 10<sup>&minus;7</sup> H/m</strong> (free space).<br>
+              <em>Typical &mu;<sub>r</sub>:</em> Vacuum/Air = <strong>1</strong> &bull; Cast iron = <strong>100–250</strong> &bull; Mild steel = <strong>200–800</strong> &bull; Cast steel = <strong>300–900</strong>.
+            </div>
+
+            <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-left:4px solid #DC2626; border-radius:9px; padding:0.75rem 0.9rem; font-size:0.86rem; line-height:1.55;">
+              <strong style="color:#0B2A4A; font-size:0.92rem; display:block; margin-bottom:3px;">6. Reluctance (S) — Unit: At/Wb (or H<sup>&minus;1</sup>)</strong>
+              The magnetic opposition ("magnetic resistance") of a circuit to the presence of magnetic flux — analogous to electrical resistance <em>R</em>.<br>
+              <strong>Formula:</strong> <code>S = F<sub>m</sub> / &Phi; = l / (&mu;A) = l / (&mu;<sub>0</sub>&mu;<sub>r</sub>A)</code>. High &mu;<sub>r</sub> iron cores keep <em>S</em> low!
+            </div>
+          </div>
+
+          <!-- STEP-BY-STEP WORKED EXAMPLES FROM NOTA DJJ20263.pdf (pp. 28-30) -->
+          
+  <div class="worked-example" id="we-2-flux-density">
+    <div class="we-header">
+      <span class="we-title">Worked Example: Example 2.2A — Magnetic Flux Density (B) on a Pole Face <span class="auth-badge badge-example">Lecturer-Created Example</span></span>
+      <span class="we-level level-basic">Basic</span>
+    </div>
+    <div class="we-body">
+      <div class="we-problem">A magnetic pole face has a rectangular cross-section with dimensions <strong>200 mm &times; 100 mm</strong>. If the total magnetic flux emerging from the pole is <strong>150 &mu;Wb</strong>, calculate the magnetic flux density <em>B</em>.</div>
+      
+      <button type="button" class="we-steps-toggle">Show Step-by-Step Solution</button>
+      <div class="we-solution">
+        <div class="we-grid">
+          <div class="we-box"><strong>Given (with Units &amp; Conversions)</strong><em>&Phi;</em> = 150 &mu;Wb = 150 &times; 10<sup>&minus;6</sup> Wb<br>Width = 200 mm = 0.20 m, Height = 100 mm = 0.10 m</div>
+          <div class="we-box"><strong>Required</strong>Magnetic flux density <em>B</em> (in T or mT)</div>
+          <div class="we-box"><strong>Formula</strong><em>A = length &times; width</em> &nbsp;|&nbsp; <em>B = &Phi; / A</em></div>
+        </div>
+        <div class="we-box" style="margin-bottom:0.5rem;">
+          <strong>Step-by-Step Calculation <span style="font-weight:600; font-size:0.78rem; color:#1F5FA8;">(Always write Equation &rarr; Substitute Values &rarr; Final Answer with SI Unit)</span></strong>
+          1. Convert area to m<sup>2</sup>: <em>A</em> = 0.20 m &times; 0.10 m = <strong>0.02 m<sup>2</sup></strong> (= 20,000 &times; 10<sup>&minus;6</sup> m<sup>2</sup>)<br>2. Substitute into <em>B = &Phi; / A</em>:<br>&nbsp;&nbsp;&nbsp;&nbsp;<em>B</em> = (150 &times; 10<sup>&minus;6</sup> Wb) / (0.02 m<sup>2</sup>) = <strong>0.0075 T = 7.5 mT (or 7.5 mWb/m<sup>2</sup>)</strong>
+          <div style="margin-top:0.45rem; font-size:0.78rem;"><a href="calculator_guide.html" style="color:#1F5FA8; font-weight:700; text-decoration:none;">🧮 Need help keying powers of 10 or fractions? Open Casio fx-570EX &amp; SI Prefix Guide &rarr;</a></div>
+        </div>
+        <div class="we-ans">Final Answer: B = 7.5 mT (7.5 mWb/m²)</div>
+        <div class="we-interp"><strong>Engineering Interpretation:</strong> Always convert mm to metres first (200 mm = 0.20 m) before multiplying to find area in m<sup>2</sup>, so you avoid 10<sup>6</sup> factor errors.</div>
+      </div>
+    </div>
+  </div>
+
+          
+  <div class="worked-example" id="we-2-field-strength">
+    <div class="we-header">
+      <span class="we-title">Worked Example: Example 2.2B — Magnetomotive Force (MMF) & Field Strength (H) <span class="auth-badge badge-example">Lecturer-Created Example</span></span>
+      <span class="we-level level-basic">Basic</span>
+    </div>
+    <div class="we-body">
+      <div class="we-problem">A current of <strong>500 mA</strong> passes through a <strong>600-turn</strong> coil wound around a steel ring of mean diameter <strong>10 cm</strong>. Calculate (a) the magnetomotive force <em>F<sub>m</sub></em> and (b) the magnetic field strength <em>H</em>.</div>
+      
+      <button type="button" class="we-steps-toggle">Show Step-by-Step Solution</button>
+      <div class="we-solution">
+        <div class="we-grid">
+          <div class="we-box"><strong>Given (with Units &amp; Conversions)</strong><em>I</em> = 500 mA = 0.50 A, <em>N</em> = 600 turns, <em>d</em> = 10 cm = 0.10 m</div>
+          <div class="we-box"><strong>Required</strong>(a) <em>F<sub>m</sub></em> (At), (b) <em>H</em> (At/m)</div>
+          <div class="we-box"><strong>Formula</strong><em>F<sub>m</sub> = N &times; I</em> &nbsp;|&nbsp; <em>l = &pi; d</em> &nbsp;|&nbsp; <em>H = F<sub>m</sub> / l = (N I) / (&pi; d)</em></div>
+        </div>
+        <div class="we-box" style="margin-bottom:0.5rem;">
+          <strong>Step-by-Step Calculation <span style="font-weight:600; font-size:0.78rem; color:#1F5FA8;">(Always write Equation &rarr; Substitute Values &rarr; Final Answer with SI Unit)</span></strong>
+          1. Magnetomotive Force: <em>F<sub>m</sub></em> = 600 &times; 0.50 = <strong>300 At</strong><br>2. Mean magnetic path length: <em>l</em> = &pi; &times; 0.10 = <strong>0.31416 m</strong><br>3. Magnetic Field Strength: <em>H</em> = 300 / 0.31416 = <strong>954.93 At/m</strong>
+          <div style="margin-top:0.45rem; font-size:0.78rem;"><a href="calculator_guide.html" style="color:#1F5FA8; font-weight:700; text-decoration:none;">🧮 Need help keying powers of 10 or fractions? Open Casio fx-570EX &amp; SI Prefix Guide &rarr;</a></div>
+        </div>
+        <div class="we-ans">Final Answer: F_m = 300 At | H = 954.93 At/m</div>
+        <div class="we-interp"><strong>Engineering Interpretation:</strong> For a circular/toroidal core, the magnetic path length is the circumference l = &pi;d, NOT the diameter d.</div>
+      </div>
+    </div>
+  </div>
+
+          
+  <div class="worked-example" id="we-2-permeability">
+    <div class="we-header">
+      <span class="we-title">Worked Example: Example 2.2C — Relative Permeability (&mu;_r) of Cast Steel <span class="auth-badge badge-example">Lecturer-Created Example</span></span>
+      <span class="we-level level-basic">Basic</span>
+    </div>
+    <div class="we-body">
+      <div class="we-problem">A flux density of <strong>1.2 T</strong> is produced in a piece of cast steel by a magnetizing field strength of <strong>1250 At/m</strong>. Calculate the relative permeability <em>&mu;<sub>r</sub></em> of the steel under these conditions.</div>
+      
+      <button type="button" class="we-steps-toggle">Show Step-by-Step Solution</button>
+      <div class="we-solution">
+        <div class="we-grid">
+          <div class="we-box"><strong>Given (with Units &amp; Conversions)</strong><em>B</em> = 1.2 T, <em>H</em> = 1250 At/m, <em>&mu;<sub>0</sub></em> = 4&pi; &times; 10<sup>&minus;7</sup> H/m</div>
+          <div class="we-box"><strong>Required</strong>Relative permeability <em>&mu;<sub>r</sub></em> (dimensionless)</div>
+          <div class="we-box"><strong>Formula</strong><em>B = &mu;<sub>0</sub> &mu;<sub>r</sub> H</em> &nbsp;&rArr;&nbsp; <em>&mu;<sub>r</sub> = B / (&mu;<sub>0</sub> H)</em></div>
+        </div>
+        <div class="we-box" style="margin-bottom:0.5rem;">
+          <strong>Step-by-Step Calculation <span style="font-weight:600; font-size:0.78rem; color:#1F5FA8;">(Always write Equation &rarr; Substitute Values &rarr; Final Answer with SI Unit)</span></strong>
+          1. Rearrange formula for <em>&mu;<sub>r</sub></em>: <em>&mu;<sub>r</sub> = B / (&mu;<sub>0</sub> H)</em><br>2. Substitute values: <em>&mu;<sub>r</sub></em> = 1.2 / [(4&pi; &times; 10<sup>&minus;7</sup>) &times; 1250]<br>3. Evaluate denominator: (4&pi; &times; 10<sup>&minus;7</sup>) &times; 1250 = 1.5708 &times; 10<sup>&minus;3</sup><br>4. Divide: <em>&mu;<sub>r</sub></em> = 1.2 / 0.0015708 = <strong>763.94 &approx; 764</strong>
+          <div style="margin-top:0.45rem; font-size:0.78rem;"><a href="calculator_guide.html" style="color:#1F5FA8; font-weight:700; text-decoration:none;">🧮 Need help keying powers of 10 or fractions? Open Casio fx-570EX &amp; SI Prefix Guide &rarr;</a></div>
+        </div>
+        <div class="we-ans">Final Answer: μ_r ≈ 764 (dimensionless)</div>
+        <div class="we-interp"><strong>Engineering Interpretation:</strong> This result (&mu;<sub>r</sub> = 764) sits squarely within the standard cast steel range (300–900), meaning this steel conducts magnetic flux 764 times better than air.</div>
+      </div>
+    </div>
+  </div>
+
+          
+  <div class="worked-example" id="we-2-reluctance">
+    <div class="we-header">
+      <span class="we-title">Worked Example: Example 2.2D — Absolute Permeability (&mu;) & Magnetic Reluctance (S) <span class="auth-badge badge-example">Lecturer-Created Example</span></span>
+      <span class="we-level level-inter">Intermediate</span>
+    </div>
+    <div class="we-body">
+      <div class="we-problem">Determine the magnetic reluctance <em>S</em> of a metal core of length <strong>150 mm</strong>, relative permeability <strong>&mu;<sub>r</sub> = 4000</strong>, and cross-sectional area <strong>100 mm<sup>2</sup></strong>. Also find the absolute permeability <em>&mu;</em> of the metal.</div>
+      
+      <button type="button" class="we-steps-toggle">Show Step-by-Step Solution</button>
+      <div class="we-solution">
+        <div class="we-grid">
+          <div class="we-box"><strong>Given (with Units &amp; Conversions)</strong><em>l</em> = 150 mm = 0.15 m, <em>&mu;<sub>r</sub></em> = 4000, <em>A</em> = 100 mm<sup>2</sup> = 100 &times; 10<sup>&minus;6</sup> m<sup>2</sup>, <em>&mu;<sub>0</sub></em> = 4&pi; &times; 10<sup>&minus;7</sup> H/m</div>
+          <div class="we-box"><strong>Required</strong>(a) Absolute permeability <em>&mu;</em> (H/m), (b) Reluctance <em>S</em> (At/Wb)</div>
+          <div class="we-box"><strong>Formula</strong><em>&mu; = &mu;<sub>0</sub> &mu;<sub>r</sub></em> &nbsp;|&nbsp; <em>S = l / (&mu;<sub>0</sub> &mu;<sub>r</sub> A)</em></div>
+        </div>
+        <div class="we-box" style="margin-bottom:0.5rem;">
+          <strong>Step-by-Step Calculation <span style="font-weight:600; font-size:0.78rem; color:#1F5FA8;">(Always write Equation &rarr; Substitute Values &rarr; Final Answer with SI Unit)</span></strong>
+          1. Absolute permeability: <em>&mu;</em> = (4&pi; &times; 10<sup>&minus;7</sup>) &times; 4000 = <strong>5.027 &times; 10<sup>&minus;3</sup> H/m</strong><br>2. Reluctance: <em>S</em> = 0.15 / [(5.027 &times; 10<sup>&minus;3</sup>) &times; (100 &times; 10<sup>&minus;6</sup>)]<br>3. Evaluate denominator: 5.027 &times; 10<sup>&minus;7</sup><br>4. Divide: <em>S</em> = 0.15 / (5.027 &times; 10<sup>&minus;7</sup>) = <strong>298,416 At/Wb (&approx; 298.4 kAt/Wb)</strong>
+          <div style="margin-top:0.45rem; font-size:0.78rem;"><a href="calculator_guide.html" style="color:#1F5FA8; font-weight:700; text-decoration:none;">🧮 Need help keying powers of 10 or fractions? Open Casio fx-570EX &amp; SI Prefix Guide &rarr;</a></div>
+        </div>
+        <div class="we-ans">Final Answer: μ = 5.027 × 10⁻³ H/m | S = 298,416 At/Wb</div>
+        <div class="we-interp"><strong>Engineering Interpretation:</strong> Just like electrical resistance R = &rho;l/A, reluctance S increases with length l and decreases with larger cross-sectional area A or higher permeability &mu;.</div>
+      </div>
+    </div>
+  </div>
+
           
   <div class="worked-example" id="we-2-toroid">
     <div class="we-header">

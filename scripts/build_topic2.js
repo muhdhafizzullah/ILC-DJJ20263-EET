@@ -114,6 +114,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-inductance-intro" class="toc-link">&rdsh; 2.4A Inductor Component &amp; X<sub>L</sub> Lab</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-capacitor-intro" class="toc-link">&rdsh; 2.4B Capacitor Component &amp; X<sub>C</sub> Lab</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-rlc-intro" class="toc-link">&rdsh; 2.4C Combined R–L–C &amp; Resonance Lab</a></div></li>
+        <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-measure" class="toc-link">&rdsh; 2.4D Measuring V, Voltage Drop &amp; I (DMM Guide)</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-inductor" class="toc-link">&rdsh; 2.4.7A Inductor (L) Circuits (4 Types)</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-capacitor" class="toc-link">&rdsh; 2.4.7B Capacitor (C) Circuits (4 Types)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-ac-rlc-wave" class="toc-link">📈 AC Waveforms: R, L, C &amp; Leading/Lagging</a></div></li>
@@ -1079,6 +1080,118 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
               <div style="overflow-x:auto;">
                 <canvas id="t2-rlc-sim-canvas" width="760" height="340" style="width:100%; max-width:760px; height:auto; display:block; margin:0 auto; border-radius:8px; background:#0F172A; border:1px solid #334155;"></canvas>
               </div>
+            </div>
+          </div>
+
+          <!-- 2.4D PRACTICAL LAB GUIDE: MEASURING TOTAL VOLTAGE, COMPONENT VOLTAGE DROPS & CURRENT (R, L, C & RLC) -->
+          <div id="sec-2-4-measure" style="background:linear-gradient(180deg,#FFFBEB 0%,#FFFFFF 100%); border:1.5px solid #FCD34D; border-radius:12px; padding:1.1rem 1.15rem; margin-bottom:1.25rem;">
+            <h3 style="color:#0B2A4A; margin:0 0 0.45rem; font-size:1.08rem;">📏 2.4D Practical Measurement Guide: Total Voltage, Component Voltage Drops &amp; Current (R, L, C &amp; R–L–C)</h3>
+            <p style="margin:0 0 0.75rem; font-size:0.92rem;">Knowing how to calculate <em>V</em> and <em>I</em> is only half the job — in the workshop/lab you must connect your <strong>Digital Multimeter (DMM)</strong> correctly without blowing the fuse or misreading AC phasor sums.</p>
+
+            <!-- 3 Golden DMM Rules -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.75rem; margin-bottom:0.9rem;">
+              <div style="background:#FFFFFF; border:1px solid #93C5FD; border-left:4px solid #1F5FA8; border-radius:9px; padding:0.7rem 0.85rem; font-size:0.84rem;">
+                <strong style="color:#1F5FA8; display:block; margin-bottom:0.25rem;">1. Voltmeter (V) &rarr; ALWAYS IN PARALLEL</strong>
+                Touch red &amp; black probes <strong>across</strong> the two terminals of the power supply (for <em>V<sub>T</sub></em>) or across a single component (for voltage drop <em>V<sub>1</sub>, V<sub>2</sub>, V<sub>3</sub></em>). <strong>Do NOT break the circuit!</strong>
+              </div>
+              <div style="background:#FFFFFF; border:1px solid #86EFAC; border-left:4px solid #16A34A; border-radius:9px; padding:0.7rem 0.85rem; font-size:0.84rem;">
+                <strong style="color:#166534; display:block; margin-bottom:0.25rem;">2. Ammeter (A) &rarr; ALWAYS IN SERIES</strong>
+                <strong>Open (break) the wire</strong> where you want to measure current, then insert the ammeter probes inline so 100% of the current flows <em>through</em> the meter. <strong>NEVER connect across a supply!</strong>
+              </div>
+              <div style="background:#FFFFFF; border:1px solid #FCD34D; border-left:4px solid #D97706; border-radius:9px; padding:0.7rem 0.85rem; font-size:0.84rem;">
+                <strong style="color:#92400E; display:block; margin-bottom:0.25rem;">3. DC (⎓) vs AC (~) &amp; Phasor Warning</strong>
+                Select <strong>V⎓ / A⎓</strong> for DC (R-only) and <strong>V~ / A~ (RMS)</strong> for AC (L, C, or R–L–C). In <strong>combined AC R–L–C</strong>, DMM readings verify by <strong>Pythagoras (phasor sum)</strong>, NOT simple addition!
+              </div>
+            </div>
+
+            <!-- INTERACTIVE LAB 2.4F: VOLTMETER & AMMETER CONNECTION EXPLORER -->
+            <div class="sim-box" style="margin-bottom:0.95rem; border-color:#D97706;">
+              <div class="sim-header">
+                <div>
+                  <h4 class="sim-title">🔌 Interactive Lab 2.4F: DMM Voltmeter &amp; Ammeter Hookup Explorer (4 Topologies &times; R / L / C / R–L–C)</h4>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Select a <strong>Circuit Topology</strong>, <strong>Component Type</strong>, and <strong>Measurement Mode</strong> to see exact probe connection points and verification equations.</p>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.65rem; margin-bottom:0.75rem;">
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.55rem 0.7rem;">
+                  <div style="font-size:0.76rem; font-weight:800; color:#0B2A4A; margin-bottom:0.35rem;">1. Circuit Topology:</div>
+                  <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                    <button type="button" class="sim-btn t2-m-topo" data-val="series" style="padding:4px 8px; font-size:0.75rem; background:#1F5FA8; color:#FFF;">Series</button>
+                    <button type="button" class="sim-btn t2-m-topo" data-val="parallel" style="padding:4px 8px; font-size:0.75rem; background:#E2E8F0; color:#0B2A4A;">Parallel</button>
+                    <button type="button" class="sim-btn t2-m-topo" data-val="sp" style="padding:4px 8px; font-size:0.75rem; background:#E2E8F0; color:#0B2A4A;">Series–Parallel</button>
+                    <button type="button" class="sim-btn t2-m-topo" data-val="ps" style="padding:4px 8px; font-size:0.75rem; background:#E2E8F0; color:#0B2A4A;">Parallel–Series</button>
+                  </div>
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.55rem 0.7rem;">
+                  <div style="font-size:0.76rem; font-weight:800; color:#0B2A4A; margin-bottom:0.35rem;">2. Component Group:</div>
+                  <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                    <button type="button" class="sim-btn t2-m-comp" data-val="R" style="padding:4px 8px; font-size:0.75rem; background:#16A34A; color:#FFF;">R Only</button>
+                    <button type="button" class="sim-btn t2-m-comp" data-val="L" style="padding:4px 8px; font-size:0.75rem; background:#E2E8F0; color:#0B2A4A;">L Only (AC)</button>
+                    <button type="button" class="sim-btn t2-m-comp" data-val="C" style="padding:4px 8px; font-size:0.75rem; background:#E2E8F0; color:#0B2A4A;">C Only (AC)</button>
+                    <button type="button" class="sim-btn t2-m-comp" data-val="RLC" style="padding:4px 8px; font-size:0.75rem; background:#E2E8F0; color:#0B2A4A;">Combined R–L–C</button>
+                  </div>
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:0.55rem 0.7rem;">
+                  <div style="font-size:0.76rem; font-weight:800; color:#0B2A4A; margin-bottom:0.35rem;">3. What to Measure:</div>
+                  <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                    <button type="button" class="sim-btn t2-m-mode" data-val="all" style="padding:4px 8px; font-size:0.75rem; background:#D97706; color:#FFF;">All (V &amp; A)</button>
+                    <button type="button" class="sim-btn t2-m-mode" data-val="vt" style="padding:4px 8px; font-size:0.75rem; background:#E2E8F0; color:#0B2A4A;">Total V<sub>T</sub></button>
+                    <button type="button" class="sim-btn t2-m-mode" data-val="vdrop" style="padding:4px 8px; font-size:0.75rem; background:#E2E8F0; color:#0B2A4A;">Voltage Drops</button>
+                    <button type="button" class="sim-btn t2-m-mode" data-val="curr" style="padding:4px 8px; font-size:0.75rem; background:#E2E8F0; color:#0B2A4A;">Currents (I)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="overflow-x:auto; margin-bottom:0.65rem;">
+                <canvas id="t2-meas-canvas" width="760" height="310" style="width:100%; max-width:760px; height:auto; display:block; margin:0 auto; border-radius:8px; background:#0F172A; border:1px solid #334155;"></canvas>
+              </div>
+              <div id="t2-meas-guide" style="background:#0B2A4A; color:#F8FAFC; border-radius:8px; padding:0.75rem 0.95rem; font-size:0.84rem; line-height:1.55;"></div>
+            </div>
+
+            <!-- Complete Quick-Reference Table: 4 Topologies x R/L/C/RLC Verification -->
+            <div class="eet-table-wrap">
+              <table class="eet-table">
+                <thead>
+                  <tr>
+                    <th>Topology</th>
+                    <th>How to Measure Voltage (Voltmeter in Parallel)</th>
+                    <th>How to Measure Current (Ammeter in Series)</th>
+                    <th>R-Only / L-Only / C-Only Check</th>
+                    <th>Combined AC R–L–C Check (Phasor!)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Series</strong></td>
+                    <td><em>V<sub>T</sub></em> across supply; <em>V<sub>1</sub>, V<sub>2</sub>, V<sub>3</sub></em> across each component's own two terminals.</td>
+                    <td>Break circuit at <strong>any 1 point</strong> &mdash; same current flows everywhere (<em>I<sub>T</sub> = I<sub>1</sub> = I<sub>2</sub> = I<sub>3</sub></em>).</td>
+                    <td><em>V<sub>T</sub> = V<sub>1</sub> + V<sub>2</sub> + V<sub>3</sub></em></td>
+                    <td><strong><em>V<sub>T</sub> = &radic;(V<sub>R</sub><sup>2</sup> + (V<sub>L</sub> &minus; V<sub>C</sub>)<sup>2</sup>)</em></strong><br><small>(Sum of readings &gt; <em>V<sub>T</sub></em> is normal!)</small></td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Parallel</strong></td>
+                    <td><em>V<sub>T</sub></em> across supply; voltage across every branch is identical (<em>V<sub>T</sub> = V<sub>1</sub> = V<sub>2</sub> = V<sub>3</sub></em>).</td>
+                    <td>Break <strong>main line</strong> for <em>I<sub>T</sub></em>; break <strong>each individual branch</strong> separately for <em>I<sub>1</sub>, I<sub>2</sub>, I<sub>3</sub></em>.</td>
+                    <td><em>I<sub>T</sub> = I<sub>1</sub> + I<sub>2</sub> + I<sub>3</sub></em></td>
+                    <td><strong><em>I<sub>T</sub> = &radic;(I<sub>R</sub><sup>2</sup> + (I<sub>L</sub> &minus; I<sub>C</sub>)<sup>2</sup>)</em></strong><br><small>(<em>I<sub>L</sub></em> &amp; <em>I<sub>C</sub></em> partially cancel!)</small></td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Series–Parallel</strong></td>
+                    <td><em>V<sub>T</sub></em> across supply; <em>V<sub>1</sub></em> across series element; <em>V<sub>P</sub></em> across parallel pair (<em>V<sub>2</sub> = V<sub>3</sub> = V<sub>P</sub></em>).</td>
+                    <td>Break main line before 1st element for <em>I<sub>T</sub></em>; break each parallel sub-branch for <em>I<sub>2</sub></em> and <em>I<sub>3</sub></em>.</td>
+                    <td><em>V<sub>T</sub> = V<sub>1</sub> + V<sub>P</sub></em><br><em>I<sub>T</sub> = I<sub>2</sub> + I<sub>3</sub></em></td>
+                    <td>Vector sum: <strong><em>V<sub>T</sub> = |V<sub>1</sub> + V<sub>P</sub>|</em></strong> &amp; <strong><em>I<sub>T</sub> = |I<sub>2</sub> + I<sub>3</sub>|</em></strong> (use phasor angles!).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. Parallel–Series</strong></td>
+                    <td><em>V<sub>T</sub></em> across supply (= voltage across each branch); probe each element inside Branch A (<em>V<sub>1</sub>, V<sub>2</sub></em>) &amp; Branch B (<em>V<sub>3</sub>, V<sub>4</sub></em>).</td>
+                    <td>Break main supply wire for <em>I<sub>T</sub></em>; break Branch A once for <em>I<sub>A</sub></em> and Branch B once for <em>I<sub>B</sub></em>.</td>
+                    <td><em>V<sub>1</sub>+V<sub>2</sub> = V<sub>3</sub>+V<sub>4</sub> = V<sub>T</sub></em><br><em>I<sub>T</sub> = I<sub>A</sub> + I<sub>B</sub></em></td>
+                    <td>Within each branch: <strong><em>V<sub>T</sub> = &radic;(V<sub>R</sub><sup>2</sup> + V<sub>X</sub><sup>2</sup>)</em></strong>; total current is phasor sum <strong><em>I<sub>T</sub> = |I<sub>A</sub> + I<sub>B</sub>|</em></strong>.</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
 
@@ -3693,6 +3806,306 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
 
         updateStats();
         requestAnimationFrame(render);
+      })();
+
+      // ================================================================
+      // 2.4F: INTERACTIVE VOLTMETER & AMMETER HOOKUP EXPLORER (4 TOPOLOGIES x R/L/C/RLC)
+      // ================================================================
+      (function initMeasurementExplorer() {
+        const cv = document.getElementById('t2-meas-canvas');
+        const guideEl = document.getElementById('t2-meas-guide');
+        if (!cv || !guideEl) return;
+        const ctx = cv.getContext('2d');
+
+        let topo = 'series';
+        let comp = 'R';
+        let mode = 'all';
+
+        function drawElement(x, y, type, label, vertical) {
+          ctx.save();
+          ctx.translate(x, y);
+          if (vertical) ctx.rotate(Math.PI / 2);
+          // Clear wire underneath
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(-26, -12, 52, 24);
+          if (type === 'R') {
+            ctx.fillStyle = '#1E293B';
+            ctx.strokeStyle = '#4ADE80';
+            ctx.lineWidth = 2.2;
+            ctx.fillRect(-24, -9, 48, 18);
+            ctx.strokeRect(-24, -9, 48, 18);
+          } else if (type === 'L') {
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let k = 0; k < 4; k++) ctx.arc(-18 + k * 12, 0, 6, Math.PI, 0, false);
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = '#C084FC';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-6, -13); ctx.lineTo(-6, 13);
+            ctx.moveTo(6, -13); ctx.lineTo(6, 13);
+            ctx.stroke();
+            ctx.strokeStyle = '#94A3B8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-26, 0); ctx.lineTo(-6, 0);
+            ctx.moveTo(6, 0); ctx.lineTo(26, 0);
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          if (vertical) ctx.fillText(label, x - 26, y + 4);
+          else ctx.fillText(label, x, y - 16);
+        }
+
+        function drawAmmeter(x, y, label) {
+          ctx.save();
+          ctx.fillStyle = '#064E3B';
+          ctx.strokeStyle = '#34D399';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#A7F3D0';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('A', x, y + 4);
+          ctx.fillStyle = '#6EE7B7';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillText(label, x, y - 17);
+          ctx.restore();
+        }
+
+        function drawVoltmeterAcross(x1, y1, x2, y2, offsetX, offsetY, label, color) {
+          const mx = (x1 + x2) / 2 + offsetX;
+          const my = (y1 + y2) / 2 + offsetY;
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x1 + offsetX, y1 + offsetY);
+          ctx.lineTo(x2 + offsetX, y2 + offsetY);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // Probe dots at connection nodes
+          ctx.fillStyle = color;
+          ctx.beginPath(); ctx.arc(x1, y1, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(x2, y2, 3.5, 0, Math.PI * 2); ctx.fill();
+          // Meter circle
+          ctx.fillStyle = '#0F172A';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(mx, my, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('V', mx, my + 4);
+          ctx.fillStyle = color;
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillText(label, mx + (offsetX < -10 ? -24 : (offsetX > 10 ? 24 : 0)), my + (offsetY < 0 ? -17 : (offsetY > 0 ? 24 : 4)));
+          ctx.restore();
+        }
+
+        function getCompTypes(count) {
+          if (comp === 'R') return Array(count).fill('R');
+          if (comp === 'L') return Array(count).fill('L');
+          if (comp === 'C') return Array(count).fill('C');
+          return count === 3 ? ['R', 'L', 'C'] : ['R', 'L', 'R', 'C'];
+        }
+
+        function getCompLabels(types) {
+          if (comp === 'RLC') return types.length === 3 ? ['R', 'L', 'C'] : ['R1', 'L1', 'R2', 'C2'];
+          return types.map((t, i) => t + (i + 1));
+        }
+
+        function render() {
+          const W = cv.width, H = cv.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(0, 0, W, H);
+
+          const isAC = comp !== 'R';
+          const showVT = mode === 'all' || mode === 'vt';
+          const showVD = mode === 'all' || mode === 'vdrop';
+          const showI = mode === 'all' || mode === 'curr';
+
+          // Title bar
+          const topoNames = { series: '1. SERIES Circuit', parallel: '2. PARALLEL Circuit', sp: '3. SERIES–PARALLEL Circuit', ps: '4. PARALLEL–SERIES Circuit' };
+          const compNames = { R: 'Resistor Only (DC/AC)', L: 'Inductor Only (AC)', C: 'Capacitor Only (AC)', RLC: 'Combined R–L–C (AC)' };
+          ctx.fillStyle = '#F8FAFC';
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(topoNames[topo] + '  •  ' + compNames[comp], 20, 26);
+
+          // Legend top-right
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#38BDF8'; ctx.fillText('● (V) Total Supply (Parallel)', W - 310, 26);
+          ctx.fillStyle = '#FBBF24'; ctx.fillText('● (V) Component Drop (Parallel)', W - 140, 26);
+          ctx.fillStyle = '#34D399'; ctx.fillText('● (A) Current (Series)', W - 16, 26);
+
+          // Common Source on left (x=130, y=170)
+          const sx = 130, sy = 170;
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 2.4;
+
+          if (topo === 'series') {
+            const types = getCompTypes(3);
+            const lbls = getCompLabels(types);
+            // Outer loop: (130,90) -> (650,90) -> (650,250) -> (130,250) -> (130,90)
+            ctx.strokeRect(130, 90, 520, 160);
+            drawElement(285, 90, types[0], lbls[0], false);
+            drawElement(435, 90, types[1], lbls[1], false);
+            drawElement(575, 90, types[2], lbls[2], false);
+            if (showI) drawAmmeter(200, 90, 'IT (Series)');
+            if (showVD) {
+              drawVoltmeterAcross(255, 90, 315, 90, 0, 52, 'V_' + lbls[0], '#FBBF24');
+              drawVoltmeterAcross(405, 90, 465, 90, 0, 52, 'V_' + lbls[1], '#FBBF24');
+              drawVoltmeterAcross(545, 90, 605, 90, 0, 52, 'V_' + lbls[2], '#FBBF24');
+            }
+          } else if (topo === 'parallel') {
+            const types = getCompTypes(3);
+            const lbls = getCompLabels(types);
+            // Main rails y=84 and y=256
+            ctx.beginPath();
+            ctx.moveTo(130, 84); ctx.lineTo(630, 84);
+            ctx.moveTo(130, 256); ctx.lineTo(630, 256);
+            ctx.moveTo(130, 84); ctx.lineTo(130, 256);
+            [310, 470, 630].forEach(bx => { ctx.moveTo(bx, 84); ctx.lineTo(bx, 256); });
+            ctx.stroke();
+            drawElement(310, 185, types[0], lbls[0], true);
+            drawElement(470, 185, types[1], lbls[1], true);
+            drawElement(630, 185, types[2], lbls[2], true);
+            if (showI) {
+              drawAmmeter(215, 84, 'IT (Main)');
+              drawAmmeter(310, 122, 'I1');
+              drawAmmeter(470, 122, 'I2');
+              drawAmmeter(630, 122, 'I3');
+            }
+            if (showVD) {
+              drawVoltmeterAcross(630, 148, 630, 222, 54, 0, 'V_branch = VT', '#FBBF24');
+            }
+          } else if (topo === 'sp') {
+            const types = getCompTypes(3);
+            const lbls = getCompLabels(types);
+            // Series element on top left, then parallel branches at x=470 & x=630
+            ctx.beginPath();
+            ctx.moveTo(130, 84); ctx.lineTo(630, 84);
+            ctx.moveTo(130, 256); ctx.lineTo(630, 256);
+            ctx.moveTo(130, 84); ctx.lineTo(130, 256);
+            ctx.moveTo(470, 84); ctx.lineTo(470, 256);
+            ctx.moveTo(630, 84); ctx.lineTo(630, 256);
+            ctx.stroke();
+            drawElement(320, 84, types[0], lbls[0], false);
+            drawElement(470, 185, types[1], lbls[1], true);
+            drawElement(630, 185, types[2], lbls[2], true);
+            if (showI) {
+              drawAmmeter(210, 84, 'IT (Main)');
+              drawAmmeter(470, 122, 'I2');
+              drawAmmeter(630, 122, 'I3');
+            }
+            if (showVD) {
+              drawVoltmeterAcross(290, 84, 350, 84, 0, 56, 'V_' + lbls[0], '#FBBF24');
+              drawVoltmeterAcross(630, 148, 630, 222, 54, 0, 'V_P', '#FBBF24');
+            }
+          } else {
+            // Parallel-Series: 2 branches (x=370 & x=590), each has 2 series elements
+            const types = getCompTypes(4);
+            const lbls = getCompLabels(types);
+            ctx.beginPath();
+            ctx.moveTo(130, 74); ctx.lineTo(590, 74);
+            ctx.moveTo(130, 266); ctx.lineTo(590, 266);
+            ctx.moveTo(130, 74); ctx.lineTo(130, 266);
+            ctx.moveTo(370, 74); ctx.lineTo(370, 266);
+            ctx.moveTo(590, 74); ctx.lineTo(590, 266);
+            ctx.stroke();
+            drawElement(370, 140, types[0], lbls[0], true);
+            drawElement(370, 224, types[1], lbls[1], true);
+            drawElement(590, 140, types[2], lbls[2], true);
+            drawElement(590, 224, types[3], lbls[3], true);
+            if (showI) {
+              drawAmmeter(220, 74, 'IT (Main)');
+              drawAmmeter(370, 98, 'IA');
+              drawAmmeter(590, 98, 'IB');
+            }
+            if (showVD) {
+              drawVoltmeterAcross(370, 115, 370, 165, 48, 0, 'V_' + lbls[0], '#FBBF24');
+              drawVoltmeterAcross(370, 198, 370, 248, 48, 0, 'V_' + lbls[1], '#FBBF24');
+              drawVoltmeterAcross(590, 115, 590, 165, 48, 0, 'V_' + lbls[2], '#FBBF24');
+              drawVoltmeterAcross(590, 198, 590, 248, 48, 0, 'V_' + lbls[3], '#FBBF24');
+            }
+          }
+
+          // Draw Supply Source symbol at (sx, sy)
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(sx - 20, sy - 22, 40, 44);
+          ctx.strokeStyle = isAC ? '#FBBF24' : '#38BDF8';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(sx, sy, 19, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(isAC ? '~' : '+ −', sx, sy + 5);
+          ctx.fillStyle = '#BAE6FD';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillText(isAC ? 'AC Supply' : 'DC/AC', sx, sy + 32);
+
+          // Total Supply Voltmeter VT across source terminals
+          if (showVT) {
+            drawVoltmeterAcross(sx, sy - 42, sx, sy + 42, -58, 0, 'VT', '#38BDF8');
+          }
+
+          // Build Step-by-Step Guide Text
+          const dialTxt = isAC
+            ? 'Set DMM to <strong>AC Voltage (V~)</strong> and <strong>AC Current (A~)</strong> — readings are RMS values.'
+            : 'Set DMM to <strong>DC Voltage (V⎓)</strong> and <strong>DC Current (A⎓)</strong> (or V~/A~ if using AC supply).';
+          let ruleTxt = '';
+          if (topo === 'series') {
+            ruleTxt = comp === 'RLC'
+              ? '<strong>Verification (Phasor Sum!):</strong> Measure V<sub>R</sub>, V<sub>L</sub>, V<sub>C</sub> across each part &rarr; check <strong>V<sub>T</sub> = &radic;(V<sub>R</sub>&sup2; + (V<sub>L</sub> &minus; V<sub>C</sub>)&sup2;)</strong>. Break wire at ONE spot for I<sub>T</sub> (same current everywhere).'
+              : '<strong>Verification:</strong> Measure V<sub>1</sub>, V<sub>2</sub>, V<sub>3</sub> in parallel across each component &rarr; <strong>V<sub>T</sub> = V<sub>1</sub> + V<sub>2</sub> + V<sub>3</sub></strong>. Break wire at ONE spot for I<sub>T</sub>.';
+          } else if (topo === 'parallel') {
+            ruleTxt = comp === 'RLC'
+              ? '<strong>Verification (Phasor Current Sum!):</strong> Voltage across every branch equals V<sub>T</sub>. Break main line for I<sub>T</sub> and each branch for I<sub>R</sub>, I<sub>L</sub>, I<sub>C</sub> &rarr; check <strong>I<sub>T</sub> = &radic;(I<sub>R</sub>&sup2; + (I<sub>L</sub> &minus; I<sub>C</sub>)&sup2;)</strong>.'
+              : '<strong>Verification:</strong> Voltage across every branch equals V<sub>T</sub> (V<sub>1</sub> = V<sub>2</sub> = V<sub>3</sub> = V<sub>T</sub>). Break main line for I<sub>T</sub> and each branch for I<sub>1</sub>, I<sub>2</sub>, I<sub>3</sub> &rarr; <strong>I<sub>T</sub> = I<sub>1</sub> + I<sub>2</sub> + I<sub>3</sub></strong>.';
+          } else if (topo === 'sp') {
+            ruleTxt = comp === 'RLC'
+              ? '<strong>Verification:</strong> Measure V<sub>R</sub> across series element and V<sub>P</sub> across the parallel L–C pair (V<sub>T</sub> is their phasor sum). Break main wire for I<sub>T</sub> and each parallel branch for I<sub>L</sub>, I<sub>C</sub>.'
+              : '<strong>Verification:</strong> Measure V<sub>1</sub> across the series element and V<sub>P</sub> across the parallel pair &rarr; <strong>V<sub>T</sub> = V<sub>1</sub> + V<sub>P</sub></strong>. Break main line for I<sub>T</sub> and each parallel branch for I<sub>2</sub>, I<sub>3</sub> &rarr; <strong>I<sub>T</sub> = I<sub>2</sub> + I<sub>3</sub></strong>.';
+          } else {
+            ruleTxt = comp === 'RLC'
+              ? '<strong>Verification:</strong> Both branches see full V<sub>T</sub>. Inside Branch A (R<sub>1</sub>–L<sub>1</sub>): V<sub>T</sub> = &radic;(V<sub>R1</sub>&sup2; + V<sub>L1</sub>&sup2;); inside Branch B (R<sub>2</sub>–C<sub>2</sub>): V<sub>T</sub> = &radic;(V<sub>R2</sub>&sup2; + V<sub>C2</sub>&sup2;). Total current I<sub>T</sub> is the phasor sum of I<sub>A</sub> and I<sub>B</sub>.'
+              : '<strong>Verification:</strong> Both branches share V<sub>T</sub>, so <strong>V<sub>1</sub> + V<sub>2</sub> = V<sub>T</sub></strong> and <strong>V<sub>3</sub> + V<sub>4</sub> = V<sub>T</sub></strong>. Break main wire for I<sub>T</sub> and each branch once for I<sub>A</sub>, I<sub>B</sub> &rarr; <strong>I<sub>T</sub> = I<sub>A</sub> + I<sub>B</sub></strong>.';
+          }
+
+          guideEl.innerHTML = '<div><strong>🔧 DMM Dial Setting:</strong> ' + dialTxt + '</div>'
+            + '<div style="margin-top:4px;"><strong>✅ Hookup &amp; Check:</strong> ' + ruleTxt + '</div>';
+        }
+
+        function setBtnGroup(selector, activeVal, activeBg) {
+          document.querySelectorAll(selector).forEach(b => {
+            const on = b.dataset.val === activeVal;
+            b.style.background = on ? activeBg : '#E2E8F0';
+            b.style.color = on ? '#FFFFFF' : '#0B2A4A';
+          });
+        }
+
+        document.querySelectorAll('.t2-m-topo').forEach(b => b.addEventListener('click', () => {
+          topo = b.dataset.val; setBtnGroup('.t2-m-topo', topo, '#1F5FA8'); render();
+        }));
+        document.querySelectorAll('.t2-m-comp').forEach(b => b.addEventListener('click', () => {
+          comp = b.dataset.val; setBtnGroup('.t2-m-comp', comp, '#16A34A'); render();
+        }));
+        document.querySelectorAll('.t2-m-mode').forEach(b => b.addEventListener('click', () => {
+          mode = b.dataset.val; setBtnGroup('.t2-m-mode', mode, '#D97706'); render();
+        }));
+
+        render();
       })();
     });
   </script>

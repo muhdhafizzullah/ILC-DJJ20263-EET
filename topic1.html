@@ -1711,8 +1711,14 @@
 
           <!-- 1.4.5 INTERACTIVE STEP-BY-STEP COMPLEX RESISTOR CIRCUIT REDUCTION SOLVER -->
           <div id="sec-1-4-complex-solver" style="background:linear-gradient(180deg,#EFF6FF 0%,#FFFFFF 100%); border:1.5px solid #93C5FD; border-radius:12px; padding:1.1rem 1.15rem; margin:1.25rem 0;">
-            <h3 style="color:#0B2A4A; margin:0 0 0.45rem; font-size:1.08rem;">🧩 1.4.5 Interactive Example: Step-by-Step Complex Resistor Circuit Reduction Solver</h3>
-            <p style="margin:0 0 0.7rem; font-size:0.9rem;">Exam Problem: <em>Simplify and find the equivalent resistance (<strong>R<sub>EQ</sub></strong>) between terminals <strong>A</strong> and <strong>B</strong> for the 10-resistor network below.</em> Click <strong>Next Step &rarr;</strong> to watch the circuit simplify stage-by-stage all the way down to a single resistor!</p>
+            <h3 style="color:#0B2A4A; margin:0 0 0.45rem; font-size:1.08rem;">🧩 1.4.5 Interactive Examples: Step-by-Step Complex Resistor Circuit Reduction Solver</h3>
+            <p style="margin:0 0 0.7rem; font-size:0.9rem;">Select an exam problem below, then click <strong>Next Step &rarr;</strong> to watch how the complex resistor network simplifies stage-by-stage all the way down to a single basic circuit!</p>
+
+            <!-- Example Switcher Tabs -->
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+              <button type="button" id="t1-rs-ex1" class="sim-btn" style="background:#0B2A4A; color:#FFE6A8; font-weight:800;">Example 1: 10-Resistor Ladder (R<sub>EQ</sub> = 10 &Omega;)</button>
+              <button type="button" id="t1-rs-ex2" class="sim-btn" style="background:#E2E8F0; color:#0B2A4A; font-weight:800;">Example 2: 6-Resistor Multi-Branch (R<sub>ab</sub> = 57.1 &Omega;)</button>
+            </div>
 
             <!-- 3-Step Reduction Strategy -->
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.6rem; margin-bottom:0.8rem; font-size:0.82rem;">
@@ -2422,13 +2428,15 @@
         const btnPrev = document.getElementById('t1-rs-prev');
         const btnNext = document.getElementById('t1-rs-next');
         const btnReset = document.getElementById('t1-rs-reset');
+        const btnEx1 = document.getElementById('t1-rs-ex1');
+        const btnEx2 = document.getElementById('t1-rs-ex2');
         const badgeEl = document.getElementById('t1-rs-step-badge');
         const pillsEl = document.getElementById('t1-rs-pills');
         const panelEl = document.getElementById('t1-rs-panel');
         if (!cv || !cv.getContext || !panelEl) return;
         const ctx = cv.getContext('2d');
 
-        const STEPS = [
+        const STEPS_EX1 = [
           {
             title: 'Original 10-Resistor Circuit',
             tag: 'START',
@@ -2501,7 +2509,54 @@
           }
         ];
 
+        const STEPS_EX2 = [
+          {
+            title: 'Original 6-Resistor Circuit (Find R_ab)',
+            tag: 'START',
+            explain: 'Look at the 6-resistor network across the <strong>24 V DC supply</strong> (terminals <strong>a</strong> &amp; <strong>b</strong>). Start at the <strong>top-right parallel pair</strong>: <strong>15 &Omega;</strong> and <strong>30 &Omega;</strong> both connect between the exact same two nodes!',
+            formula: 'Target: Reduce the 6 resistors step-by-step to find R<sub>ab</sub> (start with top-right 15 &Omega; || 30 &Omega; highlighted in amber).',
+            result: 'Next: Combine 15 &Omega; || 30 &Omega; (Parallel)'
+          },
+          {
+            title: 'Combine 15 Ω || 30 Ω (Top-Right Parallel)',
+            tag: 'PARALLEL',
+            explain: 'The upper <strong>15 &Omega;</strong> and middle <strong>30 &Omega;</strong> resistors share the exact same left and right junctions, so they are in <strong>parallel</strong>.',
+            formula: 'R<sub>a</sub> = (15 &times; 30) / (15 + 30) = 450 / 45 = <strong>10 &Omega;</strong>',
+            result: 'R<sub>a</sub> = 10 &Omega; (now in series with the far-right vertical 24 &Omega; resistor!)'
+          },
+          {
+            title: 'Combine Ra + 24 Ω (Right Branch Series)',
+            tag: 'SERIES',
+            explain: '<strong>R<sub>a</sub> (10 &Omega;)</strong> and the far-right vertical <strong>24 &Omega;</strong> resistor meet at the top-right corner with no other branch, so they are in <strong>series</strong>.',
+            formula: 'R<sub>b</sub> = R<sub>a</sub> + 24 = 10 + 24 = <strong>34 &Omega;</strong>',
+            result: 'R<sub>b</sub> = 34 &Omega; (now all 3 vertical branches — 10 &Omega;, 15 &Omega;, and 34 &Omega; — are in parallel!)'
+          },
+          {
+            title: 'Combine 10 Ω || 15 Ω (Middle Parallel Pair)',
+            tag: 'PARALLEL',
+            explain: 'The two vertical resistors <strong>10 &Omega;</strong> and <strong>15 &Omega;</strong> connect directly between the same top horizontal wire and the bottom rail <strong>b</strong>. Combine them in <strong>parallel</strong> first.',
+            formula: 'R<sub>c</sub> = (10 &times; 15) / (10 + 15) = 150 / 25 = <strong>6 &Omega;</strong>',
+            result: 'R<sub>c</sub> = 6 &Omega; (now in parallel with R<sub>b</sub> = 34 &Omega;!)'
+          },
+          {
+            title: 'Combine Rc || Rb (6 Ω || 34 Ω Parallel)',
+            tag: 'PARALLEL',
+            explain: '<strong>R<sub>c</sub> (6 &Omega;)</strong> and <strong>R<sub>b</sub> (34 &Omega;)</strong> share the exact same top node and bottom rail <strong>b</strong>. Combine them in <strong>parallel</strong> (same as 1/10 + 1/15 + 1/34 = 100/510).',
+            formula: 'R<sub>d</sub> = (6 &times; 34) / (6 + 34) = 204 / 40 = <strong>5.1 &Omega;</strong>',
+            result: 'R<sub>d</sub> = 5.1 &Omega; (only 52 &Omega; and 5.1 &Omega; left in series!)'
+          },
+          {
+            title: 'Final Reduction: 52 Ω + Rd = R_ab (Basic Circuit!)',
+            tag: 'FINAL ANSWER',
+            explain: 'Only <strong>52 &Omega;</strong> and <strong>R<sub>d</sub> = 5.1 &Omega;</strong> remain in a single series loop across the <strong>24 V DC supply</strong>. Add them directly to get <strong>R<sub>ab</sub></strong>!',
+            formula: 'R<sub>ab</sub> = 52 + 5.1 = <strong style="color:#4ADE80; font-size:1.08rem;">57.1 &Omega;</strong> &nbsp;|&nbsp; Total Current: I<sub>T</sub> = 24 V / 57.1 &Omega; = <strong style="color:#38BDF8;">0.42 A</strong>',
+            result: '🎉 Reduced to the simplest basic circuit: V<sub>S</sub> = 24 V driving R<sub>ab</sub> = 57.1 &Omega; (I<sub>T</sub> = 0.42 A)!'
+          }
+        ];
+
+        let activeEx = 1;
         let step = 0;
+        function getSteps() { return activeEx === 1 ? STEPS_EX1 : STEPS_EX2; }
 
         // Node coordinates matching the exam diagram geometry
         const N = {
@@ -2626,6 +2681,105 @@
           ctx.restore();
         }
 
+        function drawSupplyLeft(vLabel) {
+          ctx.save();
+          ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(64, 72); ctx.lineTo(64, 134);
+          ctx.moveTo(64, 174); ctx.lineTo(64, 236);
+          ctx.stroke();
+          ctx.fillStyle = '#0F172A';
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(64, 154, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F87171'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('+', 64, 149);
+          ctx.fillStyle = '#38BDF8';
+          ctx.fillText('−', 64, 167);
+          ctx.fillStyle = '#BAE6FD'; ctx.font = 'bold 11.5px system-ui, sans-serif'; ctx.textAlign = 'right';
+          ctx.fillText('VS', 38, 150);
+          ctx.fillStyle = '#FDE68A';
+          ctx.fillText(vLabel, 38, 165);
+          ctx.restore();
+        }
+
+        function drawEx2Step() {
+          // Nodes for 6-resistor multi-branch circuit
+          const a = { x: 64, y: 120 }, b = { x: 64, y: 248 };
+          const n1 = { x: 250, y: 120 }, n1b = { x: 250, y: 248 };
+          const n2 = { x: 420, y: 120 }, n2b = { x: 420, y: 248 };
+          const n3 = { x: 635, y: 120 }, n3b = { x: 635, y: 248 };
+          const t2 = { x: 420, y: 46 },  t3 = { x: 635, y: 46 };
+
+          // Left DC Voltage Supply 24 V between a and b
+          ctx.save();
+          ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(64, 120); ctx.lineTo(64, 164);
+          ctx.moveTo(64, 204); ctx.lineTo(64, 248);
+          ctx.stroke();
+          ctx.fillStyle = '#0F172A'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(64, 184, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F87171'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('+', 64, 179);
+          ctx.fillStyle = '#38BDF8'; ctx.fillText('−', 64, 197);
+          ctx.fillStyle = '#BAE6FD'; ctx.font = 'bold 11.5px system-ui, sans-serif'; ctx.textAlign = 'right';
+          ctx.fillText('VS', 38, 180); ctx.fillStyle = '#FDE68A'; ctx.fillText('24 V', 38, 195);
+          ctx.restore();
+
+          if (step === 5) {
+            const mT = { x: 340, y: 120 }, mB = { x: 340, y: 248 };
+            drawWire(a, mT); drawWire(b, mB);
+            drawResistorBetween(mT, mB, 'R_ab = 57.1 Ω', 'new');
+            drawNode(a, true, 'a'); drawNode(b, true, 'b');
+            return;
+          }
+
+          // Bottom rail b -> rightmost active branch
+          drawWire(b, step <= 3 ? (step <= 2 ? n3b : n2b) : n1b);
+          if (step === 3) drawWire(n2b, n3b);
+
+          // 52 Ohm resistor a -> n1
+          drawResistorBetween(a, n1, '52 Ω', step === 4 ? 'highlight' : 'normal');
+
+          if (step <= 2) {
+            // Top wire n1 -> n2
+            drawWire(n1, n2);
+            // Vertical 10 Ohm & 15 Ohm
+            drawResistorBetween(n1, n1b, '10 Ω', step === 2 ? 'highlight' : 'normal');
+            drawResistorBetween(n2, n2b, '15 Ω', step === 2 ? 'highlight' : 'normal');
+            if (step === 0) {
+              // Top-right parallel 15 Ohm (t2..t3) & 30 Ohm (n2..n3) + vertical 24 Ohm (n3..n3b)
+              drawWire(n2, t2); drawWire(n3, t3);
+              drawResistorBetween(t2, t3, '15 Ω', 'highlight');
+              drawResistorBetween(n2, n3, '30 Ω', 'highlight');
+              drawResistorBetween(n3, n3b, '24 Ω', 'normal');
+              drawNode(n3, false);
+            } else if (step === 1) {
+              // Ra = 10 Ohm (n2..n3) in series with 24 Ohm (n3..n3b)
+              drawResistorBetween(n2, n3, 'Ra = 10 Ω', 'new');
+              drawResistorBetween(n3, n3b, '24 Ω', 'highlight');
+              drawNode(n3, false);
+            } else if (step === 2) {
+              // Rb = 34 Ohm vertical on right branch
+              drawWire(n2, n3);
+              drawResistorBetween(n3, n3b, 'Rb = 34 Ω', 'new');
+            }
+            drawNode(n2, false); drawNode(n2b, false);
+          } else if (step === 3) {
+            // Rc = 6 Ohm (vertical at n1) || Rb = 34 Ohm (vertical at n2)
+            drawWire(n1, n2);
+            drawResistorBetween(n1, n1b, 'Rc = 6 Ω', 'new');
+            drawResistorBetween(n2, n2b, 'Rb = 34 Ω', 'highlight');
+          } else if (step === 4) {
+            // Only 52 Ohm + Rd = 5.1 Ohm left in series
+            drawResistorBetween(n1, n1b, 'Rd = 5.1 Ω', 'new');
+          }
+
+          drawNode(a, true, 'a'); drawNode(b, true, 'b');
+          drawNode(n1, false); drawNode(n1b, false);
+        }
+
         function drawStep() {
           const W = cv.width, H = cv.height;
           ctx.clearRect(0, 0, W, H);
@@ -2638,29 +2792,9 @@
           ctx.fillStyle = '#FBBF24'; ctx.fillText('● Amber = Combining Next', W - 185, 22);
           ctx.fillStyle = '#4ADE80'; ctx.fillText('● Green = Newly Reduced', W - 16, 22);
 
-          // DC Voltage Supply connected across terminals A (+) and B (-) on the left
-          ctx.save();
-          ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.moveTo(64, 72); ctx.lineTo(64, 134);
-          ctx.moveTo(64, 174); ctx.lineTo(64, 236);
-          ctx.stroke();
-          // Source circle
-          ctx.fillStyle = '#0F172A';
-          ctx.strokeStyle = '#38BDF8';
-          ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.arc(64, 154, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          // + and - polarity inside source
-          ctx.fillStyle = '#F87171'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('+', 64, 149);
-          ctx.fillStyle = '#38BDF8';
-          ctx.fillText('−', 64, 167);
-          // Voltage label to the left
-          ctx.fillStyle = '#BAE6FD'; ctx.font = 'bold 11.5px system-ui, sans-serif'; ctx.textAlign = 'right';
-          ctx.fillText('VS', 38, 150);
-          ctx.fillStyle = '#FDE68A';
-          ctx.fillText('20 V', 38, 165);
-          ctx.restore();
+          if (activeEx === 2) { drawEx2Step(); return; }
+
+          drawSupplyLeft('20 V');
 
           if (step === 9) {
             // Final Basic Single-Resistor Circuit between A and B
@@ -2748,11 +2882,13 @@
         }
 
         function updateUI() {
+          const STEPS = getSteps();
           const s = STEPS[step];
           if (btnPrev) btnPrev.disabled = step === 0;
           if (btnNext) {
             btnNext.disabled = step === STEPS.length - 1;
-            btnNext.textContent = step === STEPS.length - 1 ? '✓ Completed (R_EQ = 10 Ω)' : 'Next Step →';
+            const doneTxt = activeEx === 1 ? '✓ Completed (R_EQ = 10 Ω)' : '✓ Completed (R_ab = 57.1 Ω)';
+            btnNext.textContent = step === STEPS.length - 1 ? doneTxt : 'Next Step →';
           }
           if (badgeEl) badgeEl.textContent = 'Step ' + step + ' / ' + (STEPS.length - 1) + ' — ' + s.title;
 
@@ -2783,8 +2919,18 @@
           drawStep();
         }
 
+        function switchEx(n) {
+          activeEx = n;
+          step = 0;
+          if (btnEx1) { btnEx1.style.background = n === 1 ? '#0B2A4A' : '#E2E8F0'; btnEx1.style.color = n === 1 ? '#FFE6A8' : '#0B2A4A'; }
+          if (btnEx2) { btnEx2.style.background = n === 2 ? '#0B2A4A' : '#E2E8F0'; btnEx2.style.color = n === 2 ? '#FFE6A8' : '#0B2A4A'; }
+          updateUI();
+        }
+
+        if (btnEx1) btnEx1.addEventListener('click', () => switchEx(1));
+        if (btnEx2) btnEx2.addEventListener('click', () => switchEx(2));
         if (btnPrev) btnPrev.addEventListener('click', () => { if (step > 0) { step--; updateUI(); } });
-        if (btnNext) btnNext.addEventListener('click', () => { if (step < STEPS.length - 1) { step++; updateUI(); } });
+        if (btnNext) btnNext.addEventListener('click', () => { if (step < getSteps().length - 1) { step++; updateUI(); } });
         if (btnReset) btnReset.addEventListener('click', () => { step = 0; updateUI(); });
         updateUI();
       })();

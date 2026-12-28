@@ -48,8 +48,15 @@
       var secure = window.location.protocol === 'https:' ? '; Secure' : '';
       document.cookie = BROWSER_COOKIE + '=' + (on ? '1' : '') + '; path=' + cookiePath() + '; SameSite=Lax' + secure + (on ? '' : '; max-age=0');
     } catch (e) {}
+    try {
+      if (on) sessionStorage.setItem(BROWSER_COOKIE, '1');
+      else sessionStorage.removeItem(BROWSER_COOKIE);
+    } catch (e) {}
   }
   function hasBrowserCookie() {
+    try {
+      if (sessionStorage.getItem(BROWSER_COOKIE) === '1') return true;
+    } catch (e) {}
     try {
       return document.cookie.split(';').some(function(c) { return c.trim() === BROWSER_COOKIE + '=1'; });
     } catch (e) { return true; }

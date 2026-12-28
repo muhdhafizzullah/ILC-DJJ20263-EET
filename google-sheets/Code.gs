@@ -425,19 +425,9 @@ function checkBatchSessionAccess_(s, accessCodeUsed) {
     }
   }
 
-  var cStatus = String(matchedCode[3] || 'active').trim().toLowerCase();
-  if (cStatus !== 'active') {
-    return { ok: false, error: 'Class Access Code (' + code + ') has been closed by your lecturer.' };
-  }
-  var expRaw = matchedCode[2];
-  var expMs = (Object.prototype.toString.call(expRaw) === '[object Date]')
-    ? expRaw.getTime()
-    : Date.parse(String(expRaw || '').trim());
-  var expYmd = toYmd_(expRaw);
-  if (!isNaN(expMs) && Date.now() > expMs) {
-    return { ok: false, error: 'Class Access Code (' + code + ') expired' + (expYmd ? ' on ' + expYmd : '') + '. Cohort access has ended.' };
-  }
-  return { ok: true, sessionCode: linkedSess, sessionEndDate: expYmd };
+  // Registration Access Code expiry/disable only blocks NEW registrations (checkCode_),
+  // never already-registered students logging in when no Academic Session is linked.
+  return { ok: true, sessionCode: linkedSess, sessionEndDate: '' };
 }
 
 function checkTac_(t, email, tac, purpose) {

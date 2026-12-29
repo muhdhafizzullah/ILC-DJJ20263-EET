@@ -878,7 +878,30 @@
         </div>
         <div class="we-box" style="margin-bottom:0.5rem;">
           <strong>Step-by-Step Calculation <span style="font-weight:600; font-size:0.78rem; color:#1F5FA8;">(Always write Equation &rarr; Substitute Values &rarr; Final Answer with SI Unit)</span></strong>
-          (a) <em>V<sub>p(sec)</sub></em> = 1.4142 &times; 12 V = <strong>16.97 V</strong><br>(b) <em>V<sub>p(rect)</sub></em> = 16.97 &minus; 1.4 = <strong>15.57 V</strong><br>(c) <em>V<sub>r(pp)</sub></em> = 0.12 / (2 &times; 50 &times; 1.0 &times; 10<sup>&minus;3</sup>) = 0.12 / 0.10 = <strong>1.20 V</strong><br>(d) <em>V<sub>DC</sub></em> = 15.57 &minus; (1.20 / 2) = <strong>14.97 V</strong><br>(e) <em>V<sub>min</sub></em> = 15.57 &minus; 1.20 = <strong>14.37 V</strong>. Since 14.37 V &ge; 12 V + 2 V (14.0 V), regulation is <strong>STABLE</strong>!
+          <div style="line-height:1.75;">
+              <div style="margin-bottom:0.5rem;"><strong>(a) Secondary Peak Voltage <em>V<sub>p(sec)</sub></em></strong> <em>(convert RMS voltage to peak value):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>p(sec)</sub></em> = &radic;2 &times; <em>V<sub>s(rms)</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>V<sub>p(sec)</sub></em> = 1.4142 &times; 12 V = <strong>16.97 V</strong></div>
+
+              <div style="margin-bottom:0.5rem;"><strong>(b) Rectified Peak Voltage <em>V<sub>p(rect)</sub></em></strong> <em>(subtract 2 conducting silicon diodes in bridge, 2 &times; 0.7 V = 1.4 V):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>p(rect)</sub></em> = <em>V<sub>p(sec)</sub></em> &minus; 2<em>V<sub>D</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>V<sub>p(rect)</sub></em> = 16.97 V &minus; 2(0.7 V) = 16.97 V &minus; 1.4 V = <strong>15.57 V</strong></div>
+
+              <div style="margin-bottom:0.5rem;"><strong>(c) Peak-to-Peak Ripple Voltage <em>V<sub>r(pp)</sub></em></strong> <em>(convert prefix &mu;F &rarr; F first: micro &mu; = &times;10<sup>&minus;6</sup>):</em><br>
+              &nbsp;&nbsp;&bull; Prefix Conversion: <em>C<sub>1</sub></em> = 1000 &mu;F = 1000 &times; 10<sup>&minus;6</sup> F = 1.0 &times; 10<sup>&minus;3</sup> F<br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>r(pp)</sub></em> = <em>I<sub>L</sub></em> / (2 &times; <em>f</em> &times; <em>C<sub>1</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>V<sub>r(pp)</sub></em> = 0.12 A / (2 &times; 50 Hz &times; 1.0 &times; 10<sup>&minus;3</sup> F)<br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup> Denominator: 2 &times; 50 = 100 = 1.0 &times; 10<sup>2</sup> &rarr; (1.0 &times; 10<sup>2</sup>) &times; (1.0 &times; 10<sup>&minus;3</sup>) = 1.0 &times; 10<sup>2 &minus; 3</sup> = 1.0 &times; 10<sup>&minus;1</sup> = 0.10<br>
+              &nbsp;&nbsp;&bull; Final Division: <em>V<sub>r(pp)</sub></em> = 0.12 A / 0.10 (Hz&middot;F) = <strong>1.20 V</strong></div>
+
+              <div style="margin-bottom:0.5rem;"><strong>(d) Average Unregulated DC Voltage <em>V<sub>DC</sub></em></strong> <em>(midpoint of ripple waveform):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>DC</sub></em> = <em>V<sub>p(rect)</sub></em> &minus; (<em>V<sub>r(pp)</sub></em> / 2)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>V<sub>DC</sub></em> = 15.57 V &minus; (1.20 V / 2) = 15.57 V &minus; 0.60 V = <strong>14.97 V</strong></div>
+
+              <div><strong>(e) LM7812 Regulation Headroom Check</strong> <em>(LM7812 needs V<sub>min</sub> &ge; V<sub>reg</sub> + 2 V = 14.0 V):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>min</sub></em> = <em>V<sub>p(rect)</sub></em> &minus; <em>V<sub>r(pp)</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>V<sub>min</sub></em> = 15.57 V &minus; 1.20 V = <strong>14.37 V</strong>. Since 14.37 V &ge; 14.0 V, regulation is <strong>STABLE</strong>!</div>
+            </div>
           <div style="margin-top:0.45rem; font-size:0.78rem;"><a href="calculator_guide.html" style="color:#1F5FA8; font-weight:700; text-decoration:none;">🧮 Need help keying powers of 10 or fractions? Open Casio fx-570EX &amp; SI Prefix Guide &rarr;</a></div>
         </div>
         <div class="we-ans">Final Answer: V<sub>p(sec)</sub> = 16.97 V | V<sub>p(rect)</sub> = 15.57 V | V<sub>r(pp)</sub> = 1.20 V | V<sub>DC</sub> = 14.97 V | Output = 12.00 V DC (Stable)</div>
@@ -1129,7 +1152,15 @@
         </div>
         <div class="we-box" style="margin-bottom:0.5rem;">
           <strong>Step-by-Step Calculation <span style="font-weight:600; font-size:0.78rem; color:#1F5FA8;">(Always write Equation &rarr; Substitute Values &rarr; Final Answer with SI Unit)</span></strong>
-          (a) <em>R</em> = 12 V / 0.50 A = <strong>24 &Omega;</strong><br>(b) <em>P</em> = 12 V &times; 0.50 A = <strong>6.0 W</strong>
+          <div style="line-height:1.75;">
+              <div style="margin-bottom:0.5rem;"><strong>(a) Operating Resistance <em>R</em></strong> <em>(start from Ohm's Law and rearrange to make R the subject):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V</em> = <em>I</em> &times; <em>R</em> &rArr; Rearrange: <em>R</em> = <em>V</em> / <em>I</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>R</em> = 12 V / 0.50 A = <strong>24 &Omega;</strong></div>
+
+              <div><strong>(b) Electrical Power Rating <em>P</em></strong> <em>(power equals voltage multiplied by current):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>P</em> = <em>V</em> &times; <em>I</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>P</em> = 12 V &times; 0.50 A = <strong>6.0 W</strong></div>
+            </div>
           <div style="margin-top:0.45rem; font-size:0.78rem;"><a href="calculator_guide.html" style="color:#1F5FA8; font-weight:700; text-decoration:none;">🧮 Need help keying powers of 10 or fractions? Open Casio fx-570EX &amp; SI Prefix Guide &rarr;</a></div>
         </div>
         <div class="we-ans">Final Answer: R = 24 &Omega;, P = 6.0 W</div>
@@ -1452,7 +1483,25 @@
         </div>
         <div class="we-box" style="margin-bottom:0.5rem;">
           <strong>Step-by-Step Calculation <span style="font-weight:600; font-size:0.78rem; color:#1F5FA8;">(Always write Equation &rarr; Substitute Values &rarr; Final Answer with SI Unit)</span></strong>
-          (a) <em>R<sub>T</sub></em> = 4 + 8 + 12 = <strong>24 &Omega;</strong><br>(b) <em>I<sub>T</sub></em> = 24 V / 24 &Omega; = <strong>1.0 A</strong> (identical through R<sub>1</sub>, R<sub>2</sub>, and R<sub>3</sub>)<br>(c) <em>V<sub>1</sub></em> = 1.0 &times; 4 = <strong>4.0 V</strong>; <em>V<sub>2</sub></em> = 1.0 &times; 8 = <strong>8.0 V</strong>; <em>V<sub>3</sub></em> = 1.0 &times; 12 = <strong>12.0 V</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;<em>KVL Check:</em> 4.0 + 8.0 + 12.0 = 24.0 V = <em>V<sub>S</sub></em> ✓<br>(d) <em>P<sub>T</sub></em> = 24 V &times; 1.0 A = <strong>24.0 W</strong>
+          <div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Total Series Resistance <em>R<sub>T</sub></em></strong> <em>(series resistances add directly):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>R<sub>T</sub></em> = <em>R<sub>1</sub></em> + <em>R<sub>2</sub></em> + <em>R<sub>3</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>R<sub>T</sub></em> = 4 &Omega; + 8 &Omega; + 12 &Omega; = <strong>24 &Omega;</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(b) Circuit Current <em>I<sub>T</sub></em></strong> <em>(apply Ohm's Law V<sub>S</sub> = I<sub>T</sub>R<sub>T</sub>, rearranged for I<sub>T</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>I<sub>T</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>T</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>I<sub>T</sub></em> = 24 V / 24 &Omega; = <strong>1.0 A</strong> <em>(same current flows through R<sub>1</sub>, R<sub>2</sub>, and R<sub>3</sub>)</em></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(c) Voltage Drop Across Each Resistor</strong> <em>(apply Ohm's Law V<sub>k</sub> = I<sub>T</sub> &times; R<sub>k</sub> to each resistor):</em><br>
+              &nbsp;&nbsp;&bull; <em>V<sub>1</sub></em> = <em>I<sub>T</sub></em> &times; <em>R<sub>1</sub></em> = 1.0 A &times; 4 &Omega; = <strong>4.0 V</strong><br>
+              &nbsp;&nbsp;&bull; <em>V<sub>2</sub></em> = <em>I<sub>T</sub></em> &times; <em>R<sub>2</sub></em> = 1.0 A &times; 8 &Omega; = <strong>8.0 V</strong><br>
+              &nbsp;&nbsp;&bull; <em>V<sub>3</sub></em> = <em>I<sub>T</sub></em> &times; <em>R<sub>3</sub></em> = 1.0 A &times; 12 &Omega; = <strong>12.0 V</strong><br>
+              &nbsp;&nbsp;&bull; <em>KVL Verification:</em> 4.0 V + 8.0 V + 12.0 V = 24.0 V = <em>V<sub>S</sub></em> ✓</div>
+
+              <div><strong>(d) Total Power Dissipated <em>P<sub>T</sub></em></strong> <em>(supply voltage multiplied by total current):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>P<sub>T</sub></em> = <em>V<sub>S</sub></em> &times; <em>I<sub>T</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>P<sub>T</sub></em> = 24 V &times; 1.0 A = <strong>24.0 W</strong></div>
+            </div>
           <div style="margin-top:0.45rem; font-size:0.78rem;"><a href="calculator_guide.html" style="color:#1F5FA8; font-weight:700; text-decoration:none;">🧮 Need help keying powers of 10 or fractions? Open Casio fx-570EX &amp; SI Prefix Guide &rarr;</a></div>
         </div>
         <div class="we-ans">Final Answer: R<sub>T</sub> = 24 &Omega; | I<sub>T</sub> = 1.0 A | V<sub>1</sub> = 4 V, V<sub>2</sub> = 8 V, V<sub>3</sub> = 12 V | P<sub>T</sub> = 24.0 W</div>
@@ -1525,7 +1574,22 @@
         </div>
         <div class="we-box" style="margin-bottom:0.5rem;">
           <strong>Step-by-Step Calculation <span style="font-weight:600; font-size:0.78rem; color:#1F5FA8;">(Always write Equation &rarr; Substitute Values &rarr; Final Answer with SI Unit)</span></strong>
-          (a) <em>1/R<sub>T</sub></em> = 1/6 + 1/12 + 1/4 = (2 + 1 + 3)/12 = 6/12 = 0.50 S &rArr; <em>R<sub>T</sub></em> = 1 / 0.50 = <strong>2.0 &Omega;</strong><br>(b) Since every branch gets full 12 V:<br>&nbsp;&nbsp;&nbsp;&nbsp;<em>I<sub>1</sub></em> = 12 / 6 = <strong>2.0 A</strong>; <em>I<sub>2</sub></em> = 12 / 12 = <strong>1.0 A</strong>; <em>I<sub>3</sub></em> = 12 / 4 = <strong>3.0 A</strong><br>(c) <em>I<sub>T</sub></em> = 2.0 + 1.0 + 3.0 = <strong>6.0 A</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;<em>Ohm's Law Check:</em> <em>I<sub>T</sub></em> = <em>V<sub>S</sub> / R<sub>T</sub></em> = 12 V / 2.0 &Omega; = 6.0 A ✓
+          <div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Total Parallel Resistance <em>R<sub>T</sub></em></strong> <em>(use the reciprocal formula for 3 parallel branches, then invert):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: 1/<em>R<sub>T</sub></em> = 1/<em>R<sub>1</sub></em> + 1/<em>R<sub>2</sub></em> + 1/<em>R<sub>3</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: 1/<em>R<sub>T</sub></em> = 1/(6 &Omega;) + 1/(12 &Omega;) + 1/(4 &Omega;) = (2 + 1 + 3)/(12 &Omega;) = 6/(12 &Omega;) = 0.50 S<br>
+              &nbsp;&nbsp;&bull; Invert to find <em>R<sub>T</sub></em>: <em>R<sub>T</sub></em> = 1 / 0.50 S = <strong>2.0 &Omega;</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(b) Branch Currents <em>I<sub>1</sub>, I<sub>2</sub>, I<sub>3</sub></em></strong> <em>(in parallel, every branch gets full V<sub>S</sub> = 12 V; use I<sub>k</sub> = V<sub>S</sub> / R<sub>k</sub>):</em><br>
+              &nbsp;&nbsp;&bull; <em>I<sub>1</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>1</sub></em> = 12 V / 6 &Omega; = <strong>2.0 A</strong><br>
+              &nbsp;&nbsp;&bull; <em>I<sub>2</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>2</sub></em> = 12 V / 12 &Omega; = <strong>1.0 A</strong><br>
+              &nbsp;&nbsp;&bull; <em>I<sub>3</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>3</sub></em> = 12 V / 4 &Omega; = <strong>3.0 A</strong></div>
+
+              <div><strong>(c) Total Supply Current <em>I<sub>T</sub></em></strong> <em>(Kirchhoff's Current Law — sum all branch currents):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>I<sub>T</sub></em> = <em>I<sub>1</sub></em> + <em>I<sub>2</sub></em> + <em>I<sub>3</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>I<sub>T</sub></em> = 2.0 A + 1.0 A + 3.0 A = <strong>6.0 A</strong><br>
+              &nbsp;&nbsp;&bull; <em>Ohm's Law Verification:</em> <em>I<sub>T</sub></em> = <em>V<sub>S</sub> / R<sub>T</sub></em> = 12 V / 2.0 &Omega; = 6.0 A ✓</div>
+            </div>
           <div style="margin-top:0.45rem; font-size:0.78rem;"><a href="calculator_guide.html" style="color:#1F5FA8; font-weight:700; text-decoration:none;">🧮 Need help keying powers of 10 or fractions? Open Casio fx-570EX &amp; SI Prefix Guide &rarr;</a></div>
         </div>
         <div class="we-ans">Final Answer: R<sub>T</sub> = 2.0 &Omega; | I<sub>1</sub> = 2.0 A, I<sub>2</sub> = 1.0 A, I<sub>3</sub> = 3.0 A | I<sub>T</sub> = 6.0 A</div>
@@ -1595,7 +1659,27 @@
         </div>
         <div class="we-box" style="margin-bottom:0.5rem;">
           <strong>Step-by-Step Calculation <span style="font-weight:600; font-size:0.78rem; color:#1F5FA8;">(Always write Equation &rarr; Substitute Values &rarr; Final Answer with SI Unit)</span></strong>
-          1. Parallel pair: <em>R<sub>P</sub></em> = (6 &times; 12) / (6 + 12) = 72 / 18 = <strong>4 &Omega;</strong><br>2. Total resistance: <em>R<sub>T</sub></em> = 4 + 4 = <strong>8 &Omega;</strong><br>3. Total current: <em>I<sub>T</sub></em> = 24 V / 8 &Omega; = <strong>3.0 A</strong><br>4. Voltage across parallel pair: <em>V<sub>P</sub></em> = <em>I<sub>T</sub> &times; R<sub>P</sub></em> = 3.0 &times; 4 = <strong>12 V</strong><br>5. Branch current: <em>I<sub>2</sub></em> = <em>V<sub>P</sub> / R<sub>2</sub></em> = 12 V / 6 &Omega; = <strong>2.0 A</strong>
+          <div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>Step 1 — Reduce Parallel Pair <em>R<sub>P</sub></em></strong> <em>(combine R<sub>2</sub> &parallel; R<sub>3</sub> first using product-over-sum):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>R<sub>P</sub></em> = (<em>R<sub>2</sub></em> &times; <em>R<sub>3</sub></em>) / (<em>R<sub>2</sub></em> + <em>R<sub>3</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>R<sub>P</sub></em> = (6 &Omega; &times; 12 &Omega;) / (6 &Omega; + 12 &Omega;) = 72 &Omega;<sup>2</sup> / 18 &Omega; = <strong>4.0 &Omega;</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>Step 2 — Total Resistance <em>R<sub>T</sub></em></strong> <em>(add series R<sub>1</sub> to equivalent R<sub>P</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>R<sub>T</sub></em> = <em>R<sub>1</sub></em> + <em>R<sub>P</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>R<sub>T</sub></em> = 4 &Omega; + 4.0 &Omega; = <strong>8.0 &Omega;</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>Step 3 — Total Supply Current <em>I<sub>T</sub></em></strong> <em>(apply Ohm's Law to the reduced circuit):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>I<sub>T</sub></em> = <em>V</em> / <em>R<sub>T</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>I<sub>T</sub></em> = 24 V / 8.0 &Omega; = <strong>3.0 A</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>Step 4 — Voltage Across Parallel Pair <em>V<sub>P</sub></em></strong> <em>(total current I<sub>T</sub> flows into the parallel block R<sub>P</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>P</sub></em> = <em>I<sub>T</sub></em> &times; <em>R<sub>P</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>V<sub>P</sub></em> = 3.0 A &times; 4.0 &Omega; = <strong>12.0 V</strong></div>
+
+              <div><strong>Step 5 — Branch Current <em>I<sub>2</sub></em></strong> <em>(divide parallel voltage V<sub>P</sub> by branch resistor R<sub>2</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>I<sub>2</sub></em> = <em>V<sub>P</sub></em> / <em>R<sub>2</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>I<sub>2</sub></em> = 12.0 V / 6 &Omega; = <strong>2.0 A</strong></div>
+            </div>
           <div style="margin-top:0.45rem; font-size:0.78rem;"><a href="calculator_guide.html" style="color:#1F5FA8; font-weight:700; text-decoration:none;">🧮 Need help keying powers of 10 or fractions? Open Casio fx-570EX &amp; SI Prefix Guide &rarr;</a></div>
         </div>
         <div class="we-ans">Final Answer: R<sub>T</sub> = 8 &Omega;, I<sub>T</sub> = 3.0 A, I<sub>2</sub> = 2.0 A (and I<sub>3</sub> = 1.0 A)</div>
@@ -1676,19 +1760,21 @@
           <strong>Step-by-Step Calculation <span style="font-weight:600; font-size:0.78rem; color:#1F5FA8;">(Always write Equation &rarr; Substitute Values &rarr; Final Answer with SI Unit)</span></strong>
           <div style="line-height:1.7;">
               <div style="margin-bottom:0.45rem;"><strong>(a) Series resistance of each branch</strong> <em>(add resistors in the same branch first):</em><br>
-              &nbsp;&nbsp;&bull; Branch A: <em>R<sub>A</sub></em> = <em>R</em><sub>1</sub> + <em>R</em><sub>2</sub> = 6 + 12 = <strong>18 &Omega;</strong><br>
-              &nbsp;&nbsp;&bull; Branch B: <em>R<sub>B</sub></em> = <em>R</em><sub>3</sub> + <em>R</em><sub>4</sub> = 4 + 5 = <strong>9 &Omega;</strong></div>
+              &nbsp;&nbsp;&bull; Branch A: <em>R<sub>A</sub></em> = <em>R</em><sub>1</sub> + <em>R</em><sub>2</sub> = 6 &Omega; + 12 &Omega; = <strong>18 &Omega;</strong><br>
+              &nbsp;&nbsp;&bull; Branch B: <em>R<sub>B</sub></em> = <em>R</em><sub>3</sub> + <em>R</em><sub>4</sub> = 4 &Omega; + 5 &Omega; = <strong>9 &Omega;</strong></div>
 
-              <div style="margin-bottom:0.45rem;"><strong>(b) Total equivalent resistance <em>R<sub>T</sub></em></strong> <em>(combine Branch A &parallel; Branch B):</em><br>
-              &nbsp;&nbsp;&bull; <em>R<sub>T</sub></em> = (<em>R<sub>A</sub></em> &times; <em>R<sub>B</sub></em>) / (<em>R<sub>A</sub></em> + <em>R<sub>B</sub></em>) = (18 &times; 9) / (18 + 9) = 162 / 27 = <strong>6.0 &Omega;</strong></div>
+              <div style="margin-bottom:0.45rem;"><strong>(b) Total equivalent resistance <em>R<sub>T</sub></em></strong> <em>(combine Branch A &parallel; Branch B using product-over-sum):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>R<sub>T</sub></em> = (<em>R<sub>A</sub></em> &times; <em>R<sub>B</sub></em>) / (<em>R<sub>A</sub></em> + <em>R<sub>B</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>R<sub>T</sub></em> = (18 &Omega; &times; 9 &Omega;) / (18 &Omega; + 9 &Omega;) = 162 &Omega;<sup>2</sup> / 27 &Omega; = <strong>6.0 &Omega;</strong></div>
 
-              <div style="margin-bottom:0.45rem;"><strong>(c) Total supply current <em>I<sub>T</sub></em></strong> <em>(apply Ohm&rsquo;s Law to the whole circuit):</em><br>
-              &nbsp;&nbsp;&bull; <em>I<sub>T</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>T</sub></em> = 36 V / 6.0 &Omega; = <strong>6.0 A</strong></div>
+              <div style="margin-bottom:0.45rem;"><strong>(c) Total supply current <em>I<sub>T</sub></em></strong> <em>(apply Ohm&rsquo;s Law V<sub>S</sub> = I<sub>T</sub>R<sub>T</sub> rearranged for I<sub>T</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>I<sub>T</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>T</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>I<sub>T</sub></em> = 36 V / 6.0 &Omega; = <strong>6.0 A</strong></div>
 
               <div style="background:#EFF6FF; border-left:3px solid #1F5FA8; padding:0.55rem 0.75rem; border-radius:6px; margin:0.55rem 0;">
                 <strong style="color:#0B2A4A;">Method 1 &mdash; Direct Ohm&rsquo;s Law per Branch (Recommended):</strong><br>
                 <em>Since both branches connect directly across the 36 V supply, V<sub>A</sub> = V<sub>B</sub> = 36 V:</em><br>
-                &nbsp;&nbsp;(d) <em>I<sub>A</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>A</sub></em> = 36 / 18 = <strong>2.0 A</strong> &nbsp;|&nbsp; <em>I<sub>B</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>B</sub></em> = 36 / 9 = <strong>4.0 A</strong> <em>(KCL Check: 2.0 + 4.0 = 6.0 A &check;)</em><br>
+                &nbsp;&nbsp;(d) <em>I<sub>A</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>A</sub></em> = 36 V / 18 &Omega; = <strong>2.0 A</strong> &nbsp;|&nbsp; <em>I<sub>B</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>B</sub></em> = 36 V / 9 &Omega; = <strong>4.0 A</strong> <em>(KCL Check: 2.0 A + 4.0 A = 6.0 A &check;)</em><br>
                 &nbsp;&nbsp;(e) <em>V<sub>R2</sub></em> = <em>I<sub>A</sub></em> &times; <em>R</em><sub>2</sub> = 2.0 A &times; 12 &Omega; = <strong>24.0 V</strong> <em>(and V<sub>R1</sub> = 2.0 &times; 6 = 12.0 V; KVL Check: 12 + 24 = 36 V &check;)</em>
               </div>
 
@@ -1779,7 +1865,21 @@
         </div>
         <div class="we-box" style="margin-bottom:0.5rem;">
           <strong>Step-by-Step Calculation <span style="font-weight:600; font-size:0.78rem; color:#1F5FA8;">(Always write Equation &rarr; Substitute Values &rarr; Final Answer with SI Unit)</span></strong>
-          (a) <em>E</em> = 6.0 kW &times; 110 h = <strong>660 kWh</strong><br>(b) <em>E</em><sub>MJ</sub> = 660 &times; 3.6 MJ = <strong>2376 MJ</strong> (2.376 GJ)<br>(c) Cost = 660 kWh &times; RM 0.509 = <strong>RM 335.94</strong>
+          <div style="line-height:1.75;">
+              <div style="margin-bottom:0.5rem;"><strong>(a) Total Energy in kWh</strong> <em>(first find total power of 3 grinders &amp; total monthly hours):</em><br>
+              &nbsp;&nbsp;&bull; Total Power: <em>P<sub>total</sub></em> = 3 &times; 2.0 kW = 6.0 kW<br>
+              &nbsp;&nbsp;&bull; Total Time: <em>t</em> = 5 h/day &times; 22 days = 110 h<br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>E</em><sub>kWh</sub> = <em>P</em><sub>kW</sub> &times; <em>t</em><sub>h</sub><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>E</em><sub>kWh</sub> = 6.0 kW &times; 110 h = <strong>660 kWh</strong></div>
+
+              <div style="margin-bottom:0.5rem;"><strong>(b) Convert Energy to Megajoules (MJ)</strong> <em>(use 1 kWh = 1000 W &times; 3600 s = 3.6 &times; 10<sup>6</sup> J = 3.6 MJ):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>E</em><sub>J</sub> = <em>E</em><sub>kWh</sub> &times; (3.6 &times; 10<sup>6</sup> J/kWh)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units &amp; 10<sup>n</sup>: <em>E</em><sub>J</sub> = 660 kWh &times; 3.6 &times; 10<sup>6</sup> J/kWh = 2376 &times; 10<sup>6</sup> J = <strong>2376 MJ</strong> <em>(since 10<sup>6</sup> J = 1 MJ; also equals 2.376 &times; 10<sup>9</sup> J = 2.376 GJ)</em></div>
+
+              <div><strong>(c) Total Electricity Cost (RM)</strong> <em>(multiply energy in kWh by TNB tariff rate):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: Cost = <em>E</em><sub>kWh</sub> &times; Tariff Rate<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: Cost = 660 kWh &times; RM 0.509/kWh = <strong>RM 335.94</strong></div>
+            </div>
           <div style="margin-top:0.45rem; font-size:0.78rem;"><a href="calculator_guide.html" style="color:#1F5FA8; font-weight:700; text-decoration:none;">🧮 Need help keying powers of 10 or fractions? Open Casio fx-570EX &amp; SI Prefix Guide &rarr;</a></div>
         </div>
         <div class="we-ans">Final Answer: 660 kWh | 2376 MJ | RM 335.94</div>
@@ -1969,7 +2069,7 @@
         </div>
         <div class="we-box" style="margin-bottom:0.5rem;">
           <strong>Step-by-Step Calculation</strong>
-          <strong>(a) Star (Y):</strong><br>&bull; <em>V<sub>P</sub></em> = 400 / &radic;3 = 230.94 V &rarr; <em>I<sub>L</sub> = I<sub>P</sub></em> = 230.94 / 20 = <strong>11.55 A</strong><br>&bull; <em>P<sub>Y</sub></em> = &radic;3 &times; 400 &times; 11.55 &times; 0.80 = <strong>6400 W (6.40 kW)</strong><br><br><strong>(b) Delta (&Delta;):</strong><br>&bull; <em>V<sub>P</sub></em> = 400 V &rarr; <em>I<sub>P</sub></em> = 400 / 20 = 20.0 A &rarr; <em>I<sub>L</sub></em> = &radic;3 &times; 20.0 = <strong>34.64 A</strong><br>&bull; <em>P<sub>&Delta;</sub></em> = &radic;3 &times; 400 &times; 34.64 &times; 0.80 = <strong>19,200 W (19.20 kW)</strong>
+          <strong>(a) Star (Y) Connection</strong> <em>(in Star, phase voltage is reduced by &radic;3 while line current equals phase current):</em><br>&bull; Original Equation 1: <em>V<sub>P</sub></em> = <em>V<sub>L</sub></em> / &radic;3 &rArr; Substitute: <em>V<sub>P</sub></em> = 400 V / 1.7321 = <strong>230.94 V</strong><br>&bull; Original Equation 2: <em>I<sub>L</sub></em> = <em>I<sub>P</sub></em> = <em>V<sub>P</sub></em> / <em>Z<sub>P</sub></em> &rArr; Substitute: <em>I<sub>L</sub></em> = 230.94 V / 20 &Omega; = <strong>11.55 A</strong><br>&bull; Original Equation 3: <em>P<sub>Y</sub></em> = &radic;3 &times; <em>V<sub>L</sub></em> &times; <em>I<sub>L</sub></em> &times; cos&phi; &rArr; Substitute: <em>P<sub>Y</sub></em> = 1.7321 &times; 400 V &times; 11.55 A &times; 0.80 = 6400 W = 6.40 &times; 10<sup>3</sup> W = <strong>6.40 kW</strong><br><br><strong>(b) Delta (&Delta;) Connection</strong> <em>(in Delta, each winding gets full line voltage V<sub>P</sub> = V<sub>L</sub> and line current is &radic;3 times phase current):</em><br>&bull; Original Equation 1: <em>I<sub>P</sub></em> = <em>V<sub>P</sub></em> / <em>Z<sub>P</sub></em> &rArr; Substitute: <em>I<sub>P</sub></em> = 400 V / 20 &Omega; = <strong>20.0 A</strong><br>&bull; Original Equation 2: <em>I<sub>L</sub></em> = &radic;3 &times; <em>I<sub>P</sub></em> &rArr; Substitute: <em>I<sub>L</sub></em> = 1.7321 &times; 20.0 A = <strong>34.64 A</strong><br>&bull; Original Equation 3: <em>P<sub>&Delta;</sub></em> = &radic;3 &times; <em>V<sub>L</sub></em> &times; <em>I<sub>L</sub></em> &times; cos&phi; &rArr; Substitute: <em>P<sub>&Delta;</sub></em> = 1.7321 &times; 400 V &times; 34.64 A &times; 0.80 = 19,200 W = 19.20 &times; 10<sup>3</sup> W = <strong>19.20 kW</strong>
         </div>
         <div class="we-ans">Final Answer: Star: I<sub>L</sub> = 11.55 A, P = 6.40 kW | Delta: I<sub>L</sub> = 34.64 A, P = 19.20 kW</div>
         <div class="we-interp"><strong>Engineering Interpretation:</strong> Delta draws exactly 3&times; the line current and delivers 3&times; the power of Star — that is why industrial Star–Delta motor starters start in Star (1/3 starting current) and switch to Delta for full running torque!</div>
@@ -2076,7 +2176,7 @@
         </div>
         <div class="we-box" style="margin-bottom:0.5rem;">
           <strong>Step-by-Step Calculation</strong>
-          <strong>(a) Capacitor Bank Rating Q<sub>C</sub>:</strong><br>&bull; <em>&phi;<sub>1</sub></em> = cos<sup>&minus;1</sup>(0.70) = 45.57&deg; &rarr; tan&phi;<sub>1</sub> = 1.0202<br>&bull; <em>&phi;<sub>2</sub></em> = cos<sup>&minus;1</sup>(0.90) = 25.84&deg; &rarr; tan&phi;<sub>2</sub> = 0.4843<br>&bull; <em>Q<sub>C</sub></em> = 30 &times; (1.0202 &minus; 0.4843) = 30 &times; 0.5359 = <strong>16.08 kvar</strong> (install a standard <strong>18 kvar</strong> or <strong>20 kvar</strong> bank)<br><br><strong>(b) Supply Line Current Before vs After:</strong><br>&bull; Before: <em>I<sub>1</sub></em> = 30,000 / (&radic;3 &times; 400 &times; 0.70) = <strong>61.86 A</strong><br>&bull; After: <em>I<sub>2</sub></em> = 30,000 / (&radic;3 &times; 400 &times; 0.90) = <strong>48.11 A</strong><br>&bull; Current saved = 61.86 &minus; 48.11 = <strong>13.75 A (22.2% reduction!)</strong>
+          <strong>(a) Capacitor Bank Rating <em>Q<sub>C</sub></em></strong> <em>(find initial &amp; target phase angles from PF = cos&phi;, then apply Q<sub>C</sub> = P(tan&phi;<sub>1</sub> &minus; tan&phi;<sub>2</sub>)):</em><br>&bull; Original Equation 1: <em>&phi;</em> = cos<sup>&minus;1</sup>(PF) &rArr; <em>&phi;<sub>1</sub></em> = cos<sup>&minus;1</sup>(0.70) = 45.57&deg; (tan&phi;<sub>1</sub> = 1.0202) &nbsp;|&nbsp; <em>&phi;<sub>2</sub></em> = cos<sup>&minus;1</sup>(0.90) = 25.84&deg; (tan&phi;<sub>2</sub> = 0.4843)<br>&bull; Original Equation 2: <em>Q<sub>C</sub></em> = <em>P</em> &times; (tan&phi;<sub>1</sub> &minus; tan&phi;<sub>2</sub>)<br>&bull; Substitute with Units: <em>Q<sub>C</sub></em> = 30 kW &times; (1.0202 &minus; 0.4843) = 30 kW &times; 0.5359 = <strong>16.08 kvar</strong> <em>(select standard 18 kvar or 20 kvar bank)</em><br><br><strong>(b) Supply Line Current Before vs After</strong> <em>(convert prefix kW &rarr; W first: 30 kW = 30 &times; 10<sup>3</sup> W = 30,000 W; rearrange P = &radic;3 V<sub>L</sub> I<sub>L</sub> cos&phi;):</em><br>&bull; Original Equation: <em>I<sub>L</sub></em> = <em>P</em> / (&radic;3 &times; <em>V<sub>L</sub></em> &times; cos&phi;)<br>&bull; Before (PF = 0.70): <em>I<sub>1</sub></em> = (30 &times; 10<sup>3</sup> W) / (1.7321 &times; 400 V &times; 0.70) = 30,000 W / 484.97 V = <strong>61.86 A</strong><br>&bull; After (PF = 0.90): <em>I<sub>2</sub></em> = (30 &times; 10<sup>3</sup> W) / (1.7321 &times; 400 V &times; 0.90) = 30,000 W / 623.54 V = <strong>48.11 A</strong><br>&bull; Current Saved: &Delta;<em>I</em> = 61.86 A &minus; 48.11 A = <strong>13.75 A (22.2% reduction!)</strong>
         </div>
         <div class="we-ans">Final Answer: Q<sub>C</sub> = 16.08 kvar | Line current drops from 61.86 A to 48.11 A</div>
         <div class="we-interp"><strong>Engineering Interpretation:</strong> Improving PF from 0.70 to 0.90 eliminates the TNB penalty and cuts feeder current by 22.2% — freeing capacity for new workshop machinery without upgrading the main incoming cable.</div>

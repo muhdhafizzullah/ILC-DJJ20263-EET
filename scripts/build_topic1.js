@@ -845,7 +845,30 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             given: "<em>V<sub>s(rms)</sub></em> = 12 V, <em>f</em> = 50 Hz, <em>C<sub>1</sub></em> = 1000 &mu;F = 1.0 &times; 10<sup>&minus;3</sup> F, <em>I<sub>L</sub></em> = 0.12 A, <em>V<sub>reg</sub></em> = 12 V",
             required: "(a) <em>V<sub>p(sec)</sub></em>, (b) <em>V<sub>p(rect)</sub></em>, (c) <em>V<sub>r(pp)</sub></em>, (d) <em>V<sub>DC</sub></em>, (e) Regulation check",
             formula: "<em>V<sub>p(sec)</sub> = &radic;2 V<sub>s</sub></em> | <em>V<sub>p(rect)</sub> = V<sub>p(sec)</sub> &minus; 1.4</em> | <em>V<sub>r(pp)</sub> = I<sub>L</sub>/(2fC<sub>1</sub>)</em>",
-            steps: "(a) <em>V<sub>p(sec)</sub></em> = 1.4142 &times; 12 V = <strong>16.97 V</strong><br>(b) <em>V<sub>p(rect)</sub></em> = 16.97 &minus; 1.4 = <strong>15.57 V</strong><br>(c) <em>V<sub>r(pp)</sub></em> = 0.12 / (2 &times; 50 &times; 1.0 &times; 10<sup>&minus;3</sup>) = 0.12 / 0.10 = <strong>1.20 V</strong><br>(d) <em>V<sub>DC</sub></em> = 15.57 &minus; (1.20 / 2) = <strong>14.97 V</strong><br>(e) <em>V<sub>min</sub></em> = 15.57 &minus; 1.20 = <strong>14.37 V</strong>. Since 14.37 V &ge; 12 V + 2 V (14.0 V), regulation is <strong>STABLE</strong>!",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.5rem;"><strong>(a) Secondary Peak Voltage <em>V<sub>p(sec)</sub></em></strong> <em>(convert RMS voltage to peak value):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>p(sec)</sub></em> = &radic;2 &times; <em>V<sub>s(rms)</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>V<sub>p(sec)</sub></em> = 1.4142 &times; 12 V = <strong>16.97 V</strong></div>
+
+              <div style="margin-bottom:0.5rem;"><strong>(b) Rectified Peak Voltage <em>V<sub>p(rect)</sub></em></strong> <em>(subtract 2 conducting silicon diodes in bridge, 2 &times; 0.7 V = 1.4 V):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>p(rect)</sub></em> = <em>V<sub>p(sec)</sub></em> &minus; 2<em>V<sub>D</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>V<sub>p(rect)</sub></em> = 16.97 V &minus; 2(0.7 V) = 16.97 V &minus; 1.4 V = <strong>15.57 V</strong></div>
+
+              <div style="margin-bottom:0.5rem;"><strong>(c) Peak-to-Peak Ripple Voltage <em>V<sub>r(pp)</sub></em></strong> <em>(convert prefix &mu;F &rarr; F first: micro &mu; = &times;10<sup>&minus;6</sup>):</em><br>
+              &nbsp;&nbsp;&bull; Prefix Conversion: <em>C<sub>1</sub></em> = 1000 &mu;F = 1000 &times; 10<sup>&minus;6</sup> F = 1.0 &times; 10<sup>&minus;3</sup> F<br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>r(pp)</sub></em> = <em>I<sub>L</sub></em> / (2 &times; <em>f</em> &times; <em>C<sub>1</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>V<sub>r(pp)</sub></em> = 0.12 A / (2 &times; 50 Hz &times; 1.0 &times; 10<sup>&minus;3</sup> F)<br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup> Denominator: 2 &times; 50 = 100 = 1.0 &times; 10<sup>2</sup> &rarr; (1.0 &times; 10<sup>2</sup>) &times; (1.0 &times; 10<sup>&minus;3</sup>) = 1.0 &times; 10<sup>2 &minus; 3</sup> = 1.0 &times; 10<sup>&minus;1</sup> = 0.10<br>
+              &nbsp;&nbsp;&bull; Final Division: <em>V<sub>r(pp)</sub></em> = 0.12 A / 0.10 (Hz&middot;F) = <strong>1.20 V</strong></div>
+
+              <div style="margin-bottom:0.5rem;"><strong>(d) Average Unregulated DC Voltage <em>V<sub>DC</sub></em></strong> <em>(midpoint of ripple waveform):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>DC</sub></em> = <em>V<sub>p(rect)</sub></em> &minus; (<em>V<sub>r(pp)</sub></em> / 2)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>V<sub>DC</sub></em> = 15.57 V &minus; (1.20 V / 2) = 15.57 V &minus; 0.60 V = <strong>14.97 V</strong></div>
+
+              <div><strong>(e) LM7812 Regulation Headroom Check</strong> <em>(LM7812 needs V<sub>min</sub> &ge; V<sub>reg</sub> + 2 V = 14.0 V):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>min</sub></em> = <em>V<sub>p(rect)</sub></em> &minus; <em>V<sub>r(pp)</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>V<sub>min</sub></em> = 15.57 V &minus; 1.20 V = <strong>14.37 V</strong>. Since 14.37 V &ge; 14.0 V, regulation is <strong>STABLE</strong>!</div>
+            </div>`,
             answer: "V<sub>p(sec)</sub> = 16.97 V | V<sub>p(rect)</sub> = 15.57 V | V<sub>r(pp)</sub> = 1.20 V | V<sub>DC</sub> = 14.97 V | Output = 12.00 V DC (Stable)",
             interpretation: "If a smaller capacitor (e.g., 220 &mu;F) were used, ripple would jump to 5.45 V and V_min would drop below 14 V, causing ripple to leak into the 12 V regulated output!"
           })}
@@ -1052,7 +1075,15 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             given: "<em>V</em> = 12 V<br><em>I</em> = 0.50 A",
             required: "(a) Resistance <em>R</em> (&Omega;)<br>(b) Power <em>P</em> (W)",
             formula: "<em>R = V / I</em><br><em>P = V &times; I</em>",
-            steps: "(a) <em>R</em> = 12 V / 0.50 A = <strong>24 &Omega;</strong><br>(b) <em>P</em> = 12 V &times; 0.50 A = <strong>6.0 W</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.5rem;"><strong>(a) Operating Resistance <em>R</em></strong> <em>(start from Ohm's Law and rearrange to make R the subject):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V</em> = <em>I</em> &times; <em>R</em> &rArr; Rearrange: <em>R</em> = <em>V</em> / <em>I</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>R</em> = 12 V / 0.50 A = <strong>24 &Omega;</strong></div>
+
+              <div><strong>(b) Electrical Power Rating <em>P</em></strong> <em>(power equals voltage multiplied by current):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>P</em> = <em>V</em> &times; <em>I</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>P</em> = 12 V &times; 0.50 A = <strong>6.0 W</strong></div>
+            </div>`,
             answer: "R = 24 &Omega;, P = 6.0 W",
             interpretation: "A 6 W lamp is safe to wire through standard thin automotive control cables and a 1 A or 2 A fuse."
           })}
@@ -1330,7 +1361,25 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             given: "<em>V<sub>S</sub></em> = 24 V, <em>R<sub>1</sub></em> = 4 &Omega;, <em>R<sub>2</sub></em> = 8 &Omega;, <em>R<sub>3</sub></em> = 12 &Omega;",
             required: "(a) <em>R<sub>T</sub></em>, (b) <em>I<sub>T</sub></em>, (c) <em>V<sub>1</sub>, V<sub>2</sub>, V<sub>3</sub></em>, (d) <em>P<sub>T</sub></em>",
             formula: "<em>R<sub>T</sub> = R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub></em> | <em>I<sub>T</sub> = V<sub>S</sub>/R<sub>T</sub></em> | <em>V<sub>k</sub> = I<sub>T</sub>R<sub>k</sub></em> | <em>P<sub>T</sub> = V<sub>S</sub>I<sub>T</sub></em>",
-            steps: "(a) <em>R<sub>T</sub></em> = 4 + 8 + 12 = <strong>24 &Omega;</strong><br>(b) <em>I<sub>T</sub></em> = 24 V / 24 &Omega; = <strong>1.0 A</strong> (identical through R<sub>1</sub>, R<sub>2</sub>, and R<sub>3</sub>)<br>(c) <em>V<sub>1</sub></em> = 1.0 &times; 4 = <strong>4.0 V</strong>; <em>V<sub>2</sub></em> = 1.0 &times; 8 = <strong>8.0 V</strong>; <em>V<sub>3</sub></em> = 1.0 &times; 12 = <strong>12.0 V</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;<em>KVL Check:</em> 4.0 + 8.0 + 12.0 = 24.0 V = <em>V<sub>S</sub></em> ✓<br>(d) <em>P<sub>T</sub></em> = 24 V &times; 1.0 A = <strong>24.0 W</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Total Series Resistance <em>R<sub>T</sub></em></strong> <em>(series resistances add directly):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>R<sub>T</sub></em> = <em>R<sub>1</sub></em> + <em>R<sub>2</sub></em> + <em>R<sub>3</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>R<sub>T</sub></em> = 4 &Omega; + 8 &Omega; + 12 &Omega; = <strong>24 &Omega;</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(b) Circuit Current <em>I<sub>T</sub></em></strong> <em>(apply Ohm's Law V<sub>S</sub> = I<sub>T</sub>R<sub>T</sub>, rearranged for I<sub>T</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>I<sub>T</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>T</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>I<sub>T</sub></em> = 24 V / 24 &Omega; = <strong>1.0 A</strong> <em>(same current flows through R<sub>1</sub>, R<sub>2</sub>, and R<sub>3</sub>)</em></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(c) Voltage Drop Across Each Resistor</strong> <em>(apply Ohm's Law V<sub>k</sub> = I<sub>T</sub> &times; R<sub>k</sub> to each resistor):</em><br>
+              &nbsp;&nbsp;&bull; <em>V<sub>1</sub></em> = <em>I<sub>T</sub></em> &times; <em>R<sub>1</sub></em> = 1.0 A &times; 4 &Omega; = <strong>4.0 V</strong><br>
+              &nbsp;&nbsp;&bull; <em>V<sub>2</sub></em> = <em>I<sub>T</sub></em> &times; <em>R<sub>2</sub></em> = 1.0 A &times; 8 &Omega; = <strong>8.0 V</strong><br>
+              &nbsp;&nbsp;&bull; <em>V<sub>3</sub></em> = <em>I<sub>T</sub></em> &times; <em>R<sub>3</sub></em> = 1.0 A &times; 12 &Omega; = <strong>12.0 V</strong><br>
+              &nbsp;&nbsp;&bull; <em>KVL Verification:</em> 4.0 V + 8.0 V + 12.0 V = 24.0 V = <em>V<sub>S</sub></em> ✓</div>
+
+              <div><strong>(d) Total Power Dissipated <em>P<sub>T</sub></em></strong> <em>(supply voltage multiplied by total current):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>P<sub>T</sub></em> = <em>V<sub>S</sub></em> &times; <em>I<sub>T</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>P<sub>T</sub></em> = 24 V &times; 1.0 A = <strong>24.0 W</strong></div>
+            </div>`,
             answer: "R<sub>T</sub> = 24 &Omega; | I<sub>T</sub> = 1.0 A | V<sub>1</sub> = 4 V, V<sub>2</sub> = 8 V, V<sub>3</sub> = 12 V | P<sub>T</sub> = 24.0 W",
             interpretation: "In a series circuit, the largest resistor (12 &Omega;) drops the largest share of supply voltage (12 V = half of 24 V) while every component carries the exact same 1.0 A current."
           })}
@@ -1354,7 +1403,22 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             given: "<em>V<sub>S</sub></em> = 12 V, <em>R<sub>1</sub></em> = 6 &Omega;, <em>R<sub>2</sub></em> = 12 &Omega;, <em>R<sub>3</sub></em> = 4 &Omega;",
             required: "(a) <em>R<sub>T</sub></em>, (b) <em>I<sub>1</sub>, I<sub>2</sub>, I<sub>3</sub></em>, (c) <em>I<sub>T</sub></em>",
             formula: "<em>1/R<sub>T</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub> + 1/R<sub>3</sub></em> | <em>I<sub>k</sub> = V<sub>S</sub>/R<sub>k</sub></em> | <em>I<sub>T</sub> = I<sub>1</sub> + I<sub>2</sub> + I<sub>3</sub></em>",
-            steps: "(a) <em>1/R<sub>T</sub></em> = 1/6 + 1/12 + 1/4 = (2 + 1 + 3)/12 = 6/12 = 0.50 S &rArr; <em>R<sub>T</sub></em> = 1 / 0.50 = <strong>2.0 &Omega;</strong><br>(b) Since every branch gets full 12 V:<br>&nbsp;&nbsp;&nbsp;&nbsp;<em>I<sub>1</sub></em> = 12 / 6 = <strong>2.0 A</strong>; <em>I<sub>2</sub></em> = 12 / 12 = <strong>1.0 A</strong>; <em>I<sub>3</sub></em> = 12 / 4 = <strong>3.0 A</strong><br>(c) <em>I<sub>T</sub></em> = 2.0 + 1.0 + 3.0 = <strong>6.0 A</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;<em>Ohm's Law Check:</em> <em>I<sub>T</sub></em> = <em>V<sub>S</sub> / R<sub>T</sub></em> = 12 V / 2.0 &Omega; = 6.0 A ✓",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Total Parallel Resistance <em>R<sub>T</sub></em></strong> <em>(use the reciprocal formula for 3 parallel branches, then invert):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: 1/<em>R<sub>T</sub></em> = 1/<em>R<sub>1</sub></em> + 1/<em>R<sub>2</sub></em> + 1/<em>R<sub>3</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: 1/<em>R<sub>T</sub></em> = 1/(6 &Omega;) + 1/(12 &Omega;) + 1/(4 &Omega;) = (2 + 1 + 3)/(12 &Omega;) = 6/(12 &Omega;) = 0.50 S<br>
+              &nbsp;&nbsp;&bull; Invert to find <em>R<sub>T</sub></em>: <em>R<sub>T</sub></em> = 1 / 0.50 S = <strong>2.0 &Omega;</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(b) Branch Currents <em>I<sub>1</sub>, I<sub>2</sub>, I<sub>3</sub></em></strong> <em>(in parallel, every branch gets full V<sub>S</sub> = 12 V; use I<sub>k</sub> = V<sub>S</sub> / R<sub>k</sub>):</em><br>
+              &nbsp;&nbsp;&bull; <em>I<sub>1</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>1</sub></em> = 12 V / 6 &Omega; = <strong>2.0 A</strong><br>
+              &nbsp;&nbsp;&bull; <em>I<sub>2</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>2</sub></em> = 12 V / 12 &Omega; = <strong>1.0 A</strong><br>
+              &nbsp;&nbsp;&bull; <em>I<sub>3</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>3</sub></em> = 12 V / 4 &Omega; = <strong>3.0 A</strong></div>
+
+              <div><strong>(c) Total Supply Current <em>I<sub>T</sub></em></strong> <em>(Kirchhoff's Current Law — sum all branch currents):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>I<sub>T</sub></em> = <em>I<sub>1</sub></em> + <em>I<sub>2</sub></em> + <em>I<sub>3</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>I<sub>T</sub></em> = 2.0 A + 1.0 A + 3.0 A = <strong>6.0 A</strong><br>
+              &nbsp;&nbsp;&bull; <em>Ohm's Law Verification:</em> <em>I<sub>T</sub></em> = <em>V<sub>S</sub> / R<sub>T</sub></em> = 12 V / 2.0 &Omega; = 6.0 A ✓</div>
+            </div>`,
             answer: "R<sub>T</sub> = 2.0 &Omega; | I<sub>1</sub> = 2.0 A, I<sub>2</sub> = 1.0 A, I<sub>3</sub> = 3.0 A | I<sub>T</sub> = 6.0 A",
             interpretation: "Notice that R<sub>T</sub> (2.0 &Omega;) is strictly smaller than the smallest branch resistor (4 &Omega;), and the smallest resistor carries the largest branch current (3.0 A)."
           })}
@@ -1410,7 +1474,27 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             given: "<em>V</em> = 24 V, <em>R<sub>1</sub></em> = 4 &Omega;, <em>R<sub>2</sub></em> = 6 &Omega;, <em>R<sub>3</sub></em> = 12 &Omega;",
             required: "<em>R<sub>T</sub></em>, <em>I<sub>T</sub></em>, and <em>I<sub>2</sub></em>",
             formula: "<em>R<sub>P</sub> = (R<sub>2</sub> &times; R<sub>3</sub>) / (R<sub>2</sub> + R<sub>3</sub>)</em><br><em>R<sub>T</sub> = R<sub>1</sub> + R<sub>P</sub></em><br><em>I<sub>T</sub> = V / R<sub>T</sub></em>",
-            steps: "1. Parallel pair: <em>R<sub>P</sub></em> = (6 &times; 12) / (6 + 12) = 72 / 18 = <strong>4 &Omega;</strong><br>2. Total resistance: <em>R<sub>T</sub></em> = 4 + 4 = <strong>8 &Omega;</strong><br>3. Total current: <em>I<sub>T</sub></em> = 24 V / 8 &Omega; = <strong>3.0 A</strong><br>4. Voltage across parallel pair: <em>V<sub>P</sub></em> = <em>I<sub>T</sub> &times; R<sub>P</sub></em> = 3.0 &times; 4 = <strong>12 V</strong><br>5. Branch current: <em>I<sub>2</sub></em> = <em>V<sub>P</sub> / R<sub>2</sub></em> = 12 V / 6 &Omega; = <strong>2.0 A</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>Step 1 — Reduce Parallel Pair <em>R<sub>P</sub></em></strong> <em>(combine R<sub>2</sub> &parallel; R<sub>3</sub> first using product-over-sum):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>R<sub>P</sub></em> = (<em>R<sub>2</sub></em> &times; <em>R<sub>3</sub></em>) / (<em>R<sub>2</sub></em> + <em>R<sub>3</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>R<sub>P</sub></em> = (6 &Omega; &times; 12 &Omega;) / (6 &Omega; + 12 &Omega;) = 72 &Omega;<sup>2</sup> / 18 &Omega; = <strong>4.0 &Omega;</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>Step 2 — Total Resistance <em>R<sub>T</sub></em></strong> <em>(add series R<sub>1</sub> to equivalent R<sub>P</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>R<sub>T</sub></em> = <em>R<sub>1</sub></em> + <em>R<sub>P</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>R<sub>T</sub></em> = 4 &Omega; + 4.0 &Omega; = <strong>8.0 &Omega;</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>Step 3 — Total Supply Current <em>I<sub>T</sub></em></strong> <em>(apply Ohm's Law to the reduced circuit):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>I<sub>T</sub></em> = <em>V</em> / <em>R<sub>T</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>I<sub>T</sub></em> = 24 V / 8.0 &Omega; = <strong>3.0 A</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>Step 4 — Voltage Across Parallel Pair <em>V<sub>P</sub></em></strong> <em>(total current I<sub>T</sub> flows into the parallel block R<sub>P</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>P</sub></em> = <em>I<sub>T</sub></em> &times; <em>R<sub>P</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>V<sub>P</sub></em> = 3.0 A &times; 4.0 &Omega; = <strong>12.0 V</strong></div>
+
+              <div><strong>Step 5 — Branch Current <em>I<sub>2</sub></em></strong> <em>(divide parallel voltage V<sub>P</sub> by branch resistor R<sub>2</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>I<sub>2</sub></em> = <em>V<sub>P</sub></em> / <em>R<sub>2</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>I<sub>2</sub></em> = 12.0 V / 6 &Omega; = <strong>2.0 A</strong></div>
+            </div>`,
             answer: "R<sub>T</sub> = 8 &Omega;, I<sub>T</sub> = 3.0 A, I<sub>2</sub> = 2.0 A (and I<sub>3</sub> = 1.0 A)",
             interpretation: "Notice that I<sub>2</sub> + I<sub>3</sub> = 2.0 + 1.0 = 3.0 A = I<sub>T</sub> (Kirchhoff's Current Law), and the smaller parallel resistor (6 &Omega;) carries twice the current of the 12 &Omega; branch."
           })}
@@ -1443,19 +1527,21 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             formula: "<em>R<sub>A</sub> = R<sub>1</sub>+R<sub>2</sub></em>, <em>R<sub>B</sub> = R<sub>3</sub>+R<sub>4</sub></em> | <em>R<sub>T</sub> = (R<sub>A</sub>R<sub>B</sub>)/(R<sub>A</sub>+R<sub>B</sub>)</em> | <em>I = V/R</em>",
             steps: `<div style="line-height:1.7;">
               <div style="margin-bottom:0.45rem;"><strong>(a) Series resistance of each branch</strong> <em>(add resistors in the same branch first):</em><br>
-              &nbsp;&nbsp;&bull; Branch A: <em>R<sub>A</sub></em> = <em>R</em><sub>1</sub> + <em>R</em><sub>2</sub> = 6 + 12 = <strong>18 &Omega;</strong><br>
-              &nbsp;&nbsp;&bull; Branch B: <em>R<sub>B</sub></em> = <em>R</em><sub>3</sub> + <em>R</em><sub>4</sub> = 4 + 5 = <strong>9 &Omega;</strong></div>
+              &nbsp;&nbsp;&bull; Branch A: <em>R<sub>A</sub></em> = <em>R</em><sub>1</sub> + <em>R</em><sub>2</sub> = 6 &Omega; + 12 &Omega; = <strong>18 &Omega;</strong><br>
+              &nbsp;&nbsp;&bull; Branch B: <em>R<sub>B</sub></em> = <em>R</em><sub>3</sub> + <em>R</em><sub>4</sub> = 4 &Omega; + 5 &Omega; = <strong>9 &Omega;</strong></div>
 
-              <div style="margin-bottom:0.45rem;"><strong>(b) Total equivalent resistance <em>R<sub>T</sub></em></strong> <em>(combine Branch A &parallel; Branch B):</em><br>
-              &nbsp;&nbsp;&bull; <em>R<sub>T</sub></em> = (<em>R<sub>A</sub></em> &times; <em>R<sub>B</sub></em>) / (<em>R<sub>A</sub></em> + <em>R<sub>B</sub></em>) = (18 &times; 9) / (18 + 9) = 162 / 27 = <strong>6.0 &Omega;</strong></div>
+              <div style="margin-bottom:0.45rem;"><strong>(b) Total equivalent resistance <em>R<sub>T</sub></em></strong> <em>(combine Branch A &parallel; Branch B using product-over-sum):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>R<sub>T</sub></em> = (<em>R<sub>A</sub></em> &times; <em>R<sub>B</sub></em>) / (<em>R<sub>A</sub></em> + <em>R<sub>B</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>R<sub>T</sub></em> = (18 &Omega; &times; 9 &Omega;) / (18 &Omega; + 9 &Omega;) = 162 &Omega;<sup>2</sup> / 27 &Omega; = <strong>6.0 &Omega;</strong></div>
 
-              <div style="margin-bottom:0.45rem;"><strong>(c) Total supply current <em>I<sub>T</sub></em></strong> <em>(apply Ohm&rsquo;s Law to the whole circuit):</em><br>
-              &nbsp;&nbsp;&bull; <em>I<sub>T</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>T</sub></em> = 36 V / 6.0 &Omega; = <strong>6.0 A</strong></div>
+              <div style="margin-bottom:0.45rem;"><strong>(c) Total supply current <em>I<sub>T</sub></em></strong> <em>(apply Ohm&rsquo;s Law V<sub>S</sub> = I<sub>T</sub>R<sub>T</sub> rearranged for I<sub>T</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>I<sub>T</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>T</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>I<sub>T</sub></em> = 36 V / 6.0 &Omega; = <strong>6.0 A</strong></div>
 
               <div style="background:#EFF6FF; border-left:3px solid #1F5FA8; padding:0.55rem 0.75rem; border-radius:6px; margin:0.55rem 0;">
                 <strong style="color:#0B2A4A;">Method 1 &mdash; Direct Ohm&rsquo;s Law per Branch (Recommended):</strong><br>
                 <em>Since both branches connect directly across the 36 V supply, V<sub>A</sub> = V<sub>B</sub> = 36 V:</em><br>
-                &nbsp;&nbsp;(d) <em>I<sub>A</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>A</sub></em> = 36 / 18 = <strong>2.0 A</strong> &nbsp;|&nbsp; <em>I<sub>B</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>B</sub></em> = 36 / 9 = <strong>4.0 A</strong> <em>(KCL Check: 2.0 + 4.0 = 6.0 A &check;)</em><br>
+                &nbsp;&nbsp;(d) <em>I<sub>A</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>A</sub></em> = 36 V / 18 &Omega; = <strong>2.0 A</strong> &nbsp;|&nbsp; <em>I<sub>B</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>B</sub></em> = 36 V / 9 &Omega; = <strong>4.0 A</strong> <em>(KCL Check: 2.0 A + 4.0 A = 6.0 A &check;)</em><br>
                 &nbsp;&nbsp;(e) <em>V<sub>R2</sub></em> = <em>I<sub>A</sub></em> &times; <em>R</em><sub>2</sub> = 2.0 A &times; 12 &Omega; = <strong>24.0 V</strong> <em>(and V<sub>R1</sub> = 2.0 &times; 6 = 12.0 V; KVL Check: 12 + 24 = 36 V &check;)</em>
               </div>
 
@@ -1532,7 +1618,21 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             given: "<em>P<sub>total</sub></em> = 3 &times; 2.0 kW = 6.0 kW<br><em>t</em> = 5 h/day &times; 22 days = 110 h<br>Tariff = RM 0.509 / kWh",
             required: "(a) Energy in kWh, (b) Energy in MJ, (c) Total cost (RM)",
             formula: "<em>E</em><sub>kWh</sub> = <em>P</em><sub>kW</sub> &times; <em>t</em><sub>h</sub><br>1 kWh = 3.6 MJ",
-            steps: "(a) <em>E</em> = 6.0 kW &times; 110 h = <strong>660 kWh</strong><br>(b) <em>E</em><sub>MJ</sub> = 660 &times; 3.6 MJ = <strong>2376 MJ</strong> (2.376 GJ)<br>(c) Cost = 660 kWh &times; RM 0.509 = <strong>RM 335.94</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.5rem;"><strong>(a) Total Energy in kWh</strong> <em>(first find total power of 3 grinders &amp; total monthly hours):</em><br>
+              &nbsp;&nbsp;&bull; Total Power: <em>P<sub>total</sub></em> = 3 &times; 2.0 kW = 6.0 kW<br>
+              &nbsp;&nbsp;&bull; Total Time: <em>t</em> = 5 h/day &times; 22 days = 110 h<br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>E</em><sub>kWh</sub> = <em>P</em><sub>kW</sub> &times; <em>t</em><sub>h</sub><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>E</em><sub>kWh</sub> = 6.0 kW &times; 110 h = <strong>660 kWh</strong></div>
+
+              <div style="margin-bottom:0.5rem;"><strong>(b) Convert Energy to Megajoules (MJ)</strong> <em>(use 1 kWh = 1000 W &times; 3600 s = 3.6 &times; 10<sup>6</sup> J = 3.6 MJ):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>E</em><sub>J</sub> = <em>E</em><sub>kWh</sub> &times; (3.6 &times; 10<sup>6</sup> J/kWh)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units &amp; 10<sup>n</sup>: <em>E</em><sub>J</sub> = 660 kWh &times; 3.6 &times; 10<sup>6</sup> J/kWh = 2376 &times; 10<sup>6</sup> J = <strong>2376 MJ</strong> <em>(since 10<sup>6</sup> J = 1 MJ; also equals 2.376 &times; 10<sup>9</sup> J = 2.376 GJ)</em></div>
+
+              <div><strong>(c) Total Electricity Cost (RM)</strong> <em>(multiply energy in kWh by TNB tariff rate):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: Cost = <em>E</em><sub>kWh</sub> &times; Tariff Rate<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: Cost = 660 kWh &times; RM 0.509/kWh = <strong>RM 335.94</strong></div>
+            </div>`,
             answer: "660 kWh | 2376 MJ | RM 335.94",
             interpretation: "Converting kW and hours directly yields kWh for utility billing, whereas Joules/MJ are required for mechanical-to-electrical energy comparisons."
           })}

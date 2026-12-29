@@ -655,7 +655,11 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
             given: "<em>P</em> = 6 poles, <em>f</em> = 50 Hz",
             required: "Synchronous speed <em>N<sub>s</sub></em> (rpm)",
             formula: "<em>N<sub>s</sub> = 120 f / P</em>",
-            steps: "<em>N<sub>s</sub></em> = (120 &times; 50) / 6 = 6000 / 6 = <strong>1000 rpm</strong>",
+            steps: `<div style="line-height:1.75;">
+              <strong>Synchronous Speed <em>N<sub>s</sub></em></strong> <em>(rotational speed of the stator magnetic field; P = total poles, not pole pairs):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>N<sub>s</sub></em> = (120 &times; <em>f</em>) / <em>P</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>N<sub>s</sub></em> = (120 &times; 50 Hz) / 6 poles = 6000 / 6 = <strong>1000 rpm</strong>
+            </div>`,
             answer: "N<sub>s</sub> = 1000 rpm",
             interpretation: "More poles produce a lower synchronous speed (2 poles = 3000 rpm, 4 poles = 1500 rpm, 6 poles = 1000 rpm at 50 Hz)."
           })}
@@ -668,7 +672,20 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
             given: "<em>P</em> = 4, <em>f</em> = 50 Hz, <em>N<sub>r</sub></em> = 1425 rpm",
             required: "(a) <em>N<sub>s</sub></em>, (b) <em>%s</em>, (c) <em>f<sub>r</sub></em>",
             formula: "<em>N<sub>s</sub> = 120f/P</em> &nbsp;|&nbsp; <em>s = (N<sub>s</sub> &minus; N<sub>r</sub>)/N<sub>s</sub></em> &nbsp;|&nbsp; <em>f<sub>r</sub> = s &times; f</em>",
-            steps: "(a) <em>N<sub>s</sub></em> = (120 &times; 50) / 4 = <strong>1500 rpm</strong><br>(b) <em>s</em> = (1500 &minus; 1425) / 1500 = 75 / 1500 = <strong>0.05 (5.0%)</strong><br>(c) <em>f<sub>r</sub></em> = 0.05 &times; 50 Hz = <strong>2.5 Hz</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Synchronous Speed <em>N<sub>s</sub></em></strong> <em>(stator rotating magnetic field speed for 4 poles at 50 Hz):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>N<sub>s</sub></em> = (120 &times; <em>f</em>) / <em>P</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>N<sub>s</sub></em> = (120 &times; 50 Hz) / 4 poles = 6000 / 4 = <strong>1500 rpm</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(b) Percentage Slip <em>%s</em></strong> <em>(fractional speed lag of rotor behind synchronous field):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>s</em> = (<em>N<sub>s</sub></em> &minus; <em>N<sub>r</sub></em>) / <em>N<sub>s</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>s</em> = (1500 rpm &minus; 1425 rpm) / 1500 rpm = 75 rpm / 1500 rpm = <strong>0.05</strong><br>
+              &nbsp;&nbsp;&bull; Convert to Percentage: <em>%s</em> = 0.05 &times; 100% = <strong>5.0%</strong></div>
+
+              <div><strong>(c) Rotor Current Frequency <em>f<sub>r</sub></em></strong> <em>(always use decimal slip s = 0.05, NOT 5!):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>f<sub>r</sub></em> = <em>s</em> &times; <em>f</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>f<sub>r</sub></em> = 0.05 &times; 50 Hz = <strong>2.5 Hz</strong></div>
+            </div>`,
             answer: "N<sub>s</sub> = 1500 rpm | Slip = 5.0% | f<sub>r</sub> = 2.5 Hz",
             interpretation: "At full load, the rotor current oscillates slowly at just 2.5 Hz—indicating healthy, low-slip operation."
           })}
@@ -681,7 +698,23 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
             given: "<em>P</em> = 4, <em>f</em> = 50 Hz, <em>s</em> = 0.04, <em>P<sub>out</sub></em> = 3750 W, <em>P<sub>in</sub></em> = 4400 W",
             required: "(a) <em>N<sub>r</sub></em> (rpm), (b) Torque <em>T</em> (N&middot;m), (c) Efficiency <em>&eta;</em> (%)",
             formula: "<em>N<sub>r</sub> = N<sub>s</sub>(1 &minus; s)</em> &nbsp;|&nbsp; <em>T = 60 P<sub>out</sub> / (2&pi; N<sub>r</sub>)</em> &nbsp;|&nbsp; <em>&eta; = (P<sub>out</sub>/P<sub>in</sub>)&times;100%</em>",
-            steps: "(a) <em>N<sub>s</sub></em> = 1500 rpm &rarr; <em>N<sub>r</sub></em> = 1500 &times; (1 &minus; 0.04) = <strong>1440 rpm</strong><br>(b) <em>T</em> = (60 &times; 3750) / (2&pi; &times; 1440) = 225000 / 9047.79 = <strong>24.87 N&middot;m</strong><br>(c) <em>&eta;</em> = (3750 / 4400) &times; 100% = <strong>85.23%</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>Step 0 — Convert SI Prefixes &amp; Percentage to Base Units</strong> <em>(kilo k = &times;10<sup>3</sup>; 4% = 4 / 100 = 0.04):</em><br>
+              &nbsp;&nbsp;&bull; <em>P<sub>out</sub></em> = 3.75 kW = 3.75 &times; 10<sup>3</sup> W = 3750 W &nbsp;|&nbsp; <em>P<sub>in</sub></em> = 4.40 kW = 4.40 &times; 10<sup>3</sup> W = 4400 W &nbsp;|&nbsp; <em>s</em> = 0.04</div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(a) Rotor Speed <em>N<sub>r</sub></em></strong> <em>(first find synchronous speed N<sub>s</sub>, then apply slip):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation 1: <em>N<sub>s</sub></em> = (120 &times; <em>f</em>) / <em>P</em> = (120 &times; 50 Hz) / 4 poles = 1500 rpm<br>
+              &nbsp;&nbsp;&bull; Original Equation 2: <em>N<sub>r</sub></em> = <em>N<sub>s</sub></em> &times; (1 &minus; <em>s</em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>N<sub>r</sub></em> = 1500 rpm &times; (1 &minus; 0.04) = 1500 rpm &times; 0.96 = <strong>1440 rpm</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(b) Shaft Torque <em>T</em></strong> <em>(convert rpm to rad/s via &omega; = 2&pi;N<sub>r</sub>/60 inside torque equation; use Watts W!):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>T</em> = (60 &times; <em>P<sub>out</sub></em>) / (2&pi; &times; <em>N<sub>r</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>T</em> = (60 &times; 3750 W) / (2&pi; &times; 1440 rpm) = 225,000 / 9047.79 = <strong>24.87 N&middot;m</strong></div>
+
+              <div><strong>(c) Motor Efficiency <em>&eta;</em></strong> <em>(ratio of useful mechanical output power to electrical input power):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>&eta;</em> = (<em>P<sub>out</sub></em> / <em>P<sub>in</sub></em>) &times; 100%<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>&eta;</em> = (3750 W / 4400 W) &times; 100% = 0.8523 &times; 100% = <strong>85.23%</strong></div>
+            </div>`,
             answer: "N<sub>r</sub> = 1440 rpm | T = 24.87 N&middot;m | &eta; = 85.23%",
             interpretation: "The remaining 650 W (4400 &minus; 3750 W) is dissipated as copper I²R, iron core, friction, and windage losses."
           })}

@@ -382,7 +382,20 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>&Phi;</em> = 150 &mu;Wb = 150 &times; 10<sup>&minus;6</sup> Wb<br>Width = 200 mm = 0.20 m, Height = 100 mm = 0.10 m",
             required: "Magnetic flux density <em>B</em> (in T or mT)",
             formula: "<em>A = length &times; width</em> &nbsp;|&nbsp; <em>B = &Phi; / A</em>",
-            steps: "1. Convert area to m<sup>2</sup>: <em>A</em> = 0.20 m &times; 0.10 m = <strong>0.02 m<sup>2</sup></strong> (= 20,000 &times; 10<sup>&minus;6</sup> m<sup>2</sup>)<br>2. Substitute into <em>B = &Phi; / A</em>:<br>&nbsp;&nbsp;&nbsp;&nbsp;<em>B</em> = (150 &times; 10<sup>&minus;6</sup> Wb) / (0.02 m<sup>2</sup>) = <strong>0.0075 T = 7.5 mT (or 7.5 mWb/m<sup>2</sup>)</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.5rem;"><strong>Step 1 — Convert SI Prefixes to Base Units</strong> <em>(milli m = &times;10<sup>&minus;3</sup>; micro &mu; = &times;10<sup>&minus;6</sup>):</em><br>
+              &nbsp;&nbsp;&bull; Width: 200 mm = 200 &times; 10<sup>&minus;3</sup> m = 0.20 m &nbsp;|&nbsp; Height: 100 mm = 100 &times; 10<sup>&minus;3</sup> m = 0.10 m<br>
+              &nbsp;&nbsp;&bull; Flux: <em>&Phi;</em> = 150 &mu;Wb = 150 &times; 10<sup>&minus;6</sup> Wb</div>
+
+              <div style="margin-bottom:0.5rem;"><strong>Step 2 — Calculate Cross-Sectional Area <em>A</em></strong> <em>(area of a rectangle in m<sup>2</sup>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>A</em> = length &times; width<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>A</em> = 0.20 m &times; 0.10 m = <strong>0.02 m<sup>2</sup></strong> (= 2.0 &times; 10<sup>&minus;2</sup> m<sup>2</sup>)</div>
+
+              <div><strong>Step 3 — Calculate Magnetic Flux Density <em>B</em></strong> <em>(flux per unit area):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>B</em> = <em>&Phi;</em> / <em>A</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>B</em> = (150 &times; 10<sup>&minus;6</sup> Wb) / (2.0 &times; 10<sup>&minus;2</sup> m<sup>2</sup>)<br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup> Powers: (150 / 2.0) &times; 10<sup>&minus;6 &minus; (&minus;2)</sup> Wb/m<sup>2</sup> = 75 &times; 10<sup>&minus;4</sup> T = 0.0075 T = <strong>7.5 mT</strong> <em>(shift decimal 3 places right: 0.0075 &times; 10<sup>3</sup> = 7.5 mT)</em></div>
+            </div>`,
             answer: "B = 7.5 mT (7.5 mWb/m²)",
             interpretation: "Always convert mm to metres first (200 mm = 0.20 m) before multiplying to find area in m<sup>2</sup>, so you avoid 10<sup>6</sup> factor errors."
           })}
@@ -395,7 +408,23 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>I</em> = 500 mA = 0.50 A, <em>N</em> = 600 turns, <em>d</em> = 10 cm = 0.10 m",
             required: "(a) <em>F<sub>m</sub></em> (At), (b) <em>H</em> (At/m)",
             formula: "<em>F<sub>m</sub> = N &times; I</em> &nbsp;|&nbsp; <em>l = &pi; d</em> &nbsp;|&nbsp; <em>H = F<sub>m</sub> / l = (N I) / (&pi; d)</em>",
-            steps: "1. Magnetomotive Force: <em>F<sub>m</sub></em> = 600 &times; 0.50 = <strong>300 At</strong><br>2. Mean magnetic path length: <em>l</em> = &pi; &times; 0.10 = <strong>0.31416 m</strong><br>3. Magnetic Field Strength: <em>H</em> = 300 / 0.31416 = <strong>954.93 At/m</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.5rem;"><strong>Step 1 — Convert SI Prefixes to Base Units</strong> <em>(milli m = &times;10<sup>&minus;3</sup>; centi c = &times;10<sup>&minus;2</sup>):</em><br>
+              &nbsp;&nbsp;&bull; Current: <em>I</em> = 500 mA = 500 &times; 10<sup>&minus;3</sup> A = 0.50 A<br>
+              &nbsp;&nbsp;&bull; Mean diameter: <em>d</em> = 10 cm = 10 &times; 10<sup>&minus;2</sup> m = 0.10 m</div>
+
+              <div style="margin-bottom:0.5rem;"><strong>(a) Magnetomotive Force <em>F<sub>m</sub></em></strong> <em>(product of coil turns and current):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>F<sub>m</sub></em> = <em>N</em> &times; <em>I</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>F<sub>m</sub></em> = 600 turns &times; 0.50 A = <strong>300 At</strong></div>
+
+              <div style="margin-bottom:0.5rem;"><strong>(b) Step 1 — Mean Magnetic Path Length <em>l</em></strong> <em>(circumference of circular ring):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>l</em> = &pi; &times; <em>d</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>l</em> = 3.1416 &times; 0.10 m = <strong>0.31416 m</strong></div>
+
+              <div><strong>(b) Step 2 — Magnetic Field Strength <em>H</em></strong> <em>(MMF per metre of magnetic path):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>H</em> = <em>F<sub>m</sub></em> / <em>l</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>H</em> = 300 At / 0.31416 m = <strong>954.93 At/m</strong></div>
+            </div>`,
             answer: "F_m = 300 At | H = 954.93 At/m",
             interpretation: "For a circular/toroidal core, the magnetic path length is the circumference l = &pi;d, NOT the diameter d."
           })}
@@ -408,7 +437,17 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>B</em> = 1.2 T, <em>H</em> = 1250 At/m, <em>&mu;<sub>0</sub></em> = 4&pi; &times; 10<sup>&minus;7</sup> H/m",
             required: "Relative permeability <em>&mu;<sub>r</sub></em> (dimensionless)",
             formula: "<em>B = &mu;<sub>0</sub> &mu;<sub>r</sub> H</em> &nbsp;&rArr;&nbsp; <em>&mu;<sub>r</sub> = B / (&mu;<sub>0</sub> H)</em>",
-            steps: "1. Rearrange formula for <em>&mu;<sub>r</sub></em>: <em>&mu;<sub>r</sub> = B / (&mu;<sub>0</sub> H)</em><br>2. Substitute values: <em>&mu;<sub>r</sub></em> = 1.2 / [(4&pi; &times; 10<sup>&minus;7</sup>) &times; 1250]<br>3. Evaluate denominator: (4&pi; &times; 10<sup>&minus;7</sup>) &times; 1250 = 1.5708 &times; 10<sup>&minus;3</sup><br>4. Divide: <em>&mu;<sub>r</sub></em> = 1.2 / 0.0015708 = <strong>763.94 &approx; 764</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.5rem;"><strong>Step 1 — State Original Equation &amp; Rearrange</strong> <em>(isolate &mu;<sub>r</sub> by dividing both sides by &mu;<sub>0</sub>H):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>B</em> = <em>&mu;<sub>0</sub></em> &times; <em>&mu;<sub>r</sub></em> &times; <em>H</em> &rArr; Rearrange: <em>&mu;<sub>r</sub></em> = <em>B</em> / (<em>&mu;<sub>0</sub></em> &times; <em>H</em>)</div>
+
+              <div style="margin-bottom:0.5rem;"><strong>Step 2 — Substitute Values with Units</strong> <em>(using constant &mu;<sub>0</sub> = 4&pi; &times; 10<sup>&minus;7</sup> H/m):</em><br>
+              &nbsp;&nbsp;&bull; <em>&mu;<sub>r</sub></em> = 1.2 T / [(4&pi; &times; 10<sup>&minus;7</sup> H/m) &times; 1250 At/m]</div>
+
+              <div><strong>Step 3 — Solve 10<sup>n</sup> Denominator First, Then Divide</strong> <em>(keep brackets around denominator on Casio fx-570EX!):</em><br>
+              &nbsp;&nbsp;&bull; Denominator: (4&pi; &times; 1250) &times; 10<sup>&minus;7</sup> = 15,708 &times; 10<sup>&minus;7</sup> T = 1.5708 &times; 10<sup>&minus;3</sup> T<br>
+              &nbsp;&nbsp;&bull; Divide with 10<sup>n</sup>: <em>&mu;<sub>r</sub></em> = 1.2 T / (1.5708 &times; 10<sup>&minus;3</sup> T) = (1.2 / 1.5708) &times; 10<sup>+3</sup> = 0.76394 &times; 1000 = <strong>763.94 &approx; 764</strong> <em>(dimensionless — Tesla cancels!)</em></div>
+            </div>`,
             answer: "μ_r ≈ 764 (dimensionless)",
             interpretation: "This result (&mu;<sub>r</sub> = 764) sits squarely within the standard cast steel range (300–900), meaning this steel conducts magnetic flux 764 times better than air."
           })}
@@ -421,7 +460,22 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>l</em> = 150 mm = 0.15 m, <em>&mu;<sub>r</sub></em> = 4000, <em>A</em> = 100 mm<sup>2</sup> = 100 &times; 10<sup>&minus;6</sup> m<sup>2</sup>, <em>&mu;<sub>0</sub></em> = 4&pi; &times; 10<sup>&minus;7</sup> H/m",
             required: "(a) Absolute permeability <em>&mu;</em> (H/m), (b) Reluctance <em>S</em> (At/Wb)",
             formula: "<em>&mu; = &mu;<sub>0</sub> &mu;<sub>r</sub></em> &nbsp;|&nbsp; <em>S = l / (&mu;<sub>0</sub> &mu;<sub>r</sub> A)</em>",
-            steps: "1. Absolute permeability: <em>&mu;</em> = (4&pi; &times; 10<sup>&minus;7</sup>) &times; 4000 = <strong>5.027 &times; 10<sup>&minus;3</sup> H/m</strong><br>2. Reluctance: <em>S</em> = 0.15 / [(5.027 &times; 10<sup>&minus;3</sup>) &times; (100 &times; 10<sup>&minus;6</sup>)]<br>3. Evaluate denominator: 5.027 &times; 10<sup>&minus;7</sup><br>4. Divide: <em>S</em> = 0.15 / (5.027 &times; 10<sup>&minus;7</sup>) = <strong>298,416 At/Wb (&approx; 298.4 kAt/Wb)</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.5rem;"><strong>Step 1 — Convert SI Prefixes to Base Units</strong> <em>(mm &rarr; &times;10<sup>&minus;3</sup> m; mm<sup>2</sup> &rarr; (10<sup>&minus;3</sup> m)<sup>2</sup> = &times;10<sup>&minus;6</sup> m<sup>2</sup>):</em><br>
+              &nbsp;&nbsp;&bull; Length: <em>l</em> = 150 mm = 150 &times; 10<sup>&minus;3</sup> m = 0.15 m<br>
+              &nbsp;&nbsp;&bull; Area: <em>A</em> = 100 mm<sup>2</sup> = 100 &times; 10<sup>&minus;6</sup> m<sup>2</sup> = 1.0 &times; 10<sup>&minus;4</sup> m<sup>2</sup></div>
+
+              <div style="margin-bottom:0.5rem;"><strong>(a) Absolute Permeability <em>&mu;</em></strong> <em>(multiply free-space permeability &mu;<sub>0</sub> by relative permeability &mu;<sub>r</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>&mu;</em> = <em>&mu;<sub>0</sub></em> &times; <em>&mu;<sub>r</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>&mu;</em> = (4&pi; &times; 10<sup>&minus;7</sup> H/m) &times; 4000<br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup>: (4&pi; &times; 4) &times; 10<sup>&minus;7 + 3</sup> H/m = 50.265 &times; 10<sup>&minus;4</sup> H/m = <strong>5.027 &times; 10<sup>&minus;3</sup> H/m</strong></div>
+
+              <div><strong>(b) Magnetic Reluctance <em>S</em></strong> <em>(opposition to magnetic flux along length l and area A):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>S</em> = <em>l</em> / (<em>&mu;</em> &times; <em>A</em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>S</em> = 0.15 m / [(5.027 &times; 10<sup>&minus;3</sup> H/m) &times; (1.0 &times; 10<sup>&minus;4</sup> m<sup>2</sup>)]<br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup> Denominator: (5.027 &times; 1.0) &times; 10<sup>&minus;3 + (&minus;4)</sup> = 5.027 &times; 10<sup>&minus;7</sup> H&middot;m<br>
+              &nbsp;&nbsp;&bull; Final Division: <em>S</em> = (0.15 / 5.027) &times; 10<sup>+7</sup> At/Wb = 0.02984 &times; 10<sup>7</sup> = <strong>298,416 At/Wb (&approx; 298.4 kAt/Wb)</strong></div>
+            </div>`,
             answer: "μ = 5.027 × 10⁻³ H/m | S = 298,416 At/Wb",
             interpretation: "Just like electrical resistance R = &rho;l/A, reluctance S increases with length l and decreases with larger cross-sectional area A or higher permeability &mu;."
           })}
@@ -434,7 +488,31 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>d</em> = 20 cm = 0.20 m, <em>A</em> = 25 cm<sup>2</sup> = 25 &times; 10<sup>&minus;4</sup> m<sup>2</sup>, <em>N</em> = 400 turns, <em>I</em> = 1.0 A, <em>&mu;<sub>r</sub></em> = 250",
             required: "(a) <em>l</em> (m), (b) <em>H</em> (At/m), (c) <em>B</em> (T), (d) <em>&Phi;</em> (Wb), (e) <em>S</em> (At/Wb)",
             formula: "<em>l = &pi; d</em> &nbsp;|&nbsp; <em>H = N I / l</em> &nbsp;|&nbsp; <em>B = &mu;<sub>0</sub> &mu;<sub>r</sub> H</em> &nbsp;|&nbsp; <em>&Phi; = B A</em> &nbsp;|&nbsp; <em>S = N I / &Phi;</em>",
-            steps: "1. Mean length: <em>l</em> = &pi; &times; 0.20 = <strong>0.6283 m</strong><br>2. Field strength: <em>H</em> = (400 &times; 1.0) / 0.6283 = <strong>636.62 At/m</strong><br>3. Flux density: <em>B</em> = (4&pi; &times; 10<sup>&minus;7</sup>) &times; 250 &times; 636.62 = <strong>0.2000 T</strong> (Wb/m<sup>2</sup>)<br>4. Total flux: <em>&Phi;</em> = 0.2000 &times; (25 &times; 10<sup>&minus;4</sup>) = <strong>5.0 &times; 10<sup>&minus;4</sup> Wb = 0.50 mWb</strong><br>5. Reluctance: <em>S</em> = 400 / (5.0 &times; 10<sup>&minus;4</sup>) = <strong>800,000 At/Wb (8.0 &times; 10<sup>5</sup> At/Wb)</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>Step 0 — Convert SI Prefixes to Base Units</strong> <em>(cm &rarr; &times;10<sup>&minus;2</sup> m; cm<sup>2</sup> &rarr; (10<sup>&minus;2</sup> m)<sup>2</sup> = &times;10<sup>&minus;4</sup> m<sup>2</sup>):</em><br>
+              &nbsp;&nbsp;&bull; <em>d</em> = 20 cm = 20 &times; 10<sup>&minus;2</sup> m = 0.20 m &nbsp;|&nbsp; <em>A</em> = 25 cm<sup>2</sup> = 25 &times; 10<sup>&minus;4</sup> m<sup>2</sup></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(a) Mean Path Length <em>l</em></strong> <em>(circumference of toroidal ring):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>l</em> = &pi; &times; <em>d</em> &rArr; Substitute: <em>l</em> = 3.1416 &times; 0.20 m = <strong>0.6283 m</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(b) Magnetic Field Strength <em>H</em></strong> <em>(MMF divided by mean length):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>H</em> = (<em>N</em> &times; <em>I</em>) / <em>l</em> &rArr; Substitute: <em>H</em> = (400 turns &times; 1.0 A) / 0.6283 m = <strong>636.62 At/m</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(c) Magnetic Flux Density <em>B</em></strong> <em>(using &mu;<sub>0</sub> = 4&pi; &times; 10<sup>&minus;7</sup> H/m):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>B</em> = <em>&mu;<sub>0</sub></em> &times; <em>&mu;<sub>r</sub></em> &times; <em>H</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>B</em> = (4&pi; &times; 10<sup>&minus;7</sup> H/m) &times; 250 &times; 636.62 At/m<br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup>: (4&pi; &times; 250 &times; 636.62) &times; 10<sup>&minus;7</sup> T = 2,000,000 &times; 10<sup>&minus;7</sup> T = <strong>0.2000 T</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(d) Total Magnetic Flux <em>&Phi;</em></strong> <em>(flux density multiplied by core area in m<sup>2</sup>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>&Phi;</em> = <em>B</em> &times; <em>A</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>&Phi;</em> = 0.2000 T &times; (25 &times; 10<sup>&minus;4</sup> m<sup>2</sup>)<br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup>: (0.2000 &times; 25) &times; 10<sup>&minus;4</sup> Wb = 5.0 &times; 10<sup>&minus;4</sup> Wb = 0.50 &times; 10<sup>&minus;3</sup> Wb = <strong>0.50 mWb</strong></div>
+
+              <div><strong>(e) Magnetic Reluctance <em>S</em></strong> <em>(MMF divided by total flux in Webers):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>S</em> = (<em>N</em> &times; <em>I</em>) / <em>&Phi;</em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>S</em> = 400 At / (5.0 &times; 10<sup>&minus;4</sup> Wb)<br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup>: (400 / 5.0) &times; 10<sup>+4</sup> At/Wb = 80 &times; 10<sup>4</sup> At/Wb = <strong>800,000 At/Wb (8.0 &times; 10<sup>5</sup> At/Wb)</strong></div>
+            </div>`,
             answer: "l = 0.6283 m | H = 636.62 At/m | B = 0.20 T | &Phi; = 0.50 mWb | S = 8.0 &times; 10<sup>5</sup> At/Wb",
             interpretation: "Always convert cm<sup>2</sup> to m<sup>2</sup> by multiplying by 10<sup>&minus;4</sup> (NOT 10<sup>&minus;2</sup>). High &mu;<sub>r</sub> silicon-steel cores keep reluctance S low so modest coil current produces strong magnetic flux."
           })}
@@ -559,7 +637,20 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>V<sub>1</sub></em> = 230 V, <em>V<sub>2</sub></em> = 23 V, <em>f</em> = 50 Hz, <em>N<sub>1</sub></em> = 800 turns, <em>I<sub>2</sub></em> = 5.0 A",
             required: "(a) <em>N<sub>2</sub></em>, (b) <em>I<sub>1</sub></em> (A), (c) <em>&Phi;<sub>m</sub></em> (Wb or mWb)",
             formula: "<em>N<sub>2</sub> = N<sub>1</sub> (V<sub>2</sub>/V<sub>1</sub>)</em><br><em>I<sub>1</sub> = I<sub>2</sub> (V<sub>2</sub>/V<sub>1</sub>)</em><br><em>E<sub>1</sub> = 4.44 f N<sub>1</sub> &Phi;<sub>m</sub></em>",
-            steps: "(a) <em>N<sub>2</sub></em> = 800 &times; (23 / 230) = <strong>80 turns</strong><br>(b) <em>I<sub>1</sub></em> = 5.0 &times; (23 / 230) = <strong>0.50 A</strong><br>(c) <em>&Phi;<sub>m</sub></em> = 230 / (4.44 &times; 50 &times; 800) = 230 / 177600 = <strong>0.001295 Wb = 1.30 mWb</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Secondary Turns <em>N<sub>2</sub></em></strong> <em>(start from the ideal transformer voltage-turns ratio and rearrange for N<sub>2</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>1</sub></em> / <em>V<sub>2</sub></em> = <em>N<sub>1</sub></em> / <em>N<sub>2</sub></em> &rArr; Rearrange: <em>N<sub>2</sub></em> = <em>N<sub>1</sub></em> &times; (<em>V<sub>2</sub></em> / <em>V<sub>1</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>N<sub>2</sub></em> = 800 turns &times; (23 V / 230 V) = 800 &times; 0.10 = <strong>80 turns</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(b) Primary Current <em>I<sub>1</sub></em></strong> <em>(ideal power conserved V<sub>1</sub>I<sub>1</sub> = V<sub>2</sub>I<sub>2</sub>; rearrange for I<sub>1</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>V<sub>1</sub></em> &times; <em>I<sub>1</sub></em> = <em>V<sub>2</sub></em> &times; <em>I<sub>2</sub></em> &rArr; Rearrange: <em>I<sub>1</sub></em> = <em>I<sub>2</sub></em> &times; (<em>V<sub>2</sub></em> / <em>V<sub>1</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>I<sub>1</sub></em> = 5.0 A &times; (23 V / 230 V) = 5.0 A &times; 0.10 = <strong>0.50 A</strong></div>
+
+              <div><strong>(c) Maximum Core Flux <em>&Phi;<sub>m</sub></em></strong> <em>(start from the transformer EMF equation and rearrange for &Phi;<sub>m</sub>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>E<sub>1</sub></em> = 4.44 &times; <em>f</em> &times; <em>N<sub>1</sub></em> &times; <em>&Phi;<sub>m</sub></em> &rArr; Rearrange: <em>&Phi;<sub>m</sub></em> = <em>E<sub>1</sub></em> / (4.44 &times; <em>f</em> &times; <em>N<sub>1</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>&Phi;<sub>m</sub></em> = 230 V / (4.44 &times; 50 Hz &times; 800 turns) = 230 V / 177,600 (Hz&middot;turns)<br>
+              &nbsp;&nbsp;&bull; Convert to mWb: <em>&Phi;<sub>m</sub></em> = 0.001295 Wb = 1.295 &times; 10<sup>&minus;3</sup> Wb &approx; <strong>1.30 mWb</strong></div>
+            </div>`,
             answer: "N<sub>2</sub> = 80 turns | I<sub>1</sub> = 0.50 A | &Phi;<sub>m</sub> = 1.30 mWb",
             interpretation: "Because this is a 10:1 step-down transformer, voltage decreases 10-fold while current increases 10-fold, conserving apparent power (230 V &times; 0.50 A = 23 V &times; 5.0 A = 115 VA)."
           })}
@@ -1458,7 +1549,19 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "(a) <em>L</em> = 50 mH = 0.050 H, <em>I</em> = 4.0 A<br>(b) <em>C</em> = 1000 &mu;F = 1.0 &times; 10<sup>&minus;3</sup> F, <em>V</em> = 24 V",
             required: "Stored energy <em>W<sub>L</sub></em> and <em>W<sub>C</sub></em> (in Joules)",
             formula: "<em>W<sub>L</sub> = &frac12; L I<sup>2</sup></em><br><em>W<sub>C</sub> = &frac12; C V<sup>2</sup></em>",
-            steps: "(a) <em>W<sub>L</sub></em> = 0.5 &times; 0.050 &times; 4.0<sup>2</sup> = 0.5 &times; 0.050 &times; 16 = <strong>0.40 J</strong><br>(b) <em>W<sub>C</sub></em> = 0.5 &times; (1.0 &times; 10<sup>&minus;3</sup>) &times; 24<sup>2</sup> = 0.5 &times; 0.001 &times; 576 = <strong>0.288 J</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.5rem;"><strong>(a) Magnetic Energy Stored in Inductor <em>W<sub>L</sub></em></strong> <em>(convert milli mH &rarr; &times;10<sup>&minus;3</sup> H first):</em><br>
+              &nbsp;&nbsp;&bull; Prefix Conversion: <em>L</em> = 50 mH = 50 &times; 10<sup>&minus;3</sup> H = 0.050 H<br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>W<sub>L</sub></em> = &frac12; &times; <em>L</em> &times; <em>I</em><sup>2</sup><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>W<sub>L</sub></em> = 0.5 &times; (50 &times; 10<sup>&minus;3</sup> H) &times; (4.0 A)<sup>2</sup><br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup>: 0.5 &times; 50 &times; 16 &times; 10<sup>&minus;3</sup> J = 400 &times; 10<sup>&minus;3</sup> J = <strong>0.40 J</strong></div>
+
+              <div><strong>(b) Electric Energy Stored in Capacitor <em>W<sub>C</sub></em></strong> <em>(convert micro &mu;F &rarr; &times;10<sup>&minus;6</sup> F first):</em><br>
+              &nbsp;&nbsp;&bull; Prefix Conversion: <em>C</em> = 1000 &mu;F = 1000 &times; 10<sup>&minus;6</sup> F = 1.0 &times; 10<sup>&minus;3</sup> F<br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>W<sub>C</sub></em> = &frac12; &times; <em>C</em> &times; <em>V</em><sup>2</sup><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>W<sub>C</sub></em> = 0.5 &times; (1.0 &times; 10<sup>&minus;3</sup> F) &times; (24 V)<sup>2</sup><br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup>: 0.5 &times; 1.0 &times; 576 &times; 10<sup>&minus;3</sup> J = 288 &times; 10<sup>&minus;3</sup> J = <strong>0.288 J</strong></div>
+            </div>`,
             answer: "W<sub>L</sub> = 0.40 J | W<sub>C</sub> = 0.288 J",
             interpretation: "Even a small 1000 &mu;F capacitor stores appreciable energy; high-voltage power-supply capacitors must always be safely discharged before servicing."
           })}
@@ -1628,7 +1731,17 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>L<sub>1</sub></em> = 15 mH, <em>L<sub>2</sub></em> = 25 mH, <em>L<sub>3</sub></em> = 60 mH, <em>I</em> = 2.0 A",
             required: "(a) <em>L<sub>T</sub></em> (mH and H), (b) <em>W<sub>L</sub></em> (J)",
             formula: "<em>L<sub>T</sub> = L<sub>1</sub> + L<sub>2</sub> + L<sub>3</sub></em> | <em>W<sub>L</sub> = &frac12; L<sub>T</sub> I<sup>2</sup></em>",
-            steps: "(a) <em>L<sub>T</sub></em> = 15 + 25 + 60 = <strong>100 mH = 0.100 H</strong><br>(b) <em>W<sub>L</sub></em> = 0.5 &times; 0.100 H &times; (2.0 A)<sup>2</sup> = 0.5 &times; 0.100 &times; 4.0 = <strong>0.20 J</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Total Series Inductance <em>L<sub>T</sub></em></strong> <em>(non-coupled series inductances add directly, keeping consistent mH units):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>L<sub>T</sub></em> = <em>L<sub>1</sub></em> + <em>L<sub>2</sub></em> + <em>L<sub>3</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>L<sub>T</sub></em> = 15 mH + 25 mH + 60 mH = <strong>100 mH</strong><br>
+              &nbsp;&nbsp;&bull; Prefix Conversion (mH &rarr; H): 100 mH = 100 &times; 10<sup>&minus;3</sup> H = <strong>0.100 H</strong></div>
+
+              <div><strong>(b) Total Magnetic Energy Stored <em>W<sub>L</sub></em></strong> <em>(use base SI unit Henrys H so energy is in Joules):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>W<sub>L</sub></em> = &frac12; &times; <em>L<sub>T</sub></em> &times; <em>I</em><sup>2</sup><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>W<sub>L</sub></em> = 0.5 &times; (100 &times; 10<sup>&minus;3</sup> H) &times; (2.0 A)<sup>2</sup><br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup>: 0.5 &times; 100 &times; 4.0 &times; 10<sup>&minus;3</sup> J = 200 &times; 10<sup>&minus;3</sup> J = <strong>0.20 J</strong></div>
+            </div>`,
             answer: "L<sub>T</sub> = 100 mH (0.100 H) | W<sub>L</sub> = 0.20 J",
             interpretation: "Connecting inductors in series increases total inductance directly, useful in power-supply filter chokes where higher inductance is needed to smooth current ripple."
           })}
@@ -1652,7 +1765,14 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>L<sub>1</sub></em> = 12 mH, <em>L<sub>2</sub></em> = 24 mH, <em>L<sub>3</sub></em> = 8 mH",
             required: "Total equivalent inductance <em>L<sub>T</sub></em> (mH)",
             formula: "<em>1/L<sub>T</sub> = 1/L<sub>1</sub> + 1/L<sub>2</sub> + 1/L<sub>3</sub></em>",
-            steps: "1. Reciprocal sum: <em>1/L<sub>T</sub></em> = 1/12 + 1/24 + 1/8 = (2 + 1 + 3) / 24 = 6 / 24 = 1/4 mH<sup>&minus;1</sup><br>2. Invert to get <em>L<sub>T</sub></em>: <em>L<sub>T</sub></em> = 24 / 6 = <strong>4.0 mH</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>Step 1 — State Reciprocal Formula for Parallel Inductors</strong> <em>(all values share the same mH unit):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: 1/<em>L<sub>T</sub></em> = 1/<em>L<sub>1</sub></em> + 1/<em>L<sub>2</sub></em> + 1/<em>L<sub>3</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: 1/<em>L<sub>T</sub></em> = 1/(12 mH) + 1/(24 mH) + 1/(8 mH) = (2 + 1 + 3)/(24 mH) = 6/(24 mH) = 0.25 mH<sup>&minus;1</sup></div>
+
+              <div><strong>Step 2 — Invert to Find <em>L<sub>T</sub></em></strong> <em>(never stop at 1/L<sub>T</sub>; take reciprocal):</em><br>
+              &nbsp;&nbsp;&bull; <em>L<sub>T</sub></em> = 24 mH / 6 = <strong>4.0 mH</strong> = 4.0 &times; 10<sup>&minus;3</sup> H = <strong>0.004 H</strong></div>
+            </div>`,
             answer: "L<sub>T</sub> = 4.0 mH (0.004 H)",
             interpretation: "Just like parallel resistors, parallel inductors always produce an equivalent inductance smaller than the smallest individual coil (4.0 mH &lt; 8 mH) while sharing current across branches."
           })}
@@ -1676,7 +1796,20 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>L<sub>1</sub></em> = 30 mH, <em>L<sub>2</sub></em> = 40 mH, <em>L<sub>3</sub></em> = 120 mH, <em>I<sub>T</sub></em> = 3.0 A",
             required: "(a) <em>L<sub>T</sub></em> (mH), (b) <em>W<sub>L</sub></em> (J)",
             formula: "<em>L<sub>P</sub> = (L<sub>2</sub>L<sub>3</sub>)/(L<sub>2</sub>+L<sub>3</sub>)</em> | <em>L<sub>T</sub> = L<sub>1</sub> + L<sub>P</sub></em> | <em>W<sub>L</sub> = &frac12; L<sub>T</sub> I<sub>T</sub><sup>2</sup></em>",
-            steps: "(a) 1. Parallel pair: <em>L<sub>P</sub></em> = (40 &times; 120) / (40 + 120) = 4800 / 160 = <strong>30.0 mH</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;2. Add series L<sub>1</sub>: <em>L<sub>T</sub></em> = 30.0 + 30.0 = <strong>60.0 mH = 0.060 H</strong><br>(b) <em>W<sub>L</sub></em> = 0.5 &times; 0.060 H &times; (3.0 A)<sup>2</sup> = 0.5 &times; 0.060 &times; 9.0 = <strong>0.27 J</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Step 1 — Reduce Parallel Pair <em>L<sub>P</sub></em></strong> <em>(combine L<sub>2</sub> &parallel; L<sub>3</sub> using product-over-sum):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>L<sub>P</sub></em> = (<em>L<sub>2</sub></em> &times; <em>L<sub>3</sub></em>) / (<em>L<sub>2</sub></em> + <em>L<sub>3</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>L<sub>P</sub></em> = (40 mH &times; 120 mH) / (40 mH + 120 mH) = 4800 mH<sup>2</sup> / 160 mH = <strong>30.0 mH</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(a) Step 2 — Add Series Inductor <em>L<sub>1</sub></em></strong> <em>(convert final mH &rarr; H using &times;10<sup>&minus;3</sup>):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>L<sub>T</sub></em> = <em>L<sub>1</sub></em> + <em>L<sub>P</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>L<sub>T</sub></em> = 30 mH + 30.0 mH = <strong>60.0 mH</strong> = 60.0 &times; 10<sup>&minus;3</sup> H = <strong>0.060 H</strong></div>
+
+              <div><strong>(b) Total Magnetic Energy Stored <em>W<sub>L</sub></em></strong> <em>(use Henrys H and Amperes A):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>W<sub>L</sub></em> = &frac12; &times; <em>L<sub>T</sub></em> &times; <em>I<sub>T</sub></em><sup>2</sup><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>W<sub>L</sub></em> = 0.5 &times; (60 &times; 10<sup>&minus;3</sup> H) &times; (3.0 A)<sup>2</sup><br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup>: 0.5 &times; 60 &times; 9.0 &times; 10<sup>&minus;3</sup> J = 270 &times; 10<sup>&minus;3</sup> J = <strong>0.27 J</strong></div>
+            </div>`,
             answer: "L<sub>T</sub> = 60.0 mH (0.060 H) | W<sub>L</sub> = 0.27 J",
             interpretation: "Remember to convert mH to Henrys (&times;10<sup>&minus;3</sup>) before substituting into W<sub>L</sub> = &frac12; L I<sup>2</sup> so the answer is in Joules."
           })}
@@ -1707,7 +1840,15 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "Branch A: <em>L<sub>1</sub></em> = 10 mH, <em>L<sub>2</sub></em> = 20 mH | Branch B: <em>L<sub>3</sub></em> = 25 mH, <em>L<sub>4</sub></em> = 35 mH",
             required: "(a) <em>L<sub>A</sub>, L<sub>B</sub></em>, (b) <em>L<sub>T</sub></em> (mH)",
             formula: "<em>L<sub>A</sub> = L<sub>1</sub>+L<sub>2</sub></em>, <em>L<sub>B</sub> = L<sub>3</sub>+L<sub>4</sub></em> | <em>L<sub>T</sub> = (L<sub>A</sub>L<sub>B</sub>)/(L<sub>A</sub>+L<sub>B</sub>)</em>",
-            steps: "(a) Branch A: <em>L<sub>A</sub></em> = 10 + 20 = <strong>30 mH</strong>; Branch B: <em>L<sub>B</sub></em> = 25 + 35 = <strong>60 mH</strong><br>(b) Parallel combination: <em>L<sub>T</sub></em> = (30 &times; 60) / (30 + 60) = 1800 / 90 = <strong>20.0 mH</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Series Inductance of Each Branch</strong> <em>(add series coils inside each branch first):</em><br>
+              &nbsp;&nbsp;&bull; Branch A: <em>L<sub>A</sub></em> = <em>L<sub>1</sub></em> + <em>L<sub>2</sub></em> = 10 mH + 20 mH = <strong>30 mH</strong><br>
+              &nbsp;&nbsp;&bull; Branch B: <em>L<sub>B</sub></em> = <em>L<sub>3</sub></em> + <em>L<sub>4</sub></em> = 25 mH + 35 mH = <strong>60 mH</strong></div>
+
+              <div><strong>(b) Total Equivalent Inductance <em>L<sub>T</sub></em></strong> <em>(combine Branch A &parallel; Branch B using product-over-sum):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>L<sub>T</sub></em> = (<em>L<sub>A</sub></em> &times; <em>L<sub>B</sub></em>) / (<em>L<sub>A</sub></em> + <em>L<sub>B</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>L<sub>T</sub></em> = (30 mH &times; 60 mH) / (30 mH + 60 mH) = 1800 mH<sup>2</sup> / 90 mH = <strong>20.0 mH</strong> (= 20 &times; 10<sup>&minus;3</sup> H = 0.020 H)</div>
+            </div>`,
             answer: "L<sub>A</sub> = 30 mH, L<sub>B</sub> = 60 mH | L<sub>T</sub> = 20.0 mH (0.020 H)",
             interpretation: "In a parallel–series inductor network, reduce each series branch by addition first, then combine the reduced branches using the parallel formula."
           })}
@@ -1890,7 +2031,22 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>V<sub>S</sub></em> = 24 V, <em>C<sub>1</sub></em> = 6 &mu;F, <em>C<sub>2</sub></em> = 12 &mu;F, <em>C<sub>3</sub></em> = 4 &mu;F",
             required: "(a) <em>C<sub>T</sub></em> (&mu;F), (b) <em>Q<sub>T</sub></em> (&mu;C), (c) <em>V<sub>1</sub>, V<sub>2</sub>, V<sub>3</sub></em> (V)",
             formula: "<em>1/C<sub>T</sub> = 1/C<sub>1</sub> + 1/C<sub>2</sub> + 1/C<sub>3</sub></em> | <em>Q<sub>T</sub> = C<sub>T</sub>V<sub>S</sub></em> | <em>V<sub>k</sub> = Q<sub>T</sub>/C<sub>k</sub></em>",
-            steps: "(a) <em>1/C<sub>T</sub></em> = 1/6 + 1/12 + 1/4 = (2 + 1 + 3)/12 = 6/12 = 0.50 &mu;F<sup>&minus;1</sup> &rArr; <em>C<sub>T</sub></em> = <strong>2.0 &mu;F</strong><br>(b) <em>Q<sub>T</sub></em> = <em>C<sub>T</sub> &times; V<sub>S</sub></em> = 2.0 &mu;F &times; 24 V = <strong>48.0 &mu;C</strong> (identical charge on C<sub>1</sub>, C<sub>2</sub>, and C<sub>3</sub>)<br>(c) <em>V<sub>1</sub></em> = 48 / 6 = <strong>8.0 V</strong>; <em>V<sub>2</sub></em> = 48 / 12 = <strong>4.0 V</strong>; <em>V<sub>3</sub></em> = 48 / 4 = <strong>12.0 V</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;<em>KVL Check:</em> 8.0 + 4.0 + 12.0 = 24.0 V = <em>V<sub>S</sub></em> ✓",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Total Series Capacitance <em>C<sub>T</sub></em></strong> <em>(series capacitors follow the reciprocal rule, then invert):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: 1/<em>C<sub>T</sub></em> = 1/<em>C<sub>1</sub></em> + 1/<em>C<sub>2</sub></em> + 1/<em>C<sub>3</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: 1/<em>C<sub>T</sub></em> = 1/(6 &mu;F) + 1/(12 &mu;F) + 1/(4 &mu;F) = (2 + 1 + 3)/(12 &mu;F) = 6/(12 &mu;F) = 0.50 &mu;F<sup>&minus;1</sup><br>
+              &nbsp;&nbsp;&bull; Invert: <em>C<sub>T</sub></em> = 1 / (0.50 &mu;F<sup>&minus;1</sup>) = <strong>2.0 &mu;F</strong> (= 2.0 &times; 10<sup>&minus;6</sup> F)</div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(b) Total Charge Stored <em>Q<sub>T</sub></em></strong> <em>(same charge Q<sub>T</sub> sits on every series capacitor):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>Q<sub>T</sub></em> = <em>C<sub>T</sub></em> &times; <em>V<sub>S</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units &amp; 10<sup>n</sup>: <em>Q<sub>T</sub></em> = (2.0 &times; 10<sup>&minus;6</sup> F) &times; 24 V = 48.0 &times; 10<sup>&minus;6</sup> C = <strong>48.0 &mu;C</strong></div>
+
+              <div><strong>(c) Voltage Across Each Capacitor</strong> <em>(rearrange Q = CV &rArr; V<sub>k</sub> = Q<sub>T</sub> / C<sub>k</sub>; note 10<sup>&minus;6</sup> cancels top &amp; bottom!):</em><br>
+              &nbsp;&nbsp;&bull; <em>V<sub>1</sub></em> = (48.0 &times; 10<sup>&minus;6</sup> C) / (6 &times; 10<sup>&minus;6</sup> F) = 48.0 / 6 = <strong>8.0 V</strong><br>
+              &nbsp;&nbsp;&bull; <em>V<sub>2</sub></em> = (48.0 &times; 10<sup>&minus;6</sup> C) / (12 &times; 10<sup>&minus;6</sup> F) = 48.0 / 12 = <strong>4.0 V</strong><br>
+              &nbsp;&nbsp;&bull; <em>V<sub>3</sub></em> = (48.0 &times; 10<sup>&minus;6</sup> C) / (4 &times; 10<sup>&minus;6</sup> F) = 48.0 / 4 = <strong>12.0 V</strong><br>
+              &nbsp;&nbsp;&bull; <em>KVL Verification:</em> 8.0 V + 4.0 V + 12.0 V = 24.0 V = <em>V<sub>S</sub></em> ✓</div>
+            </div>`,
             answer: "C<sub>T</sub> = 2.0 &mu;F | Q<sub>T</sub> = 48.0 &mu;C | V<sub>1</sub> = 8.0 V, V<sub>2</sub> = 4.0 V, V<sub>3</sub> = 12.0 V",
             interpretation: "In a series capacitor circuit, the smallest capacitor (4 &mu;F) develops the largest voltage drop (12 V) — verify its voltage rating carefully so it does not break down!"
           })}
@@ -1914,7 +2070,20 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>V<sub>S</sub></em> = 20 V, <em>C<sub>1</sub></em> = 10 &mu;F, <em>C<sub>2</sub></em> = 22 &mu;F, <em>C<sub>3</sub></em> = 18 &mu;F",
             required: "(a) <em>C<sub>T</sub></em> (&mu;F), (b) <em>Q<sub>T</sub></em> (&mu;C or mC), (c) <em>W<sub>C</sub></em> (J or mJ)",
             formula: "<em>C<sub>T</sub> = C<sub>1</sub> + C<sub>2</sub> + C<sub>3</sub></em> | <em>Q<sub>T</sub> = C<sub>T</sub>V<sub>S</sub></em> | <em>W<sub>C</sub> = &frac12; C<sub>T</sub> V<sub>S</sub><sup>2</sup></em>",
-            steps: "(a) <em>C<sub>T</sub></em> = 10 + 22 + 18 = <strong>50.0 &mu;F</strong> (50 &times; 10<sup>&minus;6</sup> F)<br>(b) <em>Q<sub>T</sub></em> = 50.0 &mu;F &times; 20 V = <strong>1000 &mu;C = 1.00 mC</strong><br>(c) <em>W<sub>C</sub></em> = 0.5 &times; (50 &times; 10<sup>&minus;6</sup>) &times; 20<sup>2</sup> = 0.5 &times; 50 &times; 10<sup>&minus;6</sup> &times; 400 = <strong>0.010 J = 10.0 mJ</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Total Parallel Capacitance <em>C<sub>T</sub></em></strong> <em>(parallel capacitors ADD directly):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>C<sub>T</sub></em> = <em>C<sub>1</sub></em> + <em>C<sub>2</sub></em> + <em>C<sub>3</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>C<sub>T</sub></em> = 10 &mu;F + 22 &mu;F + 18 &mu;F = <strong>50.0 &mu;F</strong> = 50.0 &times; 10<sup>&minus;6</sup> F</div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(b) Total Charge Stored <em>Q<sub>T</sub></em></strong> <em>(multiply total capacitance in Farads by supply voltage):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>Q<sub>T</sub></em> = <em>C<sub>T</sub></em> &times; <em>V<sub>S</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units &amp; 10<sup>n</sup>: <em>Q<sub>T</sub></em> = (50.0 &times; 10<sup>&minus;6</sup> F) &times; 20 V = 1000 &times; 10<sup>&minus;6</sup> C = 1.00 &times; 10<sup>&minus;3</sup> C = <strong>1.00 mC</strong></div>
+
+              <div><strong>(c) Total Stored Electric Energy <em>W<sub>C</sub></em></strong> <em>(always use base unit Farads F for Joules):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>W<sub>C</sub></em> = &frac12; &times; <em>C<sub>T</sub></em> &times; <em>V<sub>S</sub></em><sup>2</sup><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>W<sub>C</sub></em> = 0.5 &times; (50.0 &times; 10<sup>&minus;6</sup> F) &times; (20 V)<sup>2</sup><br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup>: 0.5 &times; 50.0 &times; 400 &times; 10<sup>&minus;6</sup> J = 10,000 &times; 10<sup>&minus;6</sup> J = 0.010 J = 10.0 &times; 10<sup>&minus;3</sup> J = <strong>10.0 mJ</strong></div>
+            </div>`,
             answer: "C<sub>T</sub> = 50.0 &mu;F | Q<sub>T</sub> = 1.00 mC | W<sub>C</sub> = 10.0 mJ (0.010 J)",
             interpretation: "Power-supply filter banks connect capacitors in parallel to multiply total capacitance and energy storage while keeping the same voltage rating across every capacitor."
           })}
@@ -1938,7 +2107,22 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>V<sub>S</sub></em> = 30 V, <em>C<sub>1</sub></em> = 12 &mu;F (series); <em>C<sub>2</sub></em> = 4 &mu;F, <em>C<sub>3</sub></em> = 2 &mu;F (parallel)",
             required: "(a) <em>C<sub>T</sub></em> (&mu;F), (b) <em>Q<sub>T</sub></em> (&mu;C), (c) <em>V<sub>1</sub></em> and <em>V<sub>P</sub></em> (V)",
             formula: "<em>C<sub>P</sub> = C<sub>2</sub> + C<sub>3</sub></em> | <em>C<sub>T</sub> = (C<sub>1</sub>C<sub>P</sub>)/(C<sub>1</sub>+C<sub>P</sub>)</em> | <em>Q<sub>T</sub> = C<sub>T</sub>V<sub>S</sub></em>",
-            steps: "(a) 1. Parallel pair (ADD directly): <em>C<sub>P</sub></em> = 4 + 2 = <strong>6.0 &mu;F</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;2. Series with C<sub>1</sub> (reciprocal): <em>C<sub>T</sub></em> = (12 &times; 6) / (12 + 6) = 72 / 18 = <strong>4.0 &mu;F</strong><br>(b) <em>Q<sub>T</sub></em> = 4.0 &mu;F &times; 30 V = <strong>120.0 &mu;C</strong><br>(c) <em>V<sub>1</sub></em> = 120 / 12 = <strong>10.0 V</strong>; <em>V<sub>P</sub></em> = 120 / 6 = <strong>20.0 V</strong> (Check: 10 + 20 = 30 V ✓)",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Step 1 — Combine Parallel Pair <em>C<sub>P</sub></em></strong> <em>(parallel capacitors ADD directly):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>C<sub>P</sub></em> = <em>C<sub>2</sub></em> + <em>C<sub>3</sub></em> &rArr; Substitute: <em>C<sub>P</sub></em> = 4 &mu;F + 2 &mu;F = <strong>6.0 &mu;F</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(a) Step 2 — Combine Series with <em>C<sub>1</sub></em></strong> <em>(use product-over-sum for two series capacitors):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>C<sub>T</sub></em> = (<em>C<sub>1</sub></em> &times; <em>C<sub>P</sub></em>) / (<em>C<sub>1</sub></em> + <em>C<sub>P</sub></em>)<br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>C<sub>T</sub></em> = (12 &mu;F &times; 6.0 &mu;F) / (12 &mu;F + 6.0 &mu;F) = 72 &mu;F<sup>2</sup> / 18 &mu;F = <strong>4.0 &mu;F</strong> (= 4.0 &times; 10<sup>&minus;6</sup> F)</div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(b) Total Charge Stored <em>Q<sub>T</sub></em></strong> <em>(total capacitance multiplied by supply voltage):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>Q<sub>T</sub></em> = <em>C<sub>T</sub></em> &times; <em>V<sub>S</sub></em><br>
+              &nbsp;&nbsp;&bull; Substitute with Units &amp; 10<sup>n</sup>: <em>Q<sub>T</sub></em> = (4.0 &times; 10<sup>&minus;6</sup> F) &times; 30 V = 120.0 &times; 10<sup>&minus;6</sup> C = <strong>120.0 &mu;C</strong></div>
+
+              <div><strong>(c) Voltages <em>V<sub>1</sub></em> and <em>V<sub>P</sub></em></strong> <em>(rearrange Q = CV &rArr; V = Q / C; 10<sup>&minus;6</sup> cancels top &amp; bottom):</em><br>
+              &nbsp;&nbsp;&bull; <em>V<sub>1</sub></em> = <em>Q<sub>T</sub></em> / <em>C<sub>1</sub></em> = (120.0 &times; 10<sup>&minus;6</sup> C) / (12 &times; 10<sup>&minus;6</sup> F) = <strong>10.0 V</strong><br>
+              &nbsp;&nbsp;&bull; <em>V<sub>P</sub></em> = <em>Q<sub>T</sub></em> / <em>C<sub>P</sub></em> = (120.0 &times; 10<sup>&minus;6</sup> C) / (6.0 &times; 10<sup>&minus;6</sup> F) = <strong>20.0 V</strong> <em>(KVL Check: 10.0 V + 20.0 V = 30.0 V ✓)</em></div>
+            </div>`,
             answer: "C<sub>T</sub> = 4.0 &mu;F | Q<sub>T</sub> = 120.0 &mu;C | V<sub>1</sub> = 10.0 V, V<sub>P</sub> = 20.0 V",
             interpretation: "Solve the parallel capacitor pair by addition first, then combine with the series capacitor using product-over-sum — the exact opposite sequence of a series–parallel resistor network."
           })}
@@ -1969,7 +2153,22 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
             given: "<em>V<sub>S</sub></em> = 20 V | Branch A: <em>C<sub>1</sub></em> = 12 &mu;F, <em>C<sub>2</sub></em> = 6 &mu;F | Branch B: <em>C<sub>3</sub></em> = 16 &mu;F, <em>C<sub>4</sub></em> = 16 &mu;F",
             required: "(a) <em>C<sub>A</sub>, C<sub>B</sub></em>, (b) <em>C<sub>T</sub></em> (&mu;F), (c) <em>Q<sub>T</sub></em> (&mu;C), (d) <em>W<sub>C</sub></em> (mJ)",
             formula: "<em>C<sub>A</sub> = (C<sub>1</sub>C<sub>2</sub>)/(C<sub>1</sub>+C<sub>2</sub>)</em>, <em>C<sub>B</sub> = (C<sub>3</sub>C<sub>4</sub>)/(C<sub>3</sub>+C<sub>4</sub>)</em> | <em>C<sub>T</sub> = C<sub>A</sub> + C<sub>B</sub></em> | <em>W<sub>C</sub> = &frac12;C<sub>T</sub>V<sub>S</sub><sup>2</sup></em>",
-            steps: "(a) Branch A (series): <em>C<sub>A</sub></em> = (12 &times; 6) / (12 + 6) = 72 / 18 = <strong>4.0 &mu;F</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;Branch B (series): <em>C<sub>B</sub></em> = (16 &times; 16) / (16 + 16) = 256 / 32 = <strong>8.0 &mu;F</strong><br>(b) Total capacitance (parallel branches ADD): <em>C<sub>T</sub></em> = 4.0 + 8.0 = <strong>12.0 &mu;F</strong><br>(c) <em>Q<sub>T</sub></em> = 12.0 &mu;F &times; 20 V = <strong>240.0 &mu;C</strong><br>(d) <em>W<sub>C</sub></em> = 0.5 &times; (12 &times; 10<sup>&minus;6</sup>) &times; 20<sup>2</sup> = 0.5 &times; 12 &times; 10<sup>&minus;6</sup> &times; 400 = <strong>0.0024 J = 2.40 mJ</strong>",
+            steps: `<div style="line-height:1.75;">
+              <div style="margin-bottom:0.45rem;"><strong>(a) Series Capacitance of Each Branch</strong> <em>(use product-over-sum for series capacitors in each branch):</em><br>
+              &nbsp;&nbsp;&bull; Branch A: <em>C<sub>A</sub></em> = (<em>C<sub>1</sub></em> &times; <em>C<sub>2</sub></em>) / (<em>C<sub>1</sub></em> + <em>C<sub>2</sub></em>) = (12 &mu;F &times; 6 &mu;F) / (12 &mu;F + 6 &mu;F) = 72 &mu;F<sup>2</sup> / 18 &mu;F = <strong>4.0 &mu;F</strong><br>
+              &nbsp;&nbsp;&bull; Branch B: <em>C<sub>B</sub></em> = (<em>C<sub>3</sub></em> &times; <em>C<sub>4</sub></em>) / (<em>C<sub>3</sub></em> + <em>C<sub>4</sub></em>) = (16 &mu;F &times; 16 &mu;F) / (16 &mu;F + 16 &mu;F) = 256 &mu;F<sup>2</sup> / 32 &mu;F = <strong>8.0 &mu;F</strong></div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(b) Total Equivalent Capacitance <em>C<sub>T</sub></em></strong> <em>(parallel branches ADD directly):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>C<sub>T</sub></em> = <em>C<sub>A</sub></em> + <em>C<sub>B</sub></em> &rArr; Substitute: <em>C<sub>T</sub></em> = 4.0 &mu;F + 8.0 &mu;F = <strong>12.0 &mu;F</strong> = 12.0 &times; 10<sup>&minus;6</sup> F</div>
+
+              <div style="margin-bottom:0.45rem;"><strong>(c) Total Charge Stored <em>Q<sub>T</sub></em></strong> <em>(total capacitance in Farads multiplied by supply voltage):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>Q<sub>T</sub></em> = <em>C<sub>T</sub></em> &times; <em>V<sub>S</sub></em> &rArr; Substitute: <em>Q<sub>T</sub></em> = (12.0 &times; 10<sup>&minus;6</sup> F) &times; 20 V = 240.0 &times; 10<sup>&minus;6</sup> C = <strong>240.0 &mu;C</strong></div>
+
+              <div><strong>(d) Total Stored Electric Energy <em>W<sub>C</sub></em></strong> <em>(convert &mu;F &rarr; &times;10<sup>&minus;6</sup> F so energy is in Joules):</em><br>
+              &nbsp;&nbsp;&bull; Original Equation: <em>W<sub>C</sub></em> = &frac12; &times; <em>C<sub>T</sub></em> &times; <em>V<sub>S</sub></em><sup>2</sup><br>
+              &nbsp;&nbsp;&bull; Substitute with Units: <em>W<sub>C</sub></em> = 0.5 &times; (12.0 &times; 10<sup>&minus;6</sup> F) &times; (20 V)<sup>2</sup><br>
+              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup>: 0.5 &times; 12.0 &times; 400 &times; 10<sup>&minus;6</sup> J = 2400 &times; 10<sup>&minus;6</sup> J = 2.40 &times; 10<sup>&minus;3</sup> J = <strong>2.40 mJ</strong></div>
+            </div>`,
             answer: "C<sub>A</sub> = 4.0 &mu;F, C<sub>B</sub> = 8.0 &mu;F | C<sub>T</sub> = 12.0 &mu;F | Q<sub>T</sub> = 240.0 &mu;C | W<sub>C</sub> = 2.40 mJ",
             interpretation: "Always remember that capacitor combination rules are the exact dual (opposite) of resistor and inductor rules: solve series branches reciprocally first, then add the parallel branches."
           })}

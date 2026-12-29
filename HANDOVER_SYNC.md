@@ -1,7 +1,8 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-29 19:22 (+08:00)  
-> **Latest Synced Commit (100% Graph Audit Complete — Topic 2.4A/B/C Sim Graphs Upgraded):** Upgraded the remaining 4 embedded waveform/curve plots in Topic 2 (`t2-ind-sim-canvas`, `t2-cap-sim-canvas`, and both right-panel plots in `t2-rlc-sim-canvas`) with true 1-2-5 auto-scale Y-axis ticks, X & Y axis titles with SI units, `1τ`/`5τ`/`f_r` value markers, and click/drag interactive probes (double-click to resume) — bringing **100% of all 14 interactive graphs across ILC DJJ20263** up to standard.
+> **Last Updated:** 2026-12-29 19:33 (+08:00)  
+> **Latest Synced Commit (Global Typography & Professional Layout Polish):** Upgraded site-wide typography scale and systematic layout in `assets/css/eet-extras.css` across all 25+ ILC pages (`html` 16.5px desktop / 16px mobile, readable `line-height: 1.72`, larger table/card/KPI/label/badge/caption floors, clean `h3` academic dividers, roomy rounded tables & cards, and responsive mobile polish) + fixed low-contrast dark subtitles on Topic 2.4A–G dark sim headers (`e7e92e4`).
+> - **Previous Sync (`8899872`):** Upgraded the remaining 4 embedded waveform/curve plots in Topic 2 (`t2-ind-sim-canvas`, `t2-cap-sim-canvas`, and both right-panel plots in `t2-rlc-sim-canvas`) with true 1-2-5 auto-scale Y-axis ticks, X & Y axis titles with SI units, `1τ`/`5τ`/`f_r` value markers, and click/drag interactive probes (double-click to resume) — bringing **100% of all 14 interactive graphs across ILC DJJ20263** up to standard.
 > - **Previous Sync (`551c496`):** **Interactive L & C Module in Topic 2 (`topic2.html#sec-lc-interactive` via `scripts/build_topic2.js`):**
 > - **Visual Analogies ("Meet the Duo"):** Inductor (Water Inertia / Flywheel, $v_L = L\,di/dt$, ELI) vs Capacitor (Water Tank, $i_C = C\,dV/dt$, ICE).
 > - **Lab A (`t2-flyback-canvas`):** Auto-scaled interactive click/drag simulator with **RL Switch-OFF Back-EMF Spike** (Flyback Diode ON `-0.7 V` clamped vs OFF danger spike) and **RC Charge/Discharge (`0 → 10τ`)** with `1τ`, `5τ`, `6τ` value markers.

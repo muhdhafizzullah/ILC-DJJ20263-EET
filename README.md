@@ -18,7 +18,11 @@ A mobile-first, zero-dependency **Interactive Learning Course (ILC)** built in v
   - **Topic 3 (Electrical Machines):** 3.1–3.4 + 9 Machine Type SVGs & authentic YouTube links (including Automotive Alternator) + Split-Ring vs. Slip Rings & Back-EMF/Torque–Speed visuals + Animated 3-Phase Induction Motor Canvas & Slip Calculator + **3.5 DOL vs Star–Delta Starting** + **3.6 VFD & Affinity Laws** + **📋 Tutorial 3.1 (`tutorial3_1.html`)**.
   - **Topic 4 (Automation Control System):** 4.1–4.4 + Open-Loop vs. Closed-Loop SVG, Diagram Type SVGs & Sensor Visuals/IEC Symbols + **NPN/PNP Transistor Lab** (Digital Switch vs. Analog Variable Resistor + Flyback), **Active-High vs. Active-Low Fail-Safe Lab**, **H-Bridge Animated Rotor Lab (`Q1–Q4`)** + **Live Digital Logic Gate Bench** (Interactive Gate IC `74xx` & Switch Equivalent circuits for all 7 gates) + **📋 Tutorial 4.1 (`tutorial4_1.html`)**.
   - **Topic 5 (Electrical Measurement & Instrumentation):** 5.1–5.3 + 4-Band Resistor Colour Code Decoder & DMM Safety Trainer + **5.4 Electrical Protection & Earthing** + **5.5 Malaysian Cable Sizing**.
-  - **📋 Timed Randomized Tutorials (`tutorial1_1.html` – `tutorial4_1.html`):** 4 lecturer-gated 60-minute assessments (100-question bank each = 400 total randomized questions), printable Question Sheet download, handwritten-only OCR grading, and AI/digital cheat detection with automatic 50% penalty.
+  - **📋 Timed Randomized Tutorials (`tutorial1_1.html` – `tutorial4_1.html`):** 4 lecturer-gated 60-minute assessments (100-question bank each = 400 total randomized questions), academic-session/date-window scheduling, `🎲 Generate New Random Set (Extra Practice)`, printable Question Sheet download, handwritten-only OCR grading, and AI/digital cheat detection with automatic 50% penalty.
+- **🧪 Diagnostic Assessment System (`diagnostic.html`, `topic1_diagnostic.html` – `topic5_diagnostic.html`, `diagnostic_analytics.html`)**: 28-question / 100-mark Initial Diagnostic (Bloom C1–C4, 19 error tags, printable exam paper) plus 5 end-of-topic sequential diagnostics (37 questions) that unlock Topics 2–5 in order, paired with a 6-tab Lecturer Cohort Analytics & Prerequisite Map portal.
+- **🏅 Student Achievements & Casio fx-570EX Guide (`my_achievements.html`, `calculator_guide.html`)**: Interactive unlock medal map & printable individual achievement certificate with cognitive/domain commentary, plus a dedicated Casio fx-570EX keystroke & SI prefix converter/drill guide with embedded simulator.
+- **🤖 Guarded EET Study Chatbot (`assets/js/eet-chatbot.js`)**: Floating course-only Q&A assistant backed by Gemini AI via Apps Script (`GEMINI_API_KEY`) with 3-layer PII/off-topic/exam-answer guardrails and Admin Dashboard `Chatbot_Logs` audit viewer.
+- **📐 Vertical Whiteboard Working & Shared Interactive Graph Engine (`assets/js/graph-engine.js`)**: 100% of worked examples, 24-topology Reference Studio cases, calculator tutorials, and all 65 diagnostic solutions use stacked vertical equation→rearrangement→`10ⁿ` prefix→SI-unit substitution working (`calcStep`); all 14 interactive waveform/curve plots support 1-2-5 auto-scaling, labelled X/Y axes, value markers, and click/drag probes.
 - **📸 3-Submission Photo-Scan OCR Working Checker (`assets/js/calc-checker.js`)**: Client-side Tesseract.js v5 OCR scanner with automated image-quality/handwriting diagnostics and a strict **3-submission limit** per student per module.
 - **📡 8K-Sharp Live Classroom Slides (`interactive_slides.html`)**: PDF.js vector viewer for all 6 official PDF decks (`assets/slides/*.pdf`), offline 52-slide native vector fallback, and real-time MQTT classroom sync (`pmm/djj20263/live/`).
 - **🔐 3-Layer Auth, 📈 Student Analytics & 🛡️ Admin Dashboard (`login.html`, `student_analytics.html`, `lecturer_dashboard.html`)**:
@@ -39,10 +43,12 @@ A mobile-first, zero-dependency **Interactive Learning Course (ILC)** built in v
 ```text
 ├── AGENTS.md, HANDOVER_SYNC.md, README.md
 ├── index.html, topic1..5.html, tutorial1_1..4_1.html, glossary.html, login.html
+├── diagnostic.html, topic1..5_diagnostic.html, diagnostic_analytics.html
+├── my_achievements.html, calculator_guide.html
 ├── lecturer_dashboard.html, student_analytics.html, interactive_slides.html, circuits_lab.html
 ├── assets/
 │   ├── css/      (style.css, components.css, eet-extras.css)
-│   ├── js/       (auth-config.js, auth.js, tracker.js, app.js, calc-checker.js, ...)
+│   ├── js/       (auth-config.js, auth.js, tracker.js, app.js, calc-checker.js, graph-engine.js, eet-chatbot.js, ...)
 │   ├── img/      (pmm-logo.png)
 │   ├── slides/   (6 official PDF decks; circuits follow IEC 60617)
 │   └── video/    (001-how-single-phase-transformer-works.mp4)

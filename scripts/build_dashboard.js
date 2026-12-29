@@ -86,6 +86,27 @@ const extraCss = `
   }
   .modal-field input:focus, .modal-field select:focus { outline: none; border-color: #1F5FA8; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1rem; flex-wrap: wrap; }
+  /* Clean Table Pagination & Row Limit Bar */
+  .dash-pager {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 0.65rem; margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid #E2E8F0;
+    font-size: 0.82rem; color: #475569;
+  }
+  .pager-left { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+  .pager-limit {
+    padding: 0.3rem 0.55rem; border: 1px solid #CBD5E1; border-radius: 6px;
+    font-size: 0.82rem; font-weight: 700; color: #0B2A4A; background: #FFFFFF; cursor: pointer;
+  }
+  .pager-nav { display: inline-flex; align-items: center; gap: 0.28rem; flex-wrap: wrap; }
+  .pager-btn {
+    min-width: 31px; height: 30px; padding: 0 8px; border: 1px solid #CBD5E1;
+    background: #FFFFFF; color: #0B2A4A; border-radius: 6px; font-size: 0.8rem;
+    font-weight: 700; cursor: pointer; transition: all 0.12s ease;
+  }
+  .pager-btn:hover:not(:disabled):not(.active) { background: #EFF6FF; border-color: #1F5FA8; }
+  .pager-btn.active { background: #0B2A4A; color: #FFE6A8; border-color: #0B2A4A; }
+  .pager-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .pager-ellipsis { padding: 0 4px; color: #64748B; font-weight: 700; }
   @media (max-width: 560px) { .modal-grid { grid-template-columns: 1fr; } }
 `;
 
@@ -117,7 +138,9 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       <a href="#sec-staff" class="quick-menu-link">🛡️ Staff &amp; Admin</a>
       <a href="#sec-records" class="quick-menu-link">📈 Progress Records</a>
       <a href="#sec-chatbot" class="quick-menu-link">🤖 Chatbot Logs</a>
+      <a href="#sec-login-logs" class="quick-menu-link">🔐 Login Logs</a>
       <a href="#sec-setup" class="quick-menu-link">⚙️ Setup Guide</a>
+      <button type="button" id="btn-top-pdf-report" class="sim-btn btn-mini" style="background:#DC2626; color:#FFFFFF; font-weight:800; margin-left:auto;">📄 Student Progress Report (PDF)</button>
     </nav>
 
     <!-- Section 1: Google Sheets Endpoint Configuration -->
@@ -308,10 +331,14 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
     <section class="dash-card" id="sec-students">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
         <h2 style="margin:0; border:none; padding:0;">2. 🎓 Registered Students List (Students Only)</h2>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <select id="filter-student-class" style="padding:0.45rem 0.65rem; border:1px solid #C9D3E0; border-radius:6px; font-size:0.86rem; font-weight:700; color:#0B2A4A;">
+            <option value="">All Classes</option>
+          </select>
           <input type="text" id="filter-student" placeholder="Search name / matric / class / session..." style="padding:0.45rem 0.75rem; border:1px solid #C9D3E0; border-radius:6px; font-size:0.88rem;">
           <button type="button" class="sim-btn admin-only-el" id="btn-add-student" style="background:#16A34A; color:#FFF; display:none;">➕ Add User</button>
-          <button type="button" class="sim-btn" id="btn-export-csv" style="background:#0B2A4A; color:#FFF;">📥 Export CSV (Students)</button>
+          <button type="button" class="sim-btn" id="btn-export-pdf-report" style="background:#DC2626; color:#FFF; font-weight:800;">📄 Progress Report (PDF)</button>
+          <button type="button" class="sim-btn" id="btn-export-csv" style="background:#0B2A4A; color:#FFF;">📥 Export CSV</button>
         </div>
       </div>
       <div id="user-mgmt-msg" style="font-size:0.86rem; font-weight:700; margin-bottom:0.6rem;"></div>
@@ -325,6 +352,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           </tbody>
         </table>
       </div>
+      <div id="pager-students" class="dash-pager"></div>
     </section>
 
     <!-- Section 3: Registered Admin & Staff List (Separate Table) -->
@@ -365,6 +393,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           </tbody>
         </table>
       </div>
+      <div id="pager-records" class="dash-pager"></div>
     </section>
 
     <!-- Section 5: EET Chatbot Question Logs & Guardrail Audit -->
@@ -407,6 +436,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           </tbody>
         </table>
       </div>
+      <div id="pager-chatbot" class="dash-pager"></div>
     </section>
 
     <!-- Section 6: Student Login & Registration Attempt Monitor (Tab: Login_Logs) -->
@@ -444,6 +474,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           </tbody>
         </table>
       </div>
+      <div id="pager-login" class="dash-pager"></div>
     </section>
 
     <!-- Section 7: 2-Minute Setup Guide with 1-Click Copy Code.gs -->
@@ -578,6 +609,83 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       const tbLoginLogs = document.getElementById('tb-login-logs');
       const filterLlStatus = document.getElementById('filter-ll-status');
       const filterLlQuery = document.getElementById('filter-ll-query');
+      const filterStudentClass = document.getElementById('filter-student-class');
+
+      // Reusable Pagination State (default 10 rows/page for tidy tables)
+      const pagerState = {
+        students: { page: 1, limit: 10 },
+        records:  { page: 1, limit: 10 },
+        chatbot:  { page: 1, limit: 10 },
+        login:    { page: 1, limit: 10 }
+      };
+
+      function paginateItems(containerId, items, stateKey, rerenderFn) {
+        const st = pagerState[stateKey];
+        const total = items.length;
+        const limitVal = st.limit === 'ALL' ? Math.max(1, total) : Number(st.limit || 10);
+        const totalPages = Math.max(1, Math.ceil(total / limitVal));
+        if (st.page > totalPages) st.page = totalPages;
+        if (st.page < 1) st.page = 1;
+        const startIdx = (st.page - 1) * limitVal;
+        const endIdx = Math.min(total, startIdx + limitVal);
+        const slice = items.slice(startIdx, endIdx);
+
+        const el = document.getElementById(containerId);
+        if (el) {
+          if (total === 0) {
+            el.innerHTML = '';
+          } else {
+            // Build numbered page list with ellipsis for large page counts
+            const pageNums = [];
+            for (let p = 1; p <= totalPages; p++) {
+              if (p === 1 || p === totalPages || (p >= st.page - 2 && p <= st.page + 2)) {
+                pageNums.push(p);
+              } else if (pageNums[pageNums.length - 1] !== '...') {
+                pageNums.push('...');
+              }
+            }
+            const btnsHtml = pageNums.map(p => {
+              if (p === '...') return '<span class="pager-ellipsis">...</span>';
+              return '<button type="button" class="pager-btn' + (p === st.page ? ' active' : '') + '" data-pg="' + p + '">' + p + '</button>';
+            }).join('');
+
+            const limOpts = [10, 25, 50, 'ALL'].map(v => {
+              const sel = String(st.limit) === String(v) ? ' selected' : '';
+              return '<option value="' + v + '"' + sel + '>' + (v === 'ALL' ? 'All (' + total + ')' : v + ' rows') + '</option>';
+            }).join('');
+
+            el.innerHTML =
+              '<div class="pager-left">' +
+                '<span>Showing <strong>' + (startIdx + 1) + '-' + endIdx + '</strong> of <strong>' + total + '</strong> entries</span>' +
+                '<label style="display:inline-flex; align-items:center; gap:0.35rem;">Show: <select class="pager-limit">' + limOpts + '</select></label>' +
+              '</div>' +
+              '<div class="pager-nav">' +
+                '<button type="button" class="pager-btn" data-pg="' + (st.page - 1) + '"' + (st.page <= 1 ? ' disabled' : '') + '>&laquo; Prev</button>' +
+                btnsHtml +
+                '<button type="button" class="pager-btn" data-pg="' + (st.page + 1) + '"' + (st.page >= totalPages ? ' disabled' : '') + '>Next &raquo;</button>' +
+              '</div>';
+
+            const selEl = el.querySelector('.pager-limit');
+            if (selEl) {
+              selEl.addEventListener('change', () => {
+                st.limit = selEl.value === 'ALL' ? 'ALL' : parseInt(selEl.value, 10);
+                st.page = 1;
+                rerenderFn();
+              });
+            }
+            el.querySelectorAll('.pager-btn[data-pg]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const targetPg = parseInt(btn.getAttribute('data-pg'), 10);
+                if (!isNaN(targetPg) && targetPg >= 1 && targetPg <= totalPages && targetPg !== st.page) {
+                  st.page = targetPg;
+                  rerenderFn();
+                }
+              });
+            });
+          }
+        }
+        return { slice, startIdx };
+      }
 
       function escHtml(v) {
         return String(v == null ? '' : v)
@@ -1545,26 +1653,36 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       function renderStudentsAndStaff(query = '') {
         allUsersMap = {};
         const q = query.trim().toLowerCase();
-        const filtered = allStudents.filter(s =>
-          String(s.name).toLowerCase().includes(q) ||
-          String(s.matric).toLowerCase().includes(q) ||
-          String(s.studentClass).toLowerCase().includes(q) ||
-          String(s.accessCode || '').toLowerCase().includes(q)
-        );
+        const clsFilter = (filterStudentClass && filterStudentClass.value) ? filterStudentClass.value : '';
+        const filtered = allStudents
+          .filter(s => {
+            if (clsFilter && normalizeClassCodeClient(s.studentClass) !== clsFilter) return false;
+            if (!q) return true;
+            return String(s.name).toLowerCase().includes(q) ||
+              String(s.matric).toLowerCase().includes(q) ||
+              String(s.studentClass).toLowerCase().includes(q) ||
+              String(s.accessCode || '').toLowerCase().includes(q);
+          })
+          .sort((a, b) => String(a.matric || '').localeCompare(String(b.matric || ''), undefined, { numeric: true, sensitivity: 'base' }));
+
         if (allStudents.length === 0) {
           studentsTbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#5B6675;">No registered students yet.</td></tr>';
+          paginateItems('pager-students', [], 'students', () => renderStudentsAndStaff(filterInput.value));
         } else if (filtered.length === 0) {
           studentsTbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#5B6675;">No students match your search query.</td></tr>';
+          paginateItems('pager-students', [], 'students', () => renderStudentsAndStaff(filterInput.value));
         } else {
-          studentsTbody.innerHTML = filtered.map((s, idx) => {
-            const key = 'stu_' + idx + '_' + (s.email || s.matric);
+          const { slice, startIdx } = paginateItems('pager-students', filtered, 'students', () => renderStudentsAndStaff(filterInput.value));
+          studentsTbody.innerHTML = slice.map((s, idx) => {
+            const absIdx = startIdx + idx;
+            const key = 'stu_' + absIdx + '_' + (s.email || s.matric);
             allUsersMap[key] = s;
             const sessTag = s.accessCode
               ? \`<br><span style="font-size:0.72rem; color:#7C3AED; font-weight:700;">📅 \${escHtml(s.accessCode)}</span>\`
               : '';
             return \`
             <tr>
-              <td>\${idx + 1}</td>
+              <td>\${absIdx + 1}</td>
               <td><strong>\${escHtml(s.matric)}</strong></td><td>\${escHtml(s.name)}</td>
               <td>\${escHtml(s.email || '-')}</td><td><strong>\${escHtml(s.studentClass || '-')}</strong>\${sessTag}</td>
               <td>\${renderStatusBadge(s.status)}</td>
@@ -1598,6 +1716,13 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         }
       }
 
+      if (filterStudentClass) {
+        filterStudentClass.addEventListener('change', () => {
+          pagerState.students.page = 1;
+          renderStudentsAndStaff(filterInput.value);
+        });
+      }
+
       function renderRecordsTable(query = '') {
         const q = query.trim().toLowerCase();
         const filtered = allRecords.filter(r =>
@@ -1605,13 +1730,16 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           String(r.name).toLowerCase().includes(q) ||
           String(r.studentClass).toLowerCase().includes(q) ||
           String(r.topic).toLowerCase().includes(q)
-        );
+        ).slice().reverse();
         if (allRecords.length === 0) {
           tbRecords.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#5B6675;">No quiz or progress submissions yet.</td></tr>';
+          paginateItems('pager-records', [], 'records', () => renderRecordsTable(filterRecordInput.value));
         } else if (filtered.length === 0) {
           tbRecords.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#5B6675;">No records match your search query.</td></tr>';
+          paginateItems('pager-records', [], 'records', () => renderRecordsTable(filterRecordInput.value));
         } else {
-          tbRecords.innerHTML = filtered.slice().reverse().map(r => {
+          const { slice } = paginateItems('pager-records', filtered, 'records', () => renderRecordsTable(filterRecordInput.value));
+          tbRecords.innerHTML = slice.map(r => {
             const progDisplay = String(r.progress == null ? '' : r.progress).includes('%') ? r.progress : (r.progress + '%');
             return \`
             <tr>
@@ -1653,13 +1781,16 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
 
         if (allChatbotLogs.length === 0) {
           tbChatbot.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#5B6675;">No student chatbot questions logged yet (ensure latest Code.gs is deployed).</td></tr>';
+          paginateItems('pager-chatbot', [], 'chatbot', renderChatbotLogs);
           return;
         }
         if (filtered.length === 0) {
           tbChatbot.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#5B6675;">No chatbot logs match your filter.</td></tr>';
+          paginateItems('pager-chatbot', [], 'chatbot', renderChatbotLogs);
           return;
         }
-        tbChatbot.innerHTML = filtered.map(l => {
+        const { slice: cbSlice } = paginateItems('pager-chatbot', filtered, 'chatbot', renderChatbotLogs);
+        tbChatbot.innerHTML = cbSlice.map(l => {
           const st = String(l.status || 'ANSWERED').toUpperCase();
           let bg = '#DCFCE7', fg = '#166534';
           if (st === 'UNANSWERED') { bg = '#FEF3C7'; fg = '#92400E'; }
@@ -1717,13 +1848,16 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
 
         if (allLoginLogs.length === 0) {
           tbLoginLogs.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#5B6675;">No login or registration attempts logged yet (deploy latest Code.gs as New version to start recording).</td></tr>';
+          paginateItems('pager-login', [], 'login', renderLoginLogs);
           return;
         }
         if (filtered.length === 0) {
           tbLoginLogs.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#5B6675;">No login attempts match your current filter.</td></tr>';
+          paginateItems('pager-login', [], 'login', renderLoginLogs);
           return;
         }
-        tbLoginLogs.innerHTML = filtered.map(l => {
+        const { slice: llSlice } = paginateItems('pager-login', filtered, 'login', renderLoginLogs);
+        tbLoginLogs.innerHTML = llSlice.map(l => {
           const st = String(l.status || 'FAILED').toUpperCase();
           const isFail = st === 'FAILED';
           const bg = isFail ? '#FEE2E2' : '#DCFCE7';
@@ -1821,6 +1955,12 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             if (clsListEl) {
               clsListEl.textContent = classNames.length ? classNames.map(c => \`\${c} (\${activeClassCounts[c]})\`).join(' • ') : 'No active classes';
             }
+            if (filterStudentClass) {
+              const prevCls = filterStudentClass.value;
+              filterStudentClass.innerHTML = '<option value="">All Classes (' + allStudents.length + ')</option>' +
+                classNames.map(c => '<option value="' + escHtml(c) + '">' + escHtml(c) + ' (' + activeClassCounts[c] + ')</option>').join('');
+              if (prevCls && classNames.includes(prevCls)) filterStudentClass.value = prevCls;
+            }
 
             updateClassSuggestionsUI();
             renderSessionsTable(data.sessions || []);
@@ -1895,8 +2035,161 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
 
       document.getElementById('btn-save-gs').addEventListener('click', loadDashboard);
       document.getElementById('btn-reload-all').addEventListener('click', loadDashboard);
-      filterInput.addEventListener('input', (e) => renderStudentsAndStaff(e.target.value));
-      filterRecordInput.addEventListener('input', (e) => renderRecordsTable(e.target.value));
+      filterInput.addEventListener('input', (e) => { pagerState.students.page = 1; renderStudentsAndStaff(e.target.value); });
+      filterRecordInput.addEventListener('input', (e) => { pagerState.records.page = 1; renderRecordsTable(e.target.value); });
+
+      // === PADLET-READY STUDENT PROGRESS REPORT (PDF / PRINT VIEW) ===
+      function extractTopicNumFromRec(topicStr) {
+        const m = String(topicStr || '').match(/([1-5])/);
+        return m ? parseInt(m[1], 10) : 0;
+      }
+      function extractPctFromRec(progStr, scoreStr) {
+        const pM = String(progStr || '').match(/(\d+(?:\.\d+)?)\s*%/);
+        if (pM) return Math.min(100, Math.round(parseFloat(pM[1])));
+        const pN = parseFloat(progStr);
+        if (!isNaN(pN) && pN >= 0 && pN <= 100) return Math.round(pN);
+        const sM = String(scoreStr || '').match(/(\d+(?:\.\d+)?)\s*%/);
+        if (sM) return Math.min(100, Math.round(parseFloat(sM[1])));
+        return 0;
+      }
+
+      function openStudentProgressPdf() {
+        if (!allStudents || allStudents.length === 0) {
+          alert('No student data loaded yet. Click "Reload All Data" first.');
+          return;
+        }
+        const selectedCls = (filterStudentClass && filterStudentClass.value) ? filterStudentClass.value : '';
+        const targetStudents = allStudents
+          .filter(s => !selectedCls || normalizeClassCodeClient(s.studentClass) === selectedCls)
+          .sort((a, b) => String(a.matric || '').localeCompare(String(b.matric || ''), undefined, { numeric: true, sensitivity: 'base' }));
+
+        if (targetStudents.length === 0) {
+          alert('No students found for the selected class filter.');
+          return;
+        }
+
+        // Aggregate per-student T1..T5 progress and activity counts from allRecords
+        const recByMatric = {};
+        allRecords.forEach(r => {
+          const mat = String(r.matric || '').trim().toUpperCase();
+          if (!mat) return;
+          if (!recByMatric[mat]) recByMatric[mat] = { count: 0, topics: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, lastTs: '' };
+          recByMatric[mat].count++;
+          const tn = extractTopicNumFromRec(r.topic);
+          if (tn >= 1 && tn <= 5) {
+            const pct = extractPctFromRec(r.progress, r.score);
+            if (pct > recByMatric[mat].topics[tn]) recByMatric[mat].topics[tn] = pct;
+          }
+          if (r.timestamp) recByMatric[mat].lastTs = String(r.timestamp);
+        });
+
+        let activeCount = 0;
+        let sumOverall = 0;
+        let totalActivities = 0;
+
+        const rowsData = targetStudents.map((s, idx) => {
+          const mat = String(s.matric || '').trim().toUpperCase();
+          const info = recByMatric[mat] || { count: 0, topics: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, lastTs: '' };
+          const t = info.topics;
+          const overall = Math.round((t[1] + t[2] + t[3] + t[4] + t[5]) / 5);
+          if (info.count > 0 || overall > 0) activeCount++;
+          sumOverall += overall;
+          totalActivities += info.count;
+
+          let statusLbl = 'Not Started', stBg = '#F1F5F9', stFg = '#475569';
+          if (overall >= 80) { statusLbl = 'Excellent'; stBg = '#DCFCE7'; stFg = '#166534'; }
+          else if (overall >= 40) { statusLbl = 'On Track'; stBg = '#DBEAFE'; stFg = '#1E40AF'; }
+          else if (info.count > 0 || overall > 0) { statusLbl = 'In Progress'; stBg = '#FEF3C7'; stFg = '#92400E'; }
+
+          return { idx: idx + 1, matric: mat, name: String(s.name || '').toUpperCase(), cls: String(s.studentClass || '-').toUpperCase(), t, overall, count: info.count, statusLbl, stBg, stFg };
+        });
+
+        const avgOverall = rowsData.length ? Math.round(sumOverall / rowsData.length) : 0;
+        const notStartedCount = rowsData.length - activeCount;
+        const generatedAt = new Date().toLocaleString('en-MY', { dateStyle: 'medium', timeStyle: 'short' });
+        const scopeLabel = selectedCls ? ('Class: ' + selectedCls) : 'All Registered Classes';
+        const logoAbs = new URL('assets/img/pmm-logo.png', window.location.href).href;
+
+        const tableHtml = rowsData.map(r => {
+          const cellPct = (v) => v > 0 ? ('<strong>' + v + '%</strong>') : '<span style="color:#94A3B8;">0%</span>';
+          const barColor = r.overall >= 80 ? '#16A34A' : (r.overall >= 40 ? '#2563EB' : (r.overall > 0 ? '#D97706' : '#CBD5E1'));
+          return '<tr>' +
+            '<td style="text-align:center;">' + r.idx + '</td>' +
+            '<td style="font-weight:800; white-space:nowrap;">' + escHtml(r.matric) + '</td>' +
+            '<td style="font-weight:600;">' + escHtml(r.name) + '</td>' +
+            '<td style="text-align:center; font-weight:700;">' + escHtml(r.cls) + '</td>' +
+            '<td style="text-align:center;">' + cellPct(r.t[1]) + '</td>' +
+            '<td style="text-align:center;">' + cellPct(r.t[2]) + '</td>' +
+            '<td style="text-align:center;">' + cellPct(r.t[3]) + '</td>' +
+            '<td style="text-align:center;">' + cellPct(r.t[4]) + '</td>' +
+            '<td style="text-align:center;">' + cellPct(r.t[5]) + '</td>' +
+            '<td style="min-width:115px;">' +
+              '<div style="display:flex; align-items:center; gap:6px;">' +
+                '<div style="flex:1; height:8px; background:#E2E8F0; border-radius:999px; overflow:hidden;"><div style="width:' + r.overall + '%; height:100%; background:' + barColor + ';"></div></div>' +
+                '<span style="font-weight:800; font-size:11px; min-width:30px; text-align:right;">' + r.overall + '%</span>' +
+              '</div>' +
+            '</td>' +
+            '<td style="text-align:center; font-weight:700;">' + r.count + '</td>' +
+            '<td style="text-align:center;"><span style="background:' + r.stBg + '; color:' + r.stFg + '; padding:2px 8px; border-radius:999px; font-weight:800; font-size:10.5px; white-space:nowrap;">' + r.statusLbl + '</span></td>' +
+          '</tr>';
+        }).join('');
+
+        const win = window.open('', '_blank');
+        if (!win) { alert('Popup blocked! Please allow popups for this site to generate the PDF report.'); return; }
+
+        const pdfHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+          '<title>DJJ20263 Student Progress Report (' + escHtml(scopeLabel) + ')</title>' +
+          '<style>' +
+            '@page { size: A4 landscape; margin: 11mm; }' +
+            'body { font-family: "Segoe UI", Arial, sans-serif; color: #0F172A; margin: 0; padding: 16px; background: #F8FAFC; }' +
+            '.no-print { display: flex; justify-content: space-between; align-items: center; background: #0B2A4A; color: #FFF; padding: 10px 16px; border-radius: 8px; margin-bottom: 14px; }' +
+            '.no-print button { background: #E0A526; color: #0B2A4A; border: none; border-radius: 6px; padding: 8px 16px; font-weight: 800; font-size: 13px; cursor: pointer; }' +
+            '.sheet { background: #FFF; border: 1px solid #CBD5E1; border-radius: 10px; padding: 16px 18px; }' +
+            '.hdr { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #0B2A4A; padding-bottom: 10px; margin-bottom: 12px; gap: 12px; }' +
+            '.hdr-left { display: flex; align-items: center; gap: 12px; }' +
+            '.hdr img { height: 48px; }' +
+            '.hdr h1 { margin: 0; font-size: 17px; color: #0B2A4A; }' +
+            '.hdr p { margin: 2px 0 0; font-size: 12px; color: #475569; }' +
+            '.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }' +
+            '.kpi { background: #F8FAFC; border: 1px solid #CBD5E1; border-top: 3px solid #1F5FA8; border-radius: 8px; padding: 8px 10px; text-align: center; }' +
+            '.kpi-v { font-size: 20px; font-weight: 900; color: #0B2A4A; }' +
+            '.kpi-l { font-size: 11px; color: #475569; font-weight: 700; }' +
+            'table { width: 100%; border-collapse: collapse; font-size: 11.5px; }' +
+            'th { background: #0B2A4A; color: #FFF; padding: 7px 6px; text-align: left; font-weight: 700; }' +
+            'td { padding: 6px 6px; border-bottom: 1px solid #E2E8F0; }' +
+            'tr:nth-child(even) td { background: #F8FAFC; }' +
+            '.ftr { margin-top: 12px; font-size: 10.5px; color: #64748B; display: flex; justify-content: space-between; border-top: 1px solid #E2E8F0; padding-top: 8px; }' +
+            '@media print { body { background: #FFF; padding: 0; } .no-print { display: none !important; } .sheet { border: none; padding: 0; } * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } }' +
+          '</style></head><body>' +
+          '<div class="no-print"><div><strong>📄 Padlet-Ready Student Progress Report</strong> - Choose "Save as PDF" in the print dialog to upload cleanly to Padlet.</div><button type="button" onclick="window.print()">🖨️ Save as PDF / Print</button></div>' +
+          '<div class="sheet">' +
+            '<div class="hdr">' +
+              '<div class="hdr-left"><img src="' + escHtml(logoAbs) + '" alt="PMM"><div><h1>DJJ20263 Electrical &amp; Electronic Technology - Student Progress Report</h1><p>Politeknik Merlimau Melaka (PMM) &bull; Department of Mechanical Engineering (JKM) &bull; <strong>' + escHtml(scopeLabel) + '</strong></p></div></div>' +
+              '<div style="text-align:right; font-size:11.5px; color:#475569;"><strong>Generated:</strong><br>' + escHtml(generatedAt) + '</div>' +
+            '</div>' +
+            '<div class="kpis">' +
+              '<div class="kpi"><div class="kpi-v">' + rowsData.length + '</div><div class="kpi-l">Registered Students</div></div>' +
+              '<div class="kpi" style="border-top-color:#16A34A;"><div class="kpi-v" style="color:#166534;">' + activeCount + '</div><div class="kpi-l">Active on ILC (' + Math.round((activeCount / rowsData.length) * 100) + '%)</div></div>' +
+              '<div class="kpi" style="border-top-color:#D97706;"><div class="kpi-v" style="color:#92400E;">' + notStartedCount + '</div><div class="kpi-l">Not Yet Started</div></div>' +
+              '<div class="kpi" style="border-top-color:#7C3AED;"><div class="kpi-v" style="color:#5B21B6;">' + avgOverall + '%</div><div class="kpi-l">Class Avg Progress (' + totalActivities + ' logs)</div></div>' +
+            '</div>' +
+            '<table><thead><tr>' +
+              '<th style="text-align:center;">#</th><th>Matric No.</th><th>Full Name</th><th style="text-align:center;">Class</th>' +
+              '<th style="text-align:center;">T1</th><th style="text-align:center;">T2</th><th style="text-align:center;">T3</th><th style="text-align:center;">T4</th><th style="text-align:center;">T5</th>' +
+              '<th>Overall Progress</th><th style="text-align:center;">Logs</th><th style="text-align:center;">Status</th>' +
+            '</tr></thead><tbody>' + tableHtml + '</tbody></table>' +
+            '<div class="ftr"><span>ILC DJJ20263 - Interactive Learning Course (Politeknik Merlimau Melaka)</span><span>Privacy Notice: Student emails omitted for safe classroom / Padlet display.</span></div>' +
+          '</div></body></html>';
+
+        win.document.open();
+        win.document.write(pdfHtml);
+        win.document.close();
+      }
+
+      const btnPdfTop = document.getElementById('btn-top-pdf-report');
+      const btnPdfSec = document.getElementById('btn-export-pdf-report');
+      if (btnPdfTop) btnPdfTop.addEventListener('click', openStudentProgressPdf);
+      if (btnPdfSec) btnPdfSec.addEventListener('click', openStudentProgressPdf);
 
       document.getElementById('btn-copy-invite').addEventListener('click', () => {
         const url = urlInput.value.trim();

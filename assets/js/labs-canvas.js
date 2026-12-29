@@ -1715,7 +1715,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
   // LAB 8 (TOPIC 1.1 & TOPIC 5.2/5.3): TWO-WAY INTERACTIVE RESISTOR COLOUR CODE LAB
   // =========================================================================
-  document.querySelectorAll('.res-lab-root').forEach(root => {
+  document.querySelectorAll('[data-res-lab]').forEach(root => {
     const prefix = root.dataset.resLab || 'reslab';
     const COLOR_HEX = {
       black: '#111827', brown: '#78350F', red: '#DC2626', orange: '#EA580C',

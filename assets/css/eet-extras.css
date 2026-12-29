@@ -1465,3 +1465,187 @@ body {
 .res-band3-col.hidden-col {
   display: none;
 }
+
+/* =========================================================================
+   ANIMATED COURSE NOTIFICATION BELL (STUDENT & COURSE UPDATES ONLY)
+   ========================================================================= */
+.eet-notif-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.eet-notif-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.15s ease;
+}
+.eet-notif-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+.eet-notif-bell-icon {
+  display: inline-block;
+  font-size: 1.2rem;
+  line-height: 1;
+  transform-origin: top center;
+}
+@keyframes eetBellRing {
+  0%, 55%, 100% { transform: rotate(0deg); }
+  5% { transform: rotate(16deg); }
+  10% { transform: rotate(-14deg); }
+  15% { transform: rotate(12deg); }
+  20% { transform: rotate(-10deg); }
+  25% { transform: rotate(7deg); }
+  30% { transform: rotate(-5deg); }
+  36% { transform: rotate(0deg); }
+}
+@keyframes eetBadgePulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
+  50% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+}
+.eet-notif-btn.has-unread .eet-notif-bell-icon {
+  animation: eetBellRing 2.6s ease-in-out infinite;
+}
+.eet-notif-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #DC2626;
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #0B2A4A;
+}
+.eet-notif-btn.has-unread .eet-notif-badge {
+  display: inline-flex;
+  animation: eetBadgePulse 2.1s infinite;
+}
+.eet-notif-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 12px;
+  box-shadow: 0 18px 42px rgba(11, 42, 74, 0.28);
+  z-index: 3000;
+  display: none;
+  overflow: hidden;
+  text-align: left;
+}
+.eet-notif-panel.open {
+  display: block;
+}
+.eet-notif-hdr {
+  background: #0B2A4A;
+  color: #FFFFFF;
+  padding: 0.75rem 0.95rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.eet-notif-hdr-title {
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.eet-notif-markall {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFE6A8;
+  border: 1px solid rgba(255, 230, 168, 0.4);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.eet-notif-markall:hover {
+  background: #E0A526;
+  color: #0B2A4A;
+}
+.eet-notif-list {
+  max-height: 370px;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.eet-notif-item {
+  border-bottom: 1px solid #E2E8F0;
+}
+.eet-notif-item:last-child {
+  border-bottom: none;
+}
+.eet-notif-link {
+  display: block;
+  padding: 0.72rem 0.95rem;
+  text-decoration: none;
+  color: #0F172A;
+  transition: background 0.12s ease;
+}
+.eet-notif-link:hover {
+  background: #F1F5F9;
+}
+.eet-notif-item.unread .eet-notif-link {
+  background: #EFF6FF;
+}
+.eet-notif-item.unread .eet-notif-link:hover {
+  background: #DBEAFE;
+}
+.eet-notif-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.2rem;
+}
+.eet-notif-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.eet-notif-date {
+  font-size: 0.72rem;
+  color: #64748B;
+  font-weight: 600;
+}
+.eet-notif-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #0B2A4A;
+  margin-bottom: 0.16rem;
+}
+.eet-notif-desc {
+  font-size: 0.78rem;
+  color: #475569;
+  line-height: 1.4;
+}
+.eet-notif-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2563EB;
+  margin-right: 5px;
+  vertical-align: middle;
+}

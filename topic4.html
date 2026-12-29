@@ -27,6 +27,19 @@
           <input type="text" id="global-search-input" class="search-input" placeholder="Search notes (Press /)..." aria-label="Search notes">
           <span class="search-icon">🔍</span>
         </div>
+        <div class="eet-notif-wrap" id="eet-notif-wrap">
+          <button type="button" id="eet-notif-btn" class="eet-notif-btn" aria-label="Course Notifications" aria-expanded="false" title="Course Updates &amp; Additional Notes">
+            <span class="eet-notif-bell-icon" aria-hidden="true">🔔</span>
+            <span id="eet-notif-badge" class="eet-notif-badge">0</span>
+          </button>
+          <div id="eet-notif-panel" class="eet-notif-panel" role="region" aria-label="Course Notifications">
+            <div class="eet-notif-hdr">
+              <span class="eet-notif-hdr-title">🔔 Course Updates &amp; New Notes</span>
+              <button type="button" id="eet-notif-markall" class="eet-notif-markall">✓ Mark all read</button>
+            </div>
+            <ul id="eet-notif-list" class="eet-notif-list"></ul>
+          </div>
+        </div>
         <img src="assets/img/pmm-logo.png" alt="Politeknik Merlimau Melaka Logo" class="header-logo">
       </div>
     </div>

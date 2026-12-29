@@ -913,4 +913,191 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resizeCanvases();
   })();
+
+  // =========================================================================
+  // ANIMATED COURSE NOTIFICATION BELL (STUDENT & ADDITIONAL NOTES ONLY)
+  // Excludes all Admin / Staff role features & backend items.
+  // =========================================================================
+  (function initCourseNotifications() {
+    const btn = document.getElementById('eet-notif-btn');
+    const badge = document.getElementById('eet-notif-badge');
+    const panel = document.getElementById('eet-notif-panel');
+    const listEl = document.getElementById('eet-notif-list');
+    const markAllBtn = document.getElementById('eet-notif-markall');
+    const wrap = document.getElementById('eet-notif-wrap');
+    if (!btn || !panel || !listEl) return;
+
+    const COURSE_NOTIFICATIONS = [
+      {
+        id: 'n-acdc-loads-2026',
+        tag: '⚡ New Interactive Lab',
+        tagBg: '#DCFCE7', tagFg: '#166534',
+        date: 'New',
+        title: 'DC Power Supply: Smartphone Charger & Light Bulb Dimmer',
+        desc: 'Watch electricity flow live from 230 V AC to a 0-100% USB smartphone charger or dimmable light bulb with variable resistor!',
+        url: 'topic1.html#sec-1-3'
+      },
+      {
+        id: 'n-rcl-simulators-2026',
+        tag: '🎨 New Component Labs',
+        tagBg: '#DBEAFE', tagFg: '#1E40AF',
+        date: 'New',
+        title: 'Interactive Resistor, Capacitor & Inductor Value Decoders',
+        desc: 'Practice reading 4/5-band resistors, 3-digit ceramic & electrolytic capacitors, and copper-wound drum / coil inductors.',
+        url: 'topic1.html#sec-1-1-resistor-code'
+      },
+      {
+        id: 'n-materials-ptable-2026',
+        tag: '✨ Additional Notes',
+        tagBg: '#FEF3C7', tagFg: '#92400E',
+        date: 'Topic 1.1',
+        title: 'Expanded Material Class: Periodic Table & Energy Band Gap',
+        desc: 'Explore Conductors, Semiconductors (Si, Ge) & Insulators with a colour-coded Periodic Table and short video explainer.',
+        url: 'topic1.html#sec-1-1-materials'
+      },
+      {
+        id: 'n-whiteboard-calc-2026',
+        tag: '📐 Study Upgrade',
+        tagBg: '#EDE9FE', tagFg: '#5B21B6',
+        date: 'All Topics',
+        title: 'Step-by-Step Vertical Calculations & Casio fx-570EX Guide',
+        desc: 'Every worked example now shows Equation -> Rearrangement -> 10^n SI Prefix -> Final Answer with Units, plus calculator keystrokes.',
+        url: 'calculator_guide.html'
+      },
+      {
+        id: 'n-t2-lc-interactive-2026',
+        tag: '✨ Additional Notes',
+        tagBg: '#ECFEFF', tagFg: '#155E75',
+        date: 'Topic 2.4',
+        title: 'Interactive L & C Lab: Back-EMF Flyback, RC & RLC Resonance',
+        desc: 'Test flyback diode clamping, RC charging curves, and tune RLC resonance frequency live with click/drag graph probes.',
+        url: 'topic2.html#sec-lc-interactive'
+      },
+      {
+        id: 'n-industrial-ext-2026',
+        tag: '📘 Additional Notes',
+        tagBg: '#FFEDD5', tagFg: '#9A3412',
+        date: 'Topics 1, 3 & 5',
+        title: 'Industrial Notes: 3-Phase Star/Delta, PFC, VFD & Cable Sizing',
+        desc: 'Applied Malaysian engineering notes embedded directly in Topics 1, 3, and 5 with worked industrial examples.',
+        url: 'topic1.html#sec-3phase'
+      }
+    ];
+
+    function getReadStorageKey() {
+      let acct = '';
+      try {
+        if (window.EETAuth && typeof window.EETAuth.getSession === 'function') {
+          const s = window.EETAuth.getSession();
+          if (s && (s.email || s.matric)) acct = String(s.email || s.matric).trim().toLowerCase();
+        }
+      } catch (e) {}
+      return acct ? ('djj20263_notifs_read_v1::' + acct) : 'djj20263_notifs_read_v1';
+    }
+
+    function getReadSet() {
+      try {
+        const raw = localStorage.getItem(getReadStorageKey());
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch (e) { return new Set(); }
+    }
+
+    function saveReadSet(set) {
+      try {
+        localStorage.setItem(getReadStorageKey(), JSON.stringify(Array.from(set)));
+      } catch (e) {}
+    }
+
+    function buildActiveFeed() {
+      const items = COURSE_NOTIFICATIONS.slice();
+      // Add live student progression reminders (never shown for Admin/Staff)
+      try {
+        if (window.EETAuth && !window.EETAuth.isStaffOrAdmin()) {
+          for (let t = 1; t <= 5; t++) {
+            if (window.EETAuth.isTopicSectionsComplete(t) && !window.EETAuth.isTopicDiagnosticDone(t)) {
+              items.unshift({
+                id: 'n-diag-ready-t' + t,
+                tag: '🔓 Unlocked Now',
+                tagBg: '#DCFCE7', tagFg: '#166534',
+                date: 'Action Ready',
+                title: `Topic ${t}.0 Diagnostic Assessment is Ready!`,
+                desc: `You finished all sections in Topic ${t}. Complete this diagnostic to unlock ${t < 5 ? ('Topic ' + (t + 1) + '.0') : 'your full course certificate'}!`,
+                url: `topic${t}_diagnostic.html`
+              });
+              break;
+            }
+          }
+        }
+      } catch (e) {}
+      return items;
+    }
+
+    function renderNotifs() {
+      const readSet = getReadSet();
+      const items = buildActiveFeed();
+      let unreadCount = 0;
+      listEl.innerHTML = items.map(it => {
+        const isUnread = !readSet.has(it.id);
+        if (isUnread) unreadCount++;
+        return `
+          <li class="eet-notif-item${isUnread ? ' unread' : ''}" data-nid="${it.id}">
+            <a href="${it.url}" class="eet-notif-link">
+              <div class="eet-notif-meta">
+                <span class="eet-notif-tag" style="background:${it.tagBg}; color:${it.tagFg};">${it.tag}</span>
+                <span class="eet-notif-date">${it.date}</span>
+              </div>
+              <div class="eet-notif-title">${isUnread ? '<span class="eet-notif-dot"></span>' : ''}${it.title}</div>
+              <div class="eet-notif-desc">${it.desc}</div>
+            </a>
+          </li>`;
+      }).join('');
+
+      if (badge) badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+      btn.classList.toggle('has-unread', unreadCount > 0);
+
+      listEl.querySelectorAll('.eet-notif-item').forEach(li => {
+        li.addEventListener('click', () => {
+          const nid = li.getAttribute('data-nid');
+          if (nid) {
+            const rs = getReadSet();
+            rs.add(nid);
+            saveReadSet(rs);
+            renderNotifs();
+          }
+        });
+      });
+    }
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !panel.classList.contains('open');
+      panel.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+
+    if (markAllBtn) {
+      markAllBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rs = getReadSet();
+        buildActiveFeed().forEach(it => rs.add(it.id));
+        saveReadSet(rs);
+        renderNotifs();
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (panel.classList.contains('open') && wrap && !wrap.contains(e.target)) {
+        panel.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && panel.classList.contains('open')) {
+        panel.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    renderNotifs();
+  })();
 });

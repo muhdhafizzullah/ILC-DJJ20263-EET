@@ -1,7 +1,8 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-29 19:02 (+08:00)  
-> **Latest Synced Commit (Topic 2.4E Interactive Back-EMF Flyback, RC & RLC Resonance Lab):** **Interactive L & C Module in Topic 2 (`topic2.html#sec-lc-interactive` via `scripts/build_topic2.js`):**
+> **Last Updated:** 2026-12-29 19:22 (+08:00)  
+> **Latest Synced Commit (100% Graph Audit Complete — Topic 2.4A/B/C Sim Graphs Upgraded):** Upgraded the remaining 4 embedded waveform/curve plots in Topic 2 (`t2-ind-sim-canvas`, `t2-cap-sim-canvas`, and both right-panel plots in `t2-rlc-sim-canvas`) with true 1-2-5 auto-scale Y-axis ticks, X & Y axis titles with SI units, `1τ`/`5τ`/`f_r` value markers, and click/drag interactive probes (double-click to resume) — bringing **100% of all 14 interactive graphs across ILC DJJ20263** up to standard.
+> - **Previous Sync (`551c496`):** **Interactive L & C Module in Topic 2 (`topic2.html#sec-lc-interactive` via `scripts/build_topic2.js`):**
 > - **Visual Analogies ("Meet the Duo"):** Inductor (Water Inertia / Flywheel, $v_L = L\,di/dt$, ELI) vs Capacitor (Water Tank, $i_C = C\,dV/dt$, ICE).
 > - **Lab A (`t2-flyback-canvas`):** Auto-scaled interactive click/drag simulator with **RL Switch-OFF Back-EMF Spike** (Flyback Diode ON `-0.7 V` clamped vs OFF danger spike) and **RC Charge/Discharge (`0 → 10τ`)** with `1τ`, `5τ`, `6τ` value markers.
 > - **Lab B (`t2-res-tuner-canvas`):** Live **RLC Resonance & Reactance Crossover Tuner** plotting $X_L(f)$ rising and $X_C(f)$ falling on one auto-scaled graph, highlighting $f_r = 1/(2\pi\sqrt{LC})$, Capacitive vs Inductive dominance shading, `50 Hz TNB` & `Jump to Resonance` presets, and click/drag frequency sweep.

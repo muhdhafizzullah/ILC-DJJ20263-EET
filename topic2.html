@@ -5380,6 +5380,8 @@
         let simT = 0; // seconds (scaled for smooth visual observation)
         let particlePhase = 0;
         let lastTs = 0;
+        let indProbeFrac = null;
+        let indScopeBox = null;
 
         function setMode(m) {
           mode = m;
@@ -5570,106 +5572,180 @@
           ctx.textAlign = 'center';
           ctx.fillText(mode === 'DC' ? 'DC Switch-ON Transient: V, i(t) & Back-EMF vL(t)' : 'AC Waveforms (50 Hz): Supply v(t) vs Lagging i(t)', ox + ow / 2, 28);
 
-          // Scope box & grid
+          // Scope box & grid (with Y-axis ticks, X/Y labels, markers & click/drag probe)
+          const gx = ox + 38, gy = oy, gw = ow - 40, gh = oh - 12;
+          indScopeBox = { l: gx, t: gy, w: gw, h: gh };
           ctx.fillStyle = '#020617';
-          ctx.fillRect(ox, oy, ow, oh);
-          ctx.strokeStyle = '#334155';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(ox, oy, ow, oh);
+          ctx.fillRect(gx, gy, gw, gh);
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(gx, gy, gw, gh);
 
           if (mode === 'DC') {
-            const baseY = oy + oh - 18;
-            const spanY = oh - 36;
-            // Grid lines
-            ctx.strokeStyle = 'rgba(148,163,184,0.18)';
-            for (let g = 1; g <= 5; g++) {
-              const gx = ox + (g / 6) * ow;
-              ctx.beginPath(); ctx.moveTo(gx, oy); ctx.lineTo(gx, oy + oh); ctx.stroke();
-              ctx.fillStyle = '#94A3B8'; ctx.font = '10px system-ui, sans-serif';
-              ctx.fillText(g + 'τ', gx, oy + oh + 14);
+            const yMaxV = window.EETGraph ? window.EETGraph.niceStep(p.V * 1.15, 4) * 4 : Math.ceil(p.V * 1.15 / 5) * 5;
+            const mapX = (tTau) => gx + (tTau / 6) * gw;
+            const mapY = (v) => gy + gh - (v / yMaxV) * gh;
+
+            // Horizontal grid & Y-axis ticks (0 to yMaxV)
+            ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+            ctx.lineWidth = 1;
+            ctx.font = '9.5px system-ui, sans-serif';
+            for (let j = 0; j <= 4; j++) {
+              const vTk = (yMaxV * j) / 4;
+              const y = mapY(vTk);
+              ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke();
+              ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'right';
+              ctx.fillText(Math.round(vTk) + 'V', gx - 5, y + 3.5);
             }
-            ctx.beginPath(); ctx.moveTo(ox, baseY); ctx.lineTo(ox + ow, baseY); ctx.stroke();
+            // Vertical grid & X-axis ticks (0τ to 6τ)
+            for (let g = 0; g <= 6; g++) {
+              const tx = mapX(g);
+              ctx.beginPath(); ctx.moveTo(tx, gy); ctx.lineTo(tx, gy + gh); ctx.stroke();
+              ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'center';
+              ctx.fillText(g + 'τ', tx, gy + gh + 12);
+            }
+            // X & Y Axis Labels
+            ctx.fillStyle = '#E0A526'; ctx.font = 'bold 9.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Time t [τ] (1τ = ' + (p.tau * 1000).toFixed(1) + ' ms) — Click / drag to probe', gx + gw / 2, gy + gh + 25);
+            ctx.save(); ctx.translate(ox + 7, gy + gh / 2); ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Voltage [V]', 0, 0); ctx.restore();
 
             // Constant DC Supply V (Blue)
-            ctx.strokeStyle = '#38BDF8';
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(ox, baseY - spanY); ctx.lineTo(ox + ow, baseY - spanY); ctx.stroke();
+            ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(gx, mapY(p.V)); ctx.lineTo(gx + gw, mapY(p.V)); ctx.stroke();
 
-            // Current rise i(t) = 1 - e^(-t/tau) (Green)
-            ctx.strokeStyle = '#4ADE80';
-            ctx.lineWidth = 2.6;
+            // Current rise i(t) scaled to V height (Green)
+            ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 2.6;
             ctx.beginPath();
-            for (let px = 0; px <= ow; px += 2) {
-              const tTau = (px / ow) * 6;
-              const y = baseY - spanY * (1 - Math.exp(-tTau));
-              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            for (let px = 0; px <= gw; px += 2) {
+              const tTau = (px / gw) * 6;
+              const y = mapY(p.V * (1 - Math.exp(-tTau)));
+              if (px === 0) ctx.moveTo(gx + px, y); else ctx.lineTo(gx + px, y);
             }
             ctx.stroke();
 
-            // Decaying Inductor Back-EMF vL(t) = V * e^(-t/tau) (Red dashed)
+            // Decaying Back-EMF vL(t) = V * e^(-t/tau) (Red dashed)
             ctx.save();
-            ctx.strokeStyle = '#F87171';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = '#F87171'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
             ctx.beginPath();
-            for (let px = 0; px <= ow; px += 2) {
-              const tTau = (px / ow) * 6;
-              const y = baseY - spanY * Math.exp(-tTau);
-              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            for (let px = 0; px <= gw; px += 2) {
+              const tTau = (px / gw) * 6;
+              const y = mapY(p.V * Math.exp(-tTau));
+              if (px === 0) ctx.moveTo(gx + px, y); else ctx.lineTo(gx + px, y);
             }
             ctx.stroke();
             ctx.restore();
 
-            // Live cursor dot at simT
-            const cx = ox + (simT / 6) * ow;
-            const cyI = baseY - spanY * (1 - Math.exp(-simT));
-            ctx.fillStyle = '#4ADE80';
-            ctx.beginPath(); ctx.arc(cx, cyI, 5.5, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+            if (window.EETGraph) {
+              const i1 = p.iDCMax * (1 - Math.exp(-1));
+              window.EETGraph.drawMarkers(ctx, indScopeBox, [
+                { x: mapX(1), y: mapY(p.V * 0.632), color: '#4ADE80', label: '1τ: ' + i1.toFixed(2) + 'A (63%)', pos: 'below' },
+                { x: mapX(5), y: mapY(p.V * 0.993), color: '#38BDF8', label: '5τ: ' + p.iDCMax.toFixed(2) + 'A', pos: 'below' }
+              ]);
+              if (indProbeFrac !== null) {
+                const tTauP = indProbeFrac * 6;
+                const iP = p.iDCMax * (1 - Math.exp(-tTauP));
+                const vLP = p.V * Math.exp(-tTauP);
+                window.EETGraph.drawProbe(ctx, indScopeBox, mapX(tTauP), 't = ' + tTauP.toFixed(2) + 'τ (' + (tTauP * p.tau * 1000).toFixed(1) + ' ms)', [
+                  { color: '#4ADE80', py: mapY(p.V * (1 - Math.exp(-tTauP))), text: 'i(t) = ' + iP.toFixed(2) + ' A' },
+                  { color: '#F87171', py: mapY(vLP), text: 'vL(t) = ' + vLP.toFixed(1) + ' V' }
+                ]);
+              } else {
+                const cx = mapX(simT);
+                const cyI = mapY(p.V * (1 - Math.exp(-simT)));
+                ctx.fillStyle = '#4ADE80'; ctx.beginPath(); ctx.arc(cx, cyI, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+              }
+            }
 
-            // Legend
-            ctx.font = 'bold 10.5px system-ui, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#38BDF8'; ctx.fillText('— Supply V (' + p.V + 'V)', ox + 4, H - 14);
-            ctx.fillStyle = '#4ADE80'; ctx.fillText('— Current i(t)', ox + 132, H - 14);
-            ctx.fillStyle = '#F87171'; ctx.fillText('-- Back-EMF vL(t)', ox + 240, H - 14);
+            ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillStyle = '#38BDF8'; ctx.fillText('— V=' + p.V + 'V', gx, H - 6);
+            ctx.fillStyle = '#4ADE80'; ctx.fillText('— i(t)', gx + 82, H - 6);
+            ctx.fillStyle = '#F87171'; ctx.fillText('-- vL(t)', gx + 132, H - 6);
           } else {
-            const midY = oy + oh / 2;
-            const ampV = oh * 0.40;
-            const ampI = oh * 0.34;
-            ctx.strokeStyle = 'rgba(148,163,184,0.28)';
-            ctx.beginPath(); ctx.moveTo(ox, midY); ctx.lineTo(ox + ow, midY); ctx.stroke();
+            const vPk = p.V * Math.SQRT2;
+            const iPk = p.iACrms * Math.SQRT2;
+            const ySym = window.EETGraph ? window.EETGraph.niceSymmetric(vPk, 2) : { yMax: Math.ceil(vPk * 1.15 / 10) * 10 };
+            const yMaxV = ySym.yMax;
+            const midY = gy + gh / 2;
+            const mapY = (v) => midY - (v / yMaxV) * (gh / 2);
 
-            // Supply Voltage v(t) (Blue)
-            ctx.strokeStyle = '#38BDF8';
-            ctx.lineWidth = 2.4;
+            ctx.strokeStyle = 'rgba(148,163,184,0.16)'; ctx.lineWidth = 1;
+            ctx.font = '9.5px system-ui, sans-serif';
+            for (let j = -2; j <= 2; j++) {
+              const vTk = (yMaxV * j) / 2;
+              const y = mapY(vTk);
+              ctx.strokeStyle = j === 0 ? 'rgba(148,163,184,0.5)' : 'rgba(148,163,184,0.16)';
+              ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke();
+              ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'right';
+              ctx.fillText((vTk > 0 ? '+' : '') + Math.round(vTk) + 'V', gx - 5, y + 3.5);
+            }
+            for (let deg = 0; deg <= 720; deg += 180) {
+              const tx = gx + (deg / 720) * gw;
+              ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+              ctx.beginPath(); ctx.moveTo(tx, gy); ctx.lineTo(tx, gy + gh); ctx.stroke();
+              ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'center';
+              ctx.fillText(deg + '°', tx, gy + gh + 12);
+            }
+            ctx.fillStyle = '#E0A526'; ctx.font = 'bold 9.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Angle ωt [°] (2 Cycles @ 50 Hz) — Click / drag to probe', gx + gw / 2, gy + gh + 25);
+            ctx.save(); ctx.translate(ox + 7, gy + gh / 2); ctx.rotate(-Math.PI / 2);
+            ctx.fillText('v(t) [V]', 0, 0); ctx.restore();
+
+            ctx.save(); ctx.beginPath(); ctx.rect(gx, gy, gw, gh); ctx.clip();
+            ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.4;
             ctx.beginPath();
-            for (let px = 0; px <= ow; px += 2) {
-              const ang = (px / ow) * Math.PI * 4 - simT;
-              const y = midY - Math.sin(ang) * ampV;
-              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            for (let px = 0; px <= gw; px += 2) {
+              const ang = (px / gw) * Math.PI * 4 - simT;
+              const y = mapY(vPk * Math.sin(ang));
+              if (px === 0) ctx.moveTo(gx + px, y); else ctx.lineTo(gx + px, y);
             }
             ctx.stroke();
 
-            // Lagging Current i(t) (Green)
-            ctx.strokeStyle = '#4ADE80';
-            ctx.lineWidth = 2.6;
+            ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 2.6;
             ctx.beginPath();
-            for (let px = 0; px <= ow; px += 2) {
-              const ang = (px / ow) * Math.PI * 4 - simT - p.phiRad;
-              const y = midY - Math.sin(ang) * ampI;
-              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            for (let px = 0; px <= gw; px += 2) {
+              const ang = (px / gw) * Math.PI * 4 - simT - p.phiRad;
+              const y = midY - Math.sin(ang) * (gh * 0.34);
+              if (px === 0) ctx.moveTo(gx + px, y); else ctx.lineTo(gx + px, y);
             }
             ctx.stroke();
+            ctx.restore();
 
-            // Legend
-            ctx.font = 'bold 10.5px system-ui, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#38BDF8'; ctx.fillText('— Supply v(t)', ox + 4, H - 14);
-            ctx.fillStyle = '#4ADE80'; ctx.fillText('— Current i(t) (lags by ' + p.phiDeg.toFixed(1) + '°)', ox + 115, H - 14);
+            if (window.EETGraph && indProbeFrac !== null) {
+              const angP = indProbeFrac * Math.PI * 4 - simT;
+              const vInst = vPk * Math.sin(angP);
+              const iInst = iPk * Math.sin(angP - p.phiRad);
+              window.EETGraph.drawProbe(ctx, indScopeBox, gx + indProbeFrac * gw, 'ωt = ' + (indProbeFrac * 720).toFixed(0) + '° (Paused)', [
+                { color: '#38BDF8', py: mapY(vInst), text: 'v(t) = ' + vInst.toFixed(1) + ' V' },
+                { color: '#4ADE80', py: midY - Math.sin(angP - p.phiRad) * (gh * 0.34), text: 'i(t) = ' + iInst.toFixed(2) + ' A' }
+              ]);
+            }
+
+            ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillStyle = '#38BDF8'; ctx.fillText('— v(t) (±' + vPk.toFixed(0) + 'V)', gx, H - 6);
+            ctx.fillStyle = '#4ADE80'; ctx.fillText('— i(t) (lags ' + p.phiDeg.toFixed(1) + '°)', gx + 122, H - 6);
           }
 
           requestAnimationFrame(render);
+        }
+
+        if (window.EETGraph) {
+          window.EETGraph.bindPointerProbe(
+            cv,
+            () => indScopeBox,
+            (frac, cx) => {
+              if (!indScopeBox || cx < indScopeBox.l - 6) return;
+              paused = true;
+              if (btnPause) btnPause.textContent = '▶ Play';
+              indProbeFrac = frac;
+            },
+            () => {
+              indProbeFrac = null;
+              paused = false;
+              if (btnPause) btnPause.textContent = '⏸ Pause';
+            }
+          );
         }
 
         slV.addEventListener('input', updateStats);
@@ -5876,6 +5952,8 @@
         let simT = 0;
         let particlePhase = 0;
         let lastTs = 0;
+        let capProbeFrac = null;
+        let capScopeBox = null;
 
         function setMode(m) {
           mode = m;
@@ -6065,101 +6143,171 @@
           ctx.textAlign = 'center';
           ctx.fillText(mode === 'DC' ? 'DC Charging Transient: V, vC(t) & Decaying i(t)' : 'AC Waveforms (50 Hz): Supply v(t) vs Leading i(t)', ox + ow / 2, 28);
 
+          const gx = ox + 38, gy = oy, gw = ow - 40, gh = oh - 12;
+          capScopeBox = { l: gx, t: gy, w: gw, h: gh };
           ctx.fillStyle = '#020617';
-          ctx.fillRect(ox, oy, ow, oh);
-          ctx.strokeStyle = '#334155';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(ox, oy, ow, oh);
+          ctx.fillRect(gx, gy, gw, gh);
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(gx, gy, gw, gh);
 
           if (mode === 'DC') {
-            const baseY = oy + oh - 18;
-            const spanY = oh - 36;
-            ctx.strokeStyle = 'rgba(148,163,184,0.18)';
-            for (let g = 1; g <= 5; g++) {
-              const gx = ox + (g / 6) * ow;
-              ctx.beginPath(); ctx.moveTo(gx, oy); ctx.lineTo(gx, oy + oh); ctx.stroke();
-              ctx.fillStyle = '#94A3B8'; ctx.font = '10px system-ui, sans-serif';
-              ctx.fillText(g + 'τ', gx, oy + oh + 14);
+            const yMaxV = window.EETGraph ? window.EETGraph.niceStep(p.V * 1.15, 4) * 4 : Math.ceil(p.V * 1.15 / 5) * 5;
+            const mapX = (tTau) => gx + (tTau / 6) * gw;
+            const mapY = (v) => gy + gh - (v / yMaxV) * gh;
+
+            ctx.strokeStyle = 'rgba(148,163,184,0.16)'; ctx.lineWidth = 1;
+            ctx.font = '9.5px system-ui, sans-serif';
+            for (let j = 0; j <= 4; j++) {
+              const vTk = (yMaxV * j) / 4;
+              const y = mapY(vTk);
+              ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke();
+              ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'right';
+              ctx.fillText(Math.round(vTk) + 'V', gx - 5, y + 3.5);
             }
-            ctx.beginPath(); ctx.moveTo(ox, baseY); ctx.lineTo(ox + ow, baseY); ctx.stroke();
+            for (let g = 0; g <= 6; g++) {
+              const tx = mapX(g);
+              ctx.beginPath(); ctx.moveTo(tx, gy); ctx.lineTo(tx, gy + gh); ctx.stroke();
+              ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'center';
+              ctx.fillText(g + 'τ', tx, gy + gh + 12);
+            }
+            ctx.fillStyle = '#E0A526'; ctx.font = 'bold 9.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Time t [τ] (1τ = ' + (p.tau * 1000).toFixed(2) + ' ms) — Click / drag to probe', gx + gw / 2, gy + gh + 25);
+            ctx.save(); ctx.translate(ox + 7, gy + gh / 2); ctx.rotate(-Math.PI / 2);
+            ctx.fillText('vC(t) [V]', 0, 0); ctx.restore();
 
-            // Constant DC Supply V (Blue)
-            ctx.strokeStyle = '#38BDF8';
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(ox, baseY - spanY); ctx.lineTo(ox + ow, baseY - spanY); ctx.stroke();
+            ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(gx, mapY(p.V)); ctx.lineTo(gx + gw, mapY(p.V)); ctx.stroke();
 
-            // Capacitor Voltage rise vC(t) = V(1 - e^(-t/tau)) (Purple/Amber)
-            ctx.strokeStyle = '#C084FC';
-            ctx.lineWidth = 2.6;
+            ctx.strokeStyle = '#C084FC'; ctx.lineWidth = 2.6;
             ctx.beginPath();
-            for (let px = 0; px <= ow; px += 2) {
-              const tTau = (px / ow) * 6;
-              const y = baseY - spanY * (1 - Math.exp(-tTau));
-              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            for (let px = 0; px <= gw; px += 2) {
+              const tTau = (px / gw) * 6;
+              const y = mapY(p.V * (1 - Math.exp(-tTau)));
+              if (px === 0) ctx.moveTo(gx + px, y); else ctx.lineTo(gx + px, y);
             }
             ctx.stroke();
 
-            // Decaying Charging Current i(t) = (V/R)e^(-t/tau) (Green dashed)
             ctx.save();
-            ctx.strokeStyle = '#4ADE80';
-            ctx.lineWidth = 2.2;
-            ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 2.1; ctx.setLineDash([5, 4]);
             ctx.beginPath();
-            for (let px = 0; px <= ow; px += 2) {
-              const tTau = (px / ow) * 6;
-              const y = baseY - spanY * Math.exp(-tTau);
-              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            for (let px = 0; px <= gw; px += 2) {
+              const tTau = (px / gw) * 6;
+              const y = mapY(p.V * Math.exp(-tTau));
+              if (px === 0) ctx.moveTo(gx + px, y); else ctx.lineTo(gx + px, y);
             }
             ctx.stroke();
             ctx.restore();
 
-            const cx = ox + (simT / 6) * ow;
-            const cyV = baseY - spanY * (1 - Math.exp(-simT));
-            ctx.fillStyle = '#C084FC';
-            ctx.beginPath(); ctx.arc(cx, cyV, 5.5, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+            if (window.EETGraph) {
+              window.EETGraph.drawMarkers(ctx, capScopeBox, [
+                { x: mapX(1), y: mapY(p.V * 0.632), color: '#C084FC', label: '1τ: ' + (p.V * 0.632).toFixed(1) + 'V (63%)', pos: 'below' },
+                { x: mapX(5), y: mapY(p.V * 0.993), color: '#38BDF8', label: '5τ: ' + p.V.toFixed(1) + 'V', pos: 'below' }
+              ]);
+              if (capProbeFrac !== null) {
+                const tTauP = capProbeFrac * 6;
+                const vCP = p.V * (1 - Math.exp(-tTauP));
+                const iCP = p.iDCInit * Math.exp(-tTauP);
+                window.EETGraph.drawProbe(ctx, capScopeBox, mapX(tTauP), 't = ' + tTauP.toFixed(2) + 'τ (' + (tTauP * p.tau * 1000).toFixed(1) + ' ms)', [
+                  { color: '#C084FC', py: mapY(vCP), text: 'vC(t) = ' + vCP.toFixed(2) + ' V' },
+                  { color: '#4ADE80', py: mapY(p.V * Math.exp(-tTauP)), text: 'i(t) = ' + iCP.toFixed(2) + ' A' }
+                ]);
+              } else {
+                const cx = mapX(simT);
+                const cyV = mapY(p.V * (1 - Math.exp(-simT)));
+                ctx.fillStyle = '#C084FC'; ctx.beginPath(); ctx.arc(cx, cyV, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+              }
+            }
 
-            ctx.font = 'bold 10.5px system-ui, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#38BDF8'; ctx.fillText('— Supply V (' + p.V + 'V)', ox + 4, H - 14);
-            ctx.fillStyle = '#C084FC'; ctx.fillText('— Cap Voltage vC(t)', ox + 126, H - 14);
-            ctx.fillStyle = '#4ADE80'; ctx.fillText('-- Current i(t)', ox + 262, H - 14);
+            ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillStyle = '#38BDF8'; ctx.fillText('— V=' + p.V + 'V', gx, H - 6);
+            ctx.fillStyle = '#C084FC'; ctx.fillText('— vC(t)', gx + 82, H - 6);
+            ctx.fillStyle = '#4ADE80'; ctx.fillText('-- i(t)', gx + 144, H - 6);
           } else {
-            const midY = oy + oh / 2;
-            const ampV = oh * 0.40;
-            const ampI = oh * 0.34;
-            ctx.strokeStyle = 'rgba(148,163,184,0.28)';
-            ctx.beginPath(); ctx.moveTo(ox, midY); ctx.lineTo(ox + ow, midY); ctx.stroke();
+            const vPk = p.V * Math.SQRT2;
+            const iPk = p.iACrms * Math.SQRT2;
+            const ySym = window.EETGraph ? window.EETGraph.niceSymmetric(vPk, 2) : { yMax: Math.ceil(vPk * 1.15 / 10) * 10 };
+            const yMaxV = ySym.yMax;
+            const midY = gy + gh / 2;
+            const mapY = (v) => midY - (v / yMaxV) * (gh / 2);
 
-            // Supply Voltage v(t) (Blue)
-            ctx.strokeStyle = '#38BDF8';
-            ctx.lineWidth = 2.4;
+            ctx.strokeStyle = 'rgba(148,163,184,0.16)'; ctx.lineWidth = 1;
+            ctx.font = '9.5px system-ui, sans-serif';
+            for (let j = -2; j <= 2; j++) {
+              const vTk = (yMaxV * j) / 2;
+              const y = mapY(vTk);
+              ctx.strokeStyle = j === 0 ? 'rgba(148,163,184,0.5)' : 'rgba(148,163,184,0.16)';
+              ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke();
+              ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'right';
+              ctx.fillText((vTk > 0 ? '+' : '') + Math.round(vTk) + 'V', gx - 5, y + 3.5);
+            }
+            for (let deg = 0; deg <= 720; deg += 180) {
+              const tx = gx + (deg / 720) * gw;
+              ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+              ctx.beginPath(); ctx.moveTo(tx, gy); ctx.lineTo(tx, gy + gh); ctx.stroke();
+              ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'center';
+              ctx.fillText(deg + '°', tx, gy + gh + 12);
+            }
+            ctx.fillStyle = '#E0A526'; ctx.font = 'bold 9.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Angle ωt [°] (2 Cycles @ 50 Hz) — Click / drag to probe', gx + gw / 2, gy + gh + 25);
+            ctx.save(); ctx.translate(ox + 7, gy + gh / 2); ctx.rotate(-Math.PI / 2);
+            ctx.fillText('v(t) [V]', 0, 0); ctx.restore();
+
+            ctx.save(); ctx.beginPath(); ctx.rect(gx, gy, gw, gh); ctx.clip();
+            ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.4;
             ctx.beginPath();
-            for (let px = 0; px <= ow; px += 2) {
-              const ang = (px / ow) * Math.PI * 4 - simT;
-              const y = midY - Math.sin(ang) * ampV;
-              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            for (let px = 0; px <= gw; px += 2) {
+              const ang = (px / gw) * Math.PI * 4 - simT;
+              const y = mapY(vPk * Math.sin(ang));
+              if (px === 0) ctx.moveTo(gx + px, y); else ctx.lineTo(gx + px, y);
             }
             ctx.stroke();
 
-            // Leading Current i(t) (Green, +phiRad)
-            ctx.strokeStyle = '#4ADE80';
-            ctx.lineWidth = 2.6;
+            ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 2.6;
             ctx.beginPath();
-            for (let px = 0; px <= ow; px += 2) {
-              const ang = (px / ow) * Math.PI * 4 - simT + p.phiRad;
-              const y = midY - Math.sin(ang) * ampI;
-              if (px === 0) ctx.moveTo(ox + px, y); else ctx.lineTo(ox + px, y);
+            for (let px = 0; px <= gw; px += 2) {
+              const ang = (px / gw) * Math.PI * 4 - simT + p.phiRad;
+              const y = midY - Math.sin(ang) * (gh * 0.34);
+              if (px === 0) ctx.moveTo(gx + px, y); else ctx.lineTo(gx + px, y);
             }
             ctx.stroke();
+            ctx.restore();
 
-            ctx.font = 'bold 10.5px system-ui, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#38BDF8'; ctx.fillText('— Supply v(t)', ox + 4, H - 14);
-            ctx.fillStyle = '#4ADE80'; ctx.fillText('— Current i(t) (leads by ' + p.phiDeg.toFixed(1) + '°)', ox + 115, H - 14);
+            if (window.EETGraph && capProbeFrac !== null) {
+              const angP = capProbeFrac * Math.PI * 4 - simT;
+              const vInst = vPk * Math.sin(angP);
+              const iInst = iPk * Math.sin(angP + p.phiRad);
+              window.EETGraph.drawProbe(ctx, capScopeBox, gx + capProbeFrac * gw, 'ωt = ' + (capProbeFrac * 720).toFixed(0) + '° (Paused)', [
+                { color: '#38BDF8', py: mapY(vInst), text: 'v(t) = ' + vInst.toFixed(1) + ' V' },
+                { color: '#4ADE80', py: midY - Math.sin(angP + p.phiRad) * (gh * 0.34), text: 'i(t) = ' + iInst.toFixed(2) + ' A' }
+              ]);
+            }
+
+            ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillStyle = '#38BDF8'; ctx.fillText('— v(t) (±' + vPk.toFixed(0) + 'V)', gx, H - 6);
+            ctx.fillStyle = '#4ADE80'; ctx.fillText('— i(t) (leads ' + p.phiDeg.toFixed(1) + '°)', gx + 122, H - 6);
           }
 
           requestAnimationFrame(render);
+        }
+
+        if (window.EETGraph) {
+          window.EETGraph.bindPointerProbe(
+            cv,
+            () => capScopeBox,
+            (frac, cx) => {
+              if (!capScopeBox || cx < capScopeBox.l - 6) return;
+              paused = true;
+              if (btnPause) btnPause.textContent = '▶ Play';
+              capProbeFrac = frac;
+            },
+            () => {
+              capProbeFrac = null;
+              paused = false;
+              if (btnPause) btnPause.textContent = '⏸ Pause';
+            }
+          );
         }
 
         slV.addEventListener('input', updateStats);
@@ -6201,6 +6349,9 @@
         let simT = 0;
         let particlePhase = 0;
         let lastTs = 0;
+        let rlcWaveProbeFrac = null;
+        let rlcWaveBox = null;
+        let rlcResBox = null;
 
         function getParams() {
           const V = Number(slV.value) || 230;
@@ -6378,27 +6529,51 @@
           ctx.fillStyle = '#38BDF8';
           ctx.fillText('Z=' + p.Z.toFixed(1) + 'Ω  (φ=' + p.phiDeg.toFixed(0) + '°)', tx0 + rLen + 6, ty0 + 16);
 
-          // === RIGHT TOP: LIVE WAVEFORMS v(t) vs i(t) ===
-          const rx = 356, ry1 = 36, rw = W - rx - 18, rh1 = 122;
-          ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 11.5px system-ui, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('AC Waveforms: Supply v(t) vs Current i(t)', rx + rw / 2, 24);
-          ctx.fillStyle = '#020617'; ctx.fillRect(rx, ry1, rw, rh1);
-          ctx.strokeStyle = '#334155'; ctx.strokeRect(rx, ry1, rw, rh1);
+          // === RIGHT TOP: LIVE WAVEFORMS v(t) vs i(t) (Auto-Scale + Axes + Probe) ===
+          const rx = 388, ry1 = 30, rw = W - rx - 14, rh1 = 110;
+          rlcWaveBox = { l: rx, t: ry1, w: rw, h: rh1 };
+          const vPk = p.V * Math.SQRT2;
+          const iPk = p.I * Math.SQRT2;
+          const ySym1 = window.EETGraph ? window.EETGraph.niceSymmetric(vPk, 2) : { yMax: Math.ceil(vPk * 1.15 / 50) * 50 };
+          const yMax1 = ySym1.yMax;
           const mid1 = ry1 + rh1 / 2;
-          ctx.strokeStyle = 'rgba(148,163,184,0.25)';
-          ctx.beginPath(); ctx.moveTo(rx, mid1); ctx.lineTo(rx + rw, mid1); ctx.stroke();
+          const mapY1 = (v) => mid1 - (v / yMax1) * (rh1 / 2);
 
-          // Supply v(t)
+          ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('AC Waveforms: v(t) vs i(t) — Click / drag to probe', rx + rw / 2, 20);
+          ctx.fillStyle = '#020617'; ctx.fillRect(rx, ry1, rw, rh1);
+          ctx.strokeStyle = '#475569'; ctx.strokeRect(rx, ry1, rw, rh1);
+
+          ctx.font = '9px system-ui, sans-serif';
+          for (let j = -2; j <= 2; j++) {
+            const vTk = (yMax1 * j) / 2;
+            const y = mapY1(vTk);
+            ctx.strokeStyle = j === 0 ? 'rgba(148,163,184,0.45)' : 'rgba(148,163,184,0.14)';
+            ctx.beginPath(); ctx.moveTo(rx, y); ctx.lineTo(rx + rw, y); ctx.stroke();
+            if (j === -2 || j === 0 || j === 2) {
+              ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'right';
+              ctx.fillText((vTk > 0 ? '+' : '') + Math.round(vTk) + 'V', rx - 4, y + 3);
+            }
+          }
+          [0, 360, 720].forEach(deg => {
+            const tx = rx + (deg / 720) * rw;
+            ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'center';
+            ctx.fillText(deg + '°', tx, ry1 + rh1 + 11);
+          });
+          ctx.save(); ctx.fillStyle = '#E0A526'; ctx.font = 'bold 9px system-ui, sans-serif';
+          ctx.translate(rx - 36, ry1 + rh1 / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center';
+          ctx.fillText('v [V]', 0, 0); ctx.restore();
+
+          ctx.save(); ctx.beginPath(); ctx.rect(rx, ry1, rw, rh1); ctx.clip();
           ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.2;
           ctx.beginPath();
           for (let px = 0; px <= rw; px += 2) {
             const ang = (px / rw) * Math.PI * 4 - simT;
-            const y = mid1 - Math.sin(ang) * (rh1 * 0.38);
+            const y = mapY1(vPk * Math.sin(ang));
             if (px === 0) ctx.moveTo(rx + px, y); else ctx.lineTo(rx + px, y);
           }
           ctx.stroke();
 
-          // Current i(t) scaled by resonance ratio
           const iAmp = rh1 * (0.14 + 0.24 * iPeakRatio);
           ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 2.5;
           ctx.beginPath();
@@ -6408,21 +6583,52 @@
             if (px === 0) ctx.moveTo(rx + px, y); else ctx.lineTo(rx + px, y);
           }
           ctx.stroke();
+          ctx.restore();
 
-          ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'left';
-          ctx.fillStyle = '#38BDF8'; ctx.fillText('— v(t)', rx + 6, ry1 + 14);
-          ctx.fillStyle = '#4ADE80'; ctx.fillText('— i(t) (' + (Math.abs(p.phiDeg) < 2 ? 'In-Phase!' : (p.phiDeg > 0 ? 'Lags ' + p.phiDeg.toFixed(0) + '°' : 'Leads ' + Math.abs(p.phiDeg).toFixed(0) + '°')) + ')', rx + 58, ry1 + 14);
+          if (window.EETGraph && rlcWaveProbeFrac !== null) {
+            const angP = rlcWaveProbeFrac * Math.PI * 4 - simT;
+            const vInst = vPk * Math.sin(angP);
+            const iInst = iPk * Math.sin(angP - p.phiRad);
+            window.EETGraph.drawProbe(ctx, rlcWaveBox, rx + rlcWaveProbeFrac * rw, 'ωt=' + (rlcWaveProbeFrac * 720).toFixed(0) + '°', [
+              { color: '#38BDF8', py: mapY1(vInst), text: 'v=' + vInst.toFixed(1) + 'V' },
+              { color: '#4ADE80', py: mid1 - Math.sin(angP - p.phiRad) * iAmp, text: 'i=' + iInst.toFixed(2) + 'A' }
+            ]);
+          }
 
-          // === RIGHT BOTTOM: RESONANCE CURVE (CURRENT I vs FREQUENCY f) ===
-          const ry2 = 186, rh2 = 122;
-          ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 11.5px system-ui, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('Series Resonance Curve: Current I (A) vs Frequency f (Hz)', rx + rw / 2, 178);
+          ctx.font = 'bold 9.5px system-ui, sans-serif'; ctx.textAlign = 'left';
+          ctx.fillStyle = '#38BDF8'; ctx.fillText('— v(t)', rx + 5, ry1 + 12);
+          ctx.fillStyle = '#4ADE80'; ctx.fillText('— i(t) (' + (Math.abs(p.phiDeg) < 2 ? 'In-Phase!' : (p.phiDeg > 0 ? 'Lags ' + p.phiDeg.toFixed(0) + '°' : 'Leads ' + Math.abs(p.phiDeg).toFixed(0) + '°')) + ')', rx + 48, ry1 + 12);
+
+          // === RIGHT BOTTOM: RESONANCE CURVE (Auto-Scale Y + Axes + Click/Drag Freq) ===
+          const ry2 = 176, rh2 = 122;
+          rlcResBox = { l: rx, t: ry2, w: rw, h: rh2 };
+          ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('Series Resonance Curve: I (A) vs f (Hz) — Click / drag to tune f', rx + rw / 2, 166);
           ctx.fillStyle = '#020617'; ctx.fillRect(rx, ry2, rw, rh2);
-          ctx.strokeStyle = '#334155'; ctx.strokeRect(rx, ry2, rw, rh2);
+          ctx.strokeStyle = '#475569'; ctx.strokeRect(rx, ry2, rw, rh2);
 
           const fMin = 10, fMax = 200;
           const iMaxRes = p.V / p.R;
-          // Draw curve
+          const iScaleMax = window.EETGraph ? window.EETGraph.niceStep(iMaxRes * 1.15, 4) * 4 : Math.ceil(iMaxRes * 1.15);
+          const mapResX = (fp) => rx + ((fp - fMin) / (fMax - fMin)) * rw;
+          const mapResY = (cur) => ry2 + rh2 - (cur / iScaleMax) * rh2;
+
+          ctx.font = '9px system-ui, sans-serif';
+          for (let j = 0; j <= 4; j++) {
+            const cTk = (iScaleMax * j) / 4;
+            const y = mapResY(cTk);
+            ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+            ctx.beginPath(); ctx.moveTo(rx, y); ctx.lineTo(rx + rw, y); ctx.stroke();
+            if (j === 0 || j === 2 || j === 4) {
+              ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'right';
+              ctx.fillText((cTk >= 10 ? cTk.toFixed(0) : cTk.toFixed(1)) + 'A', rx - 4, y + 3);
+            }
+          }
+          ctx.save(); ctx.fillStyle = '#E0A526'; ctx.font = 'bold 9px system-ui, sans-serif';
+          ctx.translate(rx - 36, ry2 + rh2 / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center';
+          ctx.fillText('I [A]', 0, 0); ctx.restore();
+
+          ctx.save(); ctx.beginPath(); ctx.rect(rx, ry2, rw, rh2); ctx.clip();
           ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2.4;
           ctx.beginPath();
           for (let fp = fMin; fp <= fMax; fp += 1) {
@@ -6430,39 +6636,74 @@
             const xc = 1 / (2 * Math.PI * fp * p.C);
             const z = Math.hypot(p.R, xl - xc);
             const cur = p.V / z;
-            const x = rx + ((fp - fMin) / (fMax - fMin)) * rw;
-            const y = ry2 + rh2 - 12 - (cur / iMaxRes) * (rh2 - 26);
+            const x = mapResX(fp), y = mapResY(cur);
             if (fp === fMin) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
           ctx.stroke();
 
-          // Resonance frequency dashed line if in range
           if (p.fr >= fMin && p.fr <= fMax) {
-            const fx = rx + ((p.fr - fMin) / (fMax - fMin)) * rw;
-            ctx.save();
+            const fx = mapResX(p.fr);
             ctx.strokeStyle = '#FBBF24'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
-            ctx.beginPath(); ctx.moveTo(fx, ry2 + 4); ctx.lineTo(fx, ry2 + rh2); ctx.stroke();
-            ctx.restore();
-            ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 9.5px system-ui, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('fr=' + p.fr.toFixed(1) + 'Hz', Math.min(rx + rw - 34, Math.max(rx + 34, fx)), ry2 + 13);
+            ctx.beginPath(); ctx.moveTo(fx, ry2); ctx.lineTo(fx, ry2 + rh2); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.restore();
+
+          if (window.EETGraph && p.fr >= fMin && p.fr <= fMax) {
+            window.EETGraph.drawMarkers(ctx, rlcResBox, [
+              { x: mapResX(p.fr), y: mapResY(iMaxRes), color: '#22C55E', label: 'fr=' + p.fr.toFixed(1) + 'Hz (' + iMaxRes.toFixed(1) + 'A)', pos: 'below' }
+            ]);
           }
 
-          // Current operating dot (f, I)
-          const opX = rx + ((p.f - fMin) / (fMax - fMin)) * rw;
-          const opY = ry2 + rh2 - 12 - (p.I / iMaxRes) * (rh2 - 26);
+          const opX = mapResX(p.f);
+          const opY = mapResY(p.I);
           ctx.fillStyle = '#F59E0B';
           ctx.beginPath(); ctx.arc(opX, opY, 6, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.8; ctx.stroke();
+          if (window.EETGraph) {
+            const pillTxt = p.f + 'Hz, ' + p.I.toFixed(2) + 'A';
+            ctx.font = 'bold 9.5px system-ui, sans-serif';
+            const pw = ctx.measureText(pillTxt).width + 10;
+            const pxB = Math.max(rx + 4, Math.min(rx + rw - pw - 4, opX - pw / 2));
+            const pyB = Math.max(ry2 + 4, opY - 22);
+            ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.fillRect(pxB, pyB, pw, 15);
+            ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1; ctx.strokeRect(pxB, pyB, pw, 15);
+            ctx.fillStyle = '#FDE68A'; ctx.textAlign = 'center'; ctx.fillText(pillTxt, pxB + pw / 2, pyB + 11);
+          }
 
-          // X-axis tick labels
-          ctx.fillStyle = '#94A3B8'; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = '#94A3B8'; ctx.font = '9.5px system-ui, sans-serif'; ctx.textAlign = 'center';
           [10, 50, 100, 150, 200].forEach(tk => {
-            const tx = rx + ((tk - fMin) / (fMax - fMin)) * rw;
-            ctx.fillText(tk + ' Hz', tx, ry2 + rh2 + 14);
+            ctx.fillText(tk + 'Hz', mapResX(tk), ry2 + rh2 + 12);
           });
+          ctx.fillStyle = '#E0A526'; ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.fillText('Frequency f [Hz]', rx + rw / 2, ry2 + rh2 + 25);
 
           requestAnimationFrame(render);
         }
+
+        cv.style.cursor = 'crosshair';
+        cv.style.touchAction = 'none';
+        let rlcDragTarget = null;
+        function handleRlcPtr(e) {
+          const r = cv.getBoundingClientRect();
+          const cx = (e.clientX - r.left) * (cv.width / r.width);
+          const cy = (e.clientY - r.top) * (cv.height / r.height);
+          if (rlcDragTarget === 'wave' || (!rlcDragTarget && rlcWaveBox && cx >= rlcWaveBox.l && cx <= rlcWaveBox.l + rlcWaveBox.w && cy >= rlcWaveBox.t && cy <= rlcWaveBox.t + rlcWaveBox.h)) {
+            rlcDragTarget = 'wave';
+            paused = true;
+            if (btnPause) btnPause.textContent = '▶ Play';
+            rlcWaveProbeFrac = Math.max(0, Math.min(1, (cx - rlcWaveBox.l) / rlcWaveBox.w));
+          } else if (rlcDragTarget === 'res' || (!rlcDragTarget && rlcResBox && cx >= rlcResBox.l && cx <= rlcResBox.l + rlcResBox.w && cy >= rlcResBox.t && cy <= rlcResBox.t + rlcResBox.h)) {
+            rlcDragTarget = 'res';
+            const frac = Math.max(0, Math.min(1, (cx - rlcResBox.l) / rlcResBox.w));
+            slF.value = Math.round(10 + frac * 190);
+            updateStats();
+          }
+        }
+        cv.addEventListener('pointerdown', (e) => { rlcDragTarget = null; handleRlcPtr(e); });
+        cv.addEventListener('pointermove', (e) => { if (rlcDragTarget) handleRlcPtr(e); });
+        cv.addEventListener('pointerup', () => { rlcDragTarget = null; });
+        cv.addEventListener('dblclick', () => { rlcWaveProbeFrac = null; paused = false; if (btnPause) btnPause.textContent = '⏸ Pause'; });
 
         [slV, slF, slR, slL, slC].forEach(s => s.addEventListener('input', updateStats));
         if (btnRes) {

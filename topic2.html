@@ -81,6 +81,7 @@
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-inductor" class="toc-link">&rdsh; 2.4.7A Inductor (L) Circuits (4 Types)</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-capacitor" class="toc-link">&rdsh; 2.4.7B Capacitor (C) Circuits (4 Types)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-ac-rlc-wave" class="toc-link">📈 AC Waveforms: R, L, C &amp; Leading/Lagging</a></div></li>
+        <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-lc-interactive" class="toc-link">🎯 2.4E Interactive Lab: Back-EMF, RC &amp; Resonance</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-dc-vs-ac" class="toc-link">2.5 DC vs AC Behaviour (R–C, R–L, R–L–C)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-rc-circuits" class="toc-link">2.7–2.9 R–C, R–L &amp; R–L–C (4 Topologies)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-live-calc" class="toc-link">2.10 🔒 Fixed-Value Reference Studio (24)</a></div></li>
@@ -2531,6 +2532,119 @@
             <div style="width:100%; aspect-ratio:16/9; background:#000;">
               <iframe src="https://www.youtube-nocookie.com/embed/5KQBgmvRHnA?rel=0" title="Resistor vs Capacitor vs Inductor — Why They Behave So Differently? (Prof MAD)" loading="lazy" style="width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2.4E: INTERACTIVE L & C DC/AC, FLYBACK BACK-EMF & RESONANCE TUNER -->
+      <section id="sec-lc-interactive" class="topic-section open">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-toggle-icon">▶</span>
+            <h2 class="section-title">🎯 2.4E Interactive Lab: L &amp; C Analogies, Back-EMF Flyback, RC Transients &amp; Resonance Tuner <span class="auth-badge badge-supp">Interactive Visual Module</span></h2>
+          </div>
+        </div>
+        <div class="section-body">
+          <!-- Meet the Duo: Simple Engineering Analogies -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:0.9rem; margin-bottom:1.1rem;">
+            <div style="background:linear-gradient(135deg,#FFF7ED 0%,#FFFFFF 100%); border:1.5px solid #FDBA74; border-left:5px solid #EA580C; border-radius:10px; padding:0.9rem 1rem;">
+              <div style="font-weight:800; color:#9A3412; font-size:0.98rem; margin-bottom:0.3rem;">🌀 Inductor (<var>L</var>) = Water Inertia / Heavy Flywheel</div>
+              <div style="font-size:0.86rem; color:#334155; line-height:1.55;">
+                &bull; <strong>Hates sudden CURRENT change</strong> (<var>v</var><sub>L</sub> = <var>L</var> &middot; d<var>i</var>/d<var>t</var>).<br>
+                &bull; <strong>DC Steady State:</strong> Short circuit (<var>v</var><sub>L</sub> = 0 V, <var>X</var><sub>L</sub> = 0 &Omega;).<br>
+                &bull; <strong>Switch-OFF Danger:</strong> Collapsing magnetic field creates a huge <strong>Back-EMF spike</strong> — always fit a <strong>flyback diode</strong> on DC relay coils!<br>
+                &bull; <strong>AC Phase (ELI):</strong> Voltage <strong>LEADS</strong> current by 90&deg;; <var>X</var><sub>L</sub> = 2&pi;<var>fL</var> rises with frequency.
+              </div>
+            </div>
+            <div style="background:linear-gradient(135deg,#F5F3FF 0%,#FFFFFF 100%); border:1.5px solid #C4B5FD; border-left:5px solid #7C3AED; border-radius:10px; padding:0.9rem 1rem;">
+              <div style="font-weight:800; color:#5B21B6; font-size:0.98rem; margin-bottom:0.3rem;">🛢️ Capacitor (<var>C</var>) = Water Tank / Elastic Balloon</div>
+              <div style="font-size:0.86rem; color:#334155; line-height:1.55;">
+                &bull; <strong>Hates sudden VOLTAGE change</strong> (<var>i</var><sub>C</sub> = <var>C</var> &middot; d<var>V</var>/d<var>t</var>).<br>
+                &bull; <strong>DC Steady State:</strong> Open circuit (<var>i</var><sub>C</sub> = 0 A, <var>X</var><sub>C</sub> = &infin; &Omega;).<br>
+                &bull; <strong>DC Transient:</strong> Charges &amp; discharges smoothly with time constant <strong>&tau; = RC</strong> (63.2% at 1&tau;, full at 5&tau;).<br>
+                &bull; <strong>AC Phase (ICE):</strong> Current <strong>LEADS</strong> voltage by 90&deg;; <var>X</var><sub>C</sub> = 1/(2&pi;<var>fC</var>) drops with frequency.
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE LAB A: RL BACK-EMF FLYBACK DIODE & RC CHARGE/DISCHARGE SIMULATOR -->
+          <div class="sim-card" style="margin-bottom:1.25rem;">
+            <div class="sim-header">
+              <span>⚡ Lab A: DC Transient Simulator — RL Back-EMF (Flyback Diode) &amp; RC Charge/Discharge</span>
+              <span>Auto-Scale + Click / Drag Probe</span>
+            </div>
+            <div class="sim-body">
+              <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem; align-items:center;">
+                <button type="button" class="sim-btn" id="lc-mode-rl" style="background:#0B2A4A; color:#FFE6A8;">🌀 RL Switch-OFF &amp; Back-EMF Spike</button>
+                <button type="button" class="sim-btn" id="lc-mode-rc" style="background:#E2E8F0; color:#0B2A4A;">🔋 RC Charge &amp; Discharge (0 &rarr; 10&tau;)</button>
+                <label id="lc-flyback-wrap" style="display:inline-flex; align-items:center; gap:6px; background:#FEF3C7; border:1.5px solid #F59E0B; color:#78350F; padding:5px 11px; border-radius:8px; font-size:0.84rem; font-weight:800; cursor:pointer;">
+                  <input type="checkbox" id="lc-flyback-chk"> 🛡️ Flyback Diode Protection (ON / OFF)
+                </label>
+              </div>
+              <div class="sim-controls" style="margin-bottom:0.75rem;">
+                <div class="sim-field">
+                  <label for="lc-vs">DC Supply <var>V</var><sub>S</sub>: <strong id="lc-vs-lbl">24 V</strong></label>
+                  <input type="range" id="lc-vs" min="5" max="48" step="1" value="24">
+                </div>
+                <div class="sim-field">
+                  <label for="lc-r">Resistance <var>R</var>: <strong id="lc-r-lbl">24 &Omega;</strong></label>
+                  <input type="range" id="lc-r" min="10" max="200" step="2" value="24">
+                </div>
+                <div class="sim-field">
+                  <label for="lc-comp-val" id="lc-comp-title">Inductance <var>L</var>: <strong id="lc-comp-lbl">120 mH</strong></label>
+                  <input type="range" id="lc-comp-val" min="20" max="500" step="10" value="120">
+                </div>
+              </div>
+              <div style="border-radius:8px; overflow:hidden; border:1.5px solid #334155; background:#0F172A; margin-bottom:0.75rem;">
+                <canvas id="t2-flyback-canvas" width="760" height="295" style="width:100%; height:auto; display:block;"></canvas>
+              </div>
+              <div id="t2-flyback-info" class="sim-output"></div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE LAB B: LIVE RLC RESONANCE & REACTANCE CROSSOVER TUNER -->
+          <div class="sim-card" style="margin-bottom:1.25rem;">
+            <div class="sim-header">
+              <span>🎯 Lab B: Live RLC Resonance Tuner (<var>X</var><sub>L</sub> vs <var>X</var><sub>C</sub> Crossover &amp; <var>f</var><sub>r</sub>)</span>
+              <span>Click / Drag Graph to Sweep Frequency</span>
+            </div>
+            <div class="sim-body">
+              <div class="sim-controls" style="margin-bottom:0.75rem;">
+                <div class="sim-field">
+                  <label for="res-r">Resistance <var>R</var>: <strong id="res-r-lbl">30 &Omega;</strong></label>
+                  <input type="range" id="res-r" min="5" max="100" step="5" value="30">
+                </div>
+                <div class="sim-field">
+                  <label for="res-l">Inductance <var>L</var>: <strong id="res-l-lbl">100 mH</strong></label>
+                  <input type="range" id="res-l" min="20" max="400" step="10" value="100">
+                </div>
+                <div class="sim-field">
+                  <label for="res-c">Capacitance <var>C</var>: <strong id="res-c-lbl">100 &mu;F</strong></label>
+                  <input type="range" id="res-c" min="10" max="250" step="5" value="100">
+                </div>
+                <div class="sim-field">
+                  <label for="res-f">Frequency <var>f</var>: <strong id="res-f-lbl">50 Hz</strong></label>
+                  <input type="range" id="res-f" min="5" max="200" step="1" value="50">
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+                <button type="button" class="sim-btn" id="res-btn-50" style="background:#1F5FA8; color:#FFF; font-size:0.8rem; padding:5px 11px;">🇲🇾 50 Hz (Malaysia TNB)</button>
+                <button type="button" class="sim-btn" id="res-btn-fr" style="background:#16A34A; color:#FFF; font-size:0.8rem; padding:5px 11px;">🎯 Jump to Resonance (<var>f</var><sub>r</sub>)</button>
+              </div>
+              <div style="border-radius:8px; overflow:hidden; border:1.5px solid #334155; background:#0F172A; margin-bottom:0.75rem;">
+                <canvas id="t2-res-tuner-canvas" width="760" height="300" style="width:100%; height:auto; display:block;"></canvas>
+              </div>
+              <div id="t2-res-tuner-info" class="sim-output"></div>
+            </div>
+          </div>
+
+          <!-- QUICK 5-MCQ INTERACTIVE CHECKPOINT -->
+          <div style="background:#F8FAFC; border:1.5px solid #CBD5E1; border-radius:10px; padding:1rem 1.1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.7rem;">
+              <strong style="color:#0B2A4A; font-size:0.98rem;">✅ Quick Check: Inductors &amp; Capacitors in DC &amp; AC (5 MCQs)</strong>
+              <span id="lc-mcq-score" style="background:#0B2A4A; color:#FFE6A8; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:800;">Score: 0 / 5</span>
+            </div>
+            <div id="lc-quick-quiz" style="display:flex; flex-direction:column; gap:0.75rem;"></div>
           </div>
         </div>
       </section>
@@ -6876,6 +6990,480 @@
 
         updateReadout();
         requestAnimationFrame(render);
+      })();
+
+      // ================================================================
+      // 2.4E LAB A: DC RL BACK-EMF (FLYBACK DIODE) & RC CHARGE/DISCHARGE
+      // ================================================================
+      (function initFlybackAndRcLab() {
+        const cv = document.getElementById('t2-flyback-canvas');
+        if (!cv || !cv.getContext) return;
+        const ctx = cv.getContext('2d');
+        const btnRL = document.getElementById('lc-mode-rl');
+        const btnRC = document.getElementById('lc-mode-rc');
+        const fbWrap = document.getElementById('lc-flyback-wrap');
+        const fbChk = document.getElementById('lc-flyback-chk');
+        const slVs = document.getElementById('lc-vs');
+        const slR = document.getElementById('lc-r');
+        const slC = document.getElementById('lc-comp-val');
+        const lblVs = document.getElementById('lc-vs-lbl');
+        const lblR = document.getElementById('lc-r-lbl');
+        const lblCompTitle = document.getElementById('lc-comp-title');
+        const infoEl = document.getElementById('t2-flyback-info');
+
+        let mode = 'RL';
+        let probeFrac = null;
+        let plotBox = null;
+
+        function setMode(next) {
+          mode = next;
+          probeFrac = null;
+          if (mode === 'RL') {
+            btnRL.style.background = '#0B2A4A'; btnRL.style.color = '#FFE6A8';
+            btnRC.style.background = '#E2E8F0'; btnRC.style.color = '#0B2A4A';
+            fbWrap.style.display = 'inline-flex';
+            slR.min = 10; slR.max = 200; slR.step = 2; slR.value = 24;
+            slC.min = 20; slC.max = 500; slC.step = 10; slC.value = 120;
+          } else {
+            btnRC.style.background = '#0B2A4A'; btnRC.style.color = '#FFE6A8';
+            btnRL.style.background = '#E2E8F0'; btnRL.style.color = '#0B2A4A';
+            fbWrap.style.display = 'none';
+            slR.min = 1; slR.max = 20; slR.step = 1; slR.value = 5;
+            slC.min = 10; slC.max = 470; slC.step = 10; slC.value = 100;
+          }
+          draw();
+        }
+
+        function draw() {
+          const Vs = Number(slVs.value) || 24;
+          const Rval = Number(slR.value) || 24;
+          const Cval = Number(slC.value) || 120;
+          lblVs.textContent = Vs + ' V';
+
+          const pad = { l: 64, r: 22, t: 28, b: 36 };
+          const W = cv.width, H = cv.height;
+
+          if (mode === 'RL') {
+            const R = Rval;
+            const L = Cval * 1e-3;
+            const tauMs = (L / R) * 1000;
+            const Imax = Vs / R;
+            const hasDiode = !!(fbChk && fbChk.checked);
+            lblR.textContent = R + ' Ω';
+            lblCompTitle.innerHTML = 'Inductance <var>L</var>: <strong id="lc-comp-lbl">' + Cval + ' mH</strong>';
+
+            // Timeline: 0..5*tau (Switch ON rising), 5*tau..8*tau (Switch OPEN at t = 5*tau)
+            const tSwitch = 5 * tauMs;
+            const tMax = 8 * tauMs;
+            const spikePeak = hasDiode ? -0.7 : -Math.min(400, Math.max(120, Math.round(Vs * 8 + Imax * 45)));
+            const yMin = hasDiode ? -Math.max(10, Math.ceil(Vs * 0.4 / 5) * 5) : Math.floor(spikePeak * 1.15 / 50) * 50;
+            const yMax = Math.ceil(Vs * 1.3 / 10) * 10;
+
+            const g = window.EETGraph.drawGrid(ctx, W, H, pad, {
+              xMin: 0, xMax: tMax, yMin: yMin, yMax: yMax,
+              xTicks: 8, yTicks: 6,
+              xLabel: 'Time t [ms]  (Switch OPENS at t = 5τ = ' + tSwitch.toFixed(1) + ' ms) — Click / drag to probe',
+              yLabel: 'Inductor Voltage vL(t) [V]'
+            });
+            plotBox = g;
+
+            function evalVL(tMs) {
+              if (tMs < tSwitch) return Vs * Math.exp(-tMs / tauMs);
+              const dt = tMs - tSwitch;
+              if (hasDiode) return -0.7 * Math.exp(-dt / Math.max(0.2, tauMs));
+              return spikePeak * Math.exp(-dt / Math.max(0.15, tauMs * 0.12));
+            }
+            function evalIL(tMs) {
+              if (tMs < tSwitch) return Imax * (1 - Math.exp(-tMs / tauMs));
+              const dt = tMs - tSwitch;
+              const decayTau = hasDiode ? tauMs : Math.max(0.15, tauMs * 0.12);
+              return Imax * Math.exp(-dt / decayTau);
+            }
+
+            // Switch-OFF vertical line
+            const xSw = g.mapX(tSwitch);
+            ctx.save();
+            ctx.strokeStyle = '#F59E0B';
+            ctx.setLineDash([5, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(xSw, pad.t); ctx.lineTo(xSw, H - pad.b); ctx.stroke();
+            ctx.restore();
+
+            // Plot vL(t)
+            ctx.save();
+            ctx.beginPath(); ctx.rect(pad.l, pad.t, g.plotW, g.plotH); ctx.clip();
+            ctx.strokeStyle = hasDiode ? '#22C55E' : '#EF4444';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            for (let i = 0; i <= 320; i++) {
+              const t = (tMax * i) / 320;
+              const x = g.mapX(t), y = g.mapY(evalVL(t));
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Legend
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = hasDiode ? '#4ADE80' : '#FCA5A5';
+            ctx.fillText(hasDiode ? '━ vL(t) Protected by Flyback Diode (Clamped at -0.7 V)' : '━ vL(t) UNPROTECTED Back-EMF Spike (' + spikePeak + ' V!)', pad.l + 8, 18);
+
+            window.EETGraph.drawMarkers(ctx, g, [
+              { x: g.mapX(tauMs), y: g.mapY(evalVL(tauMs)), color: '#38BDF8', label: '1τ: ' + evalVL(tauMs).toFixed(1) + 'V', pos: 'above' },
+              { x: g.mapX(tSwitch + 0.05), y: g.mapY(spikePeak), color: hasDiode ? '#22C55E' : '#EF4444', label: hasDiode ? 'Clamped: -0.7 V' : 'Spike: ' + spikePeak + ' V!', pos: 'above' }
+            ]);
+
+            if (probeFrac !== null) {
+              const tP = tMax * probeFrac;
+              const vP = evalVL(tP);
+              const iP = evalIL(tP);
+              window.EETGraph.drawProbe(ctx, g, g.mapX(tP), 't = ' + tP.toFixed(2) + ' ms (' + (tP < tSwitch ? 'ON' : 'OFF') + ')', [
+                { color: hasDiode ? '#22C55E' : '#EF4444', py: g.mapY(vP), text: 'vL(t) = ' + vP.toFixed(1) + ' V' },
+                { color: '#38BDF8', py: g.mapY(0), text: 'iL(t) = ' + (iP * 1000).toFixed(1) + ' mA' }
+              ]);
+            } else {
+              window.EETGraph.drawHint(ctx, g);
+            }
+
+            const statusBadge = hasDiode
+              ? '<span style="background:#DCFCE7; color:#166534; padding:3px 9px; border-radius:999px; font-weight:800;">✅ SAFE: Flyback diode clamps Back-EMF to -0.7 V</span>'
+              : '<span style="background:#FEE2E2; color:#991B1B; padding:3px 9px; border-radius:999px; font-weight:800;">⚠️ DANGER: ' + spikePeak + ' V inductive kickback can destroy PLC / transistor!</span>';
+            infoEl.innerHTML =
+              '<div style="margin-bottom:0.55rem;">' + statusBadge + '</div>' +
+              '<div class="sim-kpi-grid">' +
+                '<div class="sim-kpi"><div class="sim-kpi-val">' + tauMs.toFixed(2) + ' ms</div><div class="sim-kpi-lbl">Time Constant &tau; = L / R</div></div>' +
+                '<div class="sim-kpi"><div class="sim-kpi-val">' + (Imax * 1000).toFixed(1) + ' mA</div><div class="sim-kpi-lbl">Steady-State I = V<sub>S</sub> / R</div></div>' +
+                '<div class="sim-kpi"><div class="sim-kpi-val">' + (0.5 * L * Imax * Imax * 1000).toFixed(2) + ' mJ</div><div class="sim-kpi-lbl">Stored Energy &frac12;LI&sup2;</div></div>' +
+                '<div class="sim-kpi"><div class="sim-kpi-val">' + spikePeak + ' V</div><div class="sim-kpi-lbl">Switch-OFF Back-EMF</div></div>' +
+              '</div>';
+          } else {
+            // RC Charge (0..5tau) + Discharge (5tau..10tau)
+            const R = Rval * 1000;
+            const C = Cval * 1e-6;
+            const tauMs = R * C * 1000;
+            const tHalf = 5 * tauMs;
+            const tMax = 10 * tauMs;
+            const ImaxMa = (Vs / R) * 1000;
+            lblR.textContent = Rval + ' kΩ';
+            lblCompTitle.innerHTML = 'Capacitance <var>C</var>: <strong id="lc-comp-lbl">' + Cval + ' &mu;F</strong>';
+
+            const yMax = Math.ceil(Vs * 1.2 / 5) * 5;
+            const g = window.EETGraph.drawGrid(ctx, W, H, pad, {
+              xMin: 0, xMax: tMax, yMin: 0, yMax: yMax,
+              xTicks: 10, yTicks: 5,
+              xLabel: 'Time t [ms]  (Charge: 0–5τ | Discharge: 5τ–10τ) — Click / drag to probe',
+              yLabel: 'Capacitor Voltage vC(t) [V]'
+            });
+            plotBox = g;
+
+            function evalVC(tMs) {
+              if (tMs <= tHalf) return Vs * (1 - Math.exp(-tMs / tauMs));
+              return Vs * Math.exp(-(tMs - tHalf) / tauMs);
+            }
+            function evalIC(tMs) {
+              if (tMs <= tHalf) return ImaxMa * Math.exp(-tMs / tauMs);
+              return -ImaxMa * Math.exp(-(tMs - tHalf) / tauMs);
+            }
+
+            // Divider at 5tau
+            const xMid = g.mapX(tHalf);
+            ctx.save();
+            ctx.strokeStyle = '#F59E0B';
+            ctx.setLineDash([5, 4]);
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(xMid, pad.t); ctx.lineTo(xMid, H - pad.b); ctx.stroke();
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath(); ctx.rect(pad.l, pad.t, g.plotW, g.plotH); ctx.clip();
+            ctx.strokeStyle = '#A855F7';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let i = 0; i <= 320; i++) {
+              const t = (tMax * i) / 320;
+              const x = g.mapX(t), y = g.mapY(evalVC(t));
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#D8B4FE';
+            ctx.fillText('━ vC(t) Charging (0 → 5τ) & Discharging (5τ → 10τ)', pad.l + 8, 18);
+
+            window.EETGraph.drawMarkers(ctx, g, [
+              { x: g.mapX(tauMs), y: g.mapY(evalVC(tauMs)), color: '#38BDF8', label: '1τ: ' + evalVC(tauMs).toFixed(1) + 'V (63.2%)', pos: 'below' },
+              { x: g.mapX(tHalf), y: g.mapY(evalVC(tHalf)), color: '#22C55E', label: '5τ Full: ' + evalVC(tHalf).toFixed(1) + 'V', pos: 'above' },
+              { x: g.mapX(tHalf + tauMs), y: g.mapY(evalVC(tHalf + tauMs)), color: '#F59E0B', label: '6τ: ' + evalVC(tHalf + tauMs).toFixed(1) + 'V (36.8%)', pos: 'above' }
+            ]);
+
+            if (probeFrac !== null) {
+              const tP = tMax * probeFrac;
+              const vP = evalVC(tP);
+              const iP = evalIC(tP);
+              window.EETGraph.drawProbe(ctx, g, g.mapX(tP), 't = ' + tP.toFixed(1) + ' ms (' + (tP <= tHalf ? 'Charging' : 'Discharging') + ')', [
+                { color: '#C084FC', py: g.mapY(vP), text: 'vC(t) = ' + vP.toFixed(2) + ' V' },
+                { color: '#38BDF8', py: g.mapY(0), text: 'iC(t) = ' + iP.toFixed(2) + ' mA' }
+              ]);
+            } else {
+              window.EETGraph.drawHint(ctx, g);
+            }
+
+            infoEl.innerHTML =
+              '<div class="sim-kpi-grid">' +
+                '<div class="sim-kpi"><div class="sim-kpi-val">' + (tauMs / 1000).toFixed(3) + ' s</div><div class="sim-kpi-lbl">Time Constant &tau; = RC</div></div>' +
+                '<div class="sim-kpi"><div class="sim-kpi-val">' + ((5 * tauMs) / 1000).toFixed(2) + ' s</div><div class="sim-kpi-lbl">Full Charge Time (5&tau;)</div></div>' +
+                '<div class="sim-kpi"><div class="sim-kpi-val">' + ImaxMa.toFixed(2) + ' mA</div><div class="sim-kpi-lbl">Initial Surge I<sub>max</sub> = V<sub>S</sub>/R</div></div>' +
+                '<div class="sim-kpi"><div class="sim-kpi-val">' + (0.5 * C * Vs * Vs * 1000).toFixed(2) + ' mJ</div><div class="sim-kpi-lbl">Stored Energy &frac12;CV&sup2;</div></div>' +
+              '</div>';
+          }
+        }
+
+        btnRL.addEventListener('click', () => setMode('RL'));
+        btnRC.addEventListener('click', () => setMode('RC'));
+        [fbChk, slVs, slR, slC].forEach(el => { if (el) el.addEventListener('input', draw); if (el) el.addEventListener('change', draw); });
+        if (window.EETGraph) {
+          window.EETGraph.bindPointerProbe(
+            cv,
+            () => plotBox,
+            (frac) => { probeFrac = frac; draw(); },
+            () => { probeFrac = null; draw(); }
+          );
+        }
+        draw();
+      })();
+
+      // ================================================================
+      // 2.4E LAB B: LIVE RLC RESONANCE TUNER (XL vs XC CROSSOVER)
+      // ================================================================
+      (function initResonanceTuner() {
+        const cv = document.getElementById('t2-res-tuner-canvas');
+        if (!cv || !cv.getContext) return;
+        const ctx = cv.getContext('2d');
+        const slR = document.getElementById('res-r');
+        const slL = document.getElementById('res-l');
+        const slC = document.getElementById('res-c');
+        const slF = document.getElementById('res-f');
+        const lblR = document.getElementById('res-r-lbl');
+        const lblL = document.getElementById('res-l-lbl');
+        const lblC = document.getElementById('res-c-lbl');
+        const lblF = document.getElementById('res-f-lbl');
+        const btn50 = document.getElementById('res-btn-50');
+        const btnFr = document.getElementById('res-btn-fr');
+        const infoEl = document.getElementById('t2-res-tuner-info');
+
+        let plotBox = null;
+
+        function draw() {
+          const R = Number(slR.value) || 30;
+          const LmH = Number(slL.value) || 100;
+          const CuF = Number(slC.value) || 100;
+          const f = Number(slF.value) || 50;
+          const L = LmH * 1e-3;
+          const C = CuF * 1e-6;
+
+          const fr = 1 / (2 * Math.PI * Math.sqrt(L * C));
+          const XL = 2 * Math.PI * f * L;
+          const XC = 1 / (2 * Math.PI * f * C);
+          const Z = Math.hypot(R, XL - XC);
+          const I230 = 230 / Z;
+          const pf = R / Z;
+
+          lblR.textContent = R + ' Ω';
+          lblL.textContent = LmH + ' mH';
+          lblC.textContent = CuF + ' µF';
+          lblF.textContent = f + ' Hz';
+
+          const fMax = 200;
+          const xlAtMax = 2 * Math.PI * fMax * L;
+          const xAtFr = 2 * Math.PI * fr * L;
+          const rawMaxY = Math.max(80, Math.min(800, Math.max(xlAtMax * 1.05, xAtFr * 2.2)));
+          const yStep = window.EETGraph ? window.EETGraph.niceStep(rawMaxY, 5) : 50;
+          const yMax = yStep * 5;
+
+          const pad = { l: 64, r: 22, t: 28, b: 36 };
+          const g = window.EETGraph.drawGrid(ctx, cv.width, cv.height, pad, {
+            xMin: 0, xMax: fMax, yMin: 0, yMax: yMax,
+            xTicks: 8, yTicks: 5,
+            xLabel: 'Supply Frequency f [Hz] — Click / drag graph to tune frequency live',
+            yLabel: 'Reactance XL, XC [Ω]', yUnit: 'Ω'
+          });
+          plotBox = g;
+
+          // Shade Capacitive (f < fr) vs Inductive (f > fr) regions
+          ctx.save();
+          ctx.beginPath(); ctx.rect(pad.l, pad.t, g.plotW, g.plotH); ctx.clip();
+          const xFr = g.mapX(Math.min(fMax, fr));
+          ctx.fillStyle = 'rgba(168, 85, 247, 0.08)';
+          ctx.fillRect(pad.l, pad.t, Math.max(0, xFr - pad.l), g.plotH);
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.08)';
+          ctx.fillRect(xFr, pad.t, Math.max(0, pad.l + g.plotW - xFr), g.plotH);
+
+          // Resonance vertical line
+          if (fr <= fMax) {
+            ctx.strokeStyle = '#22C55E';
+            ctx.setLineDash([5, 4]);
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(xFr, pad.t); ctx.lineTo(xFr, pad.t + g.plotH); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // Plot XL = 2*pi*f*L (Orange)
+          ctx.strokeStyle = '#FB923C';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          for (let fp = 0; fp <= fMax; fp += 1) {
+            const x = g.mapX(fp), y = g.mapY(2 * Math.PI * fp * L);
+            if (fp === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Plot XC = 1/(2*pi*f*C) (Purple)
+          ctx.strokeStyle = '#C084FC';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          let started = false;
+          for (let fp = 2; fp <= fMax; fp += 1) {
+            const val = 1 / (2 * Math.PI * fp * C);
+            if (val > yMax * 1.1) continue;
+            const x = g.mapX(fp), y = g.mapY(val);
+            if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Legend
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#FB923C'; ctx.fillText('━ XL = 2πfL (Inductive)', pad.l + 8, 18);
+          ctx.fillStyle = '#C084FC'; ctx.fillText('━ XC = 1/(2πfC) (Capacitive)', pad.l + 175, 18);
+          ctx.fillStyle = '#4ADE80'; ctx.fillText('┆ Resonance fr = ' + fr.toFixed(1) + ' Hz', pad.l + 375, 18);
+
+          if (fr <= fMax && xAtFr <= yMax) {
+            window.EETGraph.drawMarkers(ctx, g, [
+              { x: g.mapX(fr), y: g.mapY(xAtFr), color: '#22C55E', label: 'fr=' + fr.toFixed(1) + 'Hz (XL=XC=' + xAtFr.toFixed(0) + 'Ω)', pos: 'above' }
+            ]);
+          }
+
+          // Live operating frequency probe
+          window.EETGraph.drawProbe(ctx, g, g.mapX(f), 'f = ' + f + ' Hz | |Z| = ' + Z.toFixed(1) + ' Ω', [
+            { color: '#FB923C', py: g.mapY(Math.min(yMax, XL)), text: 'XL = ' + XL.toFixed(1) + ' Ω' },
+            { color: '#C084FC', py: g.mapY(Math.min(yMax, XC)), text: 'XC = ' + XC.toFixed(1) + ' Ω' }
+          ]);
+
+          const domBadge = Math.abs(XL - XC) < 2.0
+            ? '<span style="background:#DCFCE7; color:#166534; padding:3px 9px; border-radius:999px; font-weight:800;">🎯 AT RESONANCE (XL ≈ XC → Minimum Z = R, Max Current, PF = 1.00!)</span>'
+            : (XL > XC
+              ? '<span style="background:#FFEDD5; color:#9A3412; padding:3px 9px; border-radius:999px; font-weight:800;">🌀 INDUCTIVE DOMINANCE (XL > XC → Current Lags Voltage)</span>'
+              : '<span style="background:#F3E8FF; color:#6B21A8; padding:3px 9px; border-radius:999px; font-weight:800;">🔋 CAPACITIVE DOMINANCE (XC > XL → Current Leads Voltage)</span>');
+
+          infoEl.innerHTML =
+            '<div style="margin-bottom:0.55rem;">' + domBadge + '</div>' +
+            '<div class="sim-kpi-grid">' +
+              '<div class="sim-kpi"><div class="sim-kpi-val">' + fr.toFixed(2) + ' Hz</div><div class="sim-kpi-lbl">Resonant Freq f<sub>r</sub> = 1/(2&pi;&radic;LC)</div></div>' +
+              '<div class="sim-kpi"><div class="sim-kpi-val">' + Z.toFixed(1) + ' &Omega;</div><div class="sim-kpi-lbl">Impedance |Z| = &radic;(R&sup2;+(X<sub>L</sub>&minus;X<sub>C</sub>)&sup2;)</div></div>' +
+              '<div class="sim-kpi"><div class="sim-kpi-val">' + I230.toFixed(2) + ' A</div><div class="sim-kpi-lbl">Current @ 230 V</div></div>' +
+              '<div class="sim-kpi"><div class="sim-kpi-val">' + pf.toFixed(3) + '</div><div class="sim-kpi-lbl">Power Factor (cos &phi; = R/Z)</div></div>' +
+            '</div>';
+        }
+
+        [slR, slL, slC, slF].forEach(el => { if (el) el.addEventListener('input', draw); });
+        if (btn50) btn50.addEventListener('click', () => { slF.value = 50; draw(); });
+        if (btnFr) btnFr.addEventListener('click', () => {
+          const L = (Number(slL.value) || 100) * 1e-3;
+          const C = (Number(slC.value) || 100) * 1e-6;
+          const fr = 1 / (2 * Math.PI * Math.sqrt(L * C));
+          slF.value = Math.max(5, Math.min(200, Math.round(fr)));
+          draw();
+        });
+        if (window.EETGraph) {
+          window.EETGraph.bindPointerProbe(
+            cv,
+            () => plotBox,
+            (frac) => { slF.value = Math.max(5, Math.min(200, Math.round(frac * 200))); draw(); },
+            () => { slF.value = 50; draw(); }
+          );
+        }
+        draw();
+      })();
+
+      // ================================================================
+      // 2.4E QUICK 5-MCQ CHECKPOINT
+      // ================================================================
+      (function initLcQuickQuiz() {
+        const container = document.getElementById('lc-quick-quiz');
+        const scoreEl = document.getElementById('lc-mcq-score');
+        if (!container) return;
+        const qs = [
+          {
+            q: '1. In a DC circuit at steady state (t >= 5 tau), how do an ideal inductor and an ideal capacitor behave?',
+            opts: ['Inductor = Open circuit; Capacitor = Short circuit', 'Inductor = Short circuit; Capacitor = Open circuit', 'Both act as open circuits', 'Both act as short circuits'],
+            ans: 1,
+            why: 'At DC steady state, di/dt = 0 so vL = 0 V (short circuit), and dV/dt = 0 so iC = 0 A (open circuit).'
+          },
+          {
+            q: '2. Why is a flyback diode installed in reverse-parallel across a 24 V DC relay coil controlled by a PLC?',
+            opts: ['To increase coil resistance', 'To double the DC voltage', 'To safely clamp the high Back-EMF spike (vL = L di/dt) when switching OFF', 'To convert DC into 50 Hz AC'],
+            ans: 2,
+            why: 'Opening the switch causes a massive negative di/dt; the flyback diode clamps the reverse spike to -0.7 V.'
+          },
+          {
+            q: '3. If the AC supply frequency f doubles from 50 Hz to 100 Hz, what happens to XL and XC?',
+            opts: ['XL doubles, while XC halves', 'Both XL and XC double', 'XL halves, while XC doubles', 'Both remain unchanged'],
+            ans: 0,
+            why: 'XL = 2*pi*f*L is directly proportional to f (doubles), while XC = 1/(2*pi*f*C) is inversely proportional (halves).'
+          },
+          {
+            q: '4. In a pure capacitive AC circuit, what is the phase relationship between current and voltage?',
+            opts: ['Voltage leads current by 90 deg', 'Current leads voltage by 90 deg', 'In phase (0 deg)', 'Current lags voltage by 180 deg'],
+            ans: 1,
+            why: 'Remember ICE: in a Capacitor (C), Current (I) leads Voltage (E) by 90 degrees.'
+          },
+          {
+            q: '5. A series RLC circuit has R = 30 ohm, XL = 70 ohm, and XC = 30 ohm. What is the circuit type and impedance |Z|?',
+            opts: ['Inductive, |Z| = 50 ohm', 'Capacitive, |Z| = 50 ohm', 'At resonance, |Z| = 30 ohm', 'Inductive, |Z| = 130 ohm'],
+            ans: 0,
+            why: 'XL > XC so it is inductive; |Z| = sqrt(30^2 + (70 - 30)^2) = sqrt(900 + 1600) = 50 ohm.'
+          }
+        ];
+        const state = {};
+        container.innerHTML = qs.map((item, idx) =>
+          '<div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:0.75rem 0.9rem;">' +
+            '<div style="font-weight:700; color:#0B2A4A; font-size:0.88rem; margin-bottom:0.45rem;">' + item.q + '</div>' +
+            '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.4rem;">' +
+              item.opts.map((opt, oi) =>
+                '<button type="button" class="lc-mcq-btn" data-q="' + idx + '" data-o="' + oi + '" style="text-align:left; padding:6px 10px; border:1px solid #CBD5E1; border-radius:6px; background:#F8FAFC; color:#1E293B; font-size:0.82rem; cursor:pointer; font-weight:600;">' +
+                  String.fromCharCode(65 + oi) + '. ' + opt +
+                '</button>'
+              ).join('') +
+            '</div>' +
+            '<div id="lc-mcq-fb-' + idx + '" style="margin-top:0.45rem; font-size:0.8rem; font-weight:600;"></div>' +
+          '</div>'
+        ).join('');
+
+        container.querySelectorAll('.lc-mcq-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.getAttribute('data-q'));
+            const oi = Number(btn.getAttribute('data-o'));
+            const item = qs[qi];
+            const ok = oi === item.ans;
+            state[qi] = ok;
+            const fb = document.getElementById('lc-mcq-fb-' + qi);
+            if (fb) {
+              fb.style.color = ok ? '#15803D' : '#B91C1C';
+              fb.textContent = (ok ? '✅ Correct! ' : '❌ Not quite. ') + item.why;
+            }
+            container.querySelectorAll('.lc-mcq-btn[data-q="' + qi + '"]').forEach(b => {
+              const bo = Number(b.getAttribute('data-o'));
+              b.style.background = bo === item.ans ? '#DCFCE7' : (bo === oi ? '#FEE2E2' : '#F8FAFC');
+              b.style.borderColor = bo === item.ans ? '#16A34A' : (bo === oi ? '#DC2626' : '#CBD5E1');
+            });
+            const score = Object.values(state).filter(Boolean).length;
+            if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / ' + qs.length;
+          });
+        });
       })();
     });
   </script>

@@ -239,6 +239,13 @@ const EET_SEARCH_INDEX = [
   },
   {
     "topic": "Topic 2.0",
+    "title": "2.4E Interactive Lab: Back-EMF Flyback Diode, RC Charge/Discharge & RLC Resonance Tuner",
+    "url": "topic2.html#sec-lc-interactive",
+    "snippet": "Interactive RL switch-OFF back-EMF & flyback diode protection lab, RC charge/discharge (0-10tau), live XL vs XC resonance crossover tuner (fr = 1/(2pi*sqrt(LC))), analogies, and 5-MCQ checkpoint.",
+    "keywords": "flyback diode back emf inductive kickback rc charge discharge time constant tau resonance tuner fr crossover xl xc eli ice water inertia water tank"
+  },
+  {
+    "topic": "Topic 2.0",
     "title": "2.5 DC vs AC Behaviour & AC Impedance (R-C, R-L & R-L-C)",
     "url": "topic2.html#sec-dc-vs-ac",
     "snippet": "How capacitors and inductors behave in DC steady state vs AC 50 Hz, capacitive reactance XC, inductive reactance XL, and impedance Z.",

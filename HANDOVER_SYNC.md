@@ -1,7 +1,12 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-29 18:55 (+08:00)  
-> **Latest Synced Commit (Interactive Auto-Scale & Click/Drag Graph Engine):** **Site-Wide Interactive Engineering Graph Upgrade (`assets/js/graph-engine.js`):**
+> **Last Updated:** 2026-12-29 19:02 (+08:00)  
+> **Latest Synced Commit (Topic 2.4E Interactive Back-EMF Flyback, RC & RLC Resonance Lab):** **Interactive L & C Module in Topic 2 (`topic2.html#sec-lc-interactive` via `scripts/build_topic2.js`):**
+> - **Visual Analogies ("Meet the Duo"):** Inductor (Water Inertia / Flywheel, $v_L = L\,di/dt$, ELI) vs Capacitor (Water Tank, $i_C = C\,dV/dt$, ICE).
+> - **Lab A (`t2-flyback-canvas`):** Auto-scaled interactive click/drag simulator with **RL Switch-OFF Back-EMF Spike** (Flyback Diode ON `-0.7 V` clamped vs OFF danger spike) and **RC Charge/Discharge (`0 → 10τ`)** with `1τ`, `5τ`, `6τ` value markers.
+> - **Lab B (`t2-res-tuner-canvas`):** Live **RLC Resonance & Reactance Crossover Tuner** plotting $X_L(f)$ rising and $X_C(f)$ falling on one auto-scaled graph, highlighting $f_r = 1/(2\pi\sqrt{LC})$, Capacitive vs Inductive dominance shading, `50 Hz TNB` & `Jump to Resonance` presets, and click/drag frequency sweep.
+> - **Interactive 5-MCQ Instant-Feedback Checkpoint** + Search Index entry (`assets/js/search-data.js`).
+> - **Previous Sync (`4dbd374`):** **Site-Wide Interactive Engineering Graph Upgrade (`assets/js/graph-engine.js`):**
 > - **Shared Engineering Graph Engine (`assets/js/graph-engine.js` loaded on all pages via `scripts/build_helpers.js`):** Provides neat 1-2-5 engineering auto-scaling (`niceStep`, `niceSymmetric`, `niceRange`), academic X & Y axes with units and zero-lines, collision-safe waveform marking point badges (`drawMarkers`), and unified mouse + touch click/drag interactive probe (`bindPointerProbe`, `drawProbe`, double-click to reset).
 > - **Upgraded All 8 Interactive Waveform & Curve Canvases Across Topics 1 & 2:**
 >   1. **Topic 1 — DC/AC Waveform Oscilloscope (`lab-wf-canvas`):** Auto-scales X (2 cycles) & Y (`Vm + |offset|`), labels X/Y axes, displays Peak/Trough/Period marking values, interactive click/drag probe (`t ms`, `ωt°`, `v(t) V`), and 100% English AC summary.

@@ -730,8 +730,155 @@ document.addEventListener('DOMContentLoaded', () => {
     const elDiag = document.getElementById('lab-rect-diag');
     const elInfo = document.getElementById('lab-rect-info');
 
-    let rectProbeFrac = null;
+    let rectProbeFrac = 0;
+    let rectPlaying = true;
+    let rectSpeed = 0.5;
+    let rectLastTs = null;
     let rectScopes = [];
+    let rectStateCache = null;
+
+    const btnPlay = document.getElementById('rect-btn-play');
+    const btnReset = document.getElementById('rect-btn-reset');
+    const selSpeed = document.getElementById('rect-speed');
+    const elLivePhase = document.getElementById('rect-live-phase');
+    const animLayer = document.getElementById('rect-anim-layer');
+    const elInst1 = document.getElementById('rect-inst-1');
+    const elInst2 = document.getElementById('rect-inst-2');
+    const elInst3 = document.getElementById('rect-inst-3');
+    const elInst4 = document.getElementById('rect-inst-4');
+    const elCapState = document.getElementById('lbl-live-cap-state');
+
+    function syncPlayBtn() {
+      if (!btnPlay) return;
+      if (rectPlaying) {
+        btnPlay.textContent = '⏸ Pause';
+        btnPlay.style.background = '#16A34A';
+      } else {
+        btnPlay.textContent = '▶ Resume';
+        btnPlay.style.background = '#D97706';
+      }
+    }
+
+    function samplePolyline(pts, u) {
+      let total = 0;
+      const lens = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+        lens.push(d);
+        total += d;
+      }
+      let target = ((u % 1) + 1) % 1 * total;
+      for (let i = 0; i < lens.length; i++) {
+        if (target <= lens[i] || i === lens.length - 1) {
+          const f = lens[i] > 0 ? target / lens[i] : 0;
+          return [
+            pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f,
+            pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f
+          ];
+        }
+        target -= lens[i];
+      }
+      return pts[0];
+    }
+
+    function renderCircuitFlow(frac) {
+      if (!animLayer || !rectStateCache) return;
+      const st = rectStateCache;
+      const tSpanMs = st.tSpanMs;
+      const tMs = frac * tSpanMs;
+      const sinVal = Math.sin(4 * Math.PI * frac); // 2 full AC cycles across 0..1
+      const posHalf = sinVal >= 0;
+      const acMag = Math.abs(sinVal);
+
+      const v1 = st.fault1 ? 0 : st.VpSec * sinVal;
+      const v2 = (st.fault1 || st.fault2) ? 0 : Math.max(0, Math.abs(v1) - st.VdTotal);
+      const idx = Math.min(st.N, Math.round(frac * st.N));
+      const v3 = (st.fault1 || st.fault3) ? 0 : st.filterArr[idx];
+      const v4 = st.errors.length ? 0 : Math.min(st.Vreg, Math.max(0, v3 - 2.0));
+      const isCharging = !st.fault1 && !st.fault2 && !st.fault3 && v2 >= v3 - 0.15 && v2 > 0.2;
+
+      if (elLivePhase) {
+        const cycLabel = st.errors.length
+          ? '🚫 FAULT — Current Interrupted'
+          : (posHalf ? '⚡ +Half Cycle (D1 & D3 ON)' : '⚡ −Half Cycle (D2 & D4 ON)');
+        elLivePhase.textContent = `${cycLabel}  •  t = ${tMs.toFixed(1)} ms`;
+      }
+      if (elInst1) elInst1.textContent = `${v1 >= 0 ? '+' : ''}${v1.toFixed(2)} V AC`;
+      if (elInst2) elInst2.textContent = `${v2.toFixed(2)} V (${posHalf ? 'D1+D3' : 'D2+D4'})`;
+      if (elInst3) elInst3.textContent = `${v3.toFixed(2)} V (${isCharging ? 'Charging' : 'Discharging'})`;
+      if (elInst4) elInst4.textContent = st.errors.length ? '0.00 V (FAULT)' : `${v4.toFixed(2)} V DC (${(st.IL * 1000).toFixed(0)} mA)`;
+      if (elCapState) {
+        elCapState.textContent = st.errors.length ? 'Fault' : (isCharging ? '▲ Charging' : '▼ Discharging');
+        elCapState.setAttribute('fill', isCharging ? '#15803D' : '#B45309');
+      }
+
+      if (st.errors.length > 0 && st.fault1) {
+        animLayer.innerHTML = '';
+        return;
+      }
+
+      const parts = [];
+      const addDots = (pts, count, offset, color, r, reverse) => {
+        for (let k = 0; k < count; k++) {
+          let u = (offset + k / count) % 1;
+          if (reverse) u = 1 - u;
+          const [x, y] = samplePolyline(pts, u);
+          parts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${color}" stroke="#FFFFFF" stroke-width="1"/>`);
+        }
+      };
+
+      // Phase-driven travel offset
+      const dcOff = (frac * 5) % 1;
+      const acOff = (frac * 4) % 1;
+
+      // 1. Primary & Secondary AC oscillating current dots
+      if (!st.fault1 && acMag > 0.08) {
+        const priTop = [[34, 82], [34, 64], [76, 64]];
+        const priBot = [[76, 132], [34, 132], [34, 110]];
+        const secTop = [[113, 70], [198, 70], [198, 54], [272, 54]];
+        const secBot = [[113, 126], [198, 126], [198, 136], [272, 136]];
+        addDots(priTop, 2, acOff, '#0284C7', 3.4, !posHalf);
+        addDots(priBot, 2, acOff, '#0284C7', 3.4, !posHalf);
+        addDots(secTop, 3, acOff, '#2563EB', 3.8, !posHalf);
+        addDots(secBot, 3, acOff, '#2563EB', 3.8, posHalf);
+      }
+
+      // 2. Active Bridge Rectifier conducting diode pair highlight
+      if (!st.fault1 && !st.fault2 && v2 > 0.1) {
+        if (posHalf) {
+          parts.push('<line x1="272" y1="54" x2="322" y2="95" stroke="#F97316" stroke-width="4.5" stroke-opacity="0.45" stroke-linecap="round"/>');
+          parts.push('<line x1="222" y1="95" x2="272" y2="136" stroke="#F97316" stroke-width="4.5" stroke-opacity="0.45" stroke-linecap="round"/>');
+          addDots([[272, 54], [322, 95]], 2, dcOff, '#EA580C', 3.6, false);
+          addDots([[222, 95], [272, 136]], 2, dcOff, '#EA580C', 3.6, false);
+        } else {
+          parts.push('<line x1="272" y1="136" x2="322" y2="95" stroke="#F97316" stroke-width="4.5" stroke-opacity="0.45" stroke-linecap="round"/>');
+          parts.push('<line x1="222" y1="95" x2="272" y2="54" stroke="#F97316" stroke-width="4.5" stroke-opacity="0.45" stroke-linecap="round"/>');
+          addDots([[272, 136], [322, 95]], 2, dcOff, '#EA580C', 3.6, false);
+          addDots([[222, 95], [272, 54]], 2, dcOff, '#EA580C', 3.6, false);
+        }
+      }
+
+      // 3. Bridge (+) -> Filter Capacitor C1 -> Regulator U1 IN
+      if (!st.fault1 && !st.fault2) {
+        if (isCharging) {
+          addDots([[322, 95], [350, 95], [350, 86], [441, 86]], 3, dcOff, '#DC2626', 3.9, false);
+          addDots([[441, 86], [441, 108]], 1, dcOff, '#CA8A04', 3.5, false);
+        } else {
+          addDots([[441, 108], [441, 86]], 1, dcOff, '#D97706', 3.3, false);
+        }
+        if (!st.errors.length) {
+          addDots([[441, 86], [546, 86]], 3, dcOff, '#DC2626', 3.8, false);
+        }
+      }
+
+      // 4. Regulator U1 OUT -> Load RL -> Common 0 V GND Return
+      if (!st.errors.length) {
+        addDots([[612, 86], [670, 86], [670, 96]], 2, dcOff, '#16A34A', 4.0, false);
+        addDots([[670, 136], [670, 150], [208, 150], [208, 95], [222, 95]], 7, dcOff, '#0F766E', 3.5, false);
+      }
+
+      animLayer.innerHTML = parts.join('');
+    }
 
     function drawMiniScope(x0, y0, w, h, title, color, yMin, yMax, tSpanMs, samplesFn, keyMarker) {
       ctx.fillStyle = '#0B1324';
@@ -976,6 +1123,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const tSpanMs = tSpan * 1000;
+      rectStateCache = { Vs, safeF, VpSec, VdTotal, VpRect, IL, Vreg, Vrpp, VdcUnreg, N, filterArr, tSpanMs, errors, fault1, fault2, fault3, fault4 };
       rectScopes = [];
       drawMiniScope(gap, gap, cw, ch, `1. Transformer (T1): ${isNaN(Vs) ? 0 : Vs} V RMS (${VpSec.toFixed(1)} V Peak)`, fault1 ? '#EF4444' : '#38BDF8', -yScale, yScale, tSpanMs,
         (u) => fault1 ? 0 : VpSec * Math.sin(2 * Math.PI * safeF * (u * tSpan)),
@@ -997,6 +1145,8 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         { u: 0.5, label: errors.length ? '0V' : `${Vreg.toFixed(1)}V DC`, pos: 'below' });
 
+      renderCircuitFlow(rectProbeFrac !== null ? rectProbeFrac : 0);
+
       elInfo.innerHTML = `
         <div class="sim-kpi-grid">
           <div class="sim-kpi"><div class="sim-kpi-val">${VpSec.toFixed(2)} V</div><div class="sim-kpi-lbl">V<sub>p(sec)</sub> = &radic;2 &times; V<sub>s</sub></div></div>
@@ -1013,7 +1163,26 @@ document.addEventListener('DOMContentLoaded', () => {
       if (el) el.addEventListener('input', renderRectLab);
       if (el) el.addEventListener('change', renderRectLab);
     });
-    // Synchronized click/drag probe across all 4 mini-scopes
+    if (btnPlay) {
+      btnPlay.addEventListener('click', () => {
+        rectPlaying = !rectPlaying;
+        rectLastTs = null;
+        syncPlayBtn();
+      });
+    }
+    if (btnReset) {
+      btnReset.addEventListener('click', () => {
+        rectProbeFrac = 0;
+        renderRectLab();
+      });
+    }
+    if (selSpeed) {
+      selSpeed.addEventListener('change', () => {
+        rectSpeed = parseFloat(selSpeed.value) || 0.5;
+      });
+    }
+
+    // Synchronized click/drag probe across all 4 mini-scopes (auto-pauses for inspection)
     rectCanvas.style.cursor = 'crosshair';
     rectCanvas.style.touchAction = 'none';
     let rectDragging = false;
@@ -1024,6 +1193,8 @@ document.addEventListener('DOMContentLoaded', () => {
       for (let s = 0; s < rectScopes.length; s++) {
         const sc = rectScopes[s];
         if (cx >= sc.x0 && cx <= sc.x0 + sc.w && cy >= sc.y0 && cy <= sc.y0 + sc.h) {
+          rectPlaying = false;
+          syncPlayBtn();
           rectProbeFrac = Math.max(0, Math.min(1, (cx - sc.x0) / sc.w));
           renderRectLab();
           return;
@@ -1033,8 +1204,25 @@ document.addEventListener('DOMContentLoaded', () => {
     rectCanvas.addEventListener('pointerdown', (e) => { rectDragging = true; updateRectProbe(e); });
     rectCanvas.addEventListener('pointermove', (e) => { if (rectDragging) updateRectProbe(e); });
     rectCanvas.addEventListener('pointerup', () => { rectDragging = false; });
-    rectCanvas.addEventListener('dblclick', () => { rectProbeFrac = null; renderRectLab(); });
+    rectCanvas.addEventListener('dblclick', () => { rectPlaying = true; rectLastTs = null; syncPlayBtn(); });
+
+    function rectAnimLoop(ts) {
+      if (rectPlaying) {
+        if (rectLastTs !== null) {
+          const dtSec = Math.min(0.05, (ts - rectLastTs) / 1000);
+          rectProbeFrac = ((rectProbeFrac || 0) + dtSec * 0.22 * rectSpeed) % 1;
+          renderRectLab();
+        }
+        rectLastTs = ts;
+      } else {
+        rectLastTs = null;
+      }
+      requestAnimationFrame(rectAnimLoop);
+    }
+
+    syncPlayBtn();
     renderRectLab();
+    requestAnimationFrame(rectAnimLoop);
   }
 
   // =========================================================================

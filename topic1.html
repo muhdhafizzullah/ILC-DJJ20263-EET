@@ -1605,9 +1605,24 @@
             <div class="sim-body">
               <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.85rem;">Adjust <strong>every component value in the live circuit below</strong> (<strong>T1, D1–D4, C1, U1, R<sub>L</sub></strong>) to observe all 4 stage waveforms simultaneously with automatic engineering safety diagnostics:</p>
 
-              <!-- Live Dynamic Circuit Diagram inside the Lab (100% Closed-Loop Orthogonal Wiring) -->
-              <div class="diagram-frame" style="margin:0 0 1rem 0; padding:0.75rem;">
-                <svg viewBox="0 0 740 205" width="740" height="205" role="img" aria-label="Interactive Live AC-to-DC Converter Circuit">
+              <!-- Playback & Live Instantaneous Stage Controls -->
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.55rem; background:#0B2A4A; color:#FFFFFF; padding:0.6rem 0.9rem; border-radius:9px 9px 0 0;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
+                  <button type="button" id="rect-btn-play" class="sim-btn" style="background:#16A34A; color:#FFFFFF; font-weight:800; padding:6px 14px; font-size:0.86rem;">⏸ Pause</button>
+                  <button type="button" id="rect-btn-reset" class="sim-btn" style="background:#475569; color:#FFFFFF; font-weight:700; padding:6px 12px; font-size:0.84rem;">↺ Reset (t = 0)</button>
+                  <label for="rect-speed" style="font-size:0.8rem; font-weight:700; color:#CBD5E1; margin-left:0.35rem;">Speed:</label>
+                  <select id="rect-speed" style="padding:4px 8px; border-radius:6px; border:1px solid #64748B; background:#1E293B; color:#FFE6A8; font-weight:700; font-size:0.8rem;">
+                    <option value="0.25">0.25&times; (Slow-Mo)</option>
+                    <option value="0.5" selected>0.5&times; (Study)</option>
+                    <option value="1">1.0&times; (Normal)</option>
+                  </select>
+                </div>
+                <div id="rect-live-phase" style="font-size:0.82rem; font-weight:800; color:#FFE6A8;">⚡ Live Flow: +Half Cycle (t = 0.0 ms)</div>
+              </div>
+
+              <!-- Live Dynamic Circuit Diagram inside the Lab (100% Closed-Loop Orthogonal Wiring + Animated Current Flow) -->
+              <div class="diagram-frame" style="margin:0 0 0.65rem 0; padding:0.75rem; border-radius:0 0 9px 9px; border-top:none;">
+                <svg id="live-rect-svg" viewBox="0 0 740 205" width="740" height="205" role="img" aria-label="Interactive Live AC-to-DC Converter Circuit">
                   <!-- Stage Containers -->
                   <rect id="live-blk-1" x="8" y="8" width="168" height="188" rx="8" fill="#EFF6FB" stroke="#1F5FA8" stroke-width="2" stroke-dasharray="5,3"/>
                   <text x="92" y="25" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1F5FA8">1. TRANSFORMER (T1)</text>
@@ -1687,6 +1702,7 @@
     <text x="460" y="109" font-size="12" font-weight="800" fill="#C92A2A">+</text>
                   <circle cx="441" cy="86" r="3.5" fill="#C92A2A"/>
                   <circle cx="441" cy="150" r="3.5" fill="#0B2A4A"/>
+                  <text id="lbl-live-cap-state" x="441" y="72" text-anchor="middle" font-size="8.5" font-weight="800" fill="#B45309">Charging</text>
                   <text id="lbl-live-c1" x="441" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="#A16207">C1: 1000 &mu;F / 25V</text>
                   <text id="lbl-live-vrpp" x="441" y="186" text-anchor="middle" font-size="9.5" fill="#5B6675">Vr(pp) = 1.20 V</text>
 
@@ -1706,7 +1722,30 @@
                   <text id="lbl-live-rl" x="686" y="120" text-anchor="start" font-size="9" font-weight="800" fill="#0B2A4A">RL</text>
                   <text id="lbl-live-vout" x="628" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="#15803D">Vout = 12.00 V DC</text>
                   <text id="lbl-live-il" x="628" y="186" text-anchor="middle" font-size="9.5" fill="#5B6675">IL = 120 mA</text>
+
+                  <!-- Animated Electricity Flow Overlay (updated at 60fps by labs-canvas.js) -->
+                  <g id="rect-anim-layer"></g>
                 </svg>
+              </div>
+
+              <!-- Live Instantaneous 4-Stage Voltage & State Strip -->
+              <div id="rect-live-strip" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:0.5rem; margin-bottom:0.95rem;">
+                <div style="background:#EFF6FF; border:1px solid #93C5FD; border-left:4px solid #1F5FA8; border-radius:7px; padding:0.45rem 0.65rem;">
+                  <div style="font-size:0.72rem; font-weight:800; color:#1E40AF;">1. TRANSFORMER v<sub>s</sub>(t)</div>
+                  <div id="rect-inst-1" style="font-size:0.98rem; font-weight:900; color:#0B2A4A;">0.00 V AC</div>
+                </div>
+                <div style="background:#FFF7ED; border:1px solid #FDBA74; border-left:4px solid #EA580C; border-radius:7px; padding:0.45rem 0.65rem;">
+                  <div style="font-size:0.72rem; font-weight:800; color:#9A3412;">2. BRIDGE v<sub>rect</sub>(t)</div>
+                  <div id="rect-inst-2" style="font-size:0.98rem; font-weight:900; color:#0B2A4A;">0.00 V (Pulse)</div>
+                </div>
+                <div style="background:#FEFCE8; border:1px solid #FDE047; border-left:4px solid #CA8A04; border-radius:7px; padding:0.45rem 0.65rem;">
+                  <div style="font-size:0.72rem; font-weight:800; color:#854D0E;">3. FILTER C<sub>1</sub> v<sub>C</sub>(t)</div>
+                  <div id="rect-inst-3" style="font-size:0.98rem; font-weight:900; color:#0B2A4A;">15.00 V (Ripple)</div>
+                </div>
+                <div style="background:#F0FDF4; border:1px solid #86EFAC; border-left:4px solid #16A34A; border-radius:7px; padding:0.45rem 0.65rem;">
+                  <div style="font-size:0.72rem; font-weight:800; color:#166534;">4. REGULATED V<sub>out</sub>(t)</div>
+                  <div id="rect-inst-4" style="font-size:0.98rem; font-weight:900; color:#0B2A4A;">12.00 V DC</div>
+                </div>
               </div>
 
               <!-- Editable Controls for EVERY Component -->

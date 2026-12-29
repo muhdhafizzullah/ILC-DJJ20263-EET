@@ -929,6 +929,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const COURSE_NOTIFICATIONS = [
       {
+        id: 'n-deskfan-lab-2026',
+        tag: '🌀 New Classroom Demo',
+        tagBg: '#DBEAFE', tagFg: '#1E40AF',
+        date: 'New',
+        title: 'Interactive Desk Fan Speed Control (OFF / 1 / 2 / 3) in Topic 2',
+        desc: 'Press OFF, 1, 2, or 3 on the desk fan to see tapped choke inductor coils (X_L) and the 1.5 uF run capacitor control motor speed live!',
+        url: 'topic2.html#sec-2-4-deskfan-app'
+      },
+      {
         id: 'n-acdc-loads-2026',
         tag: '⚡ New Interactive Lab',
         tagBg: '#DCFCE7', tagFg: '#166534',

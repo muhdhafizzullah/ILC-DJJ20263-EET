@@ -91,6 +91,7 @@
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-rlc-intro" class="toc-link">&rdsh; 2.4C Combined R–L–C &amp; Resonance Lab</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-measure" class="toc-link">&rdsh; 2.4D Measuring V, Voltage Drop &amp; I (DMM Guide)</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-qi-app" class="toc-link">&rdsh; 📱 Real-World App: Qi Wireless Charging</a></div></li>
+        <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-deskfan-app" class="toc-link">&rdsh; 🌀 Real-World App: Desk Fan Speed Control</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-inductor" class="toc-link">&rdsh; 2.4.7A Inductor (L) Circuits (4 Types)</a></div></li>
         <li class="toc-item" style="padding-left:1.35rem; font-size:0.84rem;"><div class="toc-link-wrapper"><a href="#sec-2-4-capacitor" class="toc-link">&rdsh; 2.4.7B Capacitor (C) Circuits (4 Types)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-ac-rlc-wave" class="toc-link">📈 AC Waveforms: R, L, C &amp; Leading/Lagging</a></div></li>
@@ -2120,6 +2121,49 @@
               <strong>💡 Why Qi2 / MagSafe Uses Magnets &amp; Why Metal Cases Don't Work:</strong>
               (1) A ring of alignment magnets locks the T<sub>x</sub> and R<sub>x</sub> coils directly centered (<em>offset = 0 mm</em>) to maximize mutual inductance <em>M = k&radic;(L<sub>1</sub>L<sub>2</sub>)</em>.
               (2) A solid metal plate or coin between the coils intercepts the alternating magnetic field and generates circulating <strong>eddy currents</strong> (just like an induction cooker!), causing dangerous heat — modern Qi pads detect this via <strong>Foreign Object Detection (FOD)</strong> and shut off power automatically.
+            </div>
+          </div>
+
+          <!-- REAL-WORLD APPLICATION 2: INTERACTIVE DESK FAN MOTOR & SPEED CONTROL (OFF / 1 / 2 / 3) -->
+          <div id="sec-2-4-deskfan-app" style="background:linear-gradient(180deg,#EFF6FF 0%,#FFFFFF 100%); border:1.5px solid #93C5FD; border-radius:12px; padding:1.1rem 1.2rem; margin:1.35rem 0;">
+            <h3 style="color:#0B2A4A; margin:0 0 0.45rem; font-size:1.1rem;">🌀 Real-World Application: How a 3-Speed Desk Fan Motor Works (Inductors + Run Capacitor)</h3>
+            <p style="margin:0 0 0.75rem; font-size:0.9rem; color:#334155;">A standard Malaysian <strong>230 V AC (50 Hz)</strong> desk fan is a live classroom demonstration of <strong>Topic 2.4 Inductors &amp; Capacitors working together</strong>: tapped <strong>inductive choke windings (<em>X<sub>L</sub> = 2&pi;fL</em>)</strong> control speed with minimal heat loss, while a <strong>1.5 &mu;F run capacitor (<em>C<sub>run</sub></em>)</strong> creates the 90&deg; phase shift needed to spin the rotor!</p>
+
+            <div class="sim-box" style="margin-bottom:0; border-color:#1F5FA8;">
+              <div class="sim-header">
+                <div>
+                  <h4 class="sim-title">🌀 Interactive Lab 2.4H: Desk Fan Push-Button Speed Control (OFF / 1 / 2 / 3) &amp; Internal Motor Circuit</h4>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#CBD5E1;">Press <strong>OFF, 1, 2, or 3</strong> (below or directly on the fan base) to trace how current routes through the tapped choke coils &amp; run capacitor.</p>
+                </div>
+              </div>
+
+              <!-- Tactile Speed Buttons & Capacitor Fault Demo Toggle -->
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.6rem; margin-bottom:0.8rem;">
+                <div style="display:flex; flex-wrap:wrap; gap:0.45rem;" role="group" aria-label="Desk Fan Speed Buttons">
+                  <button type="button" class="sim-btn t2-fan-btn" data-speed="0" style="background:#DC2626; color:#FFFFFF; font-weight:800; padding:7px 14px;">⏹ 0 — OFF</button>
+                  <button type="button" class="sim-btn t2-fan-btn" data-speed="1" style="background:#E2E8F0; color:#0B2A4A; font-weight:800; padding:7px 14px;">1 — LOW (2 Chokes)</button>
+                  <button type="button" class="sim-btn t2-fan-btn" data-speed="2" style="background:#E2E8F0; color:#0B2A4A; font-weight:800; padding:7px 14px;">2 — MEDIUM (1 Choke)</button>
+                  <button type="button" class="sim-btn t2-fan-btn active" data-speed="3" style="background:#0B2A4A; color:#FFE6A8; font-weight:800; padding:7px 14px;">3 — HIGH (Direct)</button>
+                </div>
+                <label style="display:inline-flex; align-items:center; gap:0.45rem; background:#FEF2F2; border:1.5px solid #FCA5A5; color:#991B1B; padding:5px 11px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+                  <input type="checkbox" id="t2-fan-cap-fault">
+                  <span>🧪 Fault Demo: Dead Run Capacitor (C<sub>run</sub> Open)</span>
+                </label>
+              </div>
+
+              <!-- Live Dual-Panel Desk Fan + Internal Motor Circuit Canvas -->
+              <div style="overflow-x:auto; margin-bottom:0.75rem;">
+                <canvas id="t2-fan-canvas" width="840" height="390" style="width:100%; max-width:840px; height:auto; display:block; margin:0 auto; border-radius:10px; background:#0F172A; border:1.5px solid #334155; cursor:pointer;"></canvas>
+              </div>
+
+              <!-- Live Engineering Telemetry Readout -->
+              <div id="t2-fan-readout" class="sim-output" style="margin-top:0;"></div>
+
+              <!-- Classroom Engineering Takeaway -->
+              <div style="background:#FFFBEB; border:1px solid #FDE68A; border-left:4px solid #D97706; border-radius:8px; padding:0.7rem 0.9rem; margin-top:0.8rem; font-size:0.84rem; color:#78350F; line-height:1.55;">
+                <strong>💡 Why Does a Desk Fan Use Tapped Inductor Coils Instead of Resistors?</strong>
+                In AC circuits, an inductor limits current using <strong>inductive reactance (<em>X<sub>L</sub> = 2&pi;fL</em>)</strong>, which stores and returns magnetic energy every cycle instead of burning it away as heat (<em>P = I&sup2;R</em>). Adding more choke coils in series increases <em>X<sub>L</sub></em> &rarr; reduces current <em>I</em> &rarr; slows the fan smoothly! Meanwhile, if the <strong>1.5 &mu;F run capacitor</strong> fails (try the Fault Demo above!), the auxiliary winding loses its 90&deg; phase shift and the fan only hums without spinning.
+              </div>
             </div>
           </div>
 

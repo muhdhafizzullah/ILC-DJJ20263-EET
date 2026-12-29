@@ -2764,5 +2764,429 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  // =========================================================================
+  // LAB 2.4H (TOPIC 2.4): INTERACTIVE 3-SPEED DESK FAN MOTOR & CHOKE CIRCUIT
+  // =========================================================================
+  const fanCanvas = document.getElementById('t2-fan-canvas');
+  if (fanCanvas) {
+    const fCtx = fanCanvas.getContext('2d');
+    const fanBtns = document.querySelectorAll('.t2-fan-btn');
+    const capFaultChk = document.getElementById('t2-fan-cap-fault');
+    const fanReadout = document.getElementById('t2-fan-readout');
+
+    const SPEED_SPECS = {
+      0: { name: 'OFF', chokes: 'Circuit Open', Z: '∞', I_mA: 0, P_W: 0, rpm: 0, omega: 0, color: '#94A3B8', desc: 'Switch is OPEN — no current flows into any motor winding.' },
+      1: { name: 'SPEED 1 (LOW)', chokes: 'Choke 1 + Choke 2 (Max X_L)', Z: '1,640 Ω', I_mA: 140, P_W: 26, rpm: 850, omega: 4.2, color: '#38BDF8', desc: 'Current passes through BOTH series choke coils → highest inductive reactance (X_L) → lowest current & gentle breeze.' },
+      2: { name: 'SPEED 2 (MEDIUM)', chokes: 'Choke 2 Only (Med X_L)', Z: '1,210 Ω', I_mA: 190, P_W: 36, rpm: 1150, omega: 7.4, color: '#F59E0B', desc: 'Choke 1 is bypassed; current passes through Choke 2 only → medium reactance (X_L) → medium current & airflow.' },
+      3: { name: 'SPEED 3 (HIGH)', chokes: 'Direct (0 Chokes — Min X_L)', Z: '960 Ω', I_mA: 240, P_W: 48, rpm: 1400, omega: 11.5, color: '#22C55E', desc: 'Both choke coils are bypassed → full 230 V AC directly across Main Winding → maximum current, flux & speed!' }
+    };
+
+    let fanSpeed = 3;
+    let capDead = false;
+    let bladeAngle = 0;
+    let curOmega = 0;
+    let flowPhase = 0;
+    let lastTs = null;
+
+    // Clickable piano-key hitboxes on the fan base (left panel)
+    const baseKeyBoxes = [
+      { speed: 0, x: 76,  y: 332, w: 38, h: 24, lbl: 'OFF' },
+      { speed: 1, x: 120, y: 332, w: 38, h: 24, lbl: '1' },
+      { speed: 2, x: 164, y: 332, w: 38, h: 24, lbl: '2' },
+      { speed: 3, x: 208, y: 332, w: 38, h: 24, lbl: '3' }
+    ];
+
+    function syncFanButtons() {
+      fanBtns.forEach(btn => {
+        const sp = parseInt(btn.dataset.speed, 10);
+        const active = sp === fanSpeed;
+        btn.classList.toggle('active', active);
+        if (sp === 0) {
+          btn.style.background = active ? '#DC2626' : '#FEE2E2';
+          btn.style.color = active ? '#FFFFFF' : '#991B1B';
+        } else {
+          btn.style.background = active ? '#0B2A4A' : '#E2E8F0';
+          btn.style.color = active ? '#FFE6A8' : '#0B2A4A';
+        }
+      });
+      const spec = SPEED_SPECS[fanSpeed];
+      const stalled = capDead && fanSpeed > 0;
+      if (fanReadout) {
+        fanReadout.innerHTML = `
+          <div class="sim-kpi-grid" style="margin-bottom:0.55rem;">
+            <div class="sim-kpi"><div class="sim-kpi-val" style="color:${stalled ? '#DC2626' : '#0B2A4A'};">${stalled ? 'STALLED' : spec.name}</div><div class="sim-kpi-lbl">Active Switch Position</div></div>
+            <div class="sim-kpi"><div class="sim-kpi-val">${spec.chokes}</div><div class="sim-kpi-lbl">Inductive Choke Path</div></div>
+            <div class="sim-kpi"><div class="sim-kpi-val">${spec.Z}</div><div class="sim-kpi-lbl">Effective Impedance (Z)</div></div>
+            <div class="sim-kpi"><div class="sim-kpi-val">${stalled ? Math.round(spec.I_mA * 0.7) + ' mA (Hum)' : spec.I_mA + ' mA'}</div><div class="sim-kpi-lbl">230 V AC Motor Current</div></div>
+            <div class="sim-kpi"><div class="sim-kpi-val">${stalled ? '0 rpm' : spec.rpm + ' rpm'}</div><div class="sim-kpi-lbl">Rotor Speed (${stalled ? 'No Phase Shift' : spec.P_W + ' W'})</div></div>
+          </div>
+          <div style="font-size:0.86rem; color:${stalled ? '#991B1B' : '#1E293B'}; font-weight:700;">
+            ${stalled
+              ? '⚠️ CAPACITOR FAULT (C_run = OPEN): Without the 1.5 µF run capacitor, the Auxiliary Winding has no 90° phase-shifted current — no rotating magnetic field is produced, so the fan only hums and cannot start!'
+              : '⚡ ' + spec.desc}
+          </div>`;
+      }
+    }
+
+    function drawCoilSymbol(ctx, x1, y, x2, loops, active, label, sub) {
+      const len = x2 - x1;
+      const step = len / loops;
+      ctx.save();
+      ctx.strokeStyle = active ? '#F59E0B' : '#475569';
+      ctx.lineWidth = active ? 3.2 : 2.0;
+      if (active) { ctx.shadowColor = '#F59E0B'; ctx.shadowBlur = 8; }
+      ctx.beginPath();
+      for (let i = 0; i < loops; i++) {
+        const cx = x1 + (i + 0.5) * step;
+        ctx.arc(cx, y, step / 2, Math.PI, 0, false);
+      }
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = active ? '#FDE68A' : '#94A3B8';
+      ctx.font = 'bold 10.5px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, (x1 + x2) / 2, y - 13);
+      if (sub) {
+        ctx.fillStyle = active ? '#FDBA74' : '#64748B';
+        ctx.font = '9.5px "Segoe UI", sans-serif';
+        ctx.fillText(sub, (x1 + x2) / 2, y + 14);
+      }
+    }
+
+    function drawFlowDots(ctx, pts, count, phase, color) {
+      let total = 0;
+      const segs = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+        segs.push(d);
+        total += d;
+      }
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1;
+      for (let k = 0; k < count; k++) {
+        let target = (((phase + k / count) % 1) + 1) % 1 * total;
+        for (let i = 0; i < segs.length; i++) {
+          if (target <= segs[i] || i === segs.length - 1) {
+            const f = segs[i] > 0 ? target / segs[i] : 0;
+            const px = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f;
+            const py = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            break;
+          }
+          target -= segs[i];
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawDeskFanAndCircuit(ts) {
+      if (lastTs !== null) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        const targetOmega = (capDead && fanSpeed > 0) ? 0 : SPEED_SPECS[fanSpeed].omega;
+        curOmega += (targetOmega - curOmega) * Math.min(1, dt * 3.5);
+        bladeAngle += curOmega * dt;
+        const flowRate = fanSpeed === 0 ? 0 : (0.35 + fanSpeed * 0.25);
+        flowPhase = (flowPhase + dt * flowRate) % 1;
+      }
+      lastTs = ts;
+
+      const W = fanCanvas.width, H = fanCanvas.height;
+      fCtx.clearRect(0, 0, W, H);
+      fCtx.fillStyle = '#0F172A';
+      fCtx.fillRect(0, 0, W, H);
+
+      // Divider between Left (Physical Fan) & Right (Internal Motor Circuit)
+      fCtx.strokeStyle = '#1E293B';
+      fCtx.lineWidth = 2;
+      fCtx.beginPath(); fCtx.moveTo(322, 14); fCtx.lineTo(322, H - 14); fCtx.stroke();
+
+      // ===== LEFT PANEL: INTERACTIVE DESK FAN VISUAL =====
+      fCtx.fillStyle = '#E2E8F0';
+      fCtx.font = 'bold 12.5px "Segoe UI", sans-serif';
+      fCtx.textAlign = 'center';
+      fCtx.fillText('LIVE DESK FAN DEMO (230 V AC)', 161, 26);
+
+      const cx = 161, cy = 152, R = 92;
+      // Stand Neck & Base
+      fCtx.fillStyle = '#475569';
+      fCtx.fillRect(cx - 11, cy + R - 4, 22, 74);
+      fCtx.fillStyle = '#1E293B';
+      fCtx.strokeStyle = '#64748B';
+      fCtx.lineWidth = 2;
+      fCtx.beginPath();
+      fCtx.roundRect(58, 314, 206, 56, 12);
+      fCtx.fill();
+      fCtx.stroke();
+
+      // Piano-key Push Buttons on Fan Base
+      baseKeyBoxes.forEach(k => {
+        const pressed = k.speed === fanSpeed;
+        fCtx.fillStyle = k.speed === 0 ? (pressed ? '#DC2626' : '#7F1D1D') : (pressed ? '#E0A526' : '#334155');
+        fCtx.strokeStyle = pressed ? '#FFFFFF' : '#64748B';
+        fCtx.lineWidth = pressed ? 2 : 1.2;
+        fCtx.beginPath();
+        fCtx.roundRect(k.x, pressed ? k.y + 3 : k.y, k.w, pressed ? k.h - 3 : k.h, 5);
+        fCtx.fill();
+        fCtx.stroke();
+        fCtx.fillStyle = pressed && k.speed !== 0 ? '#0B2A4A' : '#F8FAFC';
+        fCtx.font = 'bold 11px "Segoe UI", sans-serif';
+        fCtx.textAlign = 'center';
+        fCtx.fillText(k.lbl, k.x + k.w / 2, (pressed ? k.y + 3 : k.y) + 15);
+      });
+
+      // Back cage circle
+      fCtx.fillStyle = '#1E293B';
+      fCtx.beginPath(); fCtx.arc(cx, cy, R, 0, Math.PI * 2); fCtx.fill();
+
+      // Spinning 3 Fan Blades (with vibration jitter if capacitor dead)
+      const jitter = (capDead && fanSpeed > 0) ? Math.sin(ts * 0.08) * 0.04 : 0;
+      fCtx.save();
+      fCtx.translate(cx, cy);
+      fCtx.rotate(bladeAngle + jitter);
+      for (let b = 0; b < 3; b++) {
+        fCtx.rotate((Math.PI * 2) / 3);
+        fCtx.fillStyle = fanSpeed === 0 ? '#64748B' : (capDead ? '#EF4444' : '#38BDF8');
+        fCtx.globalAlpha = curOmega > 8 ? 0.72 : 0.92;
+        fCtx.beginPath();
+        fCtx.moveTo(0, 0);
+        fCtx.bezierCurveTo(22, -26, 62, -40, 78, -12);
+        fCtx.bezierCurveTo(84, 8, 52, 26, 0, 0);
+        fCtx.fill();
+      }
+      fCtx.globalAlpha = 1;
+      // Center Spinner Cap
+      fCtx.fillStyle = '#0B2A4A';
+      fCtx.strokeStyle = '#E0A526';
+      fCtx.lineWidth = 2.5;
+      fCtx.beginPath(); fCtx.arc(0, 0, 17, 0, Math.PI * 2); fCtx.fill(); fCtx.stroke();
+      fCtx.restore();
+
+      // Front Protective Chrome Grille
+      fCtx.strokeStyle = 'rgba(203, 213, 225, 0.35)';
+      fCtx.lineWidth = 1.2;
+      for (let g = 0; g < 12; g++) {
+        const ang = (g * Math.PI) / 6;
+        fCtx.beginPath();
+        fCtx.moveTo(cx + Math.cos(ang) * 18, cy + Math.sin(ang) * 18);
+        fCtx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+        fCtx.stroke();
+      }
+      fCtx.strokeStyle = '#CBD5E1';
+      fCtx.lineWidth = 3;
+      fCtx.beginPath(); fCtx.arc(cx, cy, R, 0, Math.PI * 2); fCtx.stroke();
+
+      // Dynamic Airflow Ribbons when spinning
+      if (curOmega > 0.6) {
+        const lines = fanSpeed === 1 ? 2 : (fanSpeed === 2 ? 3 : 4);
+        fCtx.save();
+        fCtx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+        fCtx.lineWidth = 2.2;
+        for (let i = 0; i < lines; i++) {
+          const yAir = cy - 45 + (i * 90) / Math.max(1, lines - 1);
+          const xShift = ((flowPhase * 60 + i * 17) % 55);
+          fCtx.beginPath();
+          fCtx.moveTo(cx + R + 6 + xShift * 0.4, yAir);
+          fCtx.quadraticCurveTo(cx + R + 22 + xShift * 0.4, yAir - 6, cx + R + 38 + xShift * 0.4, yAir);
+          fCtx.stroke();
+        }
+        fCtx.restore();
+      }
+
+      // Status Pill below cage
+      const stalled = capDead && fanSpeed > 0;
+      fCtx.fillStyle = stalled ? '#EF4444' : SPEED_SPECS[fanSpeed].color;
+      fCtx.font = 'bold 12px "Segoe UI", sans-serif';
+      fCtx.textAlign = 'center';
+      fCtx.fillText(stalled ? '⚠️ HUMMING — STALLED (0 rpm)' : `${SPEED_SPECS[fanSpeed].name}  •  ${Math.round((curOmega / 11.5) * 1400)} rpm`, cx, 272);
+      fCtx.fillStyle = '#94A3B8';
+      fCtx.font = '10px "Segoe UI", sans-serif';
+      fCtx.fillText('Click OFF / 1 / 2 / 3 on the fan base!', cx, 382);
+
+      // ===== RIGHT PANEL: INTERNAL TAPPED CHOKE & PSC MOTOR CIRCUIT =====
+      fCtx.fillStyle = '#FFE6A8';
+      fCtx.font = 'bold 12.5px "Segoe UI", sans-serif';
+      fCtx.textAlign = 'center';
+      fCtx.fillText('INTERNAL CIRCUIT: TAPPED CHOKE SPEED CONTROL & RUN CAPACITOR', 580, 26);
+
+      // 230 V AC Supply Source
+      fCtx.fillStyle = '#1E293B';
+      fCtx.strokeStyle = '#38BDF8';
+      fCtx.lineWidth = 2.2;
+      fCtx.beginPath(); fCtx.arc(368, 215, 22, 0, Math.PI * 2); fCtx.fill(); fCtx.stroke();
+      fCtx.fillStyle = '#38BDF8';
+      fCtx.font = 'bold 11px "Segoe UI", sans-serif';
+      fCtx.fillText('230V', 368, 213);
+      fCtx.font = '9.5px "Segoe UI", sans-serif';
+      fCtx.fillText('50 Hz', 368, 226);
+
+      // Switch Box (Common pole at 416, 130; contacts: OFF=454,75 | 1=454,108 | 2=454,142 | 3=454,176)
+      fCtx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+      fCtx.strokeStyle = '#475569';
+      fCtx.lineWidth = 1.5;
+      fCtx.beginPath(); fCtx.roundRect(400, 56, 74, 138, 8); fCtx.fill(); fCtx.stroke();
+      fCtx.fillStyle = '#CBD5E1'; fCtx.font = 'bold 9.5px "Segoe UI", sans-serif';
+      fCtx.fillText('SWITCH', 437, 69);
+
+      const contacts = [
+        { sp: 0, y: 84,  lbl: '0 (OFF)' },
+        { sp: 1, y: 114, lbl: '1 (LOW)' },
+        { sp: 2, y: 144, lbl: '2 (MED)' },
+        { sp: 3, y: 174, lbl: '3 (HIGH)' }
+      ];
+      // Live wire from AC source to Switch Common (416, 130)
+      fCtx.strokeStyle = '#F97316';
+      fCtx.lineWidth = 2.4;
+      fCtx.beginPath(); fCtx.moveTo(368, 193); fCtx.lineTo(368, 130); fCtx.lineTo(416, 130); fCtx.stroke();
+      fCtx.fillStyle = '#F97316'; fCtx.font = 'bold 10px "Segoe UI", sans-serif';
+      fCtx.fillText('L (Live)', 368, 122);
+
+      // Draw switch contacts & active lever arm
+      contacts.forEach(c => {
+        const isSel = c.sp === fanSpeed;
+        fCtx.fillStyle = isSel ? '#FFE6A8' : '#64748B';
+        fCtx.beginPath(); fCtx.arc(458, c.y, 4, 0, Math.PI * 2); fCtx.fill();
+        fCtx.fillStyle = isSel ? '#FFE6A8' : '#94A3B8';
+        fCtx.font = (isSel ? 'bold ' : '') + '9.5px "Segoe UI", sans-serif';
+        fCtx.textAlign = 'left';
+        fCtx.fillText(c.lbl, 478, c.y + 3);
+      });
+      const selY = contacts[fanSpeed].y;
+      fCtx.strokeStyle = fanSpeed === 0 ? '#EF4444' : '#FFE6A8';
+      fCtx.lineWidth = 3.2;
+      fCtx.beginPath(); fCtx.moveTo(416, 130); fCtx.lineTo(458, selY); fCtx.stroke();
+      fCtx.fillStyle = '#FFE6A8'; fCtx.beginPath(); fCtx.arc(416, 130, 4.5, 0, Math.PI * 2); fCtx.fill();
+
+      // Speed Tap Wires into Choke Chain (Main rail at y = 114)
+      // Tap 1 (y=114) -> Choke 1 (535..595) -> Node M (612) -> Choke 2 (622..682) -> Node H (698)
+      const c1Active = fanSpeed === 1;
+      const c2Active = fanSpeed === 1 || fanSpeed === 2;
+      const mainActive = fanSpeed > 0;
+      const auxActive = fanSpeed > 0 && !capDead;
+
+      // Wire from Tap 1 to Choke 1
+      fCtx.strokeStyle = c1Active ? '#F59E0B' : '#475569'; fCtx.lineWidth = c1Active ? 2.6 : 1.6;
+      fCtx.beginPath(); fCtx.moveTo(458, 114); fCtx.lineTo(535, 114); fCtx.stroke();
+
+      // Wire from Tap 2 to between Choke 1 & Choke 2 (610, 114)
+      fCtx.strokeStyle = fanSpeed === 2 ? '#F59E0B' : '#475569'; fCtx.lineWidth = fanSpeed === 2 ? 2.6 : 1.6;
+      fCtx.beginPath(); fCtx.moveTo(458, 144); fCtx.lineTo(608, 144); fCtx.lineTo(608, 114); fCtx.stroke();
+
+      // Wire from Tap 3 directly to Motor Common Node (700, 114)
+      fCtx.strokeStyle = fanSpeed === 3 ? '#22C55E' : '#475569'; fCtx.lineWidth = fanSpeed === 3 ? 2.8 : 1.6;
+      fCtx.beginPath(); fCtx.moveTo(458, 174); fCtx.lineTo(700, 174); fCtx.lineTo(700, 114); fCtx.stroke();
+
+      // Bridge between Choke 1 and Choke 2
+      fCtx.strokeStyle = c2Active ? '#F59E0B' : '#475569'; fCtx.lineWidth = c2Active ? 2.6 : 1.6;
+      fCtx.beginPath(); fCtx.moveTo(595, 114); fCtx.lineTo(622, 114); fCtx.stroke();
+      fCtx.beginPath(); fCtx.moveTo(682, 114); fCtx.lineTo(718, 114); fCtx.stroke();
+
+      // Draw Choke 1 & Choke 2 Coils
+      drawCoilSymbol(fCtx, 535, 114, 595, 4, c1Active, 'Choke 1', 'Extra X_L');
+      drawCoilSymbol(fCtx, 622, 114, 682, 4, c2Active, 'Choke 2', 'Extra X_L');
+
+      // Motor Housing Box (Main Winding + Aux Winding + Run Capacitor)
+      fCtx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      fCtx.strokeStyle = mainActive ? '#38BDF8' : '#334155';
+      fCtx.lineWidth = 1.6;
+      fCtx.setLineDash([5, 3]);
+      fCtx.beginPath(); fCtx.roundRect(512, 200, 298, 142, 10); fCtx.fill(); fCtx.stroke();
+      fCtx.setLineDash([]);
+      fCtx.fillStyle = '#38BDF8'; fCtx.font = 'bold 10.5px "Segoe UI", sans-serif'; fCtx.textAlign = 'left';
+      fCtx.fillText('PSC FAN MOTOR (ROTATING MAGNETIC FIELD)', 524, 217);
+
+      // Feed from Node H (718, 114) down into Motor Node (718, 248)
+      fCtx.strokeStyle = mainActive ? '#38BDF8' : '#475569'; fCtx.lineWidth = mainActive ? 2.6 : 1.6;
+      fCtx.beginPath(); fCtx.moveTo(718, 114); fCtx.lineTo(790, 114); fCtx.lineTo(790, 248); fCtx.lineTo(754, 248); fCtx.stroke();
+      // Branch down to Aux Winding (790, 248 -> 790, 308 -> 754, 308)
+      fCtx.strokeStyle = auxActive ? '#22C55E' : (capDead ? '#EF4444' : '#475569'); fCtx.lineWidth = auxActive ? 2.4 : 1.6;
+      fCtx.beginPath(); fCtx.moveTo(790, 248); fCtx.lineTo(790, 308); fCtx.lineTo(754, 308); fCtx.stroke();
+
+      // Main Winding Coil (654..754, y=248)
+      drawCoilSymbol(fCtx, 654, 248, 754, 5, mainActive, 'Main Winding (L_main)', 'Reference Phase (0°)');
+
+      // Aux Winding Coil (674..754, y=308) + Run Capacitor C_run (602..624, y=308)
+      drawCoilSymbol(fCtx, 674, 308, 754, 4, auxActive, 'Aux Winding', 'Leading ~90°');
+      fCtx.strokeStyle = auxActive ? '#22C55E' : (capDead ? '#EF4444' : '#475569'); fCtx.lineWidth = auxActive ? 2.4 : 1.6;
+      fCtx.beginPath(); fCtx.moveTo(674, 308); fCtx.lineTo(626, 308); fCtx.stroke();
+
+      // Capacitor plates (strictly split wire — no short across plates!)
+      fCtx.strokeStyle = capDead ? '#EF4444' : (auxActive ? '#22C55E' : '#94A3B8');
+      fCtx.lineWidth = 3;
+      fCtx.beginPath();
+      fCtx.moveTo(612, 294); fCtx.lineTo(612, 322);
+      fCtx.moveTo(626, 294); fCtx.lineTo(626, 322);
+      fCtx.stroke();
+      fCtx.fillStyle = capDead ? '#EF4444' : '#86EFAC';
+      fCtx.font = 'bold 10px "Segoe UI", sans-serif'; fCtx.textAlign = 'center';
+      fCtx.fillText(capDead ? '✖ C_run OPEN!' : 'C_run = 1.5 µF', 619, 288);
+      fCtx.fillStyle = '#94A3B8'; fCtx.font = '9px "Segoe UI", sans-serif';
+      fCtx.fillText(capDead ? 'No Phase Shift' : '90° Phase Shift', 619, 334);
+
+      // Neutral Return Rail back to 230 V AC Source (368, 237 -> 368, 360 -> 540, 360 -> 540, 248 -> 654, 248)
+      fCtx.strokeStyle = mainActive ? '#38BDF8' : '#475569'; fCtx.lineWidth = mainActive ? 2.4 : 1.6;
+      fCtx.beginPath();
+      fCtx.moveTo(654, 248); fCtx.lineTo(540, 248); fCtx.lineTo(540, 362); fCtx.lineTo(368, 362); fCtx.lineTo(368, 237);
+      fCtx.stroke();
+      // Aux return to common neutral node (612, 308 -> 540, 308)
+      fCtx.strokeStyle = auxActive ? '#22C55E' : (capDead ? '#EF4444' : '#475569');
+      fCtx.beginPath(); fCtx.moveTo(612, 308); fCtx.lineTo(540, 308); fCtx.stroke();
+      fCtx.fillStyle = '#38BDF8'; fCtx.font = 'bold 10px "Segoe UI", sans-serif'; fCtx.textAlign = 'center';
+      fCtx.fillText('N (Neutral Return)', 454, 355);
+
+      // Animated Current Dots along the exact active speed path!
+      if (fanSpeed > 0) {
+        let activePath;
+        if (fanSpeed === 1) {
+          activePath = [[368, 193], [368, 130], [458, 114], [790, 114], [790, 248], [540, 248], [540, 362], [368, 362], [368, 237]];
+        } else if (fanSpeed === 2) {
+          activePath = [[368, 193], [368, 130], [458, 144], [608, 144], [608, 114], [790, 114], [790, 248], [540, 248], [540, 362], [368, 362], [368, 237]];
+        } else {
+          activePath = [[368, 193], [368, 130], [458, 174], [700, 174], [700, 114], [790, 114], [790, 248], [540, 248], [540, 362], [368, 362], [368, 237]];
+        }
+        drawFlowDots(fCtx, activePath, 9, flowPhase, SPEED_SPECS[fanSpeed].color);
+        if (!capDead) {
+          drawFlowDots(fCtx, [[790, 248], [790, 308], [626, 308]], 3, (flowPhase + 0.25) % 1, '#22C55E');
+          drawFlowDots(fCtx, [[612, 308], [540, 308]], 2, (flowPhase + 0.25) % 1, '#22C55E');
+        }
+      }
+
+      requestAnimationFrame(drawDeskFanAndCircuit);
+    }
+
+    fanBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        fanSpeed = parseInt(btn.dataset.speed, 10);
+        syncFanButtons();
+      });
+    });
+    if (capFaultChk) {
+      capFaultChk.addEventListener('change', () => {
+        capDead = capFaultChk.checked;
+        syncFanButtons();
+      });
+    }
+    // Allow clicking directly on the OFF / 1 / 2 / 3 buttons on the fan base!
+    fanCanvas.addEventListener('click', (e) => {
+      const r = fanCanvas.getBoundingClientRect();
+      const x = (e.clientX - r.left) * (fanCanvas.width / r.width);
+      const y = (e.clientY - r.top) * (fanCanvas.height / r.height);
+      for (const k of baseKeyBoxes) {
+        if (x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h + 4) {
+          fanSpeed = k.speed;
+          syncFanButtons();
+          return;
+        }
+      }
+    });
+
+    syncFanButtons();
+    requestAnimationFrame(drawDeskFanAndCircuit);
+  }
 });
 

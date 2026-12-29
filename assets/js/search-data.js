@@ -99,6 +99,13 @@ const EET_SEARCH_INDEX = [
   },
   {
     "topic": "Topic 2",
+    "title": "2.4H Interactive Desk Fan Speed Control (OFF / 1 / 2 / 3) & Motor Circuit",
+    "url": "topic2.html#sec-2-4-deskfan-app",
+    "snippet": "Live animated 230 V AC desk fan demo showing how tapped choke inductor coils (X_L) control Speed 1, 2, 3 and how the 1.5 µF run capacitor shifts phase by 90°.",
+    "keywords": "desk fan kipas speed 1 2 3 off choke coil inductor run capacitor 1.5 uf phase shift psc motor interactive"
+  },
+  {
+    "topic": "Topic 2",
     "title": "2.4.7A Inductor (L) Circuits: Series, Parallel, Series-Parallel & Parallel-Series",
     "url": "topic2.html#sec-2-4-inductor",
     "snippet": "Non-coupled inductor circuit concepts, SVG diagrams, equations, magnetic energy, and 4 worked examples.",

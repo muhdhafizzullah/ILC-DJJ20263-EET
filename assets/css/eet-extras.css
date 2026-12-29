@@ -1255,3 +1255,213 @@ body {
   margin-top: 2px;
   width: fit-content;
 }
+
+/* =========================================================================
+   INTERACTIVE RESISTOR COLOUR CODE TABLE & COMPONENT LAB
+   ========================================================================= */
+.res-lab-root {
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 1.15rem 0;
+  box-shadow: 0 2px 8px rgba(11, 42, 74, 0.06);
+}
+.res-lab-top {
+  background: linear-gradient(135deg, #0B2A4A 0%, #1F5FA8 100%);
+  color: #FFFFFF;
+  padding: 0.85rem 1.1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.res-lab-top-title {
+  font-weight: 800;
+  font-size: 1rem;
+}
+.res-mode-btns {
+  display: inline-flex;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 3px;
+  border-radius: 8px;
+}
+.res-mode-btn {
+  border: none;
+  background: transparent;
+  color: #E2E8F0;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 5px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.res-mode-btn.active {
+  background: #FFFFFF;
+  color: #0B2A4A;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.res-lab-body {
+  padding: 1.05rem 1.15rem;
+}
+.res-stage {
+  background: linear-gradient(180deg, #F8FAFC 0%, #EFF6FF 100%);
+  border: 1px solid #BFDBFE;
+  border-radius: 10px;
+  padding: 0.9rem 0.75rem 0.65rem;
+  text-align: center;
+  margin-bottom: 0.95rem;
+}
+.res-stage-hint {
+  font-size: 0.8rem;
+  color: #475569;
+  margin-top: 0.25rem;
+}
+.res-readout-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.95rem;
+}
+.res-kpi {
+  background: #0B2A4A;
+  color: #FFFFFF;
+  border-radius: 9px;
+  padding: 0.72rem 0.9rem;
+  text-align: center;
+}
+.res-kpi-main {
+  font-size: 1.42rem;
+  font-weight: 900;
+  color: #FFE6A8;
+  line-height: 1.2;
+}
+.res-kpi-sub {
+  font-size: 0.78rem;
+  color: #CBD5E1;
+  margin-top: 0.2rem;
+}
+.res-val-panel {
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-radius: 9px;
+  padding: 0.85rem 0.95rem;
+  margin-bottom: 0.95rem;
+}
+.res-val-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+.res-val-row label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 0.22rem;
+}
+.res-val-row input,
+.res-val-row select {
+  padding: 0.45rem 0.65rem;
+  border: 1.5px solid #94A3B8;
+  border-radius: 6px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0F172A;
+  background: #FFFFFF;
+}
+.res-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+  align-items: center;
+}
+.res-preset-btn {
+  border: 1px solid #93C5FD;
+  background: #EFF6FF;
+  color: #1E3A8A;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.res-preset-btn:hover {
+  background: #1F5FA8;
+  color: #FFFFFF;
+  border-color: #1F5FA8;
+}
+.res-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.85rem;
+  border: 1px solid #CBD5E1;
+  border-radius: 9px;
+}
+.res-cc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  min-width: 580px;
+}
+.res-cc-table th {
+  background: #0B2A4A;
+  color: #FFFFFF;
+  padding: 0.55rem 0.5rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+.res-cc-table td {
+  border-top: 1px solid #E2E8F0;
+  padding: 0.34rem 0.4rem;
+  text-align: center;
+}
+.res-swatch-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+  font-weight: 700;
+  color: #0F172A;
+  text-align: left;
+  padding-left: 0.55rem !important;
+}
+.res-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(15, 23, 42, 0.28);
+  flex-shrink: 0;
+}
+.res-pick-btn {
+  width: 100%;
+  border: 1.5px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #1E293B;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.res-pick-btn:hover {
+  border-color: #1F5FA8;
+  background: #EFF6FF;
+}
+.res-pick-btn.active {
+  background: #0B2A4A;
+  color: #FFE6A8;
+  border-color: #0B2A4A;
+  box-shadow: 0 0 0 2px rgba(31, 95, 168, 0.28);
+}
+.res-na {
+  color: #94A3B8;
+  font-size: 0.78rem;
+}
+.res-band3-col.hidden-col {
+  display: none;
+}

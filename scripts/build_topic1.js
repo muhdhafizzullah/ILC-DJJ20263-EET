@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { getHead, getHeader, getFooter, calcStep, formatWorkedExample, formatSyncCard, formatSlideDeckBar, getCommonScripts } = require('./build_helpers');
+const { getHead, getHeader, getFooter, calcStep, formatWorkedExample, formatSyncCard, formatSlideDeckBar, formatResistorColorCodeLab, getCommonScripts } = require('./build_helpers');
 const { svgSeries, svgParallel, svgSeriesParallel, svgParallelSeries, bridgeRectifier, polarCapV, capV, npnSym } = require('./build_circuit_svgs');
 const { topic1Html, topic1Script } = require('./extra_notes_sections');
 
@@ -419,6 +419,10 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
               </tbody>
             </table>
           </div>
+
+          <h3 id="sec-1-1-resistor-code" style="color:#0B2A4A; margin:1.35rem 0 0.5rem;">1.1.3 Interactive Resistor Colour Code Table &amp; Component Decoder (IEC 60062)</h3>
+          <p style="margin-bottom:0.65rem;">Fixed axial resistors use coloured bands to print their resistance value in ohms (&Omega;) and tolerance directly on the ceramic body. Practice both ways below: <strong>click colours in the table</strong> to decode the ohm value, or <strong>enter any resistance value</strong> to watch the resistor component bands repaint automatically.</p>
+          ${formatResistorColorCodeLab('t1res')}
         </div>
       </section>
 

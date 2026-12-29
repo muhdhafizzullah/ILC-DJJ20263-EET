@@ -15,6 +15,13 @@ const EET_SEARCH_INDEX = [
   },
   {
     "topic": "Topic 1",
+    "title": "1.1.3 Interactive Resistor Colour Code Table & Component Simulator (4-Band & 5-Band)",
+    "url": "topic1.html#sec-1-1-resistor-code",
+    "snippet": "Two-way IEC 60062 Resistor Colour Code table and interactive axial resistor component: click colours or type an ohm value (Ω/kΩ/MΩ) to see bands, nominal ohms, and tolerance range live.",
+    "keywords": "resistor color code colour code jadual warna perintang 4-band 5-band tolerance ohm kohm mohm iec 60062 multiplier decoder"
+  },
+  {
+    "topic": "Topic 1",
     "title": "1.2 Electric Energy Source, National Grid & Cable Colours",
     "url": "topic1.html#sec-1-2",
     "snippet": "Renewable & non-renewable generation, photoelectric, piezoelectric, thermoelectric, TNB 500/275/132 kV grid, 230/400 V, IEC 60445.",

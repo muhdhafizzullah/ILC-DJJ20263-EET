@@ -1525,70 +1525,309 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // LAB 8 (TOPIC 5.2 & 5.3): RESISTOR COLOUR CODE DECODER & DMM TRAINER
+  // LAB 8 (TOPIC 1.1 & TOPIC 5.2/5.3): TWO-WAY INTERACTIVE RESISTOR COLOUR CODE LAB
   // =========================================================================
-  const b1 = document.getElementById('res-b1');
-  if (b1) {
-    const b2 = document.getElementById('res-b2');
-    const b3 = document.getElementById('res-b3');
-    const b4 = document.getElementById('res-b4');
-    const resOut = document.getElementById('res-code-out');
-    const colors = {
-      0: '#111827', 1: '#78350F', 2: '#DC2626', 3: '#EA580C', 4: '#EAB308',
-      5: '#16A34A', 6: '#2563EB', 7: '#7C3AED', 8: '#6B7280', 9: '#F8FAFC',
-      gold: '#C9A227', silver: '#A8B3C2'
+  document.querySelectorAll('.res-lab-root').forEach(root => {
+    const prefix = root.dataset.resLab || 'reslab';
+    const COLOR_HEX = {
+      black: '#111827', brown: '#78350F', red: '#DC2626', orange: '#EA580C',
+      yellow: '#EAB308', green: '#16A34A', blue: '#2563EB', violet: '#7C3AED',
+      grey: '#6B7280', white: '#F8FAFC', gold: '#C9A227', silver: '#94A3B8'
     };
+    const COLOR_NAME = {
+      black: 'Black', brown: 'Brown', red: 'Red', orange: 'Orange',
+      yellow: 'Yellow', green: 'Green', blue: 'Blue', violet: 'Violet',
+      grey: 'Grey', white: 'White', gold: 'Gold', silver: 'Silver'
+    };
+    const DIGIT_COLORS = ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white'];
+    const MULT_MAP = {
+      '-2': 'silver', '-1': 'gold', '0': 'black', '1': 'brown', '2': 'red',
+      '3': 'orange', '4': 'yellow', '5': 'green', '6': 'blue', '7': 'violet'
+    };
+    const MULT_KEYS = [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7];
+    const TOL_MAP = {
+      '1': 'brown', '2': 'red', '0.5': 'green', '0.25': 'blue',
+      '0.1': 'violet', '0.05': 'grey', '5': 'gold', '10': 'silver'
+    };
+    const TOL_KEYS = [1, 2, 0.5, 0.25, 0.1, 0.05, 5, 10];
 
-    function updateResistor() {
-      const d1 = parseInt(b1.value, 10);
-      const d2 = parseInt(b2.value, 10);
-      const mult = Math.pow(10, parseInt(b3.value, 10));
-      const tol = b4.value;
-      const ohms = (d1 * 10 + d2) * mult;
+    const state = { mode: 4, b1: 1, b2: 0, b3: 0, mult: 2, tol: 5 };
 
-      document.getElementById('svg-band-1').setAttribute('fill', colors[d1]);
-      document.getElementById('svg-band-2').setAttribute('fill', colors[d2]);
-      document.getElementById('svg-band-3').setAttribute('fill', colors[parseInt(b3.value, 10)]);
-      document.getElementById('svg-band-4').setAttribute('fill', tol === '5' ? colors.gold : colors.silver);
+    const bodyPath = root.querySelector('.res-body-path');
+    const svgB1 = root.querySelector('.res-svg-b1');
+    const svgB2 = root.querySelector('.res-svg-b2');
+    const svgB3 = root.querySelector('.res-svg-b3');
+    const svgMult = root.querySelector('.res-svg-mult');
+    const svgTol = root.querySelector('.res-svg-tol');
+    const lblB1 = root.querySelector('.res-lbl-b1');
+    const lblB2 = root.querySelector('.res-lbl-b2');
+    const lblB3 = root.querySelector('.res-lbl-b3');
+    const lblMult = root.querySelector('.res-lbl-mult');
+    const lblTol = root.querySelector('.res-lbl-tol');
 
-      const fmt = ohms >= 1e6 ? (ohms / 1e6).toFixed(2) + ' MΩ' : (ohms >= 1e3 ? (ohms / 1e3).toFixed(2) + ' kΩ' : ohms + ' Ω');
-      const tolPct = parseFloat(tol) / 100;
-      const minV = ohms * (1 - tolPct), maxV = ohms * (1 + tolPct);
-      resOut.innerHTML = `<strong>Nominal Value: ${fmt} &plusmn;${tol}%</strong> &nbsp;|&nbsp; Acceptable Lab Range: ${minV.toFixed(1)} &Omega; to ${maxV.toFixed(1)} &Omega;`;
+    const outNominal = root.querySelector('.res-out-nominal');
+    const outOhms = root.querySelector('.res-out-ohms');
+    const outRange = root.querySelector('.res-out-range');
+    const workingBox = root.querySelector('.res-working-box');
+    const inpNum = root.querySelector('.res-val-num');
+    const inpUnit = root.querySelector('.res-val-unit');
+    const inpTol = root.querySelector('.res-val-tol');
+    const valMsg = root.querySelector('.res-val-msg');
+
+    function fmtOhms(val) {
+      if (val >= 1e6) return (val / 1e6).toFixed(val % 1e6 === 0 ? 2 : 3).replace(/\.?0+$/, '') + ' MΩ';
+      if (val >= 1e3) return (val / 1e3).toFixed(val % 1e3 === 0 ? 2 : 3).replace(/\.?0+$/, '') + ' kΩ';
+      if (val >= 1) return (Math.round(val * 100) / 100).toLocaleString('en-US') + ' Ω';
+      return (Math.round(val * 1000) / 1000) + ' Ω';
     }
-    [b1, b2, b3, b4].forEach(el => el.addEventListener('change', updateResistor));
-    updateResistor();
 
-    // DMM Connection Trainer
-    const dmmBtn = document.getElementById('dmm-check-btn');
-    if (dmmBtn) {
-      dmmBtn.addEventListener('click', () => {
-        const meas = document.getElementById('dmm-meas').value;
-        const conn = document.getElementById('dmm-conn').value;
-        const pwr = document.getElementById('dmm-pwr').value;
-        const out = document.getElementById('dmm-out');
+    function fmtMultExp(m) {
+      return m < 0 ? `10<sup>&minus;${Math.abs(m)}</sup>` : `10<sup>${m}</sup>`;
+    }
 
-        if (meas === 'V' && conn === 'parallel' && pwr === 'on') {
-          out.style.background = '#DCFCE7'; out.style.color = '#166534';
-          out.innerHTML = '✅ <strong>CORRECT!</strong> Voltmeter is connected in <strong>PARALLEL</strong> across the component with circuit power <strong>ON</strong>.';
-        } else if (meas === 'I' && conn === 'series' && pwr === 'on') {
-          out.style.background = '#DCFCE7'; out.style.color = '#166534';
-          out.innerHTML = '✅ <strong>CORRECT!</strong> Ammeter is connected in <strong>SERIES</strong> (breaking the loop) with circuit power <strong>ON</strong>.';
-        } else if (meas === 'R' && conn === 'parallel' && pwr === 'off') {
-          out.style.background = '#DCFCE7'; out.style.color = '#166534';
-          out.innerHTML = '✅ <strong>CORRECT!</strong> Ohmmeter probes go across the isolated resistor with circuit power <strong>OFF</strong>.';
-        } else if (meas === 'I' && conn === 'parallel') {
-          out.style.background = '#FEE2E2'; out.style.color = '#991B1B';
-          out.innerHTML = '💥 <strong>DANGER — METER FUSE BLOWN!</strong> Never connect an Ammeter in PARALLEL across a voltage source/load; its near-zero resistance creates a short circuit!';
-        } else if (meas === 'R' && pwr === 'on') {
-          out.style.background = '#FEE2E2'; out.style.color = '#991B1B';
-          out.innerHTML = '⚠️ <strong>WRONG — POWER MUST BE OFF!</strong> Measuring resistance on an energized circuit gives false readings and can damage the multimeter.';
-        } else {
-          out.style.background = '#FEF3C7'; out.style.color = '#92400E';
-          out.innerHTML = '⚠️ <strong>Incorrect Setup.</strong> Remember: Voltage = Parallel (Power ON) | Current = Series (Power ON) | Resistance = Across Isolated Component (Power OFF).';
-        }
+    function fmtMultPlain(m) {
+      const sup = { '-2': '⁻²', '-1': '⁻¹', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷' };
+      return '×10' + (sup[String(m)] || m);
+    }
+
+    function syncValueInputsFromOhms(ohms) {
+      if (!inpNum || !inpUnit) return;
+      if (ohms >= 1e6) {
+        inpUnit.value = '1000000';
+        inpNum.value = Number((ohms / 1e6).toPrecision(4));
+      } else if (ohms >= 1e3) {
+        inpUnit.value = '1000';
+        inpNum.value = Number((ohms / 1e3).toPrecision(4));
+      } else {
+        inpUnit.value = '1';
+        inpNum.value = Number(ohms.toPrecision(4));
+      }
+      if (inpTol && [...inpTol.options].some(o => parseFloat(o.value) === state.tol)) {
+        inpTol.value = String(state.tol);
+      }
+    }
+
+    function render(syncInputs) {
+      const is5 = state.mode === 5;
+      root.querySelectorAll('.res-band3-col').forEach(el => el.classList.toggle('hidden-col', !is5));
+      root.querySelectorAll('.res-mode-btn').forEach(btn => btn.classList.toggle('active', parseInt(btn.dataset.mode, 10) === state.mode));
+
+      if (bodyPath) {
+        bodyPath.setAttribute('fill', `url(#${prefix}-body${is5 ? '5' : '4'})`);
+        bodyPath.setAttribute('stroke', is5 ? '#1E3A8A' : '#78350F');
+      }
+      if (is5) {
+        svgB1.setAttribute('x', '146'); lblB1.setAttribute('x', '157');
+        svgB2.setAttribute('x', '200'); lblB2.setAttribute('x', '211');
+        svgB3.style.display = ''; svgB3.setAttribute('x', '250');
+        lblB3.style.display = ''; lblB3.setAttribute('x', '261');
+        svgMult.setAttribute('x', '300'); lblMult.setAttribute('x', '311');
+      } else {
+        svgB1.setAttribute('x', '150'); lblB1.setAttribute('x', '161');
+        svgB2.setAttribute('x', '208'); lblB2.setAttribute('x', '219');
+        svgB3.style.display = 'none'; lblB3.style.display = 'none';
+        svgMult.setAttribute('x', '266'); lblMult.setAttribute('x', '277');
+      }
+
+      const c1 = DIGIT_COLORS[state.b1];
+      const c2 = DIGIT_COLORS[state.b2];
+      const c3 = DIGIT_COLORS[state.b3];
+      const cm = MULT_MAP[String(state.mult)] || 'red';
+      const ct = TOL_MAP[String(state.tol)] || 'gold';
+
+      svgB1.setAttribute('fill', COLOR_HEX[c1]);
+      svgB2.setAttribute('fill', COLOR_HEX[c2]);
+      svgB3.setAttribute('fill', COLOR_HEX[c3]);
+      svgMult.setAttribute('fill', COLOR_HEX[cm]);
+      svgTol.setAttribute('fill', COLOR_HEX[ct]);
+
+      lblB1.textContent = `1st: ${state.b1}`;
+      lblB2.textContent = `2nd: ${state.b2}`;
+      lblB3.textContent = `3rd: ${state.b3}`;
+      lblMult.textContent = `Mult: ${fmtMultPlain(state.mult)}`;
+      lblTol.textContent = `Tol: ±${state.tol}%`;
+
+      root.querySelectorAll('.res-pick-btn').forEach(btn => {
+        const b = btn.dataset.band;
+        const v = parseFloat(btn.dataset.val);
+        const active = (b === 'b1' && v === state.b1) ||
+                       (b === 'b2' && v === state.b2) ||
+                       (b === 'b3' && is5 && v === state.b3) ||
+                       (b === 'mult' && v === state.mult) ||
+                       (b === 'tol' && v === state.tol);
+        btn.classList.toggle('active', active);
       });
+
+      const digits = is5 ? (state.b1 * 100 + state.b2 * 10 + state.b3) : (state.b1 * 10 + state.b2);
+      const multVal = Math.pow(10, state.mult);
+      const ohms = digits * multVal;
+      const tolFrac = state.tol / 100;
+      const minV = ohms * (1 - tolFrac);
+      const maxV = ohms * (1 + tolFrac);
+
+      outNominal.textContent = `${fmtOhms(ohms)} ±${state.tol}%`;
+      outOhms.textContent = (ohms >= 1 ? (Math.round(ohms * 100) / 100).toLocaleString('en-US') : ohms.toFixed(3)) + ' Ω';
+      outRange.textContent = `${fmtOhms(minV)} – ${fmtOhms(maxV)}`;
+
+      if (syncInputs) syncValueInputsFromOhms(ohms);
+
+      const bandNames = is5
+        ? `${COLOR_NAME[c1]} (${state.b1}) – ${COLOR_NAME[c2]} (${state.b2}) – ${COLOR_NAME[c3]} (${state.b3}) – ${COLOR_NAME[cm]} (&times;${fmtMultExp(state.mult)}) – ${COLOR_NAME[ct]} (&plusmn;${state.tol}%)`
+        : `${COLOR_NAME[c1]} (${state.b1}) – ${COLOR_NAME[c2]} (${state.b2}) – ${COLOR_NAME[cm]} (&times;${fmtMultExp(state.mult)}) – ${COLOR_NAME[ct]} (&plusmn;${state.tol}%)`;
+
+      const formulaLine = is5
+        ? 'R = (Band 1 &middot; Band 2 &middot; Band 3) &times; Multiplier'
+        : 'R = (Band 1 &middot; Band 2) &times; Multiplier';
+
+      if (workingBox) {
+        workingBox.innerHTML = `
+          <div class="calc-step" style="margin-bottom:0.25rem;">
+            <div class="calc-step-head">Step-by-Step Decoding (${state.mode}-Band Code: ${bandNames})</div>
+            <div class="calc-step-note">Read digits from left to right, multiply by the power of ten, then apply the tolerance band.</div>
+            <div class="calc-lines">
+              <div class="calc-line">${formulaLine}</div>
+              <div class="calc-line">R = ${digits} &times; ${fmtMultExp(state.mult)} &Omega;</div>
+              <div class="calc-line calc-ans">R = ${fmtOhms(ohms)} &plusmn;${state.tol}% &nbsp;(Acceptable DMM Range: ${fmtOhms(minV)} to ${fmtOhms(maxV)})</div>
+            </div>
+          </div>`;
+      }
     }
+
+    function applyOhmsValue(rawOhms, tolOverride) {
+      if (!isFinite(rawOhms) || rawOhms <= 0) {
+        if (valMsg) valMsg.textContent = 'Please enter a positive resistance value (e.g., 220 Ω, 4.7 kΩ, 1 MΩ).';
+        return;
+      }
+      if (tolOverride !== undefined && isFinite(tolOverride)) state.tol = tolOverride;
+      const is5 = state.mode === 5;
+      const sigDigits = is5 ? 3 : 2;
+      const minBase = is5 ? 100 : 10;
+      const maxBase = is5 ? 999 : 99;
+
+      let exp = Math.floor(Math.log10(rawOhms)) - (sigDigits - 1);
+      let mant = Math.round(rawOhms / Math.pow(10, exp));
+      if (mant > maxBase) { mant = Math.round(mant / 10); exp += 1; }
+      if (mant < minBase) { mant *= 10; exp -= 1; }
+
+      let clampedNote = '';
+      if (exp < -2) { exp = -2; mant = minBase; clampedNote = 'Minimum representable colour code reached.'; }
+      if (exp > 7) { exp = 7; mant = maxBase; clampedNote = 'Maximum representable colour code reached.'; }
+
+      if (is5) {
+        state.b1 = Math.floor(mant / 100);
+        state.b2 = Math.floor((mant % 100) / 10);
+        state.b3 = mant % 10;
+      } else {
+        state.b1 = Math.floor(mant / 10);
+        state.b2 = mant % 10;
+      }
+      state.mult = exp;
+
+      const actualOhms = mant * Math.pow(10, exp);
+      const diffPct = Math.abs(actualOhms - rawOhms) / rawOhms * 100;
+      if (valMsg) {
+        if (clampedNote) {
+          valMsg.textContent = clampedNote;
+        } else if (diffPct > 0.2) {
+          valMsg.textContent = `Note: ${fmtOhms(rawOhms)} rounded to nearest ${state.mode}-band code (${fmtOhms(actualOhms)}). Switch to 5-Band for 3 significant digits!`;
+        } else {
+          valMsg.textContent = '';
+        }
+      }
+      render(false);
+    }
+
+    root.querySelectorAll('.res-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const newMode = parseInt(btn.dataset.mode, 10);
+        if (newMode === state.mode) return;
+        const curOhms = (state.mode === 5 ? (state.b1 * 100 + state.b2 * 10 + state.b3) : (state.b1 * 10 + state.b2)) * Math.pow(10, state.mult);
+        state.mode = newMode;
+        if (newMode === 5 && state.tol === 5) state.tol = 1;
+        if (newMode === 4 && state.tol === 1) state.tol = 5;
+        applyOhmsValue(curOhms);
+        syncValueInputsFromOhms(curOhms);
+      });
+    });
+
+    root.querySelectorAll('.res-pick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const band = btn.dataset.band;
+        const val = parseFloat(btn.dataset.val);
+        state[band] = val;
+        if (valMsg) valMsg.textContent = '';
+        render(true);
+      });
+    });
+
+    svgB1.addEventListener('click', () => { state.b1 = (state.b1 % 9) + 1; if (valMsg) valMsg.textContent = ''; render(true); });
+    svgB2.addEventListener('click', () => { state.b2 = (state.b2 + 1) % 10; if (valMsg) valMsg.textContent = ''; render(true); });
+    svgB3.addEventListener('click', () => { state.b3 = (state.b3 + 1) % 10; if (valMsg) valMsg.textContent = ''; render(true); });
+    svgMult.addEventListener('click', () => {
+      const idx = MULT_KEYS.indexOf(state.mult);
+      state.mult = MULT_KEYS[(idx + 1) % MULT_KEYS.length];
+      if (valMsg) valMsg.textContent = '';
+      render(true);
+    });
+    svgTol.addEventListener('click', () => {
+      const idx = TOL_KEYS.indexOf(state.tol);
+      state.tol = TOL_KEYS[(idx + 1) % TOL_KEYS.length];
+      if (valMsg) valMsg.textContent = '';
+      render(true);
+    });
+
+    const applyBtn = root.querySelector('.res-apply-val');
+    const triggerApply = () => {
+      const num = parseFloat(inpNum.value);
+      const unit = parseFloat(inpUnit.value) || 1;
+      const tol = parseFloat(inpTol.value);
+      applyOhmsValue(num * unit, tol);
+    };
+    if (applyBtn) applyBtn.addEventListener('click', triggerApply);
+    if (inpNum) inpNum.addEventListener('keydown', e => { if (e.key === 'Enter') triggerApply(); });
+    if (inpUnit) inpUnit.addEventListener('change', triggerApply);
+    if (inpTol) inpTol.addEventListener('change', triggerApply);
+
+    root.querySelectorAll('.res-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ohms = parseFloat(btn.dataset.ohms);
+        applyOhmsValue(ohms);
+        syncValueInputsFromOhms(ohms);
+      });
+    });
+
+    render(true);
+  });
+
+  // DMM Connection Trainer (Topic 5)
+  const dmmBtn = document.getElementById('dmm-check-btn');
+  if (dmmBtn) {
+    dmmBtn.addEventListener('click', () => {
+      const meas = document.getElementById('dmm-meas').value;
+      const conn = document.getElementById('dmm-conn').value;
+      const pwr = document.getElementById('dmm-pwr').value;
+      const out = document.getElementById('dmm-out');
+
+      if (meas === 'V' && conn === 'parallel' && pwr === 'on') {
+        out.style.background = '#DCFCE7'; out.style.color = '#166534';
+        out.innerHTML = '✅ <strong>CORRECT!</strong> Voltmeter is connected in <strong>PARALLEL</strong> across the component with circuit power <strong>ON</strong>.';
+      } else if (meas === 'I' && conn === 'series' && pwr === 'on') {
+        out.style.background = '#DCFCE7'; out.style.color = '#166534';
+        out.innerHTML = '✅ <strong>CORRECT!</strong> Ammeter is connected in <strong>SERIES</strong> (breaking the loop) with circuit power <strong>ON</strong>.';
+      } else if (meas === 'R' && conn === 'parallel' && pwr === 'off') {
+        out.style.background = '#DCFCE7'; out.style.color = '#166534';
+        out.innerHTML = '✅ <strong>CORRECT!</strong> Ohmmeter probes go across the isolated resistor with circuit power <strong>OFF</strong>.';
+      } else if (meas === 'I' && conn === 'parallel') {
+        out.style.background = '#FEE2E2'; out.style.color = '#991B1B';
+        out.innerHTML = '💥 <strong>DANGER — METER FUSE BLOWN!</strong> Never connect an Ammeter in PARALLEL across a voltage source/load; its near-zero resistance creates a short circuit!';
+      } else if (meas === 'R' && pwr === 'on') {
+        out.style.background = '#FEE2E2'; out.style.color = '#991B1B';
+        out.innerHTML = '⚠️ <strong>WRONG — POWER MUST BE OFF!</strong> Measuring resistance on an energized circuit gives false readings and can damage the multimeter.';
+      } else {
+        out.style.background = '#FEF3C7'; out.style.color = '#92400E';
+        out.innerHTML = '⚠️ <strong>Incorrect Setup.</strong> Remember: Voltage = Parallel (Power ON) | Current = Series (Power ON) | Resistance = Across Isolated Component (Power OFF).';
+      }
+    });
   }
 });
 

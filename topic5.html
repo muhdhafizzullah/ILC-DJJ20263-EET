@@ -246,30 +246,244 @@
             </table>
           </div>
 
-          <!-- INTERACTIVE LAB 8: RESISTOR COLOUR CODE DECODER & DMM CONNECTION TRAINER -->
-          <div class="sim-card">
-            <div class="sim-header"><span>🔬 Interactive 4-Band Resistor Decoder &amp; DMM Safety Trainer</span><span>Topic 5.2 &amp; 5.3 Visual Lab</span></div>
-            <div class="sim-body">
-              <div style="text-align:center; margin-bottom:0.85rem;">
-                <svg viewBox="0 0 360 70" width="320" height="62" role="img" aria-label="4-Band Resistor Visual">
-                  <line x1="10" y1="35" x2="75" y2="35" stroke="#64748B" stroke-width="5"/>
-                  <line x1="285" y1="35" x2="350" y2="35" stroke="#64748B" stroke-width="5"/>
-                  <rect x="75" y="13" width="210" height="44" rx="14" fill="#FDE68A" stroke="#92400E" stroke-width="2.5"/>
-                  <rect id="svg-band-1" x="108" y="14" width="18" height="42" fill="#78350F"/>
-                  <rect id="svg-band-2" x="144" y="14" width="18" height="42" fill="#111827"/>
-                  <rect id="svg-band-3" x="180" y="14" width="18" height="42" fill="#DC2626"/>
-                  <rect id="svg-band-4" x="236" y="14" width="16" height="42" fill="#C9A227"/>
-                </svg>
-              </div>
-              <div class="sim-controls">
-                <div class="sim-field"><label for="res-b1">Band 1 (1st Digit)</label><select id="res-b1"><option value="1" selected>Brown (1)</option><option value="2">Red (2)</option><option value="3">Orange (3)</option><option value="4">Yellow (4)</option><option value="5">Green (5)</option><option value="6">Blue (6)</option><option value="7">Violet (7)</option><option value="8">Grey (8)</option><option value="9">White (9)</option></select></div>
-                <div class="sim-field"><label for="res-b2">Band 2 (2nd Digit)</label><select id="res-b2"><option value="0" selected>Black (0)</option><option value="1">Brown (1)</option><option value="2">Red (2)</option><option value="3">Orange (3)</option><option value="4">Yellow (4)</option><option value="5">Green (5)</option><option value="6">Blue (6)</option><option value="7">Violet (7)</option><option value="8">Grey (8)</option><option value="9">White (9)</option></select></div>
-                <div class="sim-field"><label for="res-b3">Band 3 (Multiplier)</label><select id="res-b3"><option value="0">Black (&times;1)</option><option value="1">Brown (&times;10)</option><option value="2" selected>Red (&times;100)</option><option value="3">Orange (&times;1k)</option><option value="4">Yellow (&times;10k)</option><option value="5">Green (&times;100k)</option><option value="6">Blue (&times;1M)</option></select></div>
-                <div class="sim-field"><label for="res-b4">Band 4 (Tolerance)</label><select id="res-b4"><option value="5" selected>Gold (&plusmn;5%)</option><option value="10">Silver (&plusmn;10%)</option></select></div>
-              </div>
-              <div id="res-code-out" class="sim-output" style="margin-bottom:1.1rem;"></div>
+          <!-- INTERACTIVE LAB 8A: TWO-WAY RESISTOR COLOUR CODE TABLE & COMPONENT SIMULATOR -->
+          
+  <div class="res-lab-root" data-res-lab="t5res">
+    <div class="res-lab-top">
+      <div class="res-lab-top-title">🎨 Interactive Resistor Colour Code Table &amp; Component Simulator (IEC 60062)</div>
+      <div class="res-mode-btns" role="group" aria-label="Resistor Band Mode">
+        <button type="button" class="res-mode-btn active" data-mode="4">4-Band (Carbon Film)</button>
+        <button type="button" class="res-mode-btn" data-mode="5">5-Band (Precision Metal)</button>
+      </div>
+    </div>
+    <div class="res-lab-body">
+      <!-- Live Interactive Axial Resistor SVG -->
+      <div class="res-stage">
+        <svg class="res-svg" viewBox="0 0 560 132" style="width:100%; max-width:540px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Interactive Axial Resistor Component with Colour Bands">
+          <defs>
+            <linearGradient id="t5res-lead" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E2E8F0"/>
+              <stop offset="45%" stop-color="#94A3B8"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+            <linearGradient id="t5res-body4" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FEF3C7"/>
+              <stop offset="45%" stop-color="#F3D9A4"/>
+              <stop offset="100%" stop-color="#C99E52"/>
+            </linearGradient>
+            <linearGradient id="t5res-body5" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#93C5FD"/>
+              <stop offset="45%" stop-color="#60A5FA"/>
+              <stop offset="100%" stop-color="#2563EB"/>
+            </linearGradient>
+          </defs>
+          <!-- Metallic Axial Leads (split cleanly at body ends) -->
+          <rect x="12" y="51" width="106" height="10" rx="3" fill="url(#t5res-lead)" stroke="#475569" stroke-width="1"/>
+          <rect x="442" y="51" width="106" height="10" rx="3" fill="url(#t5res-lead)" stroke="#475569" stroke-width="1"/>
+          <!-- Contoured Ceramic Resistor Body -->
+          <path class="res-body-path" d="M 118,22 Q 118,14 134,14 L 166,14 Q 178,14 186,21 L 374,21 Q 382,14 394,14 L 426,14 Q 442,14 442,22 L 442,90 Q 442,98 426,98 L 394,98 Q 382,98 374,91 L 186,91 Q 178,98 166,98 L 134,98 Q 118,98 118,90 Z" fill="url(#t5res-body4)" stroke="#78350F" stroke-width="2.2"/>
+          <!-- Top Gloss Highlight -->
+          <path d="M 134,20 L 164,20 Q 176,20 184,26 L 376,26 Q 384,20 396,20 L 426,20" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Interactive Colour Bands -->
+          <rect class="res-svg-b1" x="150" y="15" width="22" height="82" rx="2" fill="#78350F" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
+          <rect class="res-svg-b2" x="206" y="22" width="22" height="68" rx="1" fill="#111827" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
+          <rect class="res-svg-b3" x="256" y="22" width="22" height="68" rx="1" fill="#111827" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer; display:none;"/>
+          <rect class="res-svg-mult" x="262" y="22" width="22" height="68" rx="1" fill="#DC2626" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
+          <rect class="res-svg-tol" x="392" y="15" width="22" height="82" rx="2" fill="#C9A227" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
+          <!-- Callout Labels Beneath Each Band -->
+          <g font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="800" text-anchor="middle" fill="#0B2A4A">
+            <text class="res-lbl-b1" x="161" y="118">1st: 1</text>
+            <text class="res-lbl-b2" x="217" y="118">2nd: 0</text>
+            <text class="res-lbl-b3" x="267" y="118" style="display:none;">3rd: 0</text>
+            <text class="res-lbl-mult" x="273" y="118">Mult: &times;10&sup2;</text>
+            <text class="res-lbl-tol" x="403" y="118">Tol: &plusmn;5%</text>
+          </g>
+        </svg>
+        <div class="res-stage-hint">💡 <strong>Two-Way Interactive:</strong> Type a resistance value below to auto-paint the resistor, OR click any colour in the table (or click a band on the resistor) to decode its ohm value.</div>
+      </div>
 
-              <h4 style="color:#0B2A4A; margin-bottom:0.5rem;">Digital Multimeter (DMM) Connection Safety Check:</h4>
+      <!-- Live Ohm Value Readout KPIs -->
+      <div class="res-readout-bar">
+        <div class="res-kpi">
+          <div class="res-kpi-main res-out-nominal">1.00 k&Omega; &plusmn;5%</div>
+          <div class="res-kpi-sub">Nominal Resistance &amp; Tolerance</div>
+        </div>
+        <div class="res-kpi" style="background:#1E3A8A;">
+          <div class="res-kpi-main res-out-ohms">1,000 &Omega;</div>
+          <div class="res-kpi-sub">Exact Base Value in Ohms (&Omega;)</div>
+        </div>
+        <div class="res-kpi" style="background:#14532D;">
+          <div class="res-kpi-main res-out-range" style="font-size:1.12rem;">950.0 &Omega; &ndash; 1,050.0 &Omega;</div>
+          <div class="res-kpi-sub">Acceptable Lab DMM Range</div>
+        </div>
+      </div>
+
+      <!-- Value-to-Colour Input Panel -->
+      <div class="res-val-panel">
+        <div class="res-val-row">
+          <div>
+            <label for="t5res-val-num">Enter Resistance Value (Value &rarr; Colour)</label>
+            <input type="number" id="t5res-val-num" class="res-val-num" value="1" min="0.01" max="999" step="any" style="width:130px;">
+          </div>
+          <div>
+            <label for="t5res-val-unit">Unit</label>
+            <select id="t5res-val-unit" class="res-val-unit">
+              <option value="1">&Omega; (Ohms)</option>
+              <option value="1000" selected>k&Omega; (Kilohms)</option>
+              <option value="1000000">M&Omega; (Megohms)</option>
+            </select>
+          </div>
+          <div>
+            <label for="t5res-val-tol">Tolerance</label>
+            <select id="t5res-val-tol" class="res-val-tol">
+              <option value="1">Brown (&plusmn;1%)</option>
+              <option value="2">Red (&plusmn;2%)</option>
+              <option value="0.5">Green (&plusmn;0.5%)</option>
+              <option value="5" selected>Gold (&plusmn;5%)</option>
+              <option value="10">Silver (&plusmn;10%)</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" class="sim-btn res-apply-val" style="background:#1F5FA8; color:#FFFFFF; font-weight:800; padding:0.5rem 0.95rem;">Apply Value &rarr; Paint Bands</button>
+          </div>
+        </div>
+        <div class="res-presets">
+          <span style="font-size:0.78rem; font-weight:800; color:#475569;">Common Lab Resistors:</span>
+          <button type="button" class="res-preset-btn" data-ohms="220">220 &Omega; (LED)</button>
+          <button type="button" class="res-preset-btn" data-ohms="330">330 &Omega;</button>
+          <button type="button" class="res-preset-btn" data-ohms="1000">1 k&Omega;</button>
+          <button type="button" class="res-preset-btn" data-ohms="4700">4.7 k&Omega;</button>
+          <button type="button" class="res-preset-btn" data-ohms="10000">10 k&Omega; (Pull-Up)</button>
+          <button type="button" class="res-preset-btn" data-ohms="100000">100 k&Omega;</button>
+          <button type="button" class="res-preset-btn" data-ohms="1000000">1 M&Omega;</button>
+        </div>
+        <div class="res-val-msg" style="font-size:0.8rem; color:#B45309; font-weight:700; margin-top:0.45rem; min-height:1rem;"></div>
+      </div>
+
+      <!-- Vertical Step-by-Step Formula Working -->
+      <div class="res-working-box"></div>
+
+      <!-- Interactive Colour Code Reference Table -->
+      <div class="res-table-wrap">
+        <table class="res-cc-table">
+          <thead>
+            <tr>
+              <th style="text-align:left; padding-left:0.65rem;">Colour</th>
+              <th>Band 1<br><span style="font-weight:400; font-size:0.72rem;">(1st Digit)</span></th>
+              <th>Band 2<br><span style="font-weight:400; font-size:0.72rem;">(2nd Digit)</span></th>
+              <th class="res-band3-col hidden-col">Band 3<br><span style="font-weight:400; font-size:0.72rem;">(3rd Digit)</span></th>
+              <th>Multiplier<br><span style="font-weight:400; font-size:0.72rem;">(&times;10<sup>n</sup>)</span></th>
+              <th>Tolerance<br><span style="font-weight:400; font-size:0.72rem;">(&plusmn;%)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:#111827;"></span>Black</td>
+        <td><span class="res-na">&mdash;</span></td>
+        <td><button type="button" class="res-pick-btn" data-band="b2" data-val="0" data-color="black">0</button></td>
+        <td class="res-band3-col hidden-col"><button type="button" class="res-pick-btn" data-band="b3" data-val="0" data-color="black">0</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="mult" data-val="0" data-color="black">&times;1 &Omega; (10<sup>0</sup>)</button></td>
+        <td><span class="res-na">&mdash;</span></td>
+      </tr>
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:#78350F;"></span>Brown</td>
+        <td><button type="button" class="res-pick-btn" data-band="b1" data-val="1" data-color="brown">1</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="b2" data-val="1" data-color="brown">1</button></td>
+        <td class="res-band3-col hidden-col"><button type="button" class="res-pick-btn" data-band="b3" data-val="1" data-color="brown">1</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="mult" data-val="1" data-color="brown">&times;10 &Omega; (10<sup>1</sup>)</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="tol" data-val="1" data-color="brown">&plusmn;1%</button></td>
+      </tr>
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:#DC2626;"></span>Red</td>
+        <td><button type="button" class="res-pick-btn" data-band="b1" data-val="2" data-color="red">2</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="b2" data-val="2" data-color="red">2</button></td>
+        <td class="res-band3-col hidden-col"><button type="button" class="res-pick-btn" data-band="b3" data-val="2" data-color="red">2</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="mult" data-val="2" data-color="red">&times;100 &Omega; (10<sup>2</sup>)</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="tol" data-val="2" data-color="red">&plusmn;2%</button></td>
+      </tr>
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:#EA580C;"></span>Orange</td>
+        <td><button type="button" class="res-pick-btn" data-band="b1" data-val="3" data-color="orange">3</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="b2" data-val="3" data-color="orange">3</button></td>
+        <td class="res-band3-col hidden-col"><button type="button" class="res-pick-btn" data-band="b3" data-val="3" data-color="orange">3</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="mult" data-val="3" data-color="orange">&times;1 k&Omega; (10<sup>3</sup>)</button></td>
+        <td><span class="res-na">&mdash;</span></td>
+      </tr>
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:#EAB308;"></span>Yellow</td>
+        <td><button type="button" class="res-pick-btn" data-band="b1" data-val="4" data-color="yellow">4</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="b2" data-val="4" data-color="yellow">4</button></td>
+        <td class="res-band3-col hidden-col"><button type="button" class="res-pick-btn" data-band="b3" data-val="4" data-color="yellow">4</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="mult" data-val="4" data-color="yellow">&times;10 k&Omega; (10<sup>4</sup>)</button></td>
+        <td><span class="res-na">&mdash;</span></td>
+      </tr>
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:#16A34A;"></span>Green</td>
+        <td><button type="button" class="res-pick-btn" data-band="b1" data-val="5" data-color="green">5</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="b2" data-val="5" data-color="green">5</button></td>
+        <td class="res-band3-col hidden-col"><button type="button" class="res-pick-btn" data-band="b3" data-val="5" data-color="green">5</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="mult" data-val="5" data-color="green">&times;100 k&Omega; (10<sup>5</sup>)</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="tol" data-val="0.5" data-color="green">&plusmn;0.5%</button></td>
+      </tr>
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:#2563EB;"></span>Blue</td>
+        <td><button type="button" class="res-pick-btn" data-band="b1" data-val="6" data-color="blue">6</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="b2" data-val="6" data-color="blue">6</button></td>
+        <td class="res-band3-col hidden-col"><button type="button" class="res-pick-btn" data-band="b3" data-val="6" data-color="blue">6</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="mult" data-val="6" data-color="blue">&times;1 M&Omega; (10<sup>6</sup>)</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="tol" data-val="0.25" data-color="blue">&plusmn;0.25%</button></td>
+      </tr>
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:#7C3AED;"></span>Violet</td>
+        <td><button type="button" class="res-pick-btn" data-band="b1" data-val="7" data-color="violet">7</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="b2" data-val="7" data-color="violet">7</button></td>
+        <td class="res-band3-col hidden-col"><button type="button" class="res-pick-btn" data-band="b3" data-val="7" data-color="violet">7</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="mult" data-val="7" data-color="violet">&times;10 M&Omega; (10<sup>7</sup>)</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="tol" data-val="0.1" data-color="violet">&plusmn;0.1%</button></td>
+      </tr>
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:#6B7280;"></span>Grey</td>
+        <td><button type="button" class="res-pick-btn" data-band="b1" data-val="8" data-color="grey">8</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="b2" data-val="8" data-color="grey">8</button></td>
+        <td class="res-band3-col hidden-col"><button type="button" class="res-pick-btn" data-band="b3" data-val="8" data-color="grey">8</button></td>
+        <td><span class="res-na">&mdash;</span></td>
+        <td><button type="button" class="res-pick-btn" data-band="tol" data-val="0.05" data-color="grey">&plusmn;0.05%</button></td>
+      </tr>
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:#F8FAFC;"></span>White</td>
+        <td><button type="button" class="res-pick-btn" data-band="b1" data-val="9" data-color="white">9</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="b2" data-val="9" data-color="white">9</button></td>
+        <td class="res-band3-col hidden-col"><button type="button" class="res-pick-btn" data-band="b3" data-val="9" data-color="white">9</button></td>
+        <td><span class="res-na">&mdash;</span></td>
+        <td><span class="res-na">&mdash;</span></td>
+      </tr>
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:#C9A227;"></span>Gold</td>
+        <td><span class="res-na">&mdash;</span></td>
+        <td><span class="res-na">&mdash;</span></td>
+        <td class="res-band3-col hidden-col"><span class="res-na">&mdash;</span></td>
+        <td><button type="button" class="res-pick-btn" data-band="mult" data-val="-1" data-color="gold">&times;0.1 &Omega; (10<sup>&minus;1</sup>)</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="tol" data-val="5" data-color="gold">&plusmn;5%</button></td>
+      </tr>
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:#94A3B8;"></span>Silver</td>
+        <td><span class="res-na">&mdash;</span></td>
+        <td><span class="res-na">&mdash;</span></td>
+        <td class="res-band3-col hidden-col"><span class="res-na">&mdash;</span></td>
+        <td><button type="button" class="res-pick-btn" data-band="mult" data-val="-2" data-color="silver">&times;0.01 &Omega; (10<sup>&minus;2</sup>)</button></td>
+        <td><button type="button" class="res-pick-btn" data-band="tol" data-val="10" data-color="silver">&plusmn;10%</button></td>
+      </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+          <!-- INTERACTIVE LAB 8B: DMM CONNECTION SAFETY TRAINER -->
+          <div class="sim-card">
+            <div class="sim-header"><span>🔬 Digital Multimeter (DMM) Connection Safety Trainer</span><span>Topic 5.2 &amp; 5.3 Visual Lab</span></div>
+            <div class="sim-body">
               <div class="sim-controls">
                 <div class="sim-field"><label for="dmm-meas">Quantity to Measure</label><select id="dmm-meas"><option value="V">Voltage (V)</option><option value="I">Current (A / mA)</option><option value="R">Resistance (&Omega;)</option></select></div>
                 <div class="sim-field"><label for="dmm-conn">Probe Connection</label><select id="dmm-conn"><option value="parallel">Parallel (Across Component)</option><option value="series">Series (Break Circuit Loop)</option></select></div>

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { getHead, getHeader, getFooter, calcStep, formatWorkedExample, formatSyncCard, formatSlideDeckBar, getCommonScripts } = require('./build_helpers');
+const { getHead, getHeader, getFooter, calcStep, formatWorkedExample, formatSyncCard, formatSlideDeckBar, formatResistorColorCodeLab, getCommonScripts } = require('./build_helpers');
 const { topic5Html } = require('./extra_notes_sections');
 
 const topic5Quiz = [
@@ -277,30 +277,13 @@ const html = `${getHead('Topic 5.0: Practical & Laboratory Skills')}
             </table>
           </div>
 
-          <!-- INTERACTIVE LAB 8: RESISTOR COLOUR CODE DECODER & DMM CONNECTION TRAINER -->
-          <div class="sim-card">
-            <div class="sim-header"><span>🔬 Interactive 4-Band Resistor Decoder &amp; DMM Safety Trainer</span><span>Topic 5.2 &amp; 5.3 Visual Lab</span></div>
-            <div class="sim-body">
-              <div style="text-align:center; margin-bottom:0.85rem;">
-                <svg viewBox="0 0 360 70" width="320" height="62" role="img" aria-label="4-Band Resistor Visual">
-                  <line x1="10" y1="35" x2="75" y2="35" stroke="#64748B" stroke-width="5"/>
-                  <line x1="285" y1="35" x2="350" y2="35" stroke="#64748B" stroke-width="5"/>
-                  <rect x="75" y="13" width="210" height="44" rx="14" fill="#FDE68A" stroke="#92400E" stroke-width="2.5"/>
-                  <rect id="svg-band-1" x="108" y="14" width="18" height="42" fill="#78350F"/>
-                  <rect id="svg-band-2" x="144" y="14" width="18" height="42" fill="#111827"/>
-                  <rect id="svg-band-3" x="180" y="14" width="18" height="42" fill="#DC2626"/>
-                  <rect id="svg-band-4" x="236" y="14" width="16" height="42" fill="#C9A227"/>
-                </svg>
-              </div>
-              <div class="sim-controls">
-                <div class="sim-field"><label for="res-b1">Band 1 (1st Digit)</label><select id="res-b1"><option value="1" selected>Brown (1)</option><option value="2">Red (2)</option><option value="3">Orange (3)</option><option value="4">Yellow (4)</option><option value="5">Green (5)</option><option value="6">Blue (6)</option><option value="7">Violet (7)</option><option value="8">Grey (8)</option><option value="9">White (9)</option></select></div>
-                <div class="sim-field"><label for="res-b2">Band 2 (2nd Digit)</label><select id="res-b2"><option value="0" selected>Black (0)</option><option value="1">Brown (1)</option><option value="2">Red (2)</option><option value="3">Orange (3)</option><option value="4">Yellow (4)</option><option value="5">Green (5)</option><option value="6">Blue (6)</option><option value="7">Violet (7)</option><option value="8">Grey (8)</option><option value="9">White (9)</option></select></div>
-                <div class="sim-field"><label for="res-b3">Band 3 (Multiplier)</label><select id="res-b3"><option value="0">Black (&times;1)</option><option value="1">Brown (&times;10)</option><option value="2" selected>Red (&times;100)</option><option value="3">Orange (&times;1k)</option><option value="4">Yellow (&times;10k)</option><option value="5">Green (&times;100k)</option><option value="6">Blue (&times;1M)</option></select></div>
-                <div class="sim-field"><label for="res-b4">Band 4 (Tolerance)</label><select id="res-b4"><option value="5" selected>Gold (&plusmn;5%)</option><option value="10">Silver (&plusmn;10%)</option></select></div>
-              </div>
-              <div id="res-code-out" class="sim-output" style="margin-bottom:1.1rem;"></div>
+          <!-- INTERACTIVE LAB 8A: TWO-WAY RESISTOR COLOUR CODE TABLE & COMPONENT SIMULATOR -->
+          ${formatResistorColorCodeLab('t5res')}
 
-              <h4 style="color:#0B2A4A; margin-bottom:0.5rem;">Digital Multimeter (DMM) Connection Safety Check:</h4>
+          <!-- INTERACTIVE LAB 8B: DMM CONNECTION SAFETY TRAINER -->
+          <div class="sim-card">
+            <div class="sim-header"><span>🔬 Digital Multimeter (DMM) Connection Safety Trainer</span><span>Topic 5.2 &amp; 5.3 Visual Lab</span></div>
+            <div class="sim-body">
               <div class="sim-controls">
                 <div class="sim-field"><label for="dmm-meas">Quantity to Measure</label><select id="dmm-meas"><option value="V">Voltage (V)</option><option value="I">Current (A / mA)</option><option value="R">Resistance (&Omega;)</option></select></div>
                 <div class="sim-field"><label for="dmm-conn">Probe Connection</label><select id="dmm-conn"><option value="parallel">Parallel (Across Component)</option><option value="series">Series (Break Circuit Loop)</option></select></div>

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { getHead, getHeader, getFooter, calcStep, formatWorkedExample, formatSyncCard, formatSlideDeckBar, getCommonScripts } = require('./build_helpers');
+const { getHead, getHeader, getFooter, calcStep, formatWorkedExample, formatSyncCard, formatSlideDeckBar, formatCapacitorCodeLab, formatInductorCodeLab, getCommonScripts } = require('./build_helpers');
 const { svgSeries, svgParallel, svgSeriesParallel, svgParallelSeries } = require('./build_circuit_svgs');
 const { topic2Html } = require('./extra_notes_sections');
 const { REF_CASES } = require('./build_ref_studio_data');
@@ -914,6 +914,9 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
               </div>
             </div>
 
+            <!-- INTERACTIVE INDUCTOR COLOUR CODE & SMD DECODER -->
+            ${formatInductorCodeLab('t2ind')}
+
             <!-- INTERACTIVE LAB 2.4A-1: INDUCTIVE REACTANCE (XL = 2*pi*f*L) LIVE GRAPH & CALCULATOR -->
             <div class="sim-box" style="margin-bottom:1.1rem; border-color:#1F5FA8;">
               <div class="sim-header">
@@ -1158,6 +1161,9 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
                 <iframe src="https://www.youtube.com/embed/X4EUwTwZ110?rel=0" title="Capacitors Explained - The basics how capacitors work working principle" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
               </div>
             </div>
+
+            <!-- INTERACTIVE CAPACITOR CODE & COMPONENT DECODER -->
+            ${formatCapacitorCodeLab('t2cap')}
 
             <!-- INTERACTIVE LAB 2.4C: CAPACITIVE REACTANCE (XC = 1 / 2*pi*f*C) LIVE GRAPH & OHM CALCULATOR -->
             <div class="sim-box" style="margin-bottom:1.1rem; border-color:#7C3AED;">

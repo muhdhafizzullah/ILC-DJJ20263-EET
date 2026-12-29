@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { getHead, getHeader, getFooter, calcStep, formatWorkedExample, formatSyncCard, formatSlideDeckBar, formatResistorColorCodeLab, getCommonScripts } = require('./build_helpers');
+const { getHead, getHeader, getFooter, calcStep, formatWorkedExample, formatSyncCard, formatSlideDeckBar, formatResistorColorCodeLab, formatCapacitorCodeLab, formatInductorCodeLab, getCommonScripts } = require('./build_helpers');
 const { svgSeries, svgParallel, svgSeriesParallel, svgParallelSeries, bridgeRectifier, polarCapV, capV, npnSym } = require('./build_circuit_svgs');
 const { topic1Html, topic1Script } = require('./extra_notes_sections');
 
@@ -423,6 +423,14 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
           <h3 id="sec-1-1-resistor-code" style="color:#0B2A4A; margin:1.35rem 0 0.5rem;">1.1.3 Interactive Resistor Colour Code Table &amp; Component Decoder (IEC 60062)</h3>
           <p style="margin-bottom:0.65rem;">Fixed axial resistors use coloured bands to print their resistance value in ohms (&Omega;) and tolerance directly on the ceramic body. Practice both ways below: <strong>click colours in the table</strong> to decode the ohm value, or <strong>enter any resistance value</strong> to watch the resistor component bands repaint automatically.</p>
           ${formatResistorColorCodeLab('t1res')}
+
+          <h3 id="sec-1-1-capacitor-code" style="color:#0B2A4A; margin:1.35rem 0 0.5rem;">1.1.4 Interactive Capacitor Code Table &amp; Component Decoder (Ceramic &amp; Electrolytic)</h3>
+          <p style="margin-bottom:0.65rem;">Small ceramic disc capacitors use a <strong>3-digit EIA code</strong> (base unit: picofarads, <strong>pF</strong>), while larger electrolytic capacitors print their value in <strong>&mu;F</strong> and maximum DC voltage directly on a polarised cylinder.</p>
+          ${formatCapacitorCodeLab('t1cap')}
+
+          <h3 id="sec-1-1-inductor-code" style="color:#0B2A4A; margin:1.35rem 0 0.5rem;">1.1.5 Interactive Inductor Colour Code &amp; SMD Component Decoder (Base Unit: &mu;H)</h3>
+          <p style="margin-bottom:0.65rem;">Axial inductors look similar to resistors but usually have a <strong>green molded body</strong> and use <strong>microhenries (&mu;H)</strong> as their base unit, while SMD / power drum inductors use a 3-digit code (with <code>R</code> as the decimal point).</p>
+          ${formatInductorCodeLab('t1ind')}
         </div>
       </section>
 

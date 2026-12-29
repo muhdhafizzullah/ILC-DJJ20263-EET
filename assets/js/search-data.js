@@ -22,6 +22,20 @@ const EET_SEARCH_INDEX = [
   },
   {
     "topic": "Topic 1",
+    "title": "1.1.4 Interactive Capacitor Code Table & Component Simulator (Ceramic & Electrolytic)",
+    "url": "topic1.html#sec-1-1-capacitor-code",
+    "snippet": "Two-way 3-digit EIA Ceramic Disc (104, 103, 473) and Polarised Electrolytic (µF/WVDC) interactive capacitor simulator with live pF/nF/µF conversions and stored energy.",
+    "keywords": "capacitor code kapasitor 104 103 473 ceramic electrolytic polarised pf nf uf farad decoder interactive"
+  },
+  {
+    "topic": "Topic 1",
+    "title": "1.1.5 Interactive Inductor Colour Code & SMD Component Simulator (µH / mH)",
+    "url": "topic1.html#sec-1-1-inductor-code",
+    "snippet": "Two-way 4-Band Green Axial Inductor Colour Code and 3-Digit SMD/Drum (101, 4R7) interactive simulator with live µH, mH, and Henry conversions.",
+    "keywords": "inductor color code colour code induktor green axial smd 101 4r7 uh mh henry decoder interactive"
+  },
+  {
+    "topic": "Topic 1",
     "title": "1.2 Electric Energy Source, National Grid & Cable Colours",
     "url": "topic1.html#sec-1-2",
     "snippet": "Renewable & non-renewable generation, photoelectric, piezoelectric, thermoelectric, TNB 500/275/132 kV grid, 230/400 V, IEC 60445.",

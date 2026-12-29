@@ -1799,6 +1799,439 @@ document.addEventListener('DOMContentLoaded', () => {
     render(true);
   });
 
+  // =========================================================================
+  // CAPACITOR CODE & COMPONENT SIMULATOR (CERAMIC EIA 3-DIGIT & ELECTROLYTIC)
+  // =========================================================================
+  document.querySelectorAll('.cap-lab-root').forEach(root => {
+    const TOL_PCT = { F: 1, G: 2, J: 5, K: 10, M: 20 };
+    const state = { mode: 'ceramic', d1: 1, d2: 0, mult: 4, tol: 'K', elUf: 100, elVolt: 25 };
+
+    const svgCer = root.querySelector('.cap-svg-ceramic');
+    const svgEl = root.querySelector('.cap-svg-electro');
+    const discCode = root.querySelector('.cap-disc-code');
+    const elValTxt = root.querySelector('.cap-el-val');
+    const elVoltTxt = root.querySelector('.cap-el-volt');
+
+    const outCode = root.querySelector('.cap-out-code');
+    const outCodeSub = root.querySelector('.cap-out-code-sub');
+    const outMain = root.querySelector('.cap-out-main');
+    const outExtra = root.querySelector('.cap-out-extra');
+    const outExtraSub = root.querySelector('.cap-out-extra-sub');
+    const workingBox = root.querySelector('.cap-working-box');
+    const tableWrap = root.querySelector('.cap-table-wrap');
+    const voltWrap = root.querySelector('.cap-volt-wrap');
+    const presetsCer = root.querySelector('.cap-presets-ceramic');
+    const presetsEl = root.querySelector('.cap-presets-electro');
+
+    const inpNum = root.querySelector('.cap-val-num');
+    const inpUnit = root.querySelector('.cap-val-unit');
+    const inpVolt = root.querySelector('.cap-val-volt');
+    const valMsg = root.querySelector('.cap-val-msg');
+
+    function fmtCap(pf) {
+      if (pf >= 1e6) {
+        const uf = pf / 1e6;
+        return (Math.round(uf * 1000) / 1000).toLocaleString('en-US') + ' µF';
+      }
+      if (pf >= 1e3) {
+        const nf = pf / 1e3;
+        return (Math.round(nf * 1000) / 1000).toLocaleString('en-US') + ' nF';
+      }
+      return (Math.round(pf * 100) / 100).toLocaleString('en-US') + ' pF';
+    }
+
+    function syncCapInputs(pf) {
+      if (!inpNum || !inpUnit) return;
+      if (state.mode === 'electro') {
+        inpUnit.value = '1000000';
+        inpNum.value = state.elUf;
+        if (inpVolt) inpVolt.value = String(state.elVolt);
+        return;
+      }
+      if (pf >= 1e6) {
+        inpUnit.value = '1000000';
+        inpNum.value = Number((pf / 1e6).toPrecision(4));
+      } else if (pf >= 1e3) {
+        inpUnit.value = '1000';
+        inpNum.value = Number((pf / 1e3).toPrecision(4));
+      } else {
+        inpUnit.value = '1';
+        inpNum.value = Number(pf.toPrecision(4));
+      }
+    }
+
+    function render(syncInputs) {
+      const isEl = state.mode === 'electro';
+      root.querySelectorAll('.cap-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      if (svgCer) svgCer.style.display = isEl ? 'none' : 'block';
+      if (svgEl) svgEl.style.display = isEl ? 'block' : 'none';
+      if (tableWrap) tableWrap.style.display = isEl ? 'none' : '';
+      if (voltWrap) voltWrap.style.display = isEl ? '' : 'none';
+      if (presetsCer) presetsCer.style.display = isEl ? 'none' : 'flex';
+      if (presetsEl) presetsEl.style.display = isEl ? 'flex' : 'none';
+
+      if (isEl) {
+        const uf = state.elUf;
+        const v = state.elVolt;
+        const farads = uf * 1e-6;
+        const energyMj = 0.5 * farads * v * v * 1000;
+        const nf = uf * 1000;
+
+        if (elValTxt) elValTxt.textContent = `${uf.toLocaleString('en-US')} µF`;
+        if (elVoltTxt) elVoltTxt.textContent = `${v} V DC`;
+        outCode.textContent = `${uf.toLocaleString('en-US')} µF / ${v} V`;
+        outCodeSub.textContent = 'Direct Polarised Sleeve Marking';
+        outMain.textContent = uf >= 1000 ? `${(uf / 1000).toFixed(2).replace(/\.?0+$/, '')} mF (${uf.toLocaleString('en-US')} µF)` : `${uf} µF (${nf.toLocaleString('en-US')} nF)`;
+        outExtra.textContent = `W_C = ${energyMj.toFixed(2)} mJ`;
+        outExtraSub.textContent = `Max Stored Energy at ${v} V DC`;
+
+        if (syncInputs) syncCapInputs(uf * 1e6);
+
+        if (workingBox) {
+          workingBox.innerHTML = `
+            <div class="calc-step" style="margin-bottom:0.25rem;">
+              <div class="calc-step-head">Step-by-Step Electrolytic Rating &amp; Stored Energy (C = ${uf} &mu;F, V = ${v} V)</div>
+              <div class="calc-step-note">Convert &mu;F to Farads (&times;10<sup>&minus;6</sup> F) before calculating stored electrostatic energy. Never reverse + and &minus; polarity!</div>
+              <div class="calc-lines">
+                <div class="calc-line">C = ${uf} &mu;F = ${uf} &times; 10<sup>&minus;6</sup> F</div>
+                <div class="calc-line">W<sub>C</sub> = &frac12; &times; C &times; V<sup>2</sup></div>
+                <div class="calc-line">W<sub>C</sub> = 0.5 &times; (${uf} &times; 10<sup>&minus;6</sup> F) &times; (${v} V)<sup>2</sup></div>
+                <div class="calc-line calc-ans">W<sub>C</sub> = ${(energyMj / 1000).toFixed(4)} J = ${energyMj.toFixed(2)} mJ</div>
+              </div>
+            </div>`;
+        }
+        return;
+      }
+
+      // Ceramic 3-digit EIA mode
+      const codeStr = `${state.d1}${state.d2}${state.mult}${state.tol}`;
+      const baseNum = state.d1 * 10 + state.d2;
+      const pf = baseNum * Math.pow(10, state.mult);
+      const nf = pf / 1000;
+      const uf = pf / 1e6;
+      const tolPct = TOL_PCT[state.tol] || 10;
+
+      if (discCode) discCode.textContent = codeStr;
+      outCode.textContent = codeStr;
+      outCodeSub.textContent = 'Printed Ceramic EIA Code';
+      const secUnit = pf >= 1e5 ? ` (${(Math.round(uf * 10000) / 10000)} µF)` : (pf >= 1e3 ? ` (${(Math.round(nf * 100) / 100)} nF)` : '');
+      outMain.textContent = fmtCap(pf) + (pf >= 1e5 && pf < 1e6 ? secUnit : '');
+      outExtra.textContent = `${pf.toLocaleString('en-US')} pF ±${tolPct}%`;
+      outExtraSub.textContent = 'Base Picofarads (pF) & Tolerance';
+
+      root.querySelectorAll('.cap-pick-btn').forEach(btn => {
+        const part = btn.dataset.part;
+        const v = btn.dataset.val;
+        const active = (part === 'd1' && parseInt(v, 10) === state.d1) ||
+                       (part === 'd2' && parseInt(v, 10) === state.d2) ||
+                       (part === 'mult' && parseInt(v, 10) === state.mult) ||
+                       (part === 'tol' && v === state.tol);
+        btn.classList.toggle('active', active);
+      });
+
+      if (syncInputs) syncCapInputs(pf);
+
+      if (workingBox) {
+        workingBox.innerHTML = `
+          <div class="calc-step" style="margin-bottom:0.25rem;">
+            <div class="calc-step-head">Step-by-Step EIA 3-Digit Decoding (Code: ${codeStr})</div>
+            <div class="calc-step-note">The first 2 digits form the number, the 3rd digit is the power of ten in picofarads (pF = 10<sup>&minus;12</sup> F), and the letter is tolerance.</div>
+            <div class="calc-lines">
+              <div class="calc-line">C = (1st &middot; 2nd Digit) &times; 10<sup>3rd Digit</sup> pF</div>
+              <div class="calc-line">C = ${baseNum} &times; 10<sup>${state.mult}</sup> pF = ${pf.toLocaleString('en-US')} pF</div>
+              <div class="calc-line calc-ans">C = ${nf.toLocaleString('en-US')} nF = ${Number(uf.toPrecision(4))} &mu;F &nbsp;(&plusmn;${tolPct}%)</div>
+            </div>
+          </div>`;
+      }
+    }
+
+    function applyCapPf(rawPf) {
+      if (!isFinite(rawPf) || rawPf <= 0) {
+        if (valMsg) valMsg.textContent = 'Enter a positive capacitance value.';
+        return;
+      }
+      if (state.mode === 'electro') {
+        state.elUf = Math.max(0.1, Math.round((rawPf / 1e6) * 100) / 100);
+        if (inpVolt) state.elVolt = parseInt(inpVolt.value, 10) || 25;
+        if (valMsg) valMsg.textContent = '';
+        render(false);
+        return;
+      }
+      let exp = Math.floor(Math.log10(rawPf)) - 1;
+      let mant = Math.round(rawPf / Math.pow(10, exp));
+      if (mant > 99) { mant = Math.round(mant / 10); exp += 1; }
+      if (mant < 10) { mant *= 10; exp -= 1; }
+      let note = '';
+      if (exp < 0) { exp = 0; mant = 10; note = 'Minimum 3-digit EIA code is 100 (10 pF).'; }
+      if (exp > 6) { exp = 6; mant = 99; note = 'Maximum 3-digit ceramic code reached; switch to Electrolytic for large µF values!'; }
+      state.d1 = Math.floor(mant / 10);
+      state.d2 = mant % 10;
+      state.mult = exp;
+      if (valMsg) valMsg.textContent = note;
+      render(false);
+    }
+
+    root.querySelectorAll('.cap-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        if (valMsg) valMsg.textContent = '';
+        render(true);
+      });
+    });
+
+    root.querySelectorAll('.cap-pick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.part;
+        state[p] = p === 'tol' ? btn.dataset.val : parseInt(btn.dataset.val, 10);
+        if (valMsg) valMsg.textContent = '';
+        render(true);
+      });
+    });
+
+    const applyBtn = root.querySelector('.cap-apply-val');
+    const triggerCapApply = () => {
+      const num = parseFloat(inpNum.value);
+      const unitPf = parseFloat(inpUnit.value) || 1;
+      if (inpVolt) state.elVolt = parseInt(inpVolt.value, 10) || 25;
+      applyCapPf(num * unitPf);
+    };
+    if (applyBtn) applyBtn.addEventListener('click', triggerCapApply);
+    if (inpNum) inpNum.addEventListener('keydown', e => { if (e.key === 'Enter') triggerCapApply(); });
+    if (inpUnit) inpUnit.addEventListener('change', triggerCapApply);
+    if (inpVolt) inpVolt.addEventListener('change', triggerCapApply);
+
+    root.querySelectorAll('.cap-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pf = parseFloat(btn.dataset.pf);
+        applyCapPf(pf);
+        syncCapInputs(pf);
+      });
+    });
+    root.querySelectorAll('.cap-el-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.elUf = parseFloat(btn.dataset.uf);
+        if (valMsg) valMsg.textContent = '';
+        render(true);
+      });
+    });
+
+    render(true);
+  });
+
+  // =========================================================================
+  // INDUCTOR COLOUR CODE & SMD 3-DIGIT COMPONENT SIMULATOR (BASE UNIT: µH)
+  // =========================================================================
+  document.querySelectorAll('.ind-lab-root').forEach(root => {
+    const COLOR_HEX = {
+      black: '#111827', brown: '#78350F', red: '#DC2626', orange: '#EA580C',
+      yellow: '#EAB308', green: '#16A34A', blue: '#2563EB', violet: '#7C3AED',
+      grey: '#6B7280', white: '#F8FAFC', gold: '#C9A227', silver: '#94A3B8'
+    };
+    const COLOR_NAME = {
+      black: 'Black', brown: 'Brown', red: 'Red', orange: 'Orange',
+      yellow: 'Yellow', green: 'Green', blue: 'Blue', violet: 'Violet',
+      grey: 'Grey', white: 'White', gold: 'Gold', silver: 'Silver'
+    };
+    const DIGIT_COLORS = ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white'];
+    const MULT_MAP = { '-2': 'silver', '-1': 'gold', '0': 'black', '1': 'brown', '2': 'red', '3': 'orange', '4': 'yellow' };
+    const MULT_KEYS = [-2, -1, 0, 1, 2, 3, 4];
+    const TOL_MAP = { '1': 'brown', '2': 'red', '5': 'gold', '10': 'silver' };
+    const TOL_KEYS = [1, 2, 5, 10];
+
+    const state = { mode: 'axial', b1: 1, b2: 0, mult: 1, tol: 10 };
+
+    const svgAxial = root.querySelector('.ind-svg-axial');
+    const svgSmd = root.querySelector('.ind-svg-smd');
+    const smdCodeTxt = root.querySelector('.ind-smd-code');
+
+    const svgB1 = root.querySelector('.ind-svg-b1');
+    const svgB2 = root.querySelector('.ind-svg-b2');
+    const svgMult = root.querySelector('.ind-svg-mult');
+    const svgTol = root.querySelector('.ind-svg-tol');
+    const lblB1 = root.querySelector('.ind-lbl-b1');
+    const lblB2 = root.querySelector('.ind-lbl-b2');
+    const lblMult = root.querySelector('.ind-lbl-mult');
+    const lblTol = root.querySelector('.ind-lbl-tol');
+
+    const outNom = root.querySelector('.ind-out-nominal');
+    const outHenry = root.querySelector('.ind-out-henry');
+    const outSmd = root.querySelector('.ind-out-smd');
+    const outRange = root.querySelector('.ind-out-range');
+    const workingBox = root.querySelector('.ind-working-box');
+    const inpNum = root.querySelector('.ind-val-num');
+    const inpUnit = root.querySelector('.ind-val-unit');
+    const inpTol = root.querySelector('.ind-val-tol');
+    const valMsg = root.querySelector('.ind-val-msg');
+
+    function fmtInd(uh) {
+      if (uh >= 1000) return (Math.round((uh / 1000) * 1000) / 1000).toLocaleString('en-US') + ' mH';
+      return (Math.round(uh * 100) / 100).toLocaleString('en-US') + ' µH';
+    }
+
+    function fmtMultExp(m) {
+      return m < 0 ? `10<sup>&minus;${Math.abs(m)}</sup>` : `10<sup>${m}</sup>`;
+    }
+
+    function fmtMultPlain(m) {
+      const sup = { '-2': '⁻²', '-1': '⁻¹', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴' };
+      return '×10' + (sup[String(m)] || m) + ' µH';
+    }
+
+    function getSmdCode() {
+      if (state.mult === -1) return `${state.b1}R${state.b2}`;
+      if (state.mult === -2) return `R${state.b1}${state.b2}`;
+      return `${state.b1}${state.b2}${state.mult}`;
+    }
+
+    function syncIndInputs(uh) {
+      if (!inpNum || !inpUnit) return;
+      if (uh >= 1000) {
+        inpUnit.value = '1000';
+        inpNum.value = Number((uh / 1000).toPrecision(4));
+      } else {
+        inpUnit.value = '1';
+        inpNum.value = Number(uh.toPrecision(4));
+      }
+      if (inpTol) inpTol.value = String(state.tol);
+    }
+
+    function render(syncInputs) {
+      const isSmd = state.mode === 'smd';
+      root.querySelectorAll('.ind-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      if (svgAxial) svgAxial.style.display = isSmd ? 'none' : 'block';
+      if (svgSmd) svgSmd.style.display = isSmd ? 'block' : 'none';
+
+      const c1 = DIGIT_COLORS[state.b1];
+      const c2 = DIGIT_COLORS[state.b2];
+      const cm = MULT_MAP[String(state.mult)] || 'brown';
+      const ct = TOL_MAP[String(state.tol)] || 'silver';
+
+      svgB1.setAttribute('fill', COLOR_HEX[c1]);
+      svgB2.setAttribute('fill', COLOR_HEX[c2]);
+      svgMult.setAttribute('fill', COLOR_HEX[cm]);
+      svgTol.setAttribute('fill', COLOR_HEX[ct]);
+
+      lblB1.textContent = `1st: ${state.b1}`;
+      lblB2.textContent = `2nd: ${state.b2}`;
+      lblMult.textContent = `Mult: ${fmtMultPlain(state.mult)}`;
+      lblTol.textContent = `Tol: ±${state.tol}%`;
+
+      const smdCode = getSmdCode();
+      if (smdCodeTxt) smdCodeTxt.textContent = smdCode;
+
+      root.querySelectorAll('.ind-pick-btn').forEach(btn => {
+        const b = btn.dataset.band;
+        const v = parseFloat(btn.dataset.val);
+        const active = (b === 'b1' && v === state.b1) ||
+                       (b === 'b2' && v === state.b2) ||
+                       (b === 'mult' && v === state.mult) ||
+                       (b === 'tol' && v === state.tol);
+        btn.classList.toggle('active', active);
+      });
+
+      const digits = state.b1 * 10 + state.b2;
+      const uh = digits * Math.pow(10, state.mult);
+      const mh = uh / 1000;
+      const henry = uh * 1e-6;
+      const tolFrac = state.tol / 100;
+      const minUh = uh * (1 - tolFrac);
+      const maxUh = uh * (1 + tolFrac);
+
+      outNom.textContent = `${fmtInd(uh)} ±${state.tol}%`;
+      outHenry.innerHTML = `${Number(mh.toPrecision(3))} mH (${henry.toExponential(2).replace('e', ' &times; 10<sup>').replace('+', '')}</sup> H)`;
+      outSmd.textContent = `SMD Code: ${smdCode}`;
+      outRange.textContent = `Lab Range: ${fmtInd(minUh)} – ${fmtInd(maxUh)}`;
+
+      if (syncInputs) syncIndInputs(uh);
+
+      if (workingBox) {
+        workingBox.innerHTML = `
+          <div class="calc-step" style="margin-bottom:0.25rem;">
+            <div class="calc-step-head">Step-by-Step Inductor Decoding (${COLOR_NAME[c1]} ${state.b1} – ${COLOR_NAME[c2]} ${state.b2} – ${COLOR_NAME[cm]} &times;${fmtMultExp(state.mult)} &mu;H – ${COLOR_NAME[ct]} &plusmn;${state.tol}% | SMD: ${smdCode})</div>
+            <div class="calc-step-note">Inductor colour codes always start in microhenries (&mu;H = 10<sup>&minus;6</sup> H). Convert to Henry (H) before using X<sub>L</sub> = 2&pi;fL or W<sub>L</sub> = &frac12;LI<sup>2</sup>!</div>
+            <div class="calc-lines">
+              <div class="calc-line">L = (Band 1 &middot; Band 2) &times; Multiplier (&mu;H)</div>
+              <div class="calc-line">L = ${digits} &times; ${fmtMultExp(state.mult)} &mu;H = ${fmtInd(uh)}</div>
+              <div class="calc-line calc-ans">L = ${Number(mh.toPrecision(4))} mH = ${uh.toLocaleString('en-US')} &times; 10<sup>&minus;6</sup> H &nbsp;(&plusmn;${state.tol}%)</div>
+            </div>
+          </div>`;
+      }
+    }
+
+    function applyUh(rawUh, tolOverride) {
+      if (!isFinite(rawUh) || rawUh <= 0) {
+        if (valMsg) valMsg.textContent = 'Enter a positive inductance value (e.g., 10 µH, 100 µH, 1 mH).';
+        return;
+      }
+      if (tolOverride !== undefined && isFinite(tolOverride)) state.tol = tolOverride;
+      let exp = Math.floor(Math.log10(rawUh)) - 1;
+      let mant = Math.round(rawUh / Math.pow(10, exp));
+      if (mant > 99) { mant = Math.round(mant / 10); exp += 1; }
+      if (mant < 10) { mant *= 10; exp -= 1; }
+      let note = '';
+      if (exp < -2) { exp = -2; mant = 10; note = 'Minimum 4-band inductor code is 0.10 µH.'; }
+      if (exp > 4) { exp = 4; mant = 99; note = 'Maximum 4-band axial code is 990 mH (0.99 H).'; }
+      state.b1 = Math.floor(mant / 10);
+      state.b2 = mant % 10;
+      state.mult = exp;
+      if (valMsg) valMsg.textContent = note;
+      render(false);
+    }
+
+    root.querySelectorAll('.ind-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        render(false);
+      });
+    });
+
+    root.querySelectorAll('.ind-pick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const b = btn.dataset.band;
+        state[b] = parseFloat(btn.dataset.val);
+        if (valMsg) valMsg.textContent = '';
+        render(true);
+      });
+    });
+
+    svgB1.addEventListener('click', () => { state.b1 = (state.b1 % 9) + 1; if (valMsg) valMsg.textContent = ''; render(true); });
+    svgB2.addEventListener('click', () => { state.b2 = (state.b2 + 1) % 10; if (valMsg) valMsg.textContent = ''; render(true); });
+    svgMult.addEventListener('click', () => {
+      const idx = MULT_KEYS.indexOf(state.mult);
+      state.mult = MULT_KEYS[(idx + 1) % MULT_KEYS.length];
+      if (valMsg) valMsg.textContent = '';
+      render(true);
+    });
+    svgTol.addEventListener('click', () => {
+      const idx = TOL_KEYS.indexOf(state.tol);
+      state.tol = TOL_KEYS[(idx + 1) % TOL_KEYS.length];
+      if (valMsg) valMsg.textContent = '';
+      render(true);
+    });
+
+    const applyBtn = root.querySelector('.ind-apply-val');
+    const triggerIndApply = () => {
+      const num = parseFloat(inpNum.value);
+      const unitUh = parseFloat(inpUnit.value) || 1;
+      const tol = parseFloat(inpTol.value);
+      applyUh(num * unitUh, tol);
+    };
+    if (applyBtn) applyBtn.addEventListener('click', triggerIndApply);
+    if (inpNum) inpNum.addEventListener('keydown', e => { if (e.key === 'Enter') triggerIndApply(); });
+    if (inpUnit) inpUnit.addEventListener('change', triggerIndApply);
+    if (inpTol) inpTol.addEventListener('change', triggerIndApply);
+
+    root.querySelectorAll('.ind-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const uh = parseFloat(btn.dataset.uh);
+        applyUh(uh);
+        syncIndInputs(uh);
+      });
+    });
+
+    render(true);
+  });
+
   // DMM Connection Trainer (Topic 5)
   const dmmBtn = document.getElementById('dmm-check-btn');
   if (dmmBtn) {

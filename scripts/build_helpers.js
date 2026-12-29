@@ -337,6 +337,385 @@ function formatResistorColorCodeLab(prefix = 'reslab') {
   </div>`;
 }
 
+function formatCapacitorCodeLab(prefix = 'caplab') {
+  const digitRows = [
+    { d: 0, mult: 0, multLbl: '&times;1 pF (10<sup>0</sup>)',       tolCode: 'F', tolVal: 1,  tolLbl: 'F (&plusmn;1%)' },
+    { d: 1, mult: 1, multLbl: '&times;10 pF (10<sup>1</sup>)',      tolCode: 'G', tolVal: 2,  tolLbl: 'G (&plusmn;2%)' },
+    { d: 2, mult: 2, multLbl: '&times;100 pF (10<sup>2</sup>)',     tolCode: 'J', tolVal: 5,  tolLbl: 'J (&plusmn;5%)' },
+    { d: 3, mult: 3, multLbl: '&times;1,000 pF = 1 nF (10<sup>3</sup>)', tolCode: 'K', tolVal: 10, tolLbl: 'K (&plusmn;10%)' },
+    { d: 4, mult: 4, multLbl: '&times;10,000 pF = 10 nF (10<sup>4</sup>)', tolCode: 'M', tolVal: 20, tolLbl: 'M (&plusmn;20%)' },
+    { d: 5, mult: 5, multLbl: '&times;100,000 pF = 100 nF (10<sup>5</sup>)', tolCode: null, tolVal: null, tolLbl: '&mdash;' },
+    { d: 6, mult: 6, multLbl: '&times;1,000,000 pF = 1 &mu;F (10<sup>6</sup>)', tolCode: null, tolVal: null, tolLbl: '&mdash;' },
+    { d: 7, mult: null, multLbl: '&mdash;', tolCode: null, tolVal: null, tolLbl: '&mdash;' },
+    { d: 8, mult: null, multLbl: '&mdash;', tolCode: null, tolVal: null, tolLbl: '&mdash;' },
+    { d: 9, mult: null, multLbl: '&mdash;', tolCode: null, tolVal: null, tolLbl: '&mdash;' }
+  ];
+
+  const tableRows = digitRows.map(r => {
+    const btn = (part, val, label) => val === null
+      ? `<span class="res-na">&mdash;</span>`
+      : `<button type="button" class="res-pick-btn cap-pick-btn" data-part="${part}" data-val="${val}">${label}</button>`;
+    return `
+      <tr>
+        <td style="font-weight:800; color:#0B2A4A;">${r.d}</td>
+        <td>${r.d === 0 ? '<span class="res-na">&mdash;</span>' : btn('d1', r.d, r.d)}</td>
+        <td>${btn('d2', r.d, r.d)}</td>
+        <td>${btn('mult', r.mult, r.multLbl)}</td>
+        <td>${r.tolCode ? `<button type="button" class="res-pick-btn cap-pick-btn" data-part="tol" data-val="${r.tolCode}">${r.tolLbl}</button>` : '<span class="res-na">&mdash;</span>'}</td>
+      </tr>`;
+  }).join('');
+
+  return `
+  <div class="res-lab-root cap-lab-root" data-cap-lab="${prefix}">
+    <div class="res-lab-top" style="background:linear-gradient(135deg,#0F4C5C 0%,#0E7490 100%);">
+      <div class="res-lab-top-title">🔋 Interactive Capacitor Code Table &amp; Component Simulator (Ceramic EIA 3-Digit &amp; Electrolytic)</div>
+      <div class="res-mode-btns" role="group" aria-label="Capacitor Type Mode">
+        <button type="button" class="res-mode-btn cap-mode-btn active" data-mode="ceramic">Ceramic Disc (3-Digit EIA)</button>
+        <button type="button" class="res-mode-btn cap-mode-btn" data-mode="electro">Electrolytic (Polarised &mu;F)</button>
+      </div>
+    </div>
+    <div class="res-lab-body">
+      <!-- Live Interactive Capacitor SVG -->
+      <div class="res-stage">
+        <!-- Ceramic Disc SVG -->
+        <svg class="cap-svg-ceramic" viewBox="0 0 420 155" style="width:100%; max-width:390px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Interactive Ceramic Disc Capacitor Component">
+          <defs>
+            <radialGradient id="${prefix}-disc" cx="38%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#FDBA74"/>
+              <stop offset="55%" stop-color="#EA580C"/>
+              <stop offset="100%" stop-color="#9A3412"/>
+            </radialGradient>
+            <linearGradient id="${prefix}-clead" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#94A3B8"/>
+              <stop offset="50%" stop-color="#E2E8F0"/>
+              <stop offset="100%" stop-color="#64748B"/>
+            </linearGradient>
+          </defs>
+          <!-- Two bottom metallic leads (non-polarised, equal length) -->
+          <rect x="182" y="102" width="7" height="44" rx="2" fill="url(#${prefix}-clead)" stroke="#475569" stroke-width="1"/>
+          <rect x="231" y="102" width="7" height="44" rx="2" fill="url(#${prefix}-clead)" stroke="#475569" stroke-width="1"/>
+          <!-- Epoxy lead shoulders -->
+          <ellipse cx="185" cy="102" rx="8" ry="6" fill="#C2410C"/>
+          <ellipse cx="235" cy="102" rx="8" ry="6" fill="#C2410C"/>
+          <!-- Ceramic Disc Body -->
+          <circle cx="210" cy="60" r="48" fill="url(#${prefix}-disc)" stroke="#7C2D12" stroke-width="2.5"/>
+          <ellipse cx="194" cy="40" rx="18" ry="10" fill="rgba(255,255,255,0.22)" transform="rotate(-25 194 40)"/>
+          <!-- Printed 3-Digit EIA Code + Tolerance Letter -->
+          <text class="cap-disc-code" x="210" y="64" text-anchor="middle" font-family="monospace,sans-serif" font-size="25" font-weight="900" fill="#1E1B18" letter-spacing="1.5">104K</text>
+          <line x1="178" y1="74" x2="242" y2="74" stroke="#1E1B18" stroke-width="2"/>
+          <text x="210" y="90" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#1E1B18">50V CERAMIC</text>
+          <!-- Side Callout Annotations -->
+          <g font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#0B2A4A">
+            <text x="86" y="46" text-anchor="end">Non-Polarised</text>
+            <text x="86" y="62" text-anchor="end" font-size="10" fill="#475569">(Insert either way)</text>
+            <text x="334" y="46" text-anchor="start">Base Unit = pF</text>
+            <text x="334" y="62" text-anchor="start" font-size="10" fill="#475569">(10<sup>&minus;12</sup> Farad)</text>
+          </g>
+        </svg>
+
+        <!-- Electrolytic Cylindrical SVG (hidden initially) -->
+        <svg class="cap-svg-electro" viewBox="0 0 420 158" style="width:100%; max-width:390px; height:auto; display:none; margin:0 auto;" role="img" aria-label="Interactive Polarised Electrolytic Capacitor Component">
+          <defs>
+            <linearGradient id="${prefix}-ebody" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#1E3A8A"/>
+              <stop offset="35%" stop-color="#2563EB"/>
+              <stop offset="72%" stop-color="#1D4ED8"/>
+              <stop offset="100%" stop-color="#172554"/>
+            </linearGradient>
+          </defs>
+          <!-- Positive longer lead (left) and Negative shorter lead (right) -->
+          <rect x="180" y="106" width="7" height="46" rx="2" fill="#94A3B8" stroke="#475569" stroke-width="1"/>
+          <rect x="233" y="106" width="7" height="34" rx="2" fill="#94A3B8" stroke="#475569" stroke-width="1"/>
+          <text x="166" y="144" font-size="15" font-weight="900" fill="#DC2626">+</text>
+          <text x="248" y="138" font-size="16" font-weight="900" fill="#1E293B">&minus;</text>
+          <!-- Aluminium Can Top -->
+          <ellipse cx="210" cy="22" rx="46" ry="10" fill="#CBD5E1" stroke="#475569" stroke-width="1.8"/>
+          <!-- Cylindrical Body -->
+          <path d="M 164,22 L 164,100 A 46,10 0 0 0 256,100 L 256,22 A 46,10 0 0 1 164,22 Z" fill="url(#${prefix}-ebody)" stroke="#0F172A" stroke-width="2"/>
+          <!-- Negative Metallic Stripe on Right -->
+          <rect x="234" y="25" width="16" height="78" fill="#E2E8F0" opacity="0.92"/>
+          <g font-family="system-ui,sans-serif" font-size="13" font-weight="900" fill="#0F172A" text-anchor="middle">
+            <text x="242" y="45">&minus;</text>
+            <text x="242" y="68">&minus;</text>
+            <text x="242" y="91">&minus;</text>
+          </g>
+          <!-- Printed Capacitance & Voltage Rating -->
+          <text class="cap-el-val" x="198" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="900" fill="#FFFFFF">100 &mu;F</text>
+          <text class="cap-el-volt" x="198" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="800" fill="#FFE6A8">25 V DC</text>
+          <!-- Callout Annotations -->
+          <g font-family="system-ui,sans-serif" font-size="11" font-weight="700">
+            <text x="148" y="64" text-anchor="end" fill="#DC2626">Long Lead = (+)</text>
+            <text x="148" y="79" text-anchor="end" font-size="10" fill="#475569">Anode</text>
+            <text x="272" y="64" text-anchor="start" fill="#0B2A4A">Grey Stripe = (&minus;)</text>
+            <text x="272" y="79" text-anchor="start" font-size="10" fill="#475569">Short Lead / Cathode</text>
+          </g>
+        </svg>
+
+        <div class="res-stage-hint">💡 <strong>Two-Way Interactive:</strong> Enter a capacitance value below to print the code onto the capacitor, OR click digits in the EIA code table to decode pF / nF / &mu;F!</div>
+      </div>
+
+      <!-- Live Capacitance Readout KPIs -->
+      <div class="res-readout-bar">
+        <div class="res-kpi" style="background:#0F4C5C;">
+          <div class="res-kpi-main cap-out-code">104K</div>
+          <div class="res-kpi-sub cap-out-code-sub">Printed Ceramic EIA Code</div>
+        </div>
+        <div class="res-kpi" style="background:#1E3A8A;">
+          <div class="res-kpi-main cap-out-main">100 nF (0.10 &mu;F)</div>
+          <div class="res-kpi-sub">Standard Engineering Value</div>
+        </div>
+        <div class="res-kpi" style="background:#14532D;">
+          <div class="res-kpi-main cap-out-extra" style="font-size:1.12rem;">100,000 pF &plusmn;10%</div>
+          <div class="res-kpi-sub cap-out-extra-sub">Base Picofarads &amp; Tolerance</div>
+        </div>
+      </div>
+
+      <!-- Value-to-Code Input Panel -->
+      <div class="res-val-panel">
+        <div class="res-val-row">
+          <div>
+            <label for="${prefix}-val-num">Enter Capacitance Value (Value &rarr; Code)</label>
+            <input type="number" id="${prefix}-val-num" class="cap-val-num" value="100" min="1" max="10000" step="any" style="width:130px;">
+          </div>
+          <div>
+            <label for="${prefix}-val-unit">Unit</label>
+            <select id="${prefix}-val-unit" class="cap-val-unit">
+              <option value="1">pF (Picofarads)</option>
+              <option value="1000" selected>nF (Nanofarads)</option>
+              <option value="1000000">&mu;F (Microfarads)</option>
+            </select>
+          </div>
+          <div class="cap-volt-wrap" style="display:none;">
+            <label for="${prefix}-val-volt">Voltage Rating</label>
+            <select id="${prefix}-val-volt" class="cap-val-volt">
+              <option value="16">16 V DC</option>
+              <option value="25" selected>25 V DC</option>
+              <option value="35">35 V DC</option>
+              <option value="50">50 V DC</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" class="sim-btn cap-apply-val" style="background:#0E7490; color:#FFFFFF; font-weight:800; padding:0.5rem 0.95rem;">Apply Value &rarr; Print Code</button>
+          </div>
+        </div>
+        <div class="res-presets cap-presets-ceramic">
+          <span style="font-size:0.78rem; font-weight:800; color:#475569;">Common Ceramic Codes:</span>
+          <button type="button" class="res-preset-btn cap-preset-btn" data-pf="100">101 (100 pF)</button>
+          <button type="button" class="res-preset-btn cap-preset-btn" data-pf="1000">102 (1 nF)</button>
+          <button type="button" class="res-preset-btn cap-preset-btn" data-pf="10000">103 (10 nF)</button>
+          <button type="button" class="res-preset-btn cap-preset-btn" data-pf="47000">473 (47 nF)</button>
+          <button type="button" class="res-preset-btn cap-preset-btn" data-pf="100000">104 (100 nF / 0.1 &mu;F)</button>
+          <button type="button" class="res-preset-btn cap-preset-btn" data-pf="470000">474 (470 nF / 0.47 &mu;F)</button>
+        </div>
+        <div class="res-presets cap-presets-electro" style="display:none;">
+          <span style="font-size:0.78rem; font-weight:800; color:#475569;">Common Electrolytic Values:</span>
+          <button type="button" class="res-preset-btn cap-el-preset" data-uf="1">1 &mu;F</button>
+          <button type="button" class="res-preset-btn cap-el-preset" data-uf="10">10 &mu;F</button>
+          <button type="button" class="res-preset-btn cap-el-preset" data-uf="47">47 &mu;F</button>
+          <button type="button" class="res-preset-btn cap-el-preset" data-uf="100">100 &mu;F</button>
+          <button type="button" class="res-preset-btn cap-el-preset" data-uf="470">470 &mu;F</button>
+          <button type="button" class="res-preset-btn cap-el-preset" data-uf="1000">1000 &mu;F (Filter)</button>
+          <button type="button" class="res-preset-btn cap-el-preset" data-uf="2200">2200 &mu;F (PSU)</button>
+        </div>
+        <div class="cap-val-msg" style="font-size:0.8rem; color:#B45309; font-weight:700; margin-top:0.45rem; min-height:1rem;"></div>
+      </div>
+
+      <!-- Vertical Step-by-Step Working -->
+      <div class="cap-working-box"></div>
+
+      <!-- Interactive 3-Digit Ceramic Code Table -->
+      <div class="res-table-wrap cap-table-wrap">
+        <table class="res-cc-table">
+          <thead>
+            <tr>
+              <th>Digit</th>
+              <th>1st Digit</th>
+              <th>2nd Digit</th>
+              <th>3rd Digit Multiplier<br><span style="font-weight:400; font-size:0.72rem;">(&times;10<sup>n</sup> pF)</span></th>
+              <th>Tolerance Letter<br><span style="font-weight:400; font-size:0.72rem;">(Optional 4th Char)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+function formatInductorCodeLab(prefix = 'indlab') {
+  const rows = [
+    { key: 'black',  name: 'Black',  hex: '#111827', d1: null, d2: 0, mult: 0,  multLbl: '&times;1 &mu;H (10<sup>0</sup>)',      tol: null, tolLbl: '&mdash;' },
+    { key: 'brown',  name: 'Brown',  hex: '#78350F', d1: 1,    d2: 1, mult: 1,  multLbl: '&times;10 &mu;H (10<sup>1</sup>)',     tol: 1,    tolLbl: '&plusmn;1%' },
+    { key: 'red',    name: 'Red',    hex: '#DC2626', d1: 2,    d2: 2, mult: 2,  multLbl: '&times;100 &mu;H (10<sup>2</sup>)',    tol: 2,    tolLbl: '&plusmn;2%' },
+    { key: 'orange', name: 'Orange', hex: '#EA580C', d1: 3,    d2: 3, mult: 3,  multLbl: '&times;1,000 &mu;H = 1 mH (10<sup>3</sup>)', tol: null, tolLbl: '&mdash;' },
+    { key: 'yellow', name: 'Yellow', hex: '#EAB308', d1: 4,    d2: 4, mult: 4,  multLbl: '&times;10 mH (10<sup>4</sup> &mu;H)',  tol: null, tolLbl: '&mdash;' },
+    { key: 'green',  name: 'Green',  hex: '#16A34A', d1: 5,    d2: 5, mult: null, multLbl: '&mdash;',                           tol: null, tolLbl: '&mdash;' },
+    { key: 'blue',   name: 'Blue',   hex: '#2563EB', d1: 6,    d2: 6, mult: null, multLbl: '&mdash;',                           tol: null, tolLbl: '&mdash;' },
+    { key: 'violet', name: 'Violet', hex: '#7C3AED', d1: 7,    d2: 7, mult: null, multLbl: '&mdash;',                           tol: null, tolLbl: '&mdash;' },
+    { key: 'grey',   name: 'Grey',   hex: '#6B7280', d1: 8,    d2: 8, mult: null, multLbl: '&mdash;',                           tol: null, tolLbl: '&mdash;' },
+    { key: 'white',  name: 'White',  hex: '#F8FAFC', d1: 9,    d2: 9, mult: null, multLbl: '&mdash;',                           tol: null, tolLbl: '&mdash;' },
+    { key: 'gold',   name: 'Gold',   hex: '#C9A227', d1: null, d2: null, mult: -1, multLbl: '&times;0.1 &mu;H (10<sup>&minus;1</sup>)', tol: 5,  tolLbl: '&plusmn;5%' },
+    { key: 'silver', name: 'Silver', hex: '#94A3B8', d1: null, d2: null, mult: -2, multLbl: '&times;0.01 &mu;H (10<sup>&minus;2</sup>)',tol: 10, tolLbl: '&plusmn;10%' }
+  ];
+
+  const tableRows = rows.map(r => {
+    const btn = (band, val, label) => val === null
+      ? `<span class="res-na">&mdash;</span>`
+      : `<button type="button" class="res-pick-btn ind-pick-btn" data-band="${band}" data-val="${val}" data-color="${r.key}">${label}</button>`;
+    return `
+      <tr>
+        <td class="res-swatch-cell"><span class="res-swatch" style="background:${r.hex};"></span>${r.name}</td>
+        <td>${btn('b1', r.d1, r.d1)}</td>
+        <td>${btn('b2', r.d2, r.d2)}</td>
+        <td>${btn('mult', r.mult, r.multLbl)}</td>
+        <td>${btn('tol', r.tol, r.tolLbl)}</td>
+      </tr>`;
+  }).join('');
+
+  return `
+  <div class="res-lab-root ind-lab-root" data-ind-lab="${prefix}">
+    <div class="res-lab-top" style="background:linear-gradient(135deg,#14532D 0%,#15803D 100%);">
+      <div class="res-lab-top-title">🧲 Interactive Inductor Colour Code &amp; SMD Code Simulator (Base Unit: &mu;H)</div>
+      <div class="res-mode-btns" role="group" aria-label="Inductor Package Mode">
+        <button type="button" class="res-mode-btn ind-mode-btn active" data-mode="axial">4-Band Axial (Green Body)</button>
+        <button type="button" class="res-mode-btn ind-mode-btn" data-mode="smd">3-Digit SMD / Drum Code</button>
+      </div>
+    </div>
+    <div class="res-lab-body">
+      <!-- Live Interactive Inductor SVG -->
+      <div class="res-stage">
+        <!-- Green Molded Axial Inductor SVG -->
+        <svg class="ind-svg-axial" viewBox="0 0 560 132" style="width:100%; max-width:540px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Interactive Green Axial Inductor Component with Colour Bands">
+          <defs>
+            <linearGradient id="${prefix}-ilead" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E2E8F0"/>
+              <stop offset="45%" stop-color="#94A3B8"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+            <linearGradient id="${prefix}-ibody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#86EFAC"/>
+              <stop offset="45%" stop-color="#4ADE80"/>
+              <stop offset="100%" stop-color="#15803D"/>
+            </linearGradient>
+          </defs>
+          <!-- Axial Leads -->
+          <rect x="12" y="51" width="106" height="10" rx="3" fill="url(#${prefix}-ilead)" stroke="#475569" stroke-width="1"/>
+          <rect x="442" y="51" width="106" height="10" rx="3" fill="url(#${prefix}-ilead)" stroke="#475569" stroke-width="1"/>
+          <!-- Green Molded Body (classic axial inductor look) -->
+          <rect x="118" y="16" width="324" height="80" rx="22" fill="url(#${prefix}-ibody)" stroke="#14532D" stroke-width="2.4"/>
+          <line x1="142" y1="24" x2="418" y2="24" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Interactive Colour Bands -->
+          <rect class="ind-svg-b1" x="156" y="17" width="22" height="78" fill="#78350F" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
+          <rect class="ind-svg-b2" x="214" y="17" width="22" height="78" fill="#111827" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
+          <rect class="ind-svg-mult" x="272" y="17" width="22" height="78" fill="#78350F" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
+          <rect class="ind-svg-tol" x="386" y="17" width="22" height="78" fill="#94A3B8" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
+          <g font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="800" text-anchor="middle" fill="#0B2A4A">
+            <text class="ind-lbl-b1" x="167" y="118">1st: 1</text>
+            <text class="ind-lbl-b2" x="225" y="118">2nd: 0</text>
+            <text class="ind-lbl-mult" x="283" y="118">Mult: &times;10&sup1; &mu;H</text>
+            <text class="ind-lbl-tol" x="397" y="118">Tol: &plusmn;10%</text>
+          </g>
+        </svg>
+
+        <!-- SMD / Ferrite Drum Inductor SVG (hidden initially) -->
+        <svg class="ind-svg-smd" viewBox="0 0 420 132" style="width:100%; max-width:390px; height:auto; display:none; margin:0 auto;" role="img" aria-label="Interactive SMD 3-Digit Inductor Component">
+          <!-- Metallic Solder Pads -->
+          <rect x="86" y="28" width="38" height="76" rx="6" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+          <rect x="296" y="28" width="38" height="76" rx="6" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+          <!-- Dark Ferrite Core Housing -->
+          <rect x="114" y="20" width="192" height="92" rx="12" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="124" y="28" width="172" height="76" rx="8" fill="#334155" stroke="#475569" stroke-width="1.2"/>
+          <!-- Printed 3-Digit Code -->
+          <text class="ind-smd-code" x="210" y="76" text-anchor="middle" font-family="monospace,sans-serif" font-size="36" font-weight="900" fill="#F8FAFC" letter-spacing="4">101</text>
+          <text x="210" y="125" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#0B2A4A">SMD / Power Drum Inductor (Base Unit = &mu;H; &lsquo;R&rsquo; = Decimal Point)</text>
+        </svg>
+
+        <div class="res-stage-hint">💡 <strong>Spot the Difference vs Resistor:</strong> Axial inductors usually have a <strong>green body</strong> and their colour code base unit is <strong>microhenries (&mu;H = 10<sup>&minus;6</sup> H)</strong>, not ohms!</div>
+      </div>
+
+      <!-- Live Inductance Readout KPIs -->
+      <div class="res-readout-bar">
+        <div class="res-kpi" style="background:#14532D;">
+          <div class="res-kpi-main ind-out-nominal">100 &mu;H &plusmn;10%</div>
+          <div class="res-kpi-sub">Nominal Inductance &amp; Tolerance</div>
+        </div>
+        <div class="res-kpi" style="background:#1E3A8A;">
+          <div class="res-kpi-main ind-out-henry">0.100 mH (1.0 &times; 10<sup>&minus;4</sup> H)</div>
+          <div class="res-kpi-sub">Converted Value in mH &amp; Henry (H)</div>
+        </div>
+        <div class="res-kpi" style="background:#0B2A4A;">
+          <div class="res-kpi-main ind-out-smd" style="font-size:1.25rem;">SMD Code: 101</div>
+          <div class="res-kpi-sub ind-out-range">Lab Range: 90.0 &mu;H &ndash; 110.0 &mu;H</div>
+        </div>
+      </div>
+
+      <!-- Value-to-Colour Input Panel -->
+      <div class="res-val-panel">
+        <div class="res-val-row">
+          <div>
+            <label for="${prefix}-val-num">Enter Inductance Value (Value &rarr; Colour / Code)</label>
+            <input type="number" id="${prefix}-val-num" class="ind-val-num" value="100" min="0.1" max="99000" step="any" style="width:130px;">
+          </div>
+          <div>
+            <label for="${prefix}-val-unit">Unit</label>
+            <select id="${prefix}-val-unit" class="ind-val-unit">
+              <option value="1" selected>&mu;H (Microhenries)</option>
+              <option value="1000">mH (Millihenries)</option>
+            </select>
+          </div>
+          <div>
+            <label for="${prefix}-val-tol">Tolerance</label>
+            <select id="${prefix}-val-tol" class="ind-val-tol">
+              <option value="1">Brown (&plusmn;1%)</option>
+              <option value="2">Red (&plusmn;2%)</option>
+              <option value="5">Gold (&plusmn;5%)</option>
+              <option value="10" selected>Silver (&plusmn;10%)</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" class="sim-btn ind-apply-val" style="background:#15803D; color:#FFFFFF; font-weight:800; padding:0.5rem 0.95rem;">Apply Value &rarr; Paint Bands</button>
+          </div>
+        </div>
+        <div class="res-presets">
+          <span style="font-size:0.78rem; font-weight:800; color:#475569;">Common Lab Inductors:</span>
+          <button type="button" class="res-preset-btn ind-preset-btn" data-uh="1">1 &mu;H (1R0)</button>
+          <button type="button" class="res-preset-btn ind-preset-btn" data-uh="4.7">4.7 &mu;H (4R7)</button>
+          <button type="button" class="res-preset-btn ind-preset-btn" data-uh="10">10 &mu;H (100)</button>
+          <button type="button" class="res-preset-btn ind-preset-btn" data-uh="47">47 &mu;H (470)</button>
+          <button type="button" class="res-preset-btn ind-preset-btn" data-uh="100">100 &mu;H (101)</button>
+          <button type="button" class="res-preset-btn ind-preset-btn" data-uh="470">470 &mu;H (471)</button>
+          <button type="button" class="res-preset-btn ind-preset-btn" data-uh="1000">1 mH (102)</button>
+          <button type="button" class="res-preset-btn ind-preset-btn" data-uh="10000">10 mH (103)</button>
+        </div>
+        <div class="ind-val-msg" style="font-size:0.8rem; color:#B45309; font-weight:700; margin-top:0.45rem; min-height:1rem;"></div>
+      </div>
+
+      <!-- Vertical Step-by-Step Formula Working -->
+      <div class="ind-working-box"></div>
+
+      <!-- Interactive Inductor Colour Code Table -->
+      <div class="res-table-wrap">
+        <table class="res-cc-table">
+          <thead>
+            <tr>
+              <th style="text-align:left; padding-left:0.65rem;">Colour</th>
+              <th>Band 1<br><span style="font-weight:400; font-size:0.72rem;">(1st Digit)</span></th>
+              <th>Band 2<br><span style="font-weight:400; font-size:0.72rem;">(2nd Digit)</span></th>
+              <th>Multiplier<br><span style="font-weight:400; font-size:0.72rem;">(&times;10<sup>n</sup> &mu;H)</span></th>
+              <th>Tolerance<br><span style="font-weight:400; font-size:0.72rem;">(&plusmn;%)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
 function getCommonScripts() {
   return `
   <script src="assets/js/search-data.js"></script>
@@ -359,5 +738,7 @@ module.exports = {
   formatSyncCard,
   formatSlideDeckBar,
   formatResistorColorCodeLab,
+  formatCapacitorCodeLab,
+  formatInductorCodeLab,
   getCommonScripts
 };

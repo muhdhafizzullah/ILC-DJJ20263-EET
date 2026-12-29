@@ -4150,6 +4150,7 @@
   <script src="assets/js/tracker.js"></script>
   <script src="assets/js/quiz.js"></script>
   <script src="assets/js/simulators.js"></script>
+  <script src="assets/js/graph-engine.js"></script>
   <script src="assets/js/labs-canvas.js"></script>
   <script src="assets/js/calc-checker.js"></script>
   <script src="assets/js/app.js"></script>
@@ -4530,6 +4531,8 @@
         let paused = false;
         let tPhase = 0;
         let cktFlow = 0;
+        let acwProbeFrac = null;
+        let acwPlotBox = null;
 
         document.querySelectorAll('.acw-mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -4816,11 +4819,18 @@
           ctx.fillStyle = '#0F172A';
           ctx.fillRect(0, 0, W, H);
 
-          // Left Oscilloscope Area: x = 44..486, y = 44..316
-          const gx0 = 44, gx1 = 486, gy0 = 46, gy1 = 314;
+          // Left Oscilloscope Area: x = 62..486, y = 46..304
+          const gx0 = 62, gx1 = 486, gy0 = 46, gy1 = 304;
           const gW = gx1 - gx0;
+          const gH = gy1 - gy0;
           const gMid = (gy0 + gy1) / 2;
-          const gAmp = (gy1 - gy0) / 2 - 14;
+          const gAmp = gH / 2;
+          acwPlotBox = { l: gx0, t: gy0, w: gW, h: gH };
+
+          // True Auto-Scale Y-axis based on instantaneous peak voltages (SQRT2 * RMS)
+          const rawPeakV = Math.max(10, p.Vs, p.hasR ? p.VR : 0, p.hasL ? p.VL : 0, p.hasC ? p.VC : 0) * Math.SQRT2;
+          const ySym = window.EETGraph ? window.EETGraph.niceSymmetric(rawPeakV, 3) : { yMax: Math.ceil(rawPeakV * 1.15 / 50) * 50 };
+          const maxV = ySym.yMax;
 
           // Title bar
           ctx.fillStyle = '#1E293B';
@@ -4828,10 +4838,28 @@
           ctx.fillStyle = '#FFE6A8';
           ctx.font = 'bold 12.5px system-ui, sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText('1. LIVE AC WAVEFORMS (Component Voltages, Current & Load Output)', 14, 21);
+          ctx.fillText('1. LIVE AC WAVEFORMS (Auto-Scale + Interactive Probe)', 14, 21);
           ctx.fillText('2. PHASOR DIAGRAM (Leading / Lagging)', 512, 21);
 
-          // Grid lines
+          // Plot background
+          ctx.fillStyle = '#0B1324';
+          ctx.fillRect(gx0, gy0, gW, gH);
+
+          // Horizontal Grid lines & Y-axis numeric ticks (-maxV to +maxV)
+          for (let j = -3; j <= 3; j++) {
+            const fracY = j / 3;
+            const y = gMid - fracY * gAmp;
+            const vTick = fracY * maxV;
+            ctx.strokeStyle = j === 0 ? 'rgba(148, 163, 184, 0.55)' : 'rgba(148, 163, 184, 0.16)';
+            ctx.lineWidth = j === 0 ? 1.5 : 1;
+            ctx.beginPath(); ctx.moveTo(gx0, y); ctx.lineTo(gx1, y); ctx.stroke();
+            ctx.fillStyle = j === 0 ? '#E2E8F0' : '#94A3B8';
+            ctx.font = '10px system-ui, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText((vTick > 0 ? '+' : '') + Math.round(vTick) + 'V', gx0 - 6, y + 3.5);
+          }
+
+          // Vertical Grid lines & X-axis numeric ticks (0° to 360°)
           ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
           ctx.lineWidth = 1;
           for (let deg = 0; deg <= 360; deg += 90) {
@@ -4840,19 +4868,30 @@
             ctx.fillStyle = '#94A3B8';
             ctx.font = '10.5px system-ui, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(deg + '°', x, gy1 + 16);
+            ctx.fillText(deg + '°', x, gy1 + 15);
           }
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-          ctx.beginPath(); ctx.moveTo(gx0, gMid); ctx.lineTo(gx1, gMid); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1); ctx.stroke();
+          ctx.strokeStyle = '#64748B';
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(gx0, gy0, gW, gH);
 
-          // Scale against 240 V reference (or higher resonant peak) so changing Vs visibly scales waveform amplitude
-          const maxV = Math.max(240, p.VR, p.VL, p.VC);
+          // X & Y Axis Labels
+          ctx.fillStyle = '#E0A526';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Electrical Angle ωt [degrees] — Click / drag graph to probe', gx0 + gW / 2, H - 10);
+          ctx.save();
+          ctx.translate(15, gy0 + gH / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText('Voltage v(t) [V]', 0, 0);
+          ctx.restore();
+
           const probe = probeSel.value;
 
-          function plotWave(ampNorm, phaseOffsetRad, color, lw, glow) {
+          function plotWave(ampPeak, phaseOffsetRad, color, lw, glow) {
+            const ampNorm = ampPeak / maxV;
             if (ampNorm < 0.005) return;
             ctx.save();
+            ctx.beginPath(); ctx.rect(gx0, gy0, gW, gH); ctx.clip();
             ctx.strokeStyle = color;
             ctx.lineWidth = lw;
             if (glow) {
@@ -4870,25 +4909,54 @@
             ctx.restore();
           }
 
-          // Reference: Current I is at phase 0, so:
-          // V_R is at 0 rad (in phase with I)
-          // V_L is at +pi/2 rad (leads I by 90 deg)
-          // V_C is at -pi/2 rad (lags I by 90 deg)
-          // V_S is at +phiRad (leads I by phi when inductive, lags I when capacitive)
+          // Reference: Current I is at phase 0
           if (chkVr.checked && p.hasR) {
-            plotWave(p.VR / maxV, 0, '#38BDF8', probe === 'VR' ? 3.8 : 2.0, probe === 'VR');
+            plotWave(p.VR * Math.SQRT2, 0, '#38BDF8', probe === 'VR' ? 3.6 : 2.0, probe === 'VR');
           }
           if (chkVl.checked && p.hasL) {
-            plotWave(p.VL / maxV, Math.PI / 2, '#FB923C', probe === 'VL' ? 3.8 : 2.0, probe === 'VL');
+            plotWave(p.VL * Math.SQRT2, Math.PI / 2, '#FB923C', probe === 'VL' ? 3.6 : 2.0, probe === 'VL');
           }
           if (chkVc.checked && p.hasC) {
-            plotWave(p.VC / maxV, -Math.PI / 2, '#C084FC', probe === 'VC' ? 3.8 : 2.0, probe === 'VC');
+            plotWave(p.VC * Math.SQRT2, -Math.PI / 2, '#C084FC', probe === 'VC' ? 3.6 : 2.0, probe === 'VC');
           }
           if (chkVs.checked) {
-            plotWave(p.Vs / maxV, p.phiRad, '#FBBF24', probe === 'VS' ? 3.8 : 2.5, probe === 'VS');
+            plotWave(p.Vs * Math.SQRT2, p.phiRad, '#FBBF24', probe === 'VS' ? 3.6 : 2.5, probe === 'VS');
           }
           if (chkI.checked) {
-            plotWave(0.68, 0, '#22C55E', 2.8, false);
+            plotWave(maxV * 0.55, 0, '#22C55E', 2.6, false);
+          }
+
+          // Interactive Click/Drag Marking Point Probe on AC Oscilloscope
+          if (window.EETGraph && acwPlotBox) {
+            if (acwProbeFrac !== null) {
+              const thetaP = acwProbeFrac * Math.PI * 2;
+              const degP = acwProbeFrac * 360;
+              const probeX = gx0 + acwProbeFrac * gW;
+              const items = [];
+              if (chkVs.checked) {
+                const vS = p.Vs * Math.SQRT2 * Math.sin(thetaP - tPhase + p.phiRad);
+                items.push({ color: '#FBBF24', py: gMid - (vS / maxV) * gAmp, text: 'v_S = ' + vS.toFixed(1) + ' V' });
+              }
+              if (chkVr.checked && p.hasR) {
+                const vR = p.VR * Math.SQRT2 * Math.sin(thetaP - tPhase);
+                items.push({ color: '#38BDF8', py: gMid - (vR / maxV) * gAmp, text: 'v_R = ' + vR.toFixed(1) + ' V' });
+              }
+              if (chkVl.checked && p.hasL) {
+                const vL = p.VL * Math.SQRT2 * Math.sin(thetaP - tPhase + Math.PI / 2);
+                items.push({ color: '#FB923C', py: gMid - (vL / maxV) * gAmp, text: 'v_L = ' + vL.toFixed(1) + ' V' });
+              }
+              if (chkVc.checked && p.hasC) {
+                const vC = p.VC * Math.SQRT2 * Math.sin(thetaP - tPhase - Math.PI / 2);
+                items.push({ color: '#C084FC', py: gMid - (vC / maxV) * gAmp, text: 'v_C = ' + vC.toFixed(1) + ' V' });
+              }
+              if (chkI.checked) {
+                const iInst = p.I * Math.SQRT2 * Math.sin(thetaP - tPhase);
+                items.push({ color: '#22C55E', py: gMid - Math.sin(thetaP - tPhase) * 0.55 * gAmp, text: 'i(t) = ' + iInst.toFixed(2) + ' A' });
+              }
+              window.EETGraph.drawProbe(ctx, acwPlotBox, probeX, 'ωt = ' + degP.toFixed(1) + '° (Paused)', items);
+            } else {
+              window.EETGraph.drawHint(ctx, acwPlotBox, 'Click / drag wave to inspect values (dbl-click play)');
+            }
           }
 
           // Phase shift indicator banner inside oscilloscope
@@ -4998,6 +5066,24 @@
           ctx.fillText('PF = cos φ = ' + p.pf.toFixed(2) + (p.phiDeg > 1 ? ' Lag' : (p.phiDeg < -1 ? ' Lead' : ' Unity')), 628, H - 22);
 
           requestAnimationFrame(render);
+        }
+
+        if (window.EETGraph) {
+          window.EETGraph.bindPointerProbe(
+            canvas,
+            () => acwPlotBox,
+            (frac, cx) => {
+              if (!acwPlotBox || cx > acwPlotBox.l + acwPlotBox.w + 8) return;
+              paused = true;
+              if (pauseBtn) pauseBtn.textContent = '▶ Play';
+              acwProbeFrac = frac;
+            },
+            () => {
+              acwProbeFrac = null;
+              paused = false;
+              if (pauseBtn) pauseBtn.textContent = '⏸ Pause';
+            }
+          );
         }
 
         updateReadout();
@@ -5128,6 +5214,25 @@
           ctx.font = 'bold 11.5px system-ui, sans-serif';
           ctx.textAlign = 'left';
           ctx.fillText('(' + f + ' Hz, ' + XL.toFixed(1) + ' Ω)', lblX + 2, lblY + 1);
+
+          // Reference marking dots along XL slope (50 Hz TNB & 150 Hz) + interactive hint
+          if (window.EETGraph) {
+            const boxXL = { l: padL, t: padT, w: gW, h: gH };
+            const xl50 = 2 * Math.PI * 50 * L;
+            window.EETGraph.drawMarkers(ctx, boxXL, [
+              { x: padL + (50 / fMax) * gW, y: padT + gH - (xl50 / yMax) * gH, color: '#38BDF8', label: '50Hz: ' + xl50.toFixed(1) + 'Ω', pos: 'below' }
+            ]);
+            window.EETGraph.drawHint(ctx, boxXL, 'Click / drag graph to move frequency marking point');
+          }
+        }
+
+        if (window.EETGraph) {
+          window.EETGraph.bindPointerProbe(
+            cv,
+            () => ({ l: 68, t: 26, w: cv.width - 68 - 26, h: cv.height - 26 - 44 }),
+            (frac) => { slF.value = Math.round(frac * 200); draw(); },
+            () => { slF.value = 50; draw(); }
+          );
         }
 
         slL.addEventListener('input', draw);
@@ -5604,6 +5709,26 @@
             ctx.textAlign = 'left';
             ctx.fillText('f = 0 Hz (DC) → XC = ∞ Ω (Open)', padL + 20, padT + 24);
           }
+
+          if (window.EETGraph) {
+            const boxXC = { l: padL, t: padT, w: gW, h: gH };
+            const xc50 = 1 / (2 * Math.PI * 50 * C);
+            if (xc50 <= yMax) {
+              window.EETGraph.drawMarkers(ctx, boxXC, [
+                { x: padL + (50 / fMax) * gW, y: padT + gH - (xc50 / yMax) * gH, color: '#C084FC', label: '50Hz: ' + xc50.toFixed(1) + 'Ω', pos: 'above' }
+              ]);
+            }
+            window.EETGraph.drawHint(ctx, boxXC, 'Click / drag graph to move frequency marking point');
+          }
+        }
+
+        if (window.EETGraph) {
+          window.EETGraph.bindPointerProbe(
+            cv,
+            () => ({ l: 68, t: 26, w: cv.width - 68 - 26, h: cv.height - 26 - 44 }),
+            (frac) => { slF.value = Math.round(frac * 200); draw(); },
+            () => { slF.value = 50; draw(); }
+          );
         }
 
         slC.addEventListener('input', draw);

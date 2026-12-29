@@ -2219,6 +2219,7 @@
   <script src="assets/js/tracker.js"></script>
   <script src="assets/js/quiz.js"></script>
   <script src="assets/js/simulators.js"></script>
+  <script src="assets/js/graph-engine.js"></script>
   <script src="assets/js/labs-canvas.js"></script>
   <script src="assets/js/calc-checker.js"></script>
   <script src="assets/js/app.js"></script>
@@ -2238,6 +2239,8 @@
         const elPhZp = document.getElementById('ph-zp');
         const elPhPf = document.getElementById('ph-pf');
         const elPhOut = document.getElementById('lab-3ph-out');
+        let phProbeFrac = null;
+        let phPlotBox = null;
 
         function render3Ph() {
           const mode = elPhMode.value;
@@ -2277,6 +2280,7 @@
 
           const mapX = (deg) => padL + (deg / 540) * plotW;
           const mapY = (v) => cy - (v / yMax) * (plotH / 2);
+          phPlotBox = { l: padL, t: padT, w: plotW, h: plotH };
 
           // Plot area background
           pCtx.fillStyle = '#0B1324';
@@ -2407,13 +2411,21 @@
             }
             pCtx.stroke();
 
-            // Peak marker dot
+            // Peak marker dot + value label
             const px = mapX(ph.peakAt);
             const py = mapY(VpPeak);
             pCtx.fillStyle = ph.color;
             pCtx.beginPath();
-            pCtx.arc(px, py, 4, 0, Math.PI * 2);
+            pCtx.arc(px, py, 4.5, 0, Math.PI * 2);
             pCtx.fill();
+            pCtx.strokeStyle = '#FFFFFF'; pCtx.lineWidth = 1.4; pCtx.stroke();
+            pCtx.fillStyle = 'rgba(15,23,42,0.88)';
+            const pkLbl = '+' + VpPeak.toFixed(0) + 'V @ ' + ph.peakAt + '°';
+            pCtx.font = 'bold 9.5px "Segoe UI", sans-serif';
+            const tw = pCtx.measureText(pkLbl).width + 8;
+            pCtx.fillRect(px - tw / 2, py + 7, tw, 14);
+            pCtx.fillStyle = '#F8FAFC'; pCtx.textAlign = 'center';
+            pCtx.fillText(pkLbl, px, py + 17);
           });
 
           // 120° Phase-displacement annotation between L1 peak (90°) and L2 peak (210°)
@@ -2435,6 +2447,21 @@
             pCtx.fillText('Δφ = 120° (6.67 ms)', (x1 + x2) / 2, yArr + 3);
           }
           pCtx.restore();
+
+          // Interactive Click/Drag Marking Point Probe
+          if (window.EETGraph && phPlotBox) {
+            if (phProbeFrac !== null) {
+              const degP = 540 * phProbeFrac;
+              const tMsP = (degP / 360) * 20;
+              const probeItems = phases.map((ph) => {
+                const vP = VpPeak * Math.sin(((degP + ph.deg) * Math.PI) / 180);
+                return { color: ph.color, py: mapY(vP), text: ph.label.split(' ')[0] + ' = ' + vP.toFixed(1) + ' V' };
+              });
+              window.EETGraph.drawProbe(pCtx, phPlotBox, mapX(degP), 'ωt = ' + degP.toFixed(1) + '° (' + tMsP.toFixed(2) + ' ms)', probeItems);
+            } else {
+              window.EETGraph.drawHint(pCtx, phPlotBox);
+            }
+          }
 
           // Top Legend & Voltage Summary
           pCtx.textAlign = 'left';
@@ -2474,6 +2501,14 @@
           render3Ph();
         });
         [elPhVl, elPhZp, elPhPf].forEach(el => el.addEventListener('input', render3Ph));
+        if (window.EETGraph) {
+          window.EETGraph.bindPointerProbe(
+            phCanvas,
+            () => phPlotBox,
+            (frac) => { phProbeFrac = frac; render3Ph(); },
+            () => { phProbeFrac = null; render3Ph(); }
+          );
+        }
         render3Ph();
       }
 

@@ -114,17 +114,36 @@ document.addEventListener('DOMContentLoaded', () => {
       return 0;
     }
 
+    let wfProbeFrac = null;
+    let wfPlotBox = null;
+    let wfManualX = false;
+    let wfManualY = false;
+
     function renderWaveLab() {
       const type = elType.value;
       const Vm = parseFloat(elVm.value) || 0;
       const f = Math.max(1, parseFloat(elFreq.value) || 50);
       const phaseDeg = parseFloat(elPhase.value) || 0;
       const offset = parseFloat(elOffset.value) || 0;
-      const xMaxMs = Math.max(2, parseFloat(elXMax.value) || 40);
-      const yMaxV = Math.max(1, parseFloat(elYMax.value) || 400);
 
-      const pad = { l: 58, r: 20, t: 22, b: 36 };
-      const g = drawGrid(ctx, wfCanvas.width, wfCanvas.height, pad, 0, xMaxMs, -yMaxV, yMaxV, 'Time t (ms)', 'Voltage v(t) [V]');
+      // True Auto-Scale (fits 2 full periods on X and peak + offset on Y with neat 1-2-5 ticks)
+      const autoX = type === 'dc' ? 40 : Math.max(4, +(2000 / f).toFixed(1));
+      const peakBound = Math.max(5, Math.abs(offset) + Math.abs(Vm));
+      const autoYSym = window.EETGraph ? window.EETGraph.niceSymmetric(peakBound, 4) : { yMax: Math.ceil(peakBound * 1.2 / 50) * 50 };
+      if (!wfManualX && elXMax) elXMax.value = autoX;
+      if (!wfManualY && elYMax) elYMax.value = autoYSym.yMax;
+
+      const xMaxMs = Math.max(2, parseFloat(elXMax.value) || autoX);
+      const yMaxV = Math.max(1, parseFloat(elYMax.value) || autoYSym.yMax);
+
+      const pad = { l: 60, r: 20, t: 24, b: 36 };
+      const g = window.EETGraph
+        ? window.EETGraph.drawGrid(ctx, wfCanvas.width, wfCanvas.height, pad, {
+            xMin: 0, xMax: xMaxMs, yMin: -yMaxV, yMax: yMaxV,
+            xTicks: 8, yTicks: 8, xLabel: 'Time t [ms]  (Click / drag graph to move marking point)', yLabel: 'Voltage v(t) [V]'
+          })
+        : drawGrid(ctx, wfCanvas.width, wfCanvas.height, pad, 0, xMaxMs, -yMaxV, yMaxV, 'Time t [ms]', 'Voltage v(t) [V]');
+      wfPlotBox = g;
 
       const phaseRad = (phaseDeg * Math.PI) / 180;
       const samples = 500;
@@ -218,6 +237,48 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.restore();
       }
 
+      // Key Waveform Marking Points with Values (Peak, Trough, 1 Period T)
+      if (window.EETGraph) {
+        const wfMarkers = [];
+        if (type === 'dc') {
+          const vdc = Vm + offset;
+          wfMarkers.push({ x: g.mapX(xMaxMs * 0.5), y: g.mapY(vdc), color: '#E0A526', label: `DC = ${vdc.toFixed(1)} V`, pos: 'above' });
+        } else if (absVm > 0) {
+          // Find first positive peak and first negative trough within [0, xMaxMs]
+          let tPosPk = ((90 - phaseDeg) / 360) * Tms;
+          while (tPosPk < 0) tPosPk += Tms;
+          while (tPosPk > Tms) tPosPk -= Tms;
+          let tNegPk = ((270 - phaseDeg) / 360) * Tms;
+          while (tNegPk < 0) tNegPk += Tms;
+          while (tNegPk > Tms) tNegPk -= Tms;
+          if (tPosPk <= xMaxMs) {
+            const vp = evalWave(type, Vm, f, phaseRad, offset, tPosPk / 1000);
+            wfMarkers.push({ x: g.mapX(tPosPk), y: g.mapY(vp), color: '#EF4444', label: `+Pk: ${vp.toFixed(1)}V @ ${tPosPk.toFixed(1)}ms`, pos: 'above' });
+          }
+          if (tNegPk <= xMaxMs) {
+            const vn = evalWave(type, Vm, f, phaseRad, offset, tNegPk / 1000);
+            wfMarkers.push({ x: g.mapX(tNegPk), y: g.mapY(vn), color: '#38BDF8', label: `-Pk: ${vn.toFixed(1)}V @ ${tNegPk.toFixed(1)}ms`, pos: 'below' });
+          }
+          if (Tms <= xMaxMs) {
+            const vT = evalWave(type, Vm, f, phaseRad, offset, Tms / 1000);
+            wfMarkers.push({ x: g.mapX(Tms), y: g.mapY(vT), color: '#22C55E', label: `T = ${Tms.toFixed(1)}ms`, pos: 'above' });
+          }
+        }
+        window.EETGraph.drawMarkers(ctx, g, wfMarkers);
+
+        // Interactive Click/Drag Marking Point Probe
+        if (wfProbeFrac !== null) {
+          const tProbe = xMaxMs * wfProbeFrac;
+          const vProbe = evalWave(type, Vm, f, phaseRad, offset, tProbe / 1000);
+          const degProbe = ((360 * f * (tProbe / 1000)) % 360 + 360) % 360;
+          window.EETGraph.drawProbe(ctx, g, g.mapX(tProbe), `t = ${tProbe.toFixed(2)} ms (${degProbe.toFixed(0)}°)`, [
+            { color: type === 'dc' ? '#E0A526' : '#38BDF8', py: g.mapY(vProbe), text: `v(t) = ${vProbe.toFixed(2)} V` }
+          ]);
+        } else {
+          window.EETGraph.drawHint(ctx, g);
+        }
+      }
+
       const eqMap = {
         dc: `V(t) = ${(Vm + offset).toFixed(1)} V (Constant DC)`,
         sine: `V(t) = ${offset ? offset + ' + ' : ''}${Vm} sin(${omega.toFixed(1)}t ${phaseDeg >= 0 ? '+' : '−'} ${Math.abs(phaseDeg)}°) V`,
@@ -235,19 +296,30 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="sim-kpi"><div class="sim-kpi-val">${type === 'dc' ? '∞' : Tms.toFixed(2) + ' ms'}</div><div class="sim-kpi-lbl">Period T = 1/f</div></div>
         </div>
         <div style="margin-top:0.75rem; font-size:0.86rem; color:#334155; background:#FFFFFF; border:1px solid #DCE6F2; border-radius:6px; padding:0.65rem 0.85rem; line-height:1.55;">
-          <strong>Ringkasan 4 Parameter Penting AC:</strong>
-          <span style="color:#B91C1C; font-weight:700;">V<sub>peak</sub> (V<sub>m</sub>)</span> = amplitud maksimum dari 0 V ke puncak;
-          <span style="color:#7E22CE; font-weight:700;">V<sub>pp</sub></span> = jarak penuh puncak negatif ke puncak positif (<em>2V<sub>m</sub></em>);
-          <span style="color:#15803D; font-weight:700;">V<sub>rms</sub></span> = nilai berkesan setara kuasa haba DC (bacaan multimeter AC: <em>0.707 V<sub>m</sub></em> bagi sinus);
-          <span style="color:#B45309; font-weight:700;">V<sub>avg</sub></span> = purata separuh kitaran / rektifikasi (<em>${vavgFormula}</em>; purata 1 kitaran penuh AC simetri = 0 V).
+          <strong>Summary of 4 Key AC Parameters:</strong>
+          <span style="color:#B91C1C; font-weight:700;">V<sub>peak</sub> (V<sub>m</sub>)</span> = maximum amplitude from 0 V to peak;
+          <span style="color:#7E22CE; font-weight:700;">V<sub>pp</sub></span> = full swing from negative peak to positive peak (<em>2V<sub>m</sub></em>);
+          <span style="color:#15803D; font-weight:700;">V<sub>rms</sub></span> = effective DC-equivalent heating value (AC multimeter reading: <em>0.707 V<sub>m</sub></em> for sine);
+          <span style="color:#B45309; font-weight:700;">V<sub>avg</sub></span> = half-cycle / rectified average (<em>${vavgFormula}</em>; full-cycle average of symmetric AC = 0 V).
         </div>
       `;
     }
 
-    [elType, elVm, elFreq, elPhase, elOffset, elXMax, elYMax].forEach(el => {
-      if (el) el.addEventListener('input', renderWaveLab);
-      if (el) el.addEventListener('change', renderWaveLab);
+    [elType, elVm, elFreq, elPhase, elOffset].forEach(el => {
+      if (el) el.addEventListener('input', () => { wfManualX = false; wfManualY = false; renderWaveLab(); });
+      if (el) el.addEventListener('change', () => { wfManualX = false; wfManualY = false; renderWaveLab(); });
     });
+    if (elXMax) elXMax.addEventListener('input', () => { wfManualX = true; renderWaveLab(); });
+    if (elYMax) elYMax.addEventListener('input', () => { wfManualY = true; renderWaveLab(); });
+
+    if (window.EETGraph) {
+      window.EETGraph.bindPointerProbe(
+        wfCanvas,
+        () => wfPlotBox,
+        (frac) => { wfProbeFrac = frac; renderWaveLab(); },
+        () => { wfProbeFrac = null; wfManualX = false; wfManualY = false; renderWaveLab(); }
+      );
+    }
     renderWaveLab();
   }
 
@@ -265,7 +337,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const elOut = document.getElementById('lab-rlc-info');
 
     let sweepFrac = 0; // 0..1 live sweep from 0 to 5*tau
-    let hoverFrac = null; // non-null when user hovers/scrubs the graph
+    let hoverFrac = null; // non-null when user clicks/drags/hovers the graph
+    let pinnedFrac = null; // locked marking point when user clicks/drags
+    let rlcPlotBox = null;
     let lastRlcTs = 0;
 
     function updateRlcKpi() {
@@ -325,11 +399,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const dt = Math.min(0.05, (ts - lastRlcTs) / 1000);
       lastRlcTs = ts;
 
-      if (hoverFrac === null) {
+      if (hoverFrac === null && pinnedFrac === null) {
         sweepFrac += dt * 0.24;
         if (sweepFrac > 1.28) sweepFrac = 0;
       }
-      const activeFrac = hoverFrac !== null ? hoverFrac : Math.min(1, sweepFrac);
+      const activeFrac = pinnedFrac !== null ? pinnedFrac : (hoverFrac !== null ? hoverFrac : Math.min(1, sweepFrac));
 
       const comp = elComp.value;
       const V = Math.max(1, parseFloat(elVdc.value) || 12);
@@ -342,9 +416,15 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (comp === 'C') tauMs = (R * val * 1e-6) * 1000;
 
       const tMaxMs = Math.max(1, 5 * tauMs);
-      const pad = { l: 54, r: 22, t: 32, b: 36 };
-      const yAxisLbl = comp === 'R' ? 'Live Scale (% of Ref Range)' : 'Normalized Level (% of Max)';
-      const g = drawGrid(ctx, rlcCanvas.width, rlcCanvas.height, pad, 0, tMaxMs, 0, 100, 'Time t (ms) [0 to 5τ] — Hover to inspect', yAxisLbl);
+      const pad = { l: 58, r: 22, t: 32, b: 36 };
+      const yAxisLbl = comp === 'R' ? 'Live Scale (% of Ref Range)' : 'Normalised Level [% of Max]';
+      const g = window.EETGraph
+        ? window.EETGraph.drawGrid(ctx, rlcCanvas.width, rlcCanvas.height, pad, {
+            xMin: 0, xMax: tMaxMs, yMin: 0, yMax: 100, xTicks: 5, yTicks: 5,
+            xLabel: 'Time t [ms] (0 to 5τ) — Click / drag to lock marking point (dbl-click resume)', yLabel: yAxisLbl, yUnit: '%'
+          })
+        : drawGrid(ctx, rlcCanvas.width, rlcCanvas.height, pad, 0, tMaxMs, 0, 100, 'Time t (ms) [0 to 5τ] — Click / drag to inspect', yAxisLbl);
+      rlcPlotBox = g;
 
       // In R mode, scale against fixed reference ranges so changing V or R visibly moves each trace!
       const vRef = Math.max(30, Math.ceil((V * 1.15) / 10) * 10);
@@ -368,7 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return { v, i, p, vPct: 100 * (1 - e), iPct: 100 * e, pPct: 100 * e * (1 - e) };
       }
 
-      // Mark 1*tau reference line for L and C
+      // Mark 1*tau and 5*tau key points with values for L and C
       if (comp !== 'R') {
         const tx1 = g.mapX(tauMs);
         ctx.save();
@@ -376,10 +456,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.setLineDash([4, 4]);
         ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(tx1, pad.t); ctx.lineTo(tx1, rlcCanvas.height - pad.b); ctx.stroke();
-        ctx.fillStyle = '#94A3B8';
-        ctx.font = 'bold 10px "Segoe UI", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('1τ (63.2%)', tx1, pad.t + 12);
         ctx.restore();
       }
 
@@ -419,23 +495,40 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.restore();
       });
 
-      // Live vertical probe line + glowing dots at current sweep/hover time
+      // Key 1*tau & 5*tau marking dots with exact physical values
+      if (window.EETGraph && comp !== 'R') {
+        const ev1 = evalActual(tauMs);
+        const ev5 = evalActual(tMaxMs);
+        window.EETGraph.drawMarkers(ctx, g, [
+          { x: g.mapX(tauMs), y: g.mapY(comp === 'C' ? ev1.vPct : ev1.iPct), color: comp === 'C' ? '#38BDF8' : '#EF4444', label: `1τ: ${comp === 'C' ? ev1.v.toFixed(1) + 'V' : (ev1.i * 1000).toFixed(0) + 'mA'} (63.2%)`, pos: 'above' },
+          { x: g.mapX(tMaxMs * 0.96), y: g.mapY(comp === 'C' ? ev5.vPct : ev5.iPct), color: '#22C55E', label: `5τ Steady: ${comp === 'C' ? ev5.v.toFixed(1) + 'V' : (ev5.i * 1000).toFixed(0) + 'mA'}`, pos: 'below' }
+        ]);
+      }
+
+      // Live vertical probe line + glowing dots + floating HUD at current sweep/pinned time
       const tCur = tMaxMs * activeFrac;
       const evCur = evalActual(tCur);
       const curX = g.mapX(tCur);
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-      ctx.setLineDash([4, 3]);
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(curX, pad.t); ctx.lineTo(curX, rlcCanvas.height - pad.b); ctx.stroke();
-      ctx.restore();
-
-      curves.forEach(c => {
-        const py = g.mapY(evCur[c.key]);
-        ctx.fillStyle = c.color;
-        ctx.beginPath(); ctx.arc(curX, py, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
-      });
+      if (window.EETGraph && pinnedFrac !== null) {
+        window.EETGraph.drawProbe(ctx, g, curX, `Pinned t = ${tCur.toFixed(2)} ms (${(tCur / tauMs).toFixed(2)}τ)`, [
+          { color: '#38BDF8', py: g.mapY(evCur.vPct), text: `v(t) = ${evCur.v.toFixed(2)} V` },
+          { color: '#EF4444', py: g.mapY(evCur.iPct), text: `i(t) = ${(evCur.i * 1000).toFixed(1)} mA` },
+          { color: '#E0A526', py: g.mapY(evCur.pPct), text: `p(t) = ${evCur.p.toFixed(2)} W` }
+        ]);
+      } else {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(curX, pad.t); ctx.lineTo(curX, rlcCanvas.height - pad.b); ctx.stroke();
+        ctx.restore();
+        curves.forEach(c => {
+          const py = g.mapY(evCur[c.key]);
+          ctx.fillStyle = c.color;
+          ctx.beginPath(); ctx.arc(curX, py, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+        });
+      }
 
       // Top live readout banner inside canvas
       ctx.font = 'bold 11.5px "Segoe UI", sans-serif';
@@ -461,13 +554,22 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
     const replayBtn = document.getElementById('rlc-anim-replay');
-    if (replayBtn) replayBtn.addEventListener('click', () => { hoverFrac = null; sweepFrac = 0; });
+    if (replayBtn) replayBtn.addEventListener('click', () => { hoverFrac = null; pinnedFrac = null; sweepFrac = 0; });
 
+    if (window.EETGraph) {
+      window.EETGraph.bindPointerProbe(
+        rlcCanvas,
+        () => rlcPlotBox,
+        (frac) => { pinnedFrac = frac; },
+        () => { pinnedFrac = null; hoverFrac = null; }
+      );
+    }
     rlcCanvas.addEventListener('pointermove', (e) => {
+      if (pinnedFrac !== null) return;
       const rect = rlcCanvas.getBoundingClientRect();
       const scaleX = rlcCanvas.width / rect.width;
       const x = (e.clientX - rect.left) * scaleX;
-      const frac = (x - 54) / (rlcCanvas.width - 54 - 22);
+      const frac = (x - 58) / (rlcCanvas.width - 58 - 22);
       hoverFrac = Math.max(0, Math.min(1, frac));
     });
     rlcCanvas.addEventListener('pointerleave', () => { hoverFrac = null; });
@@ -490,6 +592,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const elYMax = document.getElementById('tf-ymax');
     const elInfo = document.getElementById('lab-tf-info');
 
+    let tfProbeFrac = null;
+    let tfPlotBox = null;
+    let tfManualY = false;
+
     function renderTransformerLab() {
       const V1rms = Math.max(1, parseFloat(elV1.value) || 230);
       const f = Math.max(10, parseFloat(elFreq.value) || 50);
@@ -504,12 +610,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const I1 = I2 * (N2 / N1);
       const Power = V2rms * I2;
 
-      const autoY = Math.ceil(Math.max(V1peak, V2peak) * 1.15 / 50) * 50;
-      const yScale = parseFloat(elYMax.value) > 0 ? parseFloat(elYMax.value) : Math.max(100, autoY);
+      const autoSym = window.EETGraph ? window.EETGraph.niceSymmetric(Math.max(V1peak, V2peak), 4) : { yMax: Math.max(100, Math.ceil(Math.max(V1peak, V2peak) * 1.15 / 50) * 50) };
+      if (!tfManualY && elYMax) elYMax.value = autoSym.yMax;
+      const yScale = (tfManualY && parseFloat(elYMax.value) > 0) ? parseFloat(elYMax.value) : autoSym.yMax;
       const xMaxMs = (2 / f) * 1000; // Always show 2 full cycles
 
-      const pad = { l: 58, r: 20, t: 24, b: 36 };
-      const g = drawGrid(ctx, tfCanvas.width, tfCanvas.height, pad, 0, xMaxMs, -yScale, yScale, 'Time t (ms) [2 Cycles]', 'Voltage v(t) [V]');
+      const pad = { l: 62, r: 20, t: 26, b: 36 };
+      const g = window.EETGraph
+        ? window.EETGraph.drawGrid(ctx, tfCanvas.width, tfCanvas.height, pad, {
+            xMin: 0, xMax: xMaxMs, yMin: -yScale, yMax: yScale,
+            xTicks: 8, yTicks: 8, xLabel: 'Time t [ms] (2 Cycles) — Click / drag to move marking point', yLabel: 'Voltage v(t) [V]'
+          })
+        : drawGrid(ctx, tfCanvas.width, tfCanvas.height, pad, 0, xMaxMs, -yScale, yScale, 'Time t (ms) [2 Cycles]', 'Voltage v(t) [V]');
+      tfPlotBox = g;
 
       const w = 2 * Math.PI * f;
       const samples = 400;
@@ -547,8 +660,29 @@ document.addEventListener('DOMContentLoaded', () => {
       // Legend
       ctx.font = 'bold 12px "Segoe UI", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#EF4444'; ctx.fillText(`━ Input Primary v₁(t) [Peak: ${V1peak.toFixed(0)} V]`, pad.l + 12, pad.t + 16);
-      ctx.fillStyle = '#38BDF8'; ctx.fillText(`━ Output Secondary v₂(t) [Peak: ${V2peak.toFixed(0)} V]`, pad.l + 265, pad.t + 16);
+      ctx.fillStyle = '#EF4444'; ctx.fillText(`━ Input Primary v₁(t) [Peak: ${V1peak.toFixed(1)} V]`, pad.l + 10, 17);
+      ctx.fillStyle = '#38BDF8'; ctx.fillText(`━ Output Secondary v₂(t) [Peak: ${V2peak.toFixed(1)} V]`, pad.l + 275, 17);
+
+      // Peak marking dots with values + interactive click/drag probe
+      if (window.EETGraph) {
+        const tPk1 = (0.25 / f) * 1000;
+        const tPk2 = (1.25 / f) * 1000;
+        window.EETGraph.drawMarkers(ctx, g, [
+          { x: g.mapX(tPk1), y: g.mapY(V1peak), color: '#EF4444', label: `V₁p: +${V1peak.toFixed(1)}V`, pos: 'above' },
+          { x: g.mapX(tPk2), y: g.mapY(V2peak), color: '#38BDF8', label: `V₂p: +${V2peak.toFixed(1)}V`, pos: V2peak >= V1peak ? 'above' : 'below' }
+        ]);
+        if (tfProbeFrac !== null) {
+          const tP = xMaxMs * tfProbeFrac;
+          const v1P = V1peak * Math.sin(w * (tP / 1000));
+          const v2P = V2peak * Math.sin(w * (tP / 1000));
+          window.EETGraph.drawProbe(ctx, g, g.mapX(tP), `t = ${tP.toFixed(2)} ms`, [
+            { color: '#EF4444', py: g.mapY(v1P), text: `v₁(t) = ${v1P.toFixed(1)} V` },
+            { color: '#38BDF8', py: g.mapY(v2P), text: `v₂(t) = ${v2P.toFixed(1)} V` }
+          ]);
+        } else {
+          window.EETGraph.drawHint(ctx, g);
+        }
+      }
 
       const mode = N2 > N1 ? 'STEP-UP TRANSFORMER (V₂ > V₁, I₂ < I₁)' : (N2 < N1 ? 'STEP-DOWN TRANSFORMER (V₂ < V₁, I₂ > I₁)' : '1:1 ISOLATION TRANSFORMER (V₂ = V₁)');
       const badgeColor = N2 > N1 ? '#B91C1C' : (N2 < N1 ? '#1F5FA8' : '#15803D');
@@ -564,10 +698,19 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     }
 
-    [elV1, elFreq, elN1, elN2, elRL, elYMax].forEach(el => {
-      if (el) el.addEventListener('input', renderTransformerLab);
-      if (el) el.addEventListener('change', renderTransformerLab);
+    [elV1, elFreq, elN1, elN2, elRL].forEach(el => {
+      if (el) el.addEventListener('input', () => { tfManualY = false; renderTransformerLab(); });
+      if (el) el.addEventListener('change', () => { tfManualY = false; renderTransformerLab(); });
     });
+    if (elYMax) elYMax.addEventListener('input', () => { tfManualY = true; renderTransformerLab(); });
+    if (window.EETGraph) {
+      window.EETGraph.bindPointerProbe(
+        tfCanvas,
+        () => tfPlotBox,
+        (frac) => { tfProbeFrac = frac; renderTransformerLab(); },
+        () => { tfProbeFrac = null; tfManualY = false; renderTransformerLab(); }
+      );
+    }
     renderTransformerLab();
   }
 
@@ -587,17 +730,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const elDiag = document.getElementById('lab-rect-diag');
     const elInfo = document.getElementById('lab-rect-info');
 
-    function drawMiniScope(x0, y0, w, h, title, color, yMin, yMax, tSpanMs, samplesFn) {
+    let rectProbeFrac = null;
+    let rectScopes = [];
+
+    function drawMiniScope(x0, y0, w, h, title, color, yMin, yMax, tSpanMs, samplesFn, keyMarker) {
       ctx.fillStyle = '#0B1324';
       ctx.fillRect(x0, y0, w, h);
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 1.4;
       ctx.strokeRect(x0, y0, w, h);
 
-      const padL = 44, padR = 12, padT = 24, padB = 26;
+      const padL = 46, padR = 12, padT = 24, padB = 26;
       const pw = w - padL - padR, ph = h - padT - padB;
       const mapX = (u) => x0 + padL + u * pw;
       const mapY = (v) => y0 + padT + ((yMax - v) / (yMax - yMin)) * ph;
+      rectScopes.push({ x0: x0 + padL, y0: y0 + padT, w: pw, h: ph });
 
       // Subtle vertical & horizontal gridlines
       ctx.strokeStyle = '#1E293B';
@@ -632,7 +779,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.textAlign = 'left';
       ctx.fillText(title, x0 + 8, y0 + 15);
 
-      // Y-axis ticks & unit
+      // Y-axis ticks & rotated label
       ctx.fillStyle = '#94A3B8';
       ctx.font = '9.5px "Segoe UI", sans-serif';
       ctx.textAlign = 'right';
@@ -644,15 +791,25 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       ctx.fillText(yMin.toFixed(0) + 'V', x0 + padL - 4, y0 + padT + ph + 3);
 
+      ctx.save();
+      ctx.fillStyle = '#E0A526';
+      ctx.font = 'bold 9px "Segoe UI", sans-serif';
+      ctx.translate(x0 + 10, y0 + padT + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.fillText('V [V]', 0, 0);
+      ctx.restore();
+
       // X-axis ticks & label (Time t in ms)
       ctx.textAlign = 'center';
       ctx.fillStyle = '#94A3B8';
+      ctx.font = '9.5px "Segoe UI", sans-serif';
       ctx.fillText('0', mapX(0), y0 + padT + ph + 11);
       ctx.fillText((tSpanMs / 2).toFixed(0), mapX(0.5), y0 + padT + ph + 11);
       ctx.fillText(tSpanMs.toFixed(0), mapX(1) - 4, y0 + padT + ph + 11);
       ctx.fillStyle = '#E0A526';
       ctx.font = 'bold 9.5px "Segoe UI", sans-serif';
-      ctx.fillText('Time t (ms)', x0 + padL + pw / 2, y0 + h - 4);
+      ctx.fillText('Time t [ms]', x0 + padL + pw / 2, y0 + h - 4);
 
       ctx.save();
       ctx.beginPath();
@@ -671,6 +828,23 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       ctx.stroke();
       ctx.restore();
+
+      const box = { l: x0 + padL, t: y0 + padT, w: pw, h: ph };
+      if (keyMarker && window.EETGraph) {
+        const mv = samplesFn(keyMarker.u);
+        window.EETGraph.drawMarkers(ctx, box, [
+          { x: mapX(keyMarker.u), y: mapY(mv), color: color, label: keyMarker.label || (mv.toFixed(1) + 'V'), pos: keyMarker.pos || 'above' }
+        ]);
+      }
+
+      // Synchronized Interactive Marking Point across all 4 stages
+      if (rectProbeFrac !== null && window.EETGraph) {
+        const vAt = samplesFn(rectProbeFrac);
+        const tAt = rectProbeFrac * tSpanMs;
+        window.EETGraph.drawProbe(ctx, box, mapX(rectProbeFrac), `t = ${tAt.toFixed(1)} ms`, [
+          { color: color, py: mapY(vAt), text: `v = ${vAt.toFixed(2)} V` }
+        ]);
+      }
     }
 
     function setBlkStatus(id, isFault, okStroke, okFill) {
@@ -802,21 +976,26 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const tSpanMs = tSpan * 1000;
+      rectScopes = [];
       drawMiniScope(gap, gap, cw, ch, `1. Transformer (T1): ${isNaN(Vs) ? 0 : Vs} V RMS (${VpSec.toFixed(1)} V Peak)`, fault1 ? '#EF4444' : '#38BDF8', -yScale, yScale, tSpanMs,
-        (u) => fault1 ? 0 : VpSec * Math.sin(2 * Math.PI * safeF * (u * tSpan)));
+        (u) => fault1 ? 0 : VpSec * Math.sin(2 * Math.PI * safeF * (u * tSpan)),
+        { u: 0.125, label: `+${VpSec.toFixed(1)}V`, pos: 'above' });
 
       drawMiniScope(gap * 2 + cw, gap, cw, ch, `2. Bridge (D1–D4): ${VpRect.toFixed(1)} V Peak (${2 * safeF} Hz)`, fault2 ? '#EF4444' : '#F97316', 0, yScale, tSpanMs,
-        (u) => (fault1 || fault2) ? 0 : Math.max(0, Math.abs(VpSec * Math.sin(2 * Math.PI * safeF * (u * tSpan))) - VdTotal));
+        (u) => (fault1 || fault2) ? 0 : Math.max(0, Math.abs(VpSec * Math.sin(2 * Math.PI * safeF * (u * tSpan))) - VdTotal),
+        { u: 0.125, label: `Vp=${VpRect.toFixed(1)}V`, pos: 'below' });
 
       drawMiniScope(gap, gap * 2 + ch, cw, ch, `3. Filter (C1 = ${isNaN(C_uF) ? 0 : C_uF} μF): Ripple = ${Vrpp.toFixed(2)} V`, fault3 ? '#EF4444' : '#E0A526', 0, yScale, tSpanMs,
-        (u) => (fault1 || fault3) ? 0 : filterArr[Math.min(N, Math.round(u * N))]);
+        (u) => (fault1 || fault3) ? 0 : filterArr[Math.min(N, Math.round(u * N))],
+        { u: 0.5, label: `Vdc≈${VdcUnreg.toFixed(1)}V`, pos: 'below' });
 
       drawMiniScope(gap * 2 + cw, gap * 2 + ch, cw, ch, `4. Regulator (LM78${String(Vreg).padStart(2, '0')}): ${errors.length ? 'FAULT!' : (headroomOk ? Vreg.toFixed(2) + ' V Steady DC' : '⚠️ DROPOUT!')}`, (errors.length || !headroomOk) ? '#EF4444' : '#22C55E', 0, yScale, tSpanMs,
         (u) => {
           if (errors.length) return 0;
           const vin = filterArr[Math.min(N, Math.round(u * N))];
           return Math.min(Vreg, Math.max(0, vin - 2.0));
-        });
+        },
+        { u: 0.5, label: errors.length ? '0V' : `${Vreg.toFixed(1)}V DC`, pos: 'below' });
 
       elInfo.innerHTML = `
         <div class="sim-kpi-grid">
@@ -834,6 +1013,27 @@ document.addEventListener('DOMContentLoaded', () => {
       if (el) el.addEventListener('input', renderRectLab);
       if (el) el.addEventListener('change', renderRectLab);
     });
+    // Synchronized click/drag probe across all 4 mini-scopes
+    rectCanvas.style.cursor = 'crosshair';
+    rectCanvas.style.touchAction = 'none';
+    let rectDragging = false;
+    function updateRectProbe(e) {
+      const r = rectCanvas.getBoundingClientRect();
+      const cx = (e.clientX - r.left) * (rectCanvas.width / r.width);
+      const cy = (e.clientY - r.top) * (rectCanvas.height / r.height);
+      for (let s = 0; s < rectScopes.length; s++) {
+        const sc = rectScopes[s];
+        if (cx >= sc.x0 && cx <= sc.x0 + sc.w && cy >= sc.y0 && cy <= sc.y0 + sc.h) {
+          rectProbeFrac = Math.max(0, Math.min(1, (cx - sc.x0) / sc.w));
+          renderRectLab();
+          return;
+        }
+      }
+    }
+    rectCanvas.addEventListener('pointerdown', (e) => { rectDragging = true; updateRectProbe(e); });
+    rectCanvas.addEventListener('pointermove', (e) => { if (rectDragging) updateRectProbe(e); });
+    rectCanvas.addEventListener('pointerup', () => { rectDragging = false; });
+    rectCanvas.addEventListener('dblclick', () => { rectProbeFrac = null; renderRectLab(); });
     renderRectLab();
   }
 

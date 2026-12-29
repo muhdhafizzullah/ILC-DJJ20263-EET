@@ -256,7 +256,7 @@
           <div id="unable-msg-T5D1" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> Tolerance = 10 Ohm; Range = 190 Ohm to 210 Ohm
-            <p>5% of 200 = 10 &Omega;. Min = 200 &minus; 10 = 190 &Omega;; Max = 200 + 10 = 210 &Omega;.</p>
+            <div class="calc-step"><div class="calc-step-head">Step 1 — Calculate Tolerance Band (&plusmn;5% of 200 &Omega;)</div><div class="calc-step-note">Convert 5% to decimal 0.05 and multiply by nominal value.</div><div class="calc-lines"><div class="calc-line calc-ans">Tolerance = 0.05 &times; 200 &Omega; = 10 &Omega;</div></div></div><div class="calc-step"><div class="calc-step-head">Step 2 — Minimum &amp; Maximum Acceptable Resistance</div><div class="calc-step-note">Subtract and add the tolerance band.</div><div class="calc-lines"><div class="calc-line">R<sub>min</sub> = 200 &Omega; &minus; 10 &Omega; = 190 &Omega;</div><div class="calc-line calc-ans">R<sub>max</sub> = 200 &Omega; + 10 &Omega; = 210 &Omega;</div></div></div>
           </div>
           <div class="td-actions">
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -330,7 +330,7 @@
           <div id="unable-msg-T5D2" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> Vp = 15 V; T = 20 ms (0.02 s); f = 50 Hz
-            <p>Vp = 3.0 &times; 5 = 15 V; T = 4.0 &times; 5 ms = 20 ms = 0.02 s; f = 1 / 0.02 = 50 Hz.</p>
+            <div class="calc-step"><div class="calc-step-head">Step 1 — Peak Voltage V<sub>p</sub> from Vertical Divisions</div><div class="calc-step-note">Multiply divisions by VOLTS/DIV setting.</div><div class="calc-lines"><div class="calc-line calc-ans">V<sub>p</sub> = 3.0 div &times; 5 V/div = 15 V</div></div></div><div class="calc-step"><div class="calc-step-head">Step 2 — Period T &amp; Frequency f from Horizontal Divisions</div><div class="calc-step-note">Convert T from ms to s (&times;10<sup>&minus;3</sup>) before computing f = 1 / T.</div><div class="calc-lines"><div class="calc-line">T = 4.0 div &times; 5 ms/div = 20 ms = 20 &times; 10<sup>&minus;3</sup> s = 0.02 s</div><div class="calc-line calc-ans">f = 1 / T = 1 / 0.02 s = 50 Hz</div></div></div>
           </div>
           <div class="td-actions">
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -390,7 +390,7 @@
           <div id="unable-msg-T5D3" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> Rexp = (20 - 4) / (0.50 - 0.10) = 16 / 0.40 = 40 Ohm
-            <p>Gradient = (20.0 &minus; 4.0) / (0.50 &minus; 0.10) = 16.0 / 0.40 = 40 &Omega;.</p>
+            <div class="calc-step"><div class="calc-step-head">Calculate V–I Graph Gradient (= Resistance R)</div><div class="calc-step-note">Use R = &Delta;V / &Delta;I = (V<sub>2</sub> &minus; V<sub>1</sub>) / (I<sub>2</sub> &minus; I<sub>1</sub>).</div><div class="calc-lines"><div class="calc-line">R = (V<sub>2</sub> &minus; V<sub>1</sub>) / (I<sub>2</sub> &minus; I<sub>1</sub>)</div><div class="calc-line">R = (20.0 V &minus; 4.0 V) / (0.50 A &minus; 0.10 A)</div><div class="calc-line calc-ans">R = 16.0 V / 0.40 A = 40 &Omega;</div></div></div>
           </div>
           <div class="td-actions">
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -450,7 +450,7 @@
           <div id="unable-msg-T5D4" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> 4%
-            <p>|1.92 &minus; 2.00| / 2.00 &times; 100% = (0.08 / 2.00) &times; 100% = 4%.</p>
+            <div class="calc-step"><div class="calc-step-head">Calculate Percentage Error (%)</div><div class="calc-step-note">Use the absolute difference divided by the theoretical value.</div><div class="calc-lines"><div class="calc-line">%Error = (|I<sub>meas</sub> &minus; I<sub>theo</sub>| / I<sub>theo</sub>) &times; 100%</div><div class="calc-line">%Error = (|1.92 A &minus; 2.00 A| / 2.00 A) &times; 100%</div><div class="calc-line calc-ans">%Error = (0.08 A / 2.00 A) &times; 100% = 4%</div></div></div>
           </div>
           <div class="td-actions">
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -517,7 +517,7 @@
           <div id="unable-msg-T5D5" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> I = 10 A; Fuse will NOT blow (0)
-            <p>I = P / V = 2300 / 230 = 10 A &lt; 13 A &rArr; fuse operates safely without blowing.</p>
+            <div class="calc-step"><div class="calc-step-head">Calculate Operating Current I &amp; Compare Against 13 A Fuse</div><div class="calc-step-note">Rearrange P = V &times; I for I, then check I &lt; 13 A.</div><div class="calc-lines"><div class="calc-line">I = P / V</div><div class="calc-line">I = 2300 W / 230 V = 10 A</div><div class="calc-line calc-ans">Safety Check: 10 A &lt; 13 A &rArr; fuse operates safely without blowing.</div></div></div>
           </div>
           <div class="td-actions">
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -577,7 +577,7 @@
           <div id="unable-msg-T5D6" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> 0.47 kOhm = 470 Ohm
-            <p>On the k&Omega; range, 0.47 means 0.47 k&Omega; = 0.47 &times; 1000 = 470 &Omega;.</p>
+            <div class="calc-step"><div class="calc-step-head">Convert DMM k&Omega; Range Reading to Base Ohms (&Omega;)</div><div class="calc-step-note">The k&Omega; range multiplies the screen reading by 10<sup>3</sup> (1000).</div><div class="calc-lines"><div class="calc-line">R = 0.47 k&Omega;</div><div class="calc-line">R = 0.47 &times; 10<sup>3</sup> &Omega;</div><div class="calc-line calc-ans">R = 470 &Omega;</div></div></div>
           </div>
           <div class="td-actions">
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -637,7 +637,7 @@
           <div id="unable-msg-T5D7" style="display:none; margin-top:0.4rem; font-size:0.8rem; font-weight:700; color:#92400E;">Marked as "Unable to answer" — you can still return and attempt it before submitting.</div>
           <div class="td-staff-key">
             <strong>🛡️ Staff/Admin Key:</strong> 25% (denominator must be Theoretical = 200 Ohm, not Measured = 250 Ohm)
-            <p>|250 &minus; 200| / 200 &times; 100% = (50 / 200) &times; 100% = 25%.</p>
+            <div class="calc-step"><div class="calc-step-head">Correct Percentage Error (Always Divide by Theoretical Value)</div><div class="calc-step-note">Using the theoretical value (200 &Omega;) in the denominator:</div><div class="calc-lines"><div class="calc-line">%Error = (|R<sub>meas</sub> &minus; R<sub>theo</sub>| / R<sub>theo</sub>) &times; 100%</div><div class="calc-line">%Error = (|250 &Omega; &minus; 200 &Omega;| / 200 &Omega;) &times; 100%</div><div class="calc-line calc-ans">%Error = (50 &Omega; / 200 &Omega;) &times; 100% = 25%</div></div></div>
           </div>
           <div class="td-actions">
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">

@@ -1550,35 +1550,49 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             given: "<em>V<sub>S</sub></em> = 36 V | Branch A: <em>R<sub>1</sub></em> = 6 &Omega;, <em>R<sub>2</sub></em> = 12 &Omega; | Branch B: <em>R<sub>3</sub></em> = 4 &Omega;, <em>R<sub>4</sub></em> = 5 &Omega;",
             required: "(a) <em>R<sub>A</sub>, R<sub>B</sub></em>, (b) <em>R<sub>T</sub></em>, (c) <em>I<sub>T</sub></em>, (d) <em>I<sub>A</sub>, I<sub>B</sub></em>, (e) <em>V<sub>R2</sub></em>",
             formula: "<em>R<sub>A</sub> = R<sub>1</sub>+R<sub>2</sub></em>, <em>R<sub>B</sub> = R<sub>3</sub>+R<sub>4</sub></em> | <em>R<sub>T</sub> = (R<sub>A</sub>R<sub>B</sub>)/(R<sub>A</sub>+R<sub>B</sub>)</em> | <em>I = V/R</em>",
-            steps: `<div style="line-height:1.7;">
-              <div style="margin-bottom:0.45rem;"><strong>(a) Series resistance of each branch</strong> <em>(add resistors in the same branch first):</em><br>
-              &nbsp;&nbsp;&bull; Branch A: <em>R<sub>A</sub></em> = <em>R</em><sub>1</sub> + <em>R</em><sub>2</sub> = 6 &Omega; + 12 &Omega; = <strong>18 &Omega;</strong><br>
-              &nbsp;&nbsp;&bull; Branch B: <em>R<sub>B</sub></em> = <em>R</em><sub>3</sub> + <em>R</em><sub>4</sub> = 4 &Omega; + 5 &Omega; = <strong>9 &Omega;</strong></div>
-
-              <div style="margin-bottom:0.45rem;"><strong>(b) Total equivalent resistance <em>R<sub>T</sub></em></strong> <em>(combine Branch A &parallel; Branch B using product-over-sum):</em><br>
-              &nbsp;&nbsp;&bull; Original Equation: <em>R<sub>T</sub></em> = (<em>R<sub>A</sub></em> &times; <em>R<sub>B</sub></em>) / (<em>R<sub>A</sub></em> + <em>R<sub>B</sub></em>)<br>
-              &nbsp;&nbsp;&bull; Substitute with Units: <em>R<sub>T</sub></em> = (18 &Omega; &times; 9 &Omega;) / (18 &Omega; + 9 &Omega;) = 162 &Omega;<sup>2</sup> / 27 &Omega; = <strong>6.0 &Omega;</strong></div>
-
-              <div style="margin-bottom:0.45rem;"><strong>(c) Total supply current <em>I<sub>T</sub></em></strong> <em>(apply Ohm&rsquo;s Law V<sub>S</sub> = I<sub>T</sub>R<sub>T</sub> rearranged for I<sub>T</sub>):</em><br>
-              &nbsp;&nbsp;&bull; Original Equation: <em>I<sub>T</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>T</sub></em><br>
-              &nbsp;&nbsp;&bull; Substitute with Units: <em>I<sub>T</sub></em> = 36 V / 6.0 &Omega; = <strong>6.0 A</strong></div>
-
-              <div style="background:#EFF6FF; border-left:3px solid #1F5FA8; padding:0.55rem 0.75rem; border-radius:6px; margin:0.55rem 0;">
-                <strong style="color:#0B2A4A;">Method 1 &mdash; Direct Ohm&rsquo;s Law per Branch (Recommended):</strong><br>
-                <em>Since both branches connect directly across the 36 V supply, V<sub>A</sub> = V<sub>B</sub> = 36 V:</em><br>
-                &nbsp;&nbsp;(d) <em>I<sub>A</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>A</sub></em> = 36 V / 18 &Omega; = <strong>2.0 A</strong> &nbsp;|&nbsp; <em>I<sub>B</sub></em> = <em>V<sub>S</sub></em> / <em>R<sub>B</sub></em> = 36 V / 9 &Omega; = <strong>4.0 A</strong> <em>(KCL Check: 2.0 A + 4.0 A = 6.0 A &check;)</em><br>
-                &nbsp;&nbsp;(e) <em>V<sub>R2</sub></em> = <em>I<sub>A</sub></em> &times; <em>R</em><sub>2</sub> = 2.0 A &times; 12 &Omega; = <strong>24.0 V</strong> <em>(and V<sub>R1</sub> = 2.0 &times; 6 = 12.0 V; KVL Check: 12 + 24 = 36 V &check;)</em>
-              </div>
-
-              <div style="background:#FFFBEB; border-left:3px solid #D97706; padding:0.55rem 0.75rem; border-radius:6px; margin:0.55rem 0;">
-                <strong style="color:#92400E;">Method 2 &mdash; Current Divider &amp; Voltage Divider Rule (Alternative):</strong><br>
-                <em>Use this method if you prefer divider formulas &mdash; gives the exact same answers:</em><br>
-                &nbsp;&nbsp;(d) <em>I<sub>A</sub></em> = <em>I<sub>T</sub></em> &times; [<em>R<sub>B</sub></em> / (<em>R<sub>A</sub></em> + <em>R<sub>B</sub></em>)] = 6.0 &times; (9 / 27) = <strong>2.0 A</strong>; &nbsp;<em>I<sub>B</sub></em> = 6.0 &minus; 2.0 = <strong>4.0 A</strong><br>
-                &nbsp;&nbsp;(e) <em>V<sub>R2</sub></em> = <em>V<sub>S</sub></em> &times; [<em>R</em><sub>2</sub> / (<em>R</em><sub>1</sub> + <em>R</em><sub>2</sub>)] = 36 &times; (12 / 18) = <strong>24.0 V</strong> <em>(direct from supply voltage without needing I<sub>A</sub>!)</em>
-              </div>
-
-              <div style="font-size:0.84rem; color:#991B1B; font-weight:700; margin-top:0.35rem;">⚠️ Exam Tip: Pick ONE consistent method (Method 1 OR Method 2) for your working &mdash; never multiply total current <em>I<sub>T</sub></em> by a single branch resistor <em>R</em><sub>2</sub>!</div>
-            </div>`,
+            steps: [
+              calcStep('Step 1 (a) — Series Resistance of Each Branch', 'Add the series resistors inside Branch A and Branch B separately first.', [
+                'R<sub>A</sub> = R<sub>1</sub> + R<sub>2</sub>',
+                'R<sub>A</sub> = 6 &Omega; + 12 &Omega;',
+                'R<sub>A</sub> = 18 &Omega;'
+              ]),
+              calcStep('Step 2 (a) — Branch B Resistance', 'Add the two series resistors in Branch B.', [
+                'R<sub>B</sub> = R<sub>3</sub> + R<sub>4</sub>',
+                'R<sub>B</sub> = 4 &Omega; + 5 &Omega;',
+                'R<sub>B</sub> = 9 &Omega;'
+              ]),
+              calcStep('Step 3 (b) — Total Equivalent Resistance R<sub>T</sub>', 'Combine Branch A in parallel with Branch B using the product-over-sum formula.', [
+                'R<sub>T</sub> = (R<sub>A</sub> &times; R<sub>B</sub>) / (R<sub>A</sub> + R<sub>B</sub>)',
+                'R<sub>T</sub> = (18 &Omega; &times; 9 &Omega;) / (18 &Omega; + 9 &Omega;)',
+                'R<sub>T</sub> = 162 &Omega;&sup2; / 27 &Omega;',
+                'R<sub>T</sub> = 6.0 &Omega;'
+              ]),
+              calcStep('Step 4 (c) — Total Supply Current I<sub>T</sub>', 'Start from Ohm\'s Law (V<sub>S</sub> = I<sub>T</sub> &times; R<sub>T</sub>) and rearrange for I<sub>T</sub>.', [
+                'V<sub>S</sub> = I<sub>T</sub> &times; R<sub>T</sub>',
+                'I<sub>T</sub> = V<sub>S</sub> / R<sub>T</sub>',
+                'I<sub>T</sub> = 36 V / 6.0 &Omega;',
+                'I<sub>T</sub> = 6.0 A'
+              ]),
+              calcStep('Step 5 (d) — Branch Currents I<sub>A</sub> &amp; I<sub>B</sub> (Method 1 — Direct Ohm\'s Law)', 'Both branches connect directly across the 36 V supply, so V<sub>A</sub> = V<sub>B</sub> = 36 V.', [
+                'I<sub>A</sub> = V<sub>S</sub> / R<sub>A</sub>',
+                'I<sub>A</sub> = 36 V / 18 &Omega;',
+                'I<sub>A</sub> = 2.0 A'
+              ]),
+              calcStep('Step 6 (d) — Branch B Current I<sub>B</sub> &amp; KCL Check', 'Apply Ohm\'s Law to Branch B, then verify I<sub>A</sub> + I<sub>B</sub> = I<sub>T</sub>.', [
+                'I<sub>B</sub> = V<sub>S</sub> / R<sub>B</sub>',
+                'I<sub>B</sub> = 36 V / 9 &Omega;',
+                'I<sub>B</sub> = 4.0 A &nbsp;(KCL Check: 2.0 A + 4.0 A = 6.0 A &check;)'
+              ]),
+              calcStep('Step 7 (e) — Voltage Drop Across R<sub>2</sub>', 'In Branch A, current I<sub>A</sub> = 2.0 A flows through both R<sub>1</sub> and R<sub>2</sub>. Never multiply total current I<sub>T</sub> by R<sub>2</sub>!', [
+                'V<sub>R2</sub> = I<sub>A</sub> &times; R<sub>2</sub>',
+                'V<sub>R2</sub> = 2.0 A &times; 12 &Omega;',
+                'V<sub>R2</sub> = 24.0 V'
+              ]),
+              calcStep('Alternative Method — Current &amp; Voltage Divider Rules', 'Gives the exact same answers directly from the supply without intermediate steps.', [
+                'I<sub>A</sub> = I<sub>T</sub> &times; [R<sub>B</sub> / (R<sub>A</sub> + R<sub>B</sub>)] = 6.0 A &times; (9 &Omega; / 27 &Omega;) = 2.0 A',
+                'V<sub>R2</sub> = V<sub>S</sub> &times; [R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)] = 36 V &times; (12 &Omega; / 18 &Omega;) = 24.0 V'
+              ])
+            ],
             answer: "R<sub>A</sub> = 18 &Omega;, R<sub>B</sub> = 9 &Omega; | R<sub>T</sub> = 6.0 &Omega; | I<sub>T</sub> = 6.0 A | I<sub>A</sub> = 2.0 A, I<sub>B</sub> = 4.0 A | V<sub>R2</sub> = 24.0 V",
             interpretation: "Always simplify series components inside each parallel branch first before applying the parallel combination formula."
           })}

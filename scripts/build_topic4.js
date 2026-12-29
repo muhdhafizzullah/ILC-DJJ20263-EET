@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { getHead, getHeader, getFooter, formatWorkedExample, formatSyncCard, formatSlideDeckBar, getCommonScripts } = require('./build_helpers');
+const { getHead, getHeader, getFooter, formatWorkedExample, calcStep, formatSyncCard, formatSlideDeckBar, getCommonScripts } = require('./build_helpers');
 const { npnSym } = require('./build_circuit_svgs');
 
 // H-bridge switch drawn as an IEC NPN transistor; right-hand leg is mirrored so its base faces outward.
@@ -923,7 +923,22 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
             given: "Inputs: A (Power Switch: 1 = ON), B (Safety Guard: 1 = Closed)<br>Output: Y (Motor: 1 = RUN)",
             required: "Truth table, Boolean equation, and gate selection",
             formula: "2-input AND condition: <em>Y = A &middot; B</em>",
-            steps: "Rows (A, B &rarr; Y):<br>(0, 0 &rarr; 0) | (0, 1 &rarr; 0) | (1, 0 &rarr; 0) | <strong>(1, 1 &rarr; 1)</strong>.<br>Only row (1,1) produces Y = 1, giving <em>Y = A &middot; B</em>.",
+            steps: [
+              calcStep('Step 1 — Count Truth-Table Rows (2ⁿ Rule)', 'With 2 binary inputs (A and B), calculate the total number of input combinations.', [
+                'Number of rows = 2<sup>n</sup>',
+                'Number of rows = 2<sup>2</sup>',
+                'Number of rows = 4 rows'
+              ]),
+              calcStep('Step 2 — Evaluate Output Y for Every Input Row', 'Motor runs (Y = 1) ONLY when both A = 1 AND B = 1.', [
+                'Row 1: A = 0, B = 0 &rarr; Y = 0 &middot; 0 = 0 (OFF)',
+                'Row 2: A = 0, B = 1 &rarr; Y = 0 &middot; 1 = 0 (OFF)',
+                'Row 3: A = 1, B = 0 &rarr; Y = 1 &middot; 0 = 0 (OFF)',
+                'Row 4: A = 1, B = 1 &rarr; Y = 1 &middot; 1 = 1 (RUN)'
+              ]),
+              calcStep('Step 3 — Write Boolean Equation &amp; Gate Choice', 'Only the row where both inputs are HIGH activates the output, which is an AND gate.', [
+                'Y = A &middot; B (Single 2-input AND gate)'
+              ])
+            ],
             answer: "Y = A · B (Single 2-input AND gate)",
             interpretation: "Opening the safety guard (B = 0) immediately forces Y = 0 regardless of the power switch state."
           })}
@@ -936,7 +951,23 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
             given: "3 inputs: A (Enable), B (High Temp), C (High Pressure) &rarr; 2<sup>3</sup> = 8 rows",
             required: "Boolean equation and active truth-table rows",
             formula: "<em>Y = A &middot; (B + C)</em>",
-            steps: "Evaluate <em>Y = 1</em> when A = 1 and (B = 1 or C = 1):<br>&bull; (1, 0, 1) &rarr; Y = 1<br>&bull; (1, 1, 0) &rarr; Y = 1<br>&bull; (1, 1, 1) &rarr; Y = 1<br>All other 5 combinations give Y = 0. Schematic: feed B and C into a 2-input OR gate, then feed that output and A into a 2-input AND gate.",
+            steps: [
+              calcStep('Step 1 — Count Total Truth-Table Combinations', 'With 3 binary inputs (A, B, C), find the total number of rows.', [
+                'Number of rows = 2<sup>n</sup>',
+                'Number of rows = 2<sup>3</sup>',
+                'Number of rows = 8 rows (000 to 111)'
+              ]),
+              calcStep('Step 2 — Translate Conditions into Boolean Logic', 'Combine the two fault sensors (B OR C) first, then AND with System Enable (A).', [
+                'Fault condition = B + C &nbsp;(2-input OR gate)',
+                'Alarm output = A &middot; (Fault condition)',
+                'Y = A &middot; (B + C)'
+              ]),
+              calcStep('Step 3 — Identify All Active Rows (Y = 1)', 'Alarm triggers only when A = 1 and at least one of B or C is 1 (all other 5 rows give Y = 0).', [
+                '(A, B, C) = (1, 0, 1) &rarr; Y = 1 &middot; (0 + 1) = 1',
+                '(A, B, C) = (1, 1, 0) &rarr; Y = 1 &middot; (1 + 0) = 1',
+                '(A, B, C) = (1, 1, 1) &rarr; Y = 1 &middot; (1 + 1) = 1'
+              ])
+            ],
             answer: "Y = A · (B + C); Active for (A,B,C) = (1,0,1), (1,1,0), (1,1,1)",
             interpretation: "Using 1 OR gate + 1 AND gate requires only 2 standard logic gates instead of three 3-input AND gates."
           })}
@@ -949,7 +980,21 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
             given: "A = Manual Override (1 = pressed), B = Tank Full sensor (1 = full, so B&#773; = not full), C = Flow OK (1 = OK)",
             required: "Boolean expression and logic gate implementation",
             formula: "<em>Y = A + (B&#773; &middot; C)</em>",
-            steps: "1. 'Tank NOT Full' = <em>B&#773;</em> (1 NOT gate on B).<br>2. 'NOT Full AND Flow OK' = <em>B&#773; &middot; C</em> (1 AND gate).<br>3. 'Manual Override OR automatic condition' = <em>A + (B&#773; &middot; C)</em> (1 OR gate).<br>4. Output Y = 1 for rows: (0,0,1) [auto], and all four rows where A = 1: (1,0,0), (1,0,1), (1,1,0), (1,1,1).",
+            steps: [
+              calcStep('Step 1 — Invert Sensor B for "Tank NOT Full"', 'Because B = 1 means full, pass B through a NOT gate (inverter) to detect "NOT full".', [
+                'Tank NOT Full = B&#773; &nbsp;(1 NOT gate on input B)'
+              ]),
+              calcStep('Step 2 — Combine Automatic Conditions with AND Gate', 'Automatic pump run requires Tank NOT Full (B&#773;) AND Flow Sensor OK (C).', [
+                'Auto Run = B&#773; &middot; C &nbsp;(1 two-input AND gate)'
+              ]),
+              calcStep('Step 3 — Combine Manual Override (A) with OR Gate', 'Pump runs if Manual Override (A) is pressed OR Auto Run is active.', [
+                'Y = A + (B&#773; &middot; C) &nbsp;(1 two-input OR gate)'
+              ]),
+              calcStep('Step 4 — List All Active Rows (Y = 1)', 'Verify every combination out of 2<sup>3</sup> = 8 rows that makes Y = 1.', [
+                'Auto mode (A = 0): (0, 0, 1) &rarr; Y = 0 + (1 &middot; 1) = 1',
+                'Manual Override (A = 1): (1, 0, 0), (1, 0, 1), (1, 1, 0), (1, 1, 1) &rarr; Y = 1'
+              ])
+            ],
             answer: "Y = A + (B̄ · C) using 1 NOT gate, 1 AND gate, and 1 OR gate",
             interpretation: "Always map active-high/low sensor wording carefully: 'NOT full' requires an inverter (NOT gate) before the AND gate."
           })}

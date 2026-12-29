@@ -736,6 +736,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let rectLastTs = null;
     let rectScopes = [];
     let rectStateCache = null;
+    let rectLoadMode = 'resistor'; // 'resistor' | 'phone' | 'bulb'
+    let phoneSoc = 0; // 0..100 %
+    let phoneFullHold = 0; // seconds holding at 100% before loop
+    const BULB_R_OHM = 24;
 
     const btnPlay = document.getElementById('rect-btn-play');
     const btnReset = document.getElementById('rect-btn-reset');
@@ -747,6 +751,106 @@ document.addEventListener('DOMContentLoaded', () => {
     const elInst3 = document.getElementById('rect-inst-3');
     const elInst4 = document.getElementById('rect-inst-4');
     const elCapState = document.getElementById('lbl-live-cap-state');
+
+    const loadTabs = document.querySelectorAll('.rect-load-tab');
+    const gLoadRes = document.getElementById('live-load-resistor');
+    const gLoadPhone = document.getElementById('live-load-phone');
+    const gLoadBulb = document.getElementById('live-load-bulb');
+    const phoneBar = document.getElementById('rect-phone-bar');
+    const bulbBar = document.getElementById('rect-bulb-bar');
+    const inpRvar = document.getElementById('rect-rvar');
+    const lblRvarVal = document.getElementById('rect-rvar-val');
+    const lblBulbReadout = document.getElementById('rect-bulb-readout');
+    const btnPhoneDrain = document.getElementById('btn-phone-drain');
+
+    function updateLoadVisuals(Vreg, IL, hasErr, headroomOk) {
+      if (gLoadRes) gLoadRes.style.display = rectLoadMode === 'resistor' ? '' : 'none';
+      if (gLoadPhone) gLoadPhone.style.display = rectLoadMode === 'phone' ? '' : 'none';
+      if (gLoadBulb) gLoadBulb.style.display = rectLoadMode === 'bulb' ? '' : 'none';
+      if (phoneBar) phoneBar.style.display = rectLoadMode === 'phone' ? 'flex' : 'none';
+      if (bulbBar) bulbBar.style.display = rectLoadMode === 'bulb' ? 'block' : 'none';
+
+      if (rectLoadMode === 'phone') {
+        const fillEl = document.getElementById('phone-batt-fill');
+        const pctEl = document.getElementById('phone-batt-pct');
+        const stEl = document.getElementById('phone-batt-status');
+        const subEl = document.getElementById('phone-batt-sub');
+        const barPct = document.getElementById('phone-bar-pct');
+        const barSt = document.getElementById('phone-bar-state');
+        const soc = Math.max(0, Math.min(100, Math.round(phoneSoc)));
+        const hFill = Math.round((soc / 100) * 20);
+        const yFill = 125 - hFill;
+        const fillCol = soc < 20 ? '#EF4444' : (soc < 60 ? '#F59E0B' : '#22C55E');
+        if (fillEl) {
+          fillEl.setAttribute('y', String(yFill));
+          fillEl.setAttribute('height', String(hFill));
+          fillEl.setAttribute('fill', fillCol);
+        }
+        if (pctEl) pctEl.textContent = hasErr ? 'ERR' : (soc + '%');
+        if (barPct) barPct.textContent = soc + '%';
+
+        if (hasErr) {
+          if (stEl) { stEl.textContent = '⚠️ FAULT'; stEl.setAttribute('fill', '#DC2626'); }
+          if (subEl) subEl.textContent = 'No Power';
+          if (barSt) barSt.textContent = 'Charging stopped due to circuit fault!';
+        } else if (Vreg > 5) {
+          if (stEl) { stEl.textContent = `⚠️ ${Vreg}V HIGH`; stEl.setAttribute('fill', '#D97706'); }
+          if (subEl) subEl.textContent = 'Use LM7805!';
+          if (barSt) barSt.textContent = `Warning: Standard USB charging requires 5 V DC (select LM7805).`;
+        } else if (!headroomOk) {
+          if (stEl) { stEl.textContent = '⚠️ RIPPLE'; stEl.setAttribute('fill', '#D97706'); }
+          if (subEl) subEl.textContent = 'Unstable';
+          if (barSt) barSt.textContent = 'Unstable charging (regulator dropout) — increase Vs or C1!';
+        } else if (soc >= 100) {
+          if (stEl) { stEl.textContent = '✅ FULL'; stEl.setAttribute('fill', '#16A34A'); }
+          if (subEl) subEl.textContent = '100% Done';
+          if (barSt) barSt.textContent = 'Battery 100% Fully Charged! (Auto-restarting cycle shortly...)';
+        } else {
+          if (stEl) { stEl.textContent = `⚡ ${Vreg}V USB`; stEl.setAttribute('fill', '#15803D'); }
+          if (subEl) subEl.textContent = 'Charging...';
+          if (barSt) barSt.textContent = `Charging smoothly at ${Vreg}.00 V DC (${(IL * 1000).toFixed(0)} mA)`;
+        }
+      }
+
+      if (rectLoadMode === 'bulb') {
+        const rVar = inpRvar ? parseFloat(inpRvar.value) : 20;
+        const vOut = hasErr ? 0 : Vreg;
+        const iNow = vOut / (BULB_R_OHM + rVar);
+        const vBulb = iNow * BULB_R_OHM;
+        const pBulb = iNow * vBulb;
+        const pMax = (Math.max(1, Vreg) * Math.max(1, Vreg)) / BULB_R_OHM;
+        const ratio = hasErr ? 0 : Math.min(1, Math.pow(vBulb / Math.max(1, Vreg), 1.6));
+        const brightPct = Math.round(ratio * 100);
+
+        const glowEl = document.getElementById('bulb-glow');
+        const raysEl = document.getElementById('bulb-rays');
+        const glassEl = document.getElementById('bulb-glass');
+        const brLbl = document.getElementById('bulb-bright-lbl');
+        const rvLbl = document.getElementById('bulb-rvar-lbl');
+
+        if (rvLbl) rvLbl.textContent = `${rVar} Ω`;
+        if (lblRvarVal) lblRvarVal.textContent = `${rVar} Ω`;
+        if (glowEl) {
+          glowEl.setAttribute('opacity', (ratio * 0.85).toFixed(2));
+          glowEl.setAttribute('r', (15 + ratio * 13).toFixed(1));
+        }
+        if (raysEl) raysEl.setAttribute('opacity', ratio > 0.15 ? ratio.toFixed(2) : '0');
+        if (glassEl) {
+          if (brightPct < 4) glassEl.setAttribute('fill', '#E2E8F0');
+          else if (brightPct < 25) glassEl.setAttribute('fill', '#FED7AA');
+          else if (brightPct < 65) glassEl.setAttribute('fill', '#FEF08A');
+          else glassEl.setAttribute('fill', '#FEF9C3');
+        }
+        const stateWord = brightPct < 4 ? 'OFF' : (brightPct < 25 ? 'Dim' : (brightPct < 70 ? 'Medium' : 'BRIGHT!'));
+        if (brLbl) {
+          brLbl.textContent = `${stateWord} (${brightPct}%)`;
+          brLbl.setAttribute('fill', brightPct < 4 ? '#64748B' : '#B45309');
+        }
+        if (lblBulbReadout) {
+          lblBulbReadout.textContent = `Brightness: ${brightPct}% (${stateWord}) | V_bulb = ${vBulb.toFixed(2)} V | I_L = ${(iNow * 1000).toFixed(0)} mA | P_bulb = ${pBulb.toFixed(2)} W`;
+        }
+      }
+    }
 
     function syncPlayBtn() {
       if (!btnPlay) return;
@@ -1146,6 +1250,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { u: 0.5, label: errors.length ? '0V' : `${Vreg.toFixed(1)}V DC`, pos: 'below' });
 
       renderCircuitFlow(rectProbeFrac !== null ? rectProbeFrac : 0);
+      updateLoadVisuals(Vreg, IL, errors.length > 0, headroomOk);
 
       elInfo.innerHTML = `
         <div class="sim-kpi-grid">
@@ -1182,6 +1287,51 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    // Real-World Load Mode Tab Switching (Resistor / Smartphone / Bulb + Variable Resistor)
+    loadTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        rectLoadMode = tab.dataset.loadMode || 'resistor';
+        loadTabs.forEach(b => {
+          const act = b.dataset.loadMode === rectLoadMode;
+          b.classList.toggle('active', act);
+          b.style.background = act ? '#0B2A4A' : '#FFFFFF';
+          b.style.color = act ? '#FFE6A8' : '#0B2A4A';
+          b.style.border = act ? 'none' : '1.5px solid #93C5FD';
+        });
+        if (rectLoadMode === 'phone') {
+          if (elReg) elReg.value = '5';
+          if (elVs && (parseFloat(elVs.value) > 15 || parseFloat(elVs.value) < 8)) elVs.value = '9';
+          if (elLoad) elLoad.value = '10'; // 5V / 10Ω = 500 mA USB charge
+          phoneSoc = 0;
+          phoneFullHold = 0;
+        } else if (rectLoadMode === 'bulb') {
+          if (elReg) elReg.value = '12';
+          if (elVs && parseFloat(elVs.value) < 12) elVs.value = '12';
+          const rv = inpRvar ? parseFloat(inpRvar.value) : 20;
+          if (elLoad) elLoad.value = String(BULB_R_OHM + rv);
+        } else {
+          if (elLoad && (elLoad.value === '10' || parseFloat(elLoad.value) > 150)) elLoad.value = '100';
+        }
+        renderRectLab();
+      });
+    });
+
+    if (inpRvar) {
+      inpRvar.addEventListener('input', () => {
+        if (rectLoadMode === 'bulb' && elLoad) {
+          elLoad.value = String(BULB_R_OHM + parseFloat(inpRvar.value));
+        }
+        renderRectLab();
+      });
+    }
+    if (btnPhoneDrain) {
+      btnPhoneDrain.addEventListener('click', () => {
+        phoneSoc = 0;
+        phoneFullHold = 0;
+        renderRectLab();
+      });
+    }
+
     // Synchronized click/drag probe across all 4 mini-scopes (auto-pauses for inspection)
     rectCanvas.style.cursor = 'crosshair';
     rectCanvas.style.touchAction = 'none';
@@ -1211,6 +1361,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (rectLastTs !== null) {
           const dtSec = Math.min(0.05, (ts - rectLastTs) / 1000);
           rectProbeFrac = ((rectProbeFrac || 0) + dtSec * 0.22 * rectSpeed) % 1;
+          // Smoothly charge smartphone battery 0% -> 100% when in Phone Mode with healthy power
+          if (rectLoadMode === 'phone' && rectStateCache && rectStateCache.errors.length === 0) {
+            if (phoneSoc < 100) {
+              phoneSoc = Math.min(100, phoneSoc + dtSec * 14 * Math.max(0.5, rectSpeed));
+            } else {
+              phoneFullHold += dtSec;
+              if (phoneFullHold >= 2.2) {
+                phoneSoc = 0;
+                phoneFullHold = 0;
+              }
+            }
+          }
           renderRectLab();
         }
         rectLastTs = ts;

@@ -899,8 +899,18 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             <div class="sim-body">
               <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.85rem;">Adjust <strong>every component value in the live circuit below</strong> (<strong>T1, D1–D4, C1, U1, R<sub>L</sub></strong>) to observe all 4 stage waveforms simultaneously with automatic engineering safety diagnostics:</p>
 
+              <!-- Real-World Load Mode Switcher Tabs (Resistor / Smartphone Charger / Light Bulb + Variable Resistor) -->
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; background:#EFF6FF; border:1.5px solid #93C5FD; border-bottom:none; padding:0.55rem 0.85rem; border-radius:9px 9px 0 0;">
+                <span style="font-size:0.82rem; font-weight:800; color:#0B2A4A;">⚡ Select Real-World Load (Stage 4):</span>
+                <div style="display:flex; flex-wrap:wrap; gap:0.4rem;" role="group" aria-label="Power Supply Load Mode">
+                  <button type="button" class="sim-btn rect-load-tab active" data-load-mode="resistor" style="background:#0B2A4A; color:#FFE6A8; font-weight:800; padding:5px 12px; font-size:0.82rem;">🔌 Resistor Load (R<sub>L</sub>)</button>
+                  <button type="button" class="sim-btn rect-load-tab" data-load-mode="phone" style="background:#FFFFFF; color:#0B2A4A; border:1.5px solid #93C5FD; font-weight:800; padding:5px 12px; font-size:0.82rem;">📱 Smartphone Charging (0–100%)</button>
+                  <button type="button" class="sim-btn rect-load-tab" data-load-mode="bulb" style="background:#FFFFFF; color:#0B2A4A; border:1.5px solid #93C5FD; font-weight:800; padding:5px 12px; font-size:0.82rem;">💡 Light Bulb + Variable Resistor</button>
+                </div>
+              </div>
+
               <!-- Playback & Live Instantaneous Stage Controls -->
-              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.55rem; background:#0B2A4A; color:#FFFFFF; padding:0.6rem 0.9rem; border-radius:9px 9px 0 0;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.55rem; background:#0B2A4A; color:#FFFFFF; padding:0.6rem 0.9rem;">
                 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
                   <button type="button" id="rect-btn-play" class="sim-btn" style="background:#16A34A; color:#FFFFFF; font-weight:800; padding:6px 14px; font-size:0.86rem;">⏸ Pause</button>
                   <button type="button" id="rect-btn-reset" class="sim-btn" style="background:#475569; color:#FFFFFF; font-weight:700; padding:6px 12px; font-size:0.84rem;">↺ Reset (t = 0)</button>
@@ -977,19 +987,90 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
                   <line x1="579" y1="106" x2="579" y2="150" stroke="#0B2A4A" stroke-width="2"/>
                   <circle cx="579" cy="150" r="3.5" fill="#0B2A4A"/>
                   <text x="585" y="132" font-size="9" font-weight="700" fill="#5B6675">GND</text>
-                  <!-- U1 OUT wire cleanly into top of RL -->
+                  <!-- U1 OUT wire cleanly into top of Load -->
                   <polyline points="612,86 670,86 670,96" fill="none" stroke="#16A34A" stroke-width="2.2"/>
-                  <!-- Load Resistor RL connected cleanly between top lead (y=96) and bottom GND rail (y=150) -->
-                  <rect x="660" y="96" width="20" height="40" fill="#FFF" stroke="#0B2A4A" stroke-width="2"/>
-                  <line x1="670" y1="136" x2="670" y2="150" stroke="#0B2A4A" stroke-width="2"/>
+
+                  <!-- LOAD MODE 1: Standard Resistor RL -->
+                  <g id="live-load-resistor">
+                    <rect x="660" y="96" width="20" height="40" fill="#FFF" stroke="#0B2A4A" stroke-width="2"/>
+                    <line x1="670" y1="136" x2="670" y2="150" stroke="#0B2A4A" stroke-width="2"/>
+                    <text id="lbl-live-rl" x="686" y="120" text-anchor="start" font-size="9" font-weight="800" fill="#0B2A4A">RL</text>
+                  </g>
+
+                  <!-- LOAD MODE 2: Smartphone Charging (0% to 100% Battery Animation) -->
+                  <g id="live-load-phone" style="display:none;">
+                    <line x1="670" y1="142" x2="670" y2="150" stroke="#0B2A4A" stroke-width="2"/>
+                    <!-- Phone Outer Frame -->
+                    <rect x="647" y="90" width="46" height="56" rx="7" fill="#0F172A" stroke="#334155" stroke-width="2"/>
+                    <!-- Phone Screen -->
+                    <rect x="651" y="96" width="38" height="44" rx="3" fill="#1E293B"/>
+                    <!-- Battery Cap & Body inside Screen -->
+                    <rect x="666" y="100" width="8" height="3" rx="1" fill="#CBD5E1"/>
+                    <rect x="659" y="103" width="22" height="24" rx="2.5" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.4"/>
+                    <!-- Animated Battery Fill Level (y & height updated live by JS) -->
+                    <rect id="phone-batt-fill" x="661" y="114" width="18" height="11" rx="1" fill="#22C55E"/>
+                    <!-- Live Charging % Text -->
+                    <text id="phone-batt-pct" x="670" y="137" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FFE6A8">45%</text>
+                    <text id="phone-batt-status" x="698" y="114" text-anchor="start" font-size="8.2" font-weight="800" fill="#15803D">⚡ 5V USB</text>
+                    <text id="phone-batt-sub" x="698" y="126" text-anchor="start" font-size="7.8" font-weight="700" fill="#475569">Charging</text>
+                  </g>
+
+                  <!-- LOAD MODE 3: Variable Resistor (Rheostat) + Glowing Light Bulb -->
+                  <g id="live-load-bulb" style="display:none;">
+                    <!-- Variable Resistor Box in Series on Top Branch (622..652, y=86) -->
+                    <rect x="620" y="79" width="28" height="14" rx="2" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8"/>
+                    <line x1="624" y1="95" x2="644" y2="75" stroke="#B45309" stroke-width="1.8"/>
+                    <polygon points="645,74 639,75 643,80" fill="#B45309"/>
+                    <text id="bulb-rvar-lbl" x="634" y="71" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400E">Rvar</text>
+                    <!-- Glowing Halo & Rays behind Bulb -->
+                    <circle id="bulb-glow" cx="670" cy="114" r="22" fill="#FACC15" opacity="0.5"/>
+                    <g id="bulb-rays" stroke="#EAB308" stroke-width="2" stroke-linecap="round" opacity="0.7">
+                      <line x1="670" y1="88" x2="670" y2="93"/>
+                      <line x1="690" y1="100" x2="695" y2="97"/>
+                      <line x1="692" y1="115" x2="698" y2="115"/>
+                      <line x1="650" y1="100" x2="645" y2="97"/>
+                      <line x1="648" y1="115" x2="642" y2="115"/>
+                    </g>
+                    <!-- Glass Bulb Envelope -->
+                    <circle id="bulb-glass" cx="670" cy="114" r="14" fill="#FEF08A" stroke="#0B2A4A" stroke-width="2"/>
+                    <!-- Filament -->
+                    <path d="M665,121 L667,111 L670,115 L673,111 L675,121" fill="none" stroke="#B45309" stroke-width="1.6"/>
+                    <!-- Screw Base & Return Lead -->
+                    <rect x="664" y="128" width="12" height="8" rx="1.5" fill="#94A3B8" stroke="#0B2A4A" stroke-width="1.5"/>
+                    <line x1="670" y1="136" x2="670" y2="150" stroke="#0B2A4A" stroke-width="2"/>
+                    <text id="bulb-bright-lbl" x="692" y="132" text-anchor="start" font-size="8.2" font-weight="800" fill="#92400E">Bright</text>
+                  </g>
+
                   <circle cx="670" cy="150" r="3.5" fill="#0B2A4A"/>
-                  <text id="lbl-live-rl" x="686" y="120" text-anchor="start" font-size="9" font-weight="800" fill="#0B2A4A">RL</text>
                   <text id="lbl-live-vout" x="628" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="#15803D">Vout = 12.00 V DC</text>
                   <text id="lbl-live-il" x="628" y="186" text-anchor="middle" font-size="9.5" fill="#5B6675">IL = 120 mA</text>
 
                   <!-- Animated Electricity Flow Overlay (updated at 60fps by labs-canvas.js) -->
                   <g id="rect-anim-layer"></g>
                 </svg>
+              </div>
+
+              <!-- Extra Contextual Control Bar for Smartphone Mode & Light Bulb Variable Resistor Dimmer -->
+              <div id="rect-phone-bar" style="display:none; background:#F0FDF4; border:1.5px solid #86EFAC; border-radius:8px; padding:0.65rem 0.9rem; margin-bottom:0.8rem; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.6rem;">
+                <div style="font-size:0.86rem; color:#14532D;">
+                  <strong>📱 Smartphone USB Charger (5 V DC):</strong> Battery Level: <strong id="phone-bar-pct" style="font-size:1rem; color:#15803D;">0%</strong> &nbsp;|&nbsp;
+                  <span id="phone-bar-state">Charging smoothly via regulated 5.00 V DC</span>
+                </div>
+                <div style="display:flex; gap:0.4rem; align-items:center;">
+                  <button type="button" id="btn-phone-drain" class="sim-btn" style="background:#0B2A4A; color:#FFE6A8; font-size:0.78rem; padding:4px 10px; font-weight:700;">↺ Drain Battery to 0%</button>
+                </div>
+              </div>
+
+              <div id="rect-bulb-bar" style="display:none; background:#FFFBEB; border:1.5px solid #FDE047; border-radius:8px; padding:0.7rem 0.95rem; margin-bottom:0.8rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.4rem;">
+                  <label for="rect-rvar" style="font-size:0.86rem; font-weight:800; color:#92400E;">🎛️ Variable Resistor Dimmer (R<sub>var</sub> in Series with 24 &Omega; Bulb): <span id="rect-rvar-val" style="color:#B45309; font-size:0.95rem;">20 &Omega;</span></label>
+                  <span id="rect-bulb-readout" style="font-size:0.84rem; font-weight:800; color:#0B2A4A;">Brightness: 65% | V<sub>bulb</sub> = 6.55 V | P<sub>bulb</sub> = 1.79 W</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.65rem;">
+                  <span style="font-size:0.76rem; font-weight:800; color:#15803D; white-space:nowrap;">☀️ 0 &Omega; (MAX BRIGHT)</span>
+                  <input type="range" id="rect-rvar" min="0" max="500" step="5" value="20" style="flex:1; cursor:pointer;">
+                  <span style="font-size:0.76rem; font-weight:800; color:#64748B; white-space:nowrap;">🌑 500 &Omega; (OFF / DIM)</span>
+                </div>
               </div>
 
               <!-- Live Instantaneous 4-Stage Voltage & State Strip -->

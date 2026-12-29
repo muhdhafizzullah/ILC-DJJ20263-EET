@@ -790,7 +790,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
               <div class="sim-header">
                 <div>
                   <h4 class="sim-title">📈 Interactive Lab 2.4A: Inductive Reactance (X<sub>L</sub> = 2&pi;fL) Graph &amp; Ohm Calculator</h4>
-                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Adjust <strong>Inductance (H)</strong> and <strong>Frequency (Hz)</strong> to see how coil opposition <strong>X<sub>L</sub> (&Omega;)</strong> scales linearly with frequency.</p>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#CBD5E1;">Adjust <strong>Inductance (H)</strong> and <strong>Frequency (Hz)</strong> to see how coil opposition <strong>X<sub>L</sub> (&Omega;)</strong> scales linearly with frequency.</p>
                 </div>
               </div>
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.8rem; margin-bottom:0.75rem;">
@@ -834,7 +834,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
               <div class="sim-header">
                 <div>
                   <h4 class="sim-title">⚡ Interactive Lab 2.4B: Basic Inductor Circuit — DC vs AC Current Motion &amp; Waveforms</h4>
-                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Set <strong>Supply Type (DC / AC)</strong>, <strong>Voltage (V)</strong>, and <strong>Inductance (H)</strong> to watch live current movement, coil magnetic flux, and voltage/current waveforms.</p>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#CBD5E1;">Set <strong>Supply Type (DC / AC)</strong>, <strong>Voltage (V)</strong>, and <strong>Inductance (H)</strong> to watch live current movement, coil magnetic flux, and voltage/current waveforms.</p>
                 </div>
               </div>
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
@@ -1035,7 +1035,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
               <div class="sim-header">
                 <div>
                   <h4 class="sim-title">📈 Interactive Lab 2.4C: Capacitive Reactance (X<sub>C</sub> = 1 / 2&pi;fC) Graph &amp; Ohm Calculator</h4>
-                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Adjust <strong>Capacitance (&mu;F)</strong> and <strong>Frequency (Hz)</strong> to see how opposition <strong>X<sub>C</sub> (&Omega;)</strong> drops inversely as frequency rises.</p>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#CBD5E1;">Adjust <strong>Capacitance (&mu;F)</strong> and <strong>Frequency (Hz)</strong> to see how opposition <strong>X<sub>C</sub> (&Omega;)</strong> drops inversely as frequency rises.</p>
                 </div>
               </div>
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.8rem; margin-bottom:0.75rem;">
@@ -1080,7 +1080,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
               <div class="sim-header">
                 <div>
                   <h4 class="sim-title">⚡ Interactive Lab 2.4D: Basic Capacitor Circuit — DC vs AC Current Motion &amp; Waveforms</h4>
-                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Set <strong>Supply Type (DC / AC)</strong>, <strong>Voltage (V)</strong>, and <strong>Capacitance (&mu;F)</strong> to observe live plate charging, electric field, current movement, and waveforms.</p>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#CBD5E1;">Set <strong>Supply Type (DC / AC)</strong>, <strong>Voltage (V)</strong>, and <strong>Capacitance (&mu;F)</strong> to observe live plate charging, electric field, current movement, and waveforms.</p>
                 </div>
               </div>
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
@@ -1191,7 +1191,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
               <div class="sim-header">
                 <div>
                   <h4 class="sim-title">🎛️ Interactive Lab 2.4E: Series R–L–C Circuit — Current Motion, Impedance Triangle &amp; Resonance Curve</h4>
-                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Tune <strong>V</strong>, <strong>f</strong>, <strong>R</strong>, <strong>L</strong>, and <strong>C</strong> — or click <strong>🎯 Jump to Resonance (f<sub>r</sub>)</strong> to watch <em>X<sub>L</sub></em> cancel <em>X<sub>C</sub></em> and current surge to maximum!</p>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#CBD5E1;">Tune <strong>V</strong>, <strong>f</strong>, <strong>R</strong>, <strong>L</strong>, and <strong>C</strong> — or click <strong>🎯 Jump to Resonance (f<sub>r</sub>)</strong> to watch <em>X<sub>L</sub></em> cancel <em>X<sub>C</sub></em> and current surge to maximum!</p>
                 </div>
               </div>
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
@@ -1265,7 +1265,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
               <div class="sim-header">
                 <div>
                   <h4 class="sim-title">🔌 Interactive Lab 2.4F: DMM Voltmeter &amp; Ammeter Hookup Explorer (4 Topologies &times; R / L / C / R–L–C)</h4>
-                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Select a <strong>Circuit Topology</strong>, <strong>Component Type</strong>, and <strong>Measurement Mode</strong> to see exact probe connection points and verification equations.</p>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#CBD5E1;">Select a <strong>Circuit Topology</strong>, <strong>Component Type</strong>, and <strong>Measurement Mode</strong> to see exact probe connection points and verification equations.</p>
                 </div>
               </div>
 
@@ -1381,7 +1381,7 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
               <div class="sim-header">
                 <div>
                   <h4 class="sim-title">📡 Interactive Lab 2.4G: Qi Wireless Smartphone Charger Explorer (Coupling k, Distance &amp; Eddy Currents)</h4>
-                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#475569;">Adjust <strong>Air-Gap Distance</strong>, <strong>Coil Misalignment</strong>, and <strong>Case Material</strong> to see how magnetic coupling <em>k</em> controls wireless charging power.</p>
+                  <p style="margin:0.2rem 0 0; font-size:0.82rem; color:#CBD5E1;">Adjust <strong>Air-Gap Distance</strong>, <strong>Coil Misalignment</strong>, and <strong>Case Material</strong> to see how magnetic coupling <em>k</em> controls wireless charging power.</p>
                 </div>
               </div>
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.65rem; margin-bottom:0.75rem;">

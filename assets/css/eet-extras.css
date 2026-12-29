@@ -1206,3 +1206,52 @@ body {
     padding: 1rem;
   }
 }
+
+/* Vertical Whiteboard-Style Step-by-Step Calculation Blocks */
+.calc-step {
+  margin-bottom: 0.9rem;
+  padding: 0.7rem 0.95rem;
+  background: #FFFFFF;
+  border: 1px solid #DCE6F2;
+  border-left: 4px solid #1F5FA8;
+  border-radius: 8px;
+}
+.calc-step:last-child {
+  margin-bottom: 0.25rem;
+}
+.calc-step-head {
+  font-weight: 800;
+  color: #0B2A4A;
+  font-size: 0.96rem;
+  margin-bottom: 0.2rem;
+}
+.calc-step-note {
+  font-size: 0.88rem;
+  color: #475569;
+  font-style: italic;
+  margin-bottom: 0.45rem;
+}
+.calc-lines {
+  padding-left: 0.9rem;
+  border-left: 2px dashed #CBD5E1;
+  margin-left: 0.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+.calc-line {
+  font-family: "Cambria Math", "Segoe UI", Georgia, serif;
+  font-size: 1.02rem;
+  color: #0F172A;
+  line-height: 1.55;
+}
+.calc-line.calc-ans {
+  font-weight: 800;
+  color: #0B2A4A;
+  background: #EFF6FF;
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 5px;
+  margin-top: 2px;
+  width: fit-content;
+}

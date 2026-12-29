@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { getHead, getHeader, getFooter, formatWorkedExample, formatSyncCard, formatSlideDeckBar, getCommonScripts } = require('./build_helpers');
+const { getHead, getHeader, getFooter, calcStep, formatWorkedExample, formatSyncCard, formatSlideDeckBar, getCommonScripts } = require('./build_helpers');
 const { topic5Html } = require('./extra_notes_sections');
 
 const topic5Quiz = [
@@ -229,19 +229,25 @@ const html = `${getHead('Topic 5.0: Practical & Laboratory Skills')}
             given: "<em>V</em> = 6.0 V, <em>I</em> = 24.0 mA = 0.024 A, <em>R<sub>nom</sub></em> = 240 &Omega;",
             required: "(a) <em>R<sub>exp</sub></em> (&Omega;), (b) % Error",
             formula: "<em>R<sub>exp</sub> = V / I</em> &nbsp;|&nbsp; <em>% Error = (|R<sub>exp</sub> &minus; R<sub>nom</sub>| / R<sub>nom</sub>) &times; 100%</em>",
-            steps: `<div style="line-height:1.75;">
-              <div style="margin-bottom:0.45rem;"><strong>Step 0 — Convert SI Prefix to Base Unit</strong> <em>(milli m = &times;10<sup>&minus;3</sup>; always convert mA &rarr; A before dividing):</em><br>
-              &nbsp;&nbsp;&bull; Current: <em>I</em> = 24.0 mA = 24.0 &times; 10<sup>&minus;3</sup> A = 0.024 A</div>
-
-              <div style="margin-bottom:0.45rem;"><strong>(a) Experimental Resistance <em>R<sub>exp</sub></em></strong> <em>(start from Ohm's Law V = IR and rearrange for R):</em><br>
-              &nbsp;&nbsp;&bull; Original Equation: <em>V</em> = <em>I</em> &times; <em>R</em> &rArr; Rearrange: <em>R<sub>exp</sub></em> = <em>V</em> / <em>I</em><br>
-              &nbsp;&nbsp;&bull; Substitute with Units: <em>R<sub>exp</sub></em> = 6.0 V / (24.0 &times; 10<sup>&minus;3</sup> A)<br>
-              &nbsp;&nbsp;&bull; Solve 10<sup>n</sup>: (6.0 / 24.0) &times; 10<sup>+3</sup> &Omega; = 0.25 &times; 1000 &Omega; = <strong>250.0 &Omega;</strong></div>
-
-              <div><strong>(b) Percentage Error</strong> <em>(compare experimental value against nominal 240 &Omega;):</em><br>
-              &nbsp;&nbsp;&bull; Original Equation: % Error = (|<em>R<sub>exp</sub></em> &minus; <em>R<sub>nom</sub></em>| / <em>R<sub>nom</sub></em>) &times; 100%<br>
-              &nbsp;&nbsp;&bull; Substitute with Units: % Error = (|250.0 &Omega; &minus; 240.0 &Omega;| / 240.0 &Omega;) &times; 100% = (10.0 &Omega; / 240.0 &Omega;) &times; 100% = <strong>4.17%</strong></div>
-            </div>`,
+            steps: [
+              calcStep('Step 0 — Convert SI Prefix to Base Unit', 'Convert milliamperes (mA) to Amperes (A) using milli m = &times;10<sup>&minus;3</sup>.', [
+                'I = 24.0 mA = 24.0 &times; 10<sup>&minus;3</sup> A',
+                'I = 0.024 A'
+              ]),
+              calcStep('Step 1 (a) — Experimental Resistance (R<sub>exp</sub>)', 'Rearrange Ohm\'s Law (V = IR) to solve for R and handle the 10<sup>&minus;3</sup> power cleanly.', [
+                'V = I &times; R',
+                'R<sub>exp</sub> = V / I',
+                'R<sub>exp</sub> = 6.0 V / (24.0 &times; 10<sup>&minus;3</sup> A)',
+                'R<sub>exp</sub> = (6.0 / 24.0) &times; 10<sup>+3</sup> &Omega;',
+                'R<sub>exp</sub> = 0.25 &times; 1000 &Omega; = 250.0 &Omega;'
+              ]),
+              calcStep('Step 2 (b) — Percentage Error', 'Compare experimental resistance against nominal 240 &Omega;.', [
+                '% Error = (|R<sub>exp</sub> &minus; R<sub>nom</sub>| / R<sub>nom</sub>) &times; 100%',
+                '% Error = (|250.0 &Omega; &minus; 240.0 &Omega;| / 240.0 &Omega;) &times; 100%',
+                '% Error = (10.0 &Omega; / 240.0 &Omega;) &times; 100%',
+                '% Error = 4.17%'
+              ])
+            ].join(''),
             answer: "R<sub>exp</sub> = 250.0 &Omega; | Percentage Error = 4.17%",
             interpretation: "Because 4.17% is within the resistor's ±5% manufacturing tolerance (228–252 &Omega;), the measurement is physically consistent and valid."
           })}

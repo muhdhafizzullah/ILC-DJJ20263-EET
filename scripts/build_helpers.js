@@ -89,6 +89,14 @@ function getFooter() {
   </div>`;
 }
 
+function calcStep(title, note, lines) {
+  const rendered = (lines || []).map((ln, idx) => {
+    const isLast = idx === lines.length - 1;
+    return `<div class="calc-line${isLast ? ' calc-ans' : ''}">${ln}</div>`;
+  }).join('');
+  return `<div class="calc-step"><div class="calc-step-head">${title}</div>${note ? `<div class="calc-step-note">${note}</div>` : ''}<div class="calc-lines">${rendered}</div></div>`;
+}
+
 function formatWorkedExample({ id, title, level, diagram = '', problem, given, required, formula, steps, answer, interpretation }) {
   const lvlClass = level === 'Basic' ? 'level-basic' : (level === 'Intermediate' ? 'level-inter' : 'level-chal');
   return `
@@ -177,6 +185,7 @@ module.exports = {
   getHead,
   getHeader,
   getFooter,
+  calcStep,
   formatWorkedExample,
   formatSyncCard,
   formatSlideDeckBar,

@@ -1791,7 +1791,7 @@
                 <span style="font-size:0.82rem; font-weight:800; color:#0B2A4A;">⚡ Select Real-World Load (Stage 4):</span>
                 <div style="display:flex; flex-wrap:wrap; gap:0.4rem;" role="group" aria-label="Power Supply Load Mode">
                   <button type="button" class="sim-btn rect-load-tab active" data-load-mode="resistor" style="background:#0B2A4A; color:#FFE6A8; font-weight:800; padding:5px 12px; font-size:0.82rem;">🔌 Resistor Load (R<sub>L</sub>)</button>
-                  <button type="button" class="sim-btn rect-load-tab" data-load-mode="phone" style="background:#FFFFFF; color:#0B2A4A; border:1.5px solid #93C5FD; font-weight:800; padding:5px 12px; font-size:0.82rem;">📱 Smartphone Charging (0–100%)</button>
+                  <button type="button" class="sim-btn rect-load-tab" data-load-mode="phone" style="background:#FFFFFF; color:#0B2A4A; border:1.5px solid #93C5FD; font-weight:800; padding:5px 12px; font-size:0.82rem;">📱 iPhone Charging (0–100%)</button>
                   <button type="button" class="sim-btn rect-load-tab" data-load-mode="bulb" style="background:#FFFFFF; color:#0B2A4A; border:1.5px solid #93C5FD; font-weight:800; padding:5px 12px; font-size:0.82rem;">💡 Light Bulb + Variable Resistor</button>
                 </div>
               </div>
@@ -1914,22 +1914,58 @@
                     <text id="lbl-live-rl" x="686" y="120" text-anchor="start" font-size="9" font-weight="800" fill="#0B2A4A">RL</text>
                   </g>
 
-                  <!-- LOAD MODE 2: Smartphone Charging (0% to 100% Battery Animation) -->
+                  <!-- LOAD MODE 2: iPhone Charging with USB-C Cable (0% to 100% Battery Animation) -->
                   <g id="live-load-phone" style="display:none;">
-                    <line x1="670" y1="142" x2="670" y2="150" stroke="#0B2A4A" stroke-width="2"/>
-                    <!-- Phone Outer Frame -->
-                    <rect x="647" y="90" width="46" height="56" rx="7" fill="#0F172A" stroke="#334155" stroke-width="2"/>
-                    <!-- Phone Screen -->
-                    <rect x="651" y="96" width="38" height="44" rx="3" fill="#1E293B"/>
-                    <!-- Battery Cap & Body inside Screen -->
-                    <rect x="666" y="100" width="8" height="3" rx="1" fill="#CBD5E1"/>
-                    <rect x="659" y="103" width="22" height="24" rx="2.5" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.4"/>
-                    <!-- Animated Battery Fill Level (y & height updated live by JS) -->
-                    <rect id="phone-batt-fill" x="661" y="114" width="18" height="11" rx="1" fill="#22C55E"/>
-                    <!-- Live Charging % Text -->
-                    <text id="phone-batt-pct" x="670" y="137" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FFE6A8">45%</text>
-                    <text id="phone-batt-status" x="698" y="114" text-anchor="start" font-size="8.2" font-weight="800" fill="#15803D">⚡ 5V USB</text>
-                    <text id="phone-batt-sub" x="698" y="126" text-anchor="start" font-size="7.8" font-weight="700" fill="#475569">Charging</text>
+                    <!-- USB Output Port Module inside Stage 4 (receives +5V top at 670,96 & GND bottom at 670,150) -->
+                    <line x1="670" y1="136" x2="670" y2="150" stroke="#0B2A4A" stroke-width="2"/>
+                    <rect x="652" y="96" width="38" height="40" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+                    <rect x="657" y="102" width="28" height="10" rx="2" fill="#334155"/>
+                    <rect x="661" y="105" width="20" height="4" rx="1" fill="#38BDF8"/>
+                    <text x="671" y="124" text-anchor="middle" font-size="7.2" font-weight="800" fill="#E2E8F0">USB OUT</text>
+                    <text x="671" y="133" text-anchor="middle" font-size="6.8" font-weight="700" fill="#86EFAC">5V DC</text>
+
+                    <!-- USB Plug & Strain Relief emerging right from USB Port -->
+                    <rect x="690" y="108" width="14" height="18" rx="2.5" fill="#F8FAFC" stroke="#64748B" stroke-width="1.6"/>
+                    <rect x="704" y="113" width="9" height="8" rx="1.5" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
+
+                    <!-- White Apple USB-C Charging Cable curving smoothly into bottom of iPhone -->
+                    <path d="M 713 117 C 742 117, 740 190, 774 190 C 795 190, 795 186, 795 178" fill="none" stroke="#94A3B8" stroke-width="6.8" stroke-linecap="round"/>
+                    <path d="M 713 117 C 742 117, 740 190, 774 190 C 795 190, 795 186, 795 178" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/>
+                    <text x="748" y="201" text-anchor="middle" font-size="7.6" font-weight="700" fill="#475569">USB-C Charging Cable</text>
+
+                    <!-- USB-C Plug inserted into iPhone bottom port -->
+                    <rect x="791" y="172" width="8" height="7" rx="1.5" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
+                    <rect x="788" y="160" width="14" height="13" rx="2.5" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5"/>
+
+                    <!-- iPhone Pro Body (Titanium Frame + Side Buttons + OLED Screen + Dynamic Island) -->
+                    <rect x="752" y="42" width="3" height="14" rx="1.2" fill="#64748B"/>
+                    <rect x="752" y="60" width="3" height="14" rx="1.2" fill="#64748B"/>
+                    <rect x="835" y="48" width="3" height="20" rx="1.2" fill="#64748B"/>
+                    <rect x="755" y="12" width="80" height="148" rx="15" fill="#1E293B" stroke="#94A3B8" stroke-width="2.5"/>
+                    <!-- OLED Screen -->
+                    <rect x="760" y="17" width="70" height="138" rx="11" fill="#090D16"/>
+                    <!-- Dynamic Island + Front Camera -->
+                    <rect x="780" y="22" width="30" height="7.5" rx="3.8" fill="#000000" stroke="#1E293B" stroke-width="0.8"/>
+                    <circle cx="804" cy="25.8" r="1.8" fill="#1D4ED8"/>
+
+                    <!-- iOS Lock Screen Time & Header -->
+                    <text x="795" y="45" text-anchor="middle" font-size="14" font-weight="800" fill="#F8FAFC" letter-spacing="0.5">09:41</text>
+                    <text x="795" y="55" text-anchor="middle" font-size="6.8" font-weight="700" fill="#94A3B8">iPhone • DJJ20263</text>
+
+                    <!-- Horizontal iOS Battery Icon inside Screen -->
+                    <rect x="771" y="66" width="46" height="22" rx="4.5" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.6"/>
+                    <rect x="818" y="72" width="3.5" height="10" rx="1.5" fill="#CBD5E1"/>
+                    <!-- Animated Horizontal Battery Fill (width updated 0..42 live by JS) -->
+                    <rect id="phone-batt-fill" x="773" y="68" width="28" height="18" rx="2.8" fill="#22C55E"/>
+                    <!-- Charging Bolt inside Battery -->
+                    <polygon id="phone-batt-bolt" points="796,69 790,78 795,78 793,85 800,76 795,76" fill="#FFFFFF" stroke="#0F172A" stroke-width="0.6"/>
+
+                    <!-- Live Charging % & Status on iPhone Screen -->
+                    <text id="phone-batt-pct" x="795" y="109" text-anchor="middle" font-size="14.5" font-weight="900" fill="#4ADE80">45%</text>
+                    <text id="phone-batt-status" x="795" y="124" text-anchor="middle" font-size="8.2" font-weight="800" fill="#86EFAC">⚡ 5V USB-C</text>
+                    <text id="phone-batt-sub" x="795" y="136" text-anchor="middle" font-size="7.6" font-weight="700" fill="#CBD5E1">Charging...</text>
+                    <!-- iOS Home Indicator Bar -->
+                    <rect x="782" y="148" width="26" height="2.6" rx="1.3" fill="#64748B"/>
                   </g>
 
                   <!-- LOAD MODE 3: Variable Resistor (Rheostat) + Glowing Light Bulb -->
@@ -1970,7 +2006,7 @@
               <!-- Extra Contextual Control Bar for Smartphone Mode & Light Bulb Variable Resistor Dimmer -->
               <div id="rect-phone-bar" style="display:none; background:#F0FDF4; border:1.5px solid #86EFAC; border-radius:8px; padding:0.65rem 0.9rem; margin-bottom:0.8rem; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.6rem;">
                 <div style="font-size:0.86rem; color:#14532D;">
-                  <strong>📱 Smartphone USB Charger (5 V DC):</strong> Battery Level: <strong id="phone-bar-pct" style="font-size:1rem; color:#15803D;">0%</strong> &nbsp;|&nbsp;
+                  <strong>📱 iPhone USB-C Charger (5 V DC):</strong> Battery Level: <strong id="phone-bar-pct" style="font-size:1rem; color:#15803D;">0%</strong> &nbsp;|&nbsp;
                   <span id="phone-bar-state">Charging smoothly via regulated 5.00 V DC</span>
                 </div>
                 <div style="display:flex; gap:0.4rem; align-items:center;">

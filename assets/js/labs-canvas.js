@@ -763,7 +763,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const lblBulbReadout = document.getElementById('rect-bulb-readout');
     const btnPhoneDrain = document.getElementById('btn-phone-drain');
 
+    const liveRectSvg = document.getElementById('live-rect-svg');
+
     function updateLoadVisuals(Vreg, IL, hasErr, headroomOk) {
+      if (liveRectSvg) {
+        liveRectSvg.setAttribute('viewBox', rectLoadMode === 'phone' ? '0 0 855 205' : '0 0 740 205');
+        liveRectSvg.setAttribute('width', rectLoadMode === 'phone' ? '855' : '740');
+      }
       if (gLoadRes) gLoadRes.style.display = rectLoadMode === 'resistor' ? '' : 'none';
       if (gLoadPhone) gLoadPhone.style.display = rectLoadMode === 'phone' ? '' : 'none';
       if (gLoadBulb) gLoadBulb.style.display = rectLoadMode === 'bulb' ? '' : 'none';
@@ -772,43 +778,47 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (rectLoadMode === 'phone') {
         const fillEl = document.getElementById('phone-batt-fill');
+        const boltEl = document.getElementById('phone-batt-bolt');
         const pctEl = document.getElementById('phone-batt-pct');
         const stEl = document.getElementById('phone-batt-status');
         const subEl = document.getElementById('phone-batt-sub');
         const barPct = document.getElementById('phone-bar-pct');
         const barSt = document.getElementById('phone-bar-state');
         const soc = Math.max(0, Math.min(100, Math.round(phoneSoc)));
-        const hFill = Math.round((soc / 100) * 20);
-        const yFill = 125 - hFill;
+        const wFill = Math.round((soc / 100) * 42);
         const fillCol = soc < 20 ? '#EF4444' : (soc < 60 ? '#F59E0B' : '#22C55E');
+        const pctCol = hasErr ? '#F87171' : (soc < 20 ? '#FCA5A5' : (soc < 60 ? '#FDE047' : '#4ADE80'));
         if (fillEl) {
-          fillEl.setAttribute('y', String(yFill));
-          fillEl.setAttribute('height', String(hFill));
+          fillEl.setAttribute('width', String(wFill));
           fillEl.setAttribute('fill', fillCol);
         }
-        if (pctEl) pctEl.textContent = hasErr ? 'ERR' : (soc + '%');
+        if (boltEl) boltEl.style.display = (!hasErr && Vreg <= 5 && headroomOk && soc < 100) ? '' : 'none';
+        if (pctEl) {
+          pctEl.textContent = hasErr ? 'ERR' : (soc + '%');
+          pctEl.setAttribute('fill', pctCol);
+        }
         if (barPct) barPct.textContent = soc + '%';
 
         if (hasErr) {
-          if (stEl) { stEl.textContent = '⚠️ FAULT'; stEl.setAttribute('fill', '#DC2626'); }
+          if (stEl) { stEl.textContent = '⚠️ FAULT'; stEl.setAttribute('fill', '#F87171'); }
           if (subEl) subEl.textContent = 'No Power';
           if (barSt) barSt.textContent = 'Charging stopped due to circuit fault!';
         } else if (Vreg > 5) {
-          if (stEl) { stEl.textContent = `⚠️ ${Vreg}V HIGH`; stEl.setAttribute('fill', '#D97706'); }
+          if (stEl) { stEl.textContent = `⚠️ ${Vreg}V HIGH`; stEl.setAttribute('fill', '#FBBF24'); }
           if (subEl) subEl.textContent = 'Use LM7805!';
           if (barSt) barSt.textContent = `Warning: Standard USB charging requires 5 V DC (select LM7805).`;
         } else if (!headroomOk) {
-          if (stEl) { stEl.textContent = '⚠️ RIPPLE'; stEl.setAttribute('fill', '#D97706'); }
+          if (stEl) { stEl.textContent = '⚠️ RIPPLE'; stEl.setAttribute('fill', '#FBBF24'); }
           if (subEl) subEl.textContent = 'Unstable';
           if (barSt) barSt.textContent = 'Unstable charging (regulator dropout) — increase Vs or C1!';
         } else if (soc >= 100) {
-          if (stEl) { stEl.textContent = '✅ FULL'; stEl.setAttribute('fill', '#16A34A'); }
-          if (subEl) subEl.textContent = '100% Done';
-          if (barSt) barSt.textContent = 'Battery 100% Fully Charged! (Auto-restarting cycle shortly...)';
+          if (stEl) { stEl.textContent = '✅ FULL'; stEl.setAttribute('fill', '#4ADE80'); }
+          if (subEl) subEl.textContent = '100% Charged';
+          if (barSt) barSt.textContent = 'iPhone Battery 100% Fully Charged! (Auto-restarting cycle shortly...)';
         } else {
-          if (stEl) { stEl.textContent = `⚡ ${Vreg}V USB`; stEl.setAttribute('fill', '#15803D'); }
+          if (stEl) { stEl.textContent = `⚡ ${Vreg}V USB-C`; stEl.setAttribute('fill', '#86EFAC'); }
           if (subEl) subEl.textContent = 'Charging...';
-          if (barSt) barSt.textContent = `Charging smoothly at ${Vreg}.00 V DC (${(IL * 1000).toFixed(0)} mA)`;
+          if (barSt) barSt.textContent = `iPhone charging smoothly at ${Vreg}.00 V DC (${(IL * 1000).toFixed(0)} mA) via USB-C cable`;
         }
       }
 
@@ -975,9 +985,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // 4. Regulator U1 OUT -> Load RL -> Common 0 V GND Return
+      // 4. Regulator U1 OUT -> Load RL / USB-C Cable -> Common 0 V GND Return
       if (!st.errors.length) {
         addDots([[612, 86], [670, 86], [670, 96]], 2, dcOff, '#16A34A', 4.0, false);
+        if (rectLoadMode === 'phone') {
+          const cablePts = [
+            [713, 117], [728, 121], [736, 134], [741, 152],
+            [746, 171], [755, 184], [770, 190], [786, 189],
+            [794, 184], [795, 176]
+          ];
+          addDots(cablePts, 4, dcOff, '#22C55E', 3.4, false);
+        }
         addDots([[670, 136], [670, 150], [208, 150], [208, 95], [222, 95]], 7, dcOff, '#0F766E', 3.5, false);
       }
 

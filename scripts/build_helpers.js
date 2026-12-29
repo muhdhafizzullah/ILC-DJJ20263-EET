@@ -209,6 +209,14 @@ function formatResistorColorCodeLab(prefix = 'reslab') {
       </div>
     </div>
     <div class="res-lab-body">
+      <!-- Clear "How to Read a Resistor" 4-Step Guide -->
+      <div style="background:#EFF6FF; border:1px solid #93C5FD; border-left:4px solid #1F5FA8; border-radius:8px; padding:0.65rem 0.85rem; margin-bottom:0.85rem; font-size:0.84rem; color:#0B2A4A; line-height:1.5;">
+        <strong>📖 How to Read a Resistor (4 Simple Steps):</strong>
+        <strong>1. Orient:</strong> Hold the resistor with the <strong>Gold/Silver tolerance band (wider gap) on the RIGHT</strong>. &nbsp;
+        <strong>2. Digits:</strong> Read Band 1 &amp; Band 2 (or 1–3 for 5-band) from left to right. &nbsp;
+        <strong>3. Multiply:</strong> Multiply by the Multiplier band (<strong>&times;10<sup>n</sup> &Omega;</strong>). &nbsp;
+        <strong>4. Tolerance:</strong> Apply the last band (<strong>&plusmn;%</strong>) to find the acceptable DMM range.
+      </div>
       <!-- Live Interactive Axial Resistor SVG -->
       <div class="res-stage">
         <svg class="res-svg" viewBox="0 0 560 132" style="width:100%; max-width:540px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Interactive Axial Resistor Component with Colour Bands">
@@ -375,6 +383,12 @@ function formatCapacitorCodeLab(prefix = 'caplab') {
       </div>
     </div>
     <div class="res-lab-body">
+      <!-- Clear "How to Read a Capacitor" Guide -->
+      <div style="background:#ECFEFF; border:1px solid #67E8F9; border-left:4px solid #0E7490; border-radius:8px; padding:0.65rem 0.85rem; margin-bottom:0.85rem; font-size:0.84rem; color:#0B2A4A; line-height:1.5;">
+        <strong>📖 How to Read a Capacitor:</strong>
+        <strong>Ceramic Disc (3-Digit EIA, e.g. <code>104K</code>):</strong> Take the <strong>1st &amp; 2nd digits</strong> (<code>10</code>), add the <strong>3rd digit number of zeros</strong> (<code>4</code> zeros &rarr; <code>100,000 pF</code>), convert to nF (&divide;1,000 = <code>100 nF</code>) or &mu;F (&divide;1,000,000 = <code>0.1 &mu;F</code>), and read the letter for tolerance (<code>J=&plusmn;5%, K=&plusmn;10%, M=&plusmn;20%</code>). &nbsp;
+        <strong>Electrolytic:</strong> Read <strong>&mu;F</strong> and <strong>V DC</strong> directly; the <strong>grey stripe &amp; shorter leg = Negative (&minus;)</strong>.
+      </div>
       <!-- Live Interactive Capacitor SVG -->
       <div class="res-stage">
         <!-- Ceramic Disc SVG -->
@@ -545,30 +559,58 @@ function formatCapacitorCodeLab(prefix = 'caplab') {
 }
 
 function formatInductorCodeLab(prefix = 'indlab') {
-  const rows = [
-    { key: 'black',  name: 'Black',  hex: '#111827', d1: null, d2: 0, mult: 0,  multLbl: '&times;1 &mu;H (10<sup>0</sup>)',      tol: null, tolLbl: '&mdash;' },
-    { key: 'brown',  name: 'Brown',  hex: '#78350F', d1: 1,    d2: 1, mult: 1,  multLbl: '&times;10 &mu;H (10<sup>1</sup>)',     tol: 1,    tolLbl: '&plusmn;1%' },
-    { key: 'red',    name: 'Red',    hex: '#DC2626', d1: 2,    d2: 2, mult: 2,  multLbl: '&times;100 &mu;H (10<sup>2</sup>)',    tol: 2,    tolLbl: '&plusmn;2%' },
-    { key: 'orange', name: 'Orange', hex: '#EA580C', d1: 3,    d2: 3, mult: 3,  multLbl: '&times;1,000 &mu;H = 1 mH (10<sup>3</sup>)', tol: null, tolLbl: '&mdash;' },
-    { key: 'yellow', name: 'Yellow', hex: '#EAB308', d1: 4,    d2: 4, mult: 4,  multLbl: '&times;10 mH (10<sup>4</sup> &mu;H)',  tol: null, tolLbl: '&mdash;' },
-    { key: 'green',  name: 'Green',  hex: '#16A34A', d1: 5,    d2: 5, mult: null, multLbl: '&mdash;',                           tol: null, tolLbl: '&mdash;' },
-    { key: 'blue',   name: 'Blue',   hex: '#2563EB', d1: 6,    d2: 6, mult: null, multLbl: '&mdash;',                           tol: null, tolLbl: '&mdash;' },
-    { key: 'violet', name: 'Violet', hex: '#7C3AED', d1: 7,    d2: 7, mult: null, multLbl: '&mdash;',                           tol: null, tolLbl: '&mdash;' },
-    { key: 'grey',   name: 'Grey',   hex: '#6B7280', d1: 8,    d2: 8, mult: null, multLbl: '&mdash;',                           tol: null, tolLbl: '&mdash;' },
-    { key: 'white',  name: 'White',  hex: '#F8FAFC', d1: 9,    d2: 9, mult: null, multLbl: '&mdash;',                           tol: null, tolLbl: '&mdash;' },
-    { key: 'gold',   name: 'Gold',   hex: '#C9A227', d1: null, d2: null, mult: -1, multLbl: '&times;0.1 &mu;H (10<sup>&minus;1</sup>)', tol: 5,  tolLbl: '&plusmn;5%' },
-    { key: 'silver', name: 'Silver', hex: '#94A3B8', d1: null, d2: null, mult: -2, multLbl: '&times;0.01 &mu;H (10<sup>&minus;2</sup>)',tol: 10, tolLbl: '&plusmn;10%' }
+  const codeRows = [
+    { d: '0', c1: null, c2: '0', mult: 0,  multLbl: '&times;1 &mu;H (10<sup>0</sup>)',           tol: 'J', tolLbl: 'J (&plusmn;5%)' },
+    { d: '1', c1: '1',  c2: '1', mult: 1,  multLbl: '&times;10 &mu;H (10<sup>1</sup>)',          tol: 'K', tolLbl: 'K (&plusmn;10%)' },
+    { d: '2', c1: '2',  c2: '2', mult: 2,  multLbl: '&times;100 &mu;H (10<sup>2</sup>)',         tol: 'M', tolLbl: 'M (&plusmn;20%)' },
+    { d: '3', c1: '3',  c2: '3', mult: 3,  multLbl: '&times;1,000 &mu;H = 1 mH (10<sup>3</sup>)',tol: 'F', tolLbl: 'F (&plusmn;1%)' },
+    { d: '4', c1: '4',  c2: '4', mult: 4,  multLbl: '&times;10 mH (10<sup>4</sup> &mu;H)',       tol: 'G', tolLbl: 'G (&plusmn;2%)' },
+    { d: '5', c1: '5',  c2: '5', mult: null, multLbl: '&mdash;', tol: null, tolLbl: '&mdash;' },
+    { d: '6', c1: '6',  c2: '6', mult: null, multLbl: '&mdash;', tol: null, tolLbl: '&mdash;' },
+    { d: '7', c1: '7',  c2: '7', mult: null, multLbl: '&mdash;', tol: null, tolLbl: '&mdash;' },
+    { d: '8', c1: '8',  c2: '8', mult: null, multLbl: '&mdash;', tol: null, tolLbl: '&mdash;' },
+    { d: '9', c1: '9',  c2: '9', mult: null, multLbl: '&mdash;', tol: null, tolLbl: '&mdash;' },
+    { d: 'R (Decimal)', c1: null, c2: 'R', mult: -1, multLbl: 'Decimal Point (e.g. 4R7 = 4.7 &mu;H)', tol: null, tolLbl: '&mdash;' }
   ];
 
-  const tableRows = rows.map(r => {
+  const drumTableRows = codeRows.map(r => {
+    const btn = (part, val, label) => val === null
+      ? `<span class="res-na">&mdash;</span>`
+      : `<button type="button" class="res-pick-btn ind-code-btn" data-part="${part}" data-val="${val}">${label}</button>`;
+    return `
+      <tr>
+        <td style="font-weight:800; color:#0B2A4A;">${r.d}</td>
+        <td>${btn('d1', r.c1, r.c1)}</td>
+        <td>${btn('d2', r.c2, r.c2 === 'R' ? 'R (decimal)' : r.c2)}</td>
+        <td>${btn('mult', r.mult, r.multLbl)}</td>
+        <td>${r.tol ? `<button type="button" class="res-pick-btn ind-code-btn" data-part="tol" data-val="${r.tol}">${r.tolLbl}</button>` : '<span class="res-na">&mdash;</span>'}</td>
+      </tr>`;
+  }).join('');
+
+  const axialRows = [
+    { key: 'black',  name: 'Black',  hex: '#111827', d1: 0,    d2: 0,    mult: 0,    multLbl: '&times;1 &mu;H (10<sup>0</sup>)',    tol: null, tolLbl: '&mdash;' },
+    { key: 'brown',  name: 'Brown',  hex: '#78350F', d1: 1,    d2: 1,    mult: 1,    multLbl: '&times;10 &mu;H (10<sup>1</sup>)',   tol: 1,    tolLbl: '&plusmn;1%' },
+    { key: 'red',    name: 'Red',    hex: '#DC2626', d1: 2,    d2: 2,    mult: 2,    multLbl: '&times;100 &mu;H (10<sup>2</sup>)',  tol: 2,    tolLbl: '&plusmn;2%' },
+    { key: 'orange', name: 'Orange', hex: '#EA580C', d1: 3,    d2: 3,    mult: 3,    multLbl: '&times;1,000 &mu;H = 1 mH',            tol: null, tolLbl: '&mdash;' },
+    { key: 'yellow', name: 'Yellow', hex: '#EAB308', d1: 4,    d2: 4,    mult: 4,    multLbl: '&times;10 mH (10<sup>4</sup> &mu;H)',tol: null, tolLbl: '&mdash;' },
+    { key: 'green',  name: 'Green',  hex: '#16A34A', d1: 5,    d2: 5,    mult: null, multLbl: '&mdash;',                            tol: null, tolLbl: '&mdash;' },
+    { key: 'blue',   name: 'Blue',   hex: '#2563EB', d1: 6,    d2: 6,    mult: null, multLbl: '&mdash;',                            tol: null, tolLbl: '&mdash;' },
+    { key: 'violet', name: 'Violet', hex: '#7C3AED', d1: 7,    d2: 7,    mult: null, multLbl: '&mdash;',                            tol: null, tolLbl: '&mdash;' },
+    { key: 'grey',   name: 'Grey',   hex: '#6B7280', d1: 8,    d2: 8,    mult: null, multLbl: '&mdash;',                            tol: null, tolLbl: '&mdash;' },
+    { key: 'white',  name: 'White',  hex: '#F8FAFC', d1: 9,    d2: 9,    mult: null, multLbl: '&mdash;',                            tol: null, tolLbl: '&mdash;' },
+    { key: 'gold',   name: 'Gold',   hex: '#C9A227', d1: null, d2: 'R',  mult: -1,   multLbl: '&times;0.1 &mu;H / Decimal Point',   tol: 5,    tolLbl: '&plusmn;5%' },
+    { key: 'silver', name: 'Silver', hex: '#94A3B8', d1: null, d2: null, mult: null, multLbl: 'Double-Width MIL-Spec ID Band',      tol: 10,   tolLbl: '&plusmn;10%' }
+  ];
+
+  const axialTableRows = axialRows.map(r => {
     const btn = (band, val, label) => val === null
       ? `<span class="res-na">&mdash;</span>`
-      : `<button type="button" class="res-pick-btn ind-pick-btn" data-band="${band}" data-val="${val}" data-color="${r.key}">${label}</button>`;
+      : `<button type="button" class="res-pick-btn ind-ax-btn" data-band="${band}" data-val="${val}" data-color="${r.key}">${label}</button>`;
     return `
       <tr>
         <td class="res-swatch-cell"><span class="res-swatch" style="background:${r.hex};"></span>${r.name}</td>
         <td>${btn('b1', r.d1, r.d1)}</td>
-        <td>${btn('b2', r.d2, r.d2)}</td>
+        <td>${btn('b2', r.d2, r.d2 === 'R' ? 'Decimal (.)' : r.d2)}</td>
         <td>${btn('mult', r.mult, r.multLbl)}</td>
         <td>${btn('tol', r.tol, r.tolLbl)}</td>
       </tr>`;
@@ -577,62 +619,103 @@ function formatInductorCodeLab(prefix = 'indlab') {
   return `
   <div class="res-lab-root ind-lab-root" data-ind-lab="${prefix}">
     <div class="res-lab-top" style="background:linear-gradient(135deg,#14532D 0%,#15803D 100%);">
-      <div class="res-lab-top-title">🧲 Interactive Inductor Colour Code &amp; SMD Code Simulator (Base Unit: &mu;H)</div>
-      <div class="res-mode-btns" role="group" aria-label="Inductor Package Mode">
-        <button type="button" class="res-mode-btn ind-mode-btn active" data-mode="axial">4-Band Axial (Green Body)</button>
-        <button type="button" class="res-mode-btn ind-mode-btn" data-mode="smd">3-Digit SMD / Drum Code</button>
+      <div class="res-lab-top-title">🧲 Interactive Inductor Reading &amp; Winding Simulator (Drum 3-Digit, Coil Formula &amp; MIL Axial)</div>
+      <div class="res-mode-btns" role="group" aria-label="Inductor Identification Method">
+        <button type="button" class="res-mode-btn ind-mode-btn active" data-mode="drum">1. Copper Drum / SMD Code</button>
+        <button type="button" class="res-mode-btn ind-mode-btn" data-mode="coil">2. Coil Geometry (L = &mu;N&sup2;A/l)</button>
+        <button type="button" class="res-mode-btn ind-mode-btn" data-mode="axial">3. MIL Axial Colour Code</button>
       </div>
     </div>
     <div class="res-lab-body">
-      <!-- Live Interactive Inductor SVG -->
+      <!-- Clear "How to Read an Inductor" Guide -->
+      <div style="background:#F0FDF4; border:1px solid #86EFAC; border-left:4px solid #15803D; border-radius:8px; padding:0.65rem 0.85rem; margin-bottom:0.85rem; font-size:0.84rem; color:#0B2A4A; line-height:1.5;">
+        <strong>📖 How to Determine an Inductor&rsquo;s Value (Different from a Resistor!):</strong>
+        <strong>1. Drum / SMD 3-Digit Code (Most Common):</strong> Base unit is <strong>&mu;H</strong>. First 2 digits = value, 3rd digit = zeros (<code>101 = 10 &times; 10&sup1; = 100 &mu;H</code>); letter <strong><code>R</code> = decimal point</strong> (<code>4R7 = 4.7 &mu;H</code>). &nbsp;
+        <strong>2. Unmarked Copper Coil:</strong> Calculate from physical turns &amp; core using <strong>L = &mu;<sub>0</sub>&mu;<sub>r</sub>N&sup2;A / l</strong> (or measure with an LCR meter). &nbsp;
+        <strong>3. MIL Axial Colour Code:</strong> Identified by a <strong>double-width Silver band</strong> on the left, base unit <strong>&mu;H</strong>, and <strong>Gold = decimal point</strong>!
+      </div>
+
+      <!-- Live Interactive Inductor Visual Stage -->
       <div class="res-stage">
-        <!-- Green Molded Axial Inductor SVG -->
-        <svg class="ind-svg-axial" viewBox="0 0 560 132" style="width:100%; max-width:540px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Interactive Green Axial Inductor Component with Colour Bands">
+        <!-- MODE 1 (DEFAULT): Realistic Copper-Wound Ferrite Drum Inductor SVG -->
+        <svg class="ind-svg-drum" viewBox="0 0 460 162" style="width:100%; max-width:430px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Interactive Copper-Wound Ferrite Drum Inductor with Printed 3-Digit Code">
           <defs>
-            <linearGradient id="${prefix}-ilead" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#E2E8F0"/>
-              <stop offset="45%" stop-color="#94A3B8"/>
-              <stop offset="100%" stop-color="#475569"/>
+            <linearGradient id="${prefix}-ferrite" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#1E293B"/>
+              <stop offset="45%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#0F172A"/>
             </linearGradient>
-            <linearGradient id="${prefix}-ibody" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#86EFAC"/>
-              <stop offset="45%" stop-color="#4ADE80"/>
-              <stop offset="100%" stop-color="#15803D"/>
+            <linearGradient id="${prefix}-copper" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#9A3412"/>
+              <stop offset="35%" stop-color="#F97316"/>
+              <stop offset="65%" stop-color="#FB923C"/>
+              <stop offset="100%" stop-color="#7C2D12"/>
             </linearGradient>
           </defs>
-          <!-- Axial Leads -->
-          <rect x="12" y="51" width="106" height="10" rx="3" fill="url(#${prefix}-ilead)" stroke="#475569" stroke-width="1"/>
-          <rect x="442" y="51" width="106" height="10" rx="3" fill="url(#${prefix}-ilead)" stroke="#475569" stroke-width="1"/>
-          <!-- Green Molded Body (classic axial inductor look) -->
-          <rect x="118" y="16" width="324" height="80" rx="22" fill="url(#${prefix}-ibody)" stroke="#14532D" stroke-width="2.4"/>
-          <line x1="142" y1="24" x2="418" y2="24" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- Interactive Colour Bands -->
-          <rect class="ind-svg-b1" x="156" y="17" width="22" height="78" fill="#78350F" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
-          <rect class="ind-svg-b2" x="214" y="17" width="22" height="78" fill="#111827" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
-          <rect class="ind-svg-mult" x="272" y="17" width="22" height="78" fill="#78350F" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
-          <rect class="ind-svg-tol" x="386" y="17" width="22" height="78" fill="#94A3B8" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
-          <g font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="800" text-anchor="middle" fill="#0B2A4A">
-            <text class="ind-lbl-b1" x="167" y="118">1st: 1</text>
-            <text class="ind-lbl-b2" x="225" y="118">2nd: 0</text>
-            <text class="ind-lbl-mult" x="283" y="118">Mult: &times;10&sup1; &mu;H</text>
-            <text class="ind-lbl-tol" x="397" y="118">Tol: &plusmn;10%</text>
+          <!-- Two Radial Wire Leads -->
+          <rect x="196" y="116" width="7" height="36" rx="2" fill="#94A3B8" stroke="#475569" stroke-width="1"/>
+          <rect x="257" y="116" width="7" height="36" rx="2" fill="#94A3B8" stroke="#475569" stroke-width="1"/>
+          <!-- Bottom Ferrite Flange -->
+          <rect x="166" y="102" width="128" height="16" rx="5" fill="url(#${prefix}-ferrite)" stroke="#0F172A" stroke-width="2"/>
+          <!-- Visible Copper Wire Windings Around Core -->
+          <g stroke="#7C2D12" stroke-width="1.2">
+            <rect x="178" y="48" width="104" height="9" rx="4" fill="url(#${prefix}-copper)"/>
+            <rect x="178" y="57" width="104" height="9" rx="4" fill="url(#${prefix}-copper)"/>
+            <rect x="178" y="66" width="104" height="9" rx="4" fill="url(#${prefix}-copper)"/>
+            <rect x="178" y="75" width="104" height="9" rx="4" fill="url(#${prefix}-copper)"/>
+            <rect x="178" y="84" width="104" height="9" rx="4" fill="url(#${prefix}-copper)"/>
+            <rect x="178" y="93" width="104" height="9" rx="4" fill="url(#${prefix}-copper)"/>
+          </g>
+          <!-- Top Ferrite Cap with Printed 3-Digit Code -->
+          <rect x="166" y="16" width="128" height="34" rx="7" fill="url(#${prefix}-ferrite)" stroke="#0F172A" stroke-width="2"/>
+          <text class="ind-drum-code" x="230" y="40" text-anchor="middle" font-family="monospace,sans-serif" font-size="23" font-weight="900" fill="#F8FAFC" letter-spacing="3">101K</text>
+          <!-- Callout Annotations -->
+          <g font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#0B2A4A">
+            <text x="154" y="37" text-anchor="end">Printed Code</text>
+            <text x="154" y="51" text-anchor="end" font-size="10" fill="#475569">(Base Unit = &mu;H)</text>
+            <text x="154" y="80" text-anchor="end" fill="#C2410C">Enamelled Copper</text>
+            <text x="154" y="94" text-anchor="end" font-size="10" fill="#475569">Coil Windings</text>
+            <text x="306" y="37" text-anchor="start">Ferrite Drum Core</text>
+            <text x="306" y="51" text-anchor="start" font-size="10" fill="#475569">(High &mu;<sub>r</sub> concentrates flux)</text>
+            <text x="306" y="80" text-anchor="start">Non-Polarised</text>
+            <text x="306" y="94" text-anchor="start" font-size="10" fill="#475569">(Insert either way)</text>
           </g>
         </svg>
 
-        <!-- SMD / Ferrite Drum Inductor SVG (hidden initially) -->
-        <svg class="ind-svg-smd" viewBox="0 0 420 132" style="width:100%; max-width:390px; height:auto; display:none; margin:0 auto;" role="img" aria-label="Interactive SMD 3-Digit Inductor Component">
-          <!-- Metallic Solder Pads -->
-          <rect x="86" y="28" width="38" height="76" rx="6" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
-          <rect x="296" y="28" width="38" height="76" rx="6" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
-          <!-- Dark Ferrite Core Housing -->
-          <rect x="114" y="20" width="192" height="92" rx="12" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
-          <rect x="124" y="28" width="172" height="76" rx="8" fill="#334155" stroke="#475569" stroke-width="1.2"/>
-          <!-- Printed 3-Digit Code -->
-          <text class="ind-smd-code" x="210" y="76" text-anchor="middle" font-family="monospace,sans-serif" font-size="36" font-weight="900" fill="#F8FAFC" letter-spacing="4">101</text>
-          <text x="210" y="125" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#0B2A4A">SMD / Power Drum Inductor (Base Unit = &mu;H; &lsquo;R&rsquo; = Decimal Point)</text>
+        <!-- MODE 2: Physical Solenoid Copper Coil Geometry SVG (hidden initially) -->
+        <svg class="ind-svg-coil" viewBox="0 0 540 148" style="width:100%; max-width:520px; height:auto; display:none; margin:0 auto;" role="img" aria-label="Interactive Copper Solenoid Coil Geometry Visual">
+          <rect class="ind-coil-core" x="108" y="44" width="324" height="52" rx="8" fill="#64748B" stroke="#1E293B" stroke-width="2"/>
+          <g class="ind-coil-windings"></g>
+          <text class="ind-coil-caption" x="270" y="132" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#0B2A4A">N = 50 turns | Ferrite Core (&mu;r = 500) | A = 50 mm&sup2; | l = 25 mm</text>
         </svg>
 
-        <div class="res-stage-hint">💡 <strong>Spot the Difference vs Resistor:</strong> Axial inductors usually have a <strong>green body</strong> and their colour code base unit is <strong>microhenries (&mu;H = 10<sup>&minus;6</sup> H)</strong>, not ohms!</div>
+        <!-- MODE 3: Axial MIL-Spec 5-Band Inductor SVG (Double-Width Silver Band on Left!) -->
+        <svg class="ind-svg-axial" viewBox="0 0 560 132" style="width:100%; max-width:540px; height:auto; display:none; margin:0 auto;" role="img" aria-label="Interactive MIL-Spec Axial Inductor with Double-Width Silver Identifier Band">
+          <defs>
+            <linearGradient id="${prefix}-ilead" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E2E8F0"/><stop offset="50%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+            <linearGradient id="${prefix}-ibody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#86EFAC"/><stop offset="50%" stop-color="#4ADE80"/><stop offset="100%" stop-color="#15803D"/>
+            </linearGradient>
+          </defs>
+          <rect x="12" y="51" width="106" height="10" rx="3" fill="url(#${prefix}-ilead)" stroke="#475569" stroke-width="1"/>
+          <rect x="442" y="51" width="106" height="10" rx="3" fill="url(#${prefix}-ilead)" stroke="#475569" stroke-width="1"/>
+          <rect x="118" y="16" width="324" height="80" rx="22" fill="url(#${prefix}-ibody)" stroke="#14532D" stroke-width="2.4"/>
+          <!-- Double-Width Silver MIL-Spec Identifier Band on Left -->
+          <rect x="140" y="17" width="36" height="78" fill="#CBD5E1" stroke="#475569" stroke-width="1.2"/>
+          <rect class="ind-svg-b1" x="200" y="17" width="20" height="78" fill="#78350F" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
+          <rect class="ind-svg-b2" x="246" y="17" width="20" height="78" fill="#111827" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
+          <rect class="ind-svg-mult" x="292" y="17" width="20" height="78" fill="#78350F" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
+          <rect class="ind-svg-tol" x="386" y="17" width="20" height="78" fill="#94A3B8" stroke="rgba(15,23,42,0.3)" stroke-width="1" style="cursor:pointer;"/>
+          <g font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="800" text-anchor="middle" fill="#0B2A4A">
+            <text x="158" y="118" fill="#475569">MIL ID</text>
+            <text class="ind-lbl-b1" x="210" y="118">1st: 1</text>
+            <text class="ind-lbl-b2" x="256" y="118">2nd: 0</text>
+            <text class="ind-lbl-mult" x="302" y="118">Mult: &times;10&sup1;</text>
+            <text class="ind-lbl-tol" x="396" y="118">Tol: &plusmn;10%</text>
+          </g>
+        </svg>
       </div>
 
       <!-- Live Inductance Readout KPIs -->
@@ -646,16 +729,16 @@ function formatInductorCodeLab(prefix = 'indlab') {
           <div class="res-kpi-sub">Converted Value in mH &amp; Henry (H)</div>
         </div>
         <div class="res-kpi" style="background:#0B2A4A;">
-          <div class="res-kpi-main ind-out-smd" style="font-size:1.25rem;">SMD Code: 101</div>
+          <div class="res-kpi-main ind-out-code" style="font-size:1.25rem;">Code: 101K</div>
           <div class="res-kpi-sub ind-out-range">Lab Range: 90.0 &mu;H &ndash; 110.0 &mu;H</div>
         </div>
       </div>
 
-      <!-- Value-to-Colour Input Panel -->
-      <div class="res-val-panel">
+      <!-- Value-to-Code Input Panel (Shown in Drum & Axial Modes) -->
+      <div class="res-val-panel ind-val-panel">
         <div class="res-val-row">
           <div>
-            <label for="${prefix}-val-num">Enter Inductance Value (Value &rarr; Colour / Code)</label>
+            <label for="${prefix}-val-num">Enter Inductance Value (Value &rarr; Code)</label>
             <input type="number" id="${prefix}-val-num" class="ind-val-num" value="100" min="0.1" max="99000" step="any" style="width:130px;">
           </div>
           <div>
@@ -666,21 +749,12 @@ function formatInductorCodeLab(prefix = 'indlab') {
             </select>
           </div>
           <div>
-            <label for="${prefix}-val-tol">Tolerance</label>
-            <select id="${prefix}-val-tol" class="ind-val-tol">
-              <option value="1">Brown (&plusmn;1%)</option>
-              <option value="2">Red (&plusmn;2%)</option>
-              <option value="5">Gold (&plusmn;5%)</option>
-              <option value="10" selected>Silver (&plusmn;10%)</option>
-            </select>
-          </div>
-          <div>
-            <button type="button" class="sim-btn ind-apply-val" style="background:#15803D; color:#FFFFFF; font-weight:800; padding:0.5rem 0.95rem;">Apply Value &rarr; Paint Bands</button>
+            <button type="button" class="sim-btn ind-apply-val" style="background:#15803D; color:#FFFFFF; font-weight:800; padding:0.5rem 0.95rem;">Apply Value &rarr; Update Inductor</button>
           </div>
         </div>
         <div class="res-presets">
           <span style="font-size:0.78rem; font-weight:800; color:#475569;">Common Lab Inductors:</span>
-          <button type="button" class="res-preset-btn ind-preset-btn" data-uh="1">1 &mu;H (1R0)</button>
+          <button type="button" class="res-preset-btn ind-preset-btn" data-uh="2.2">2.2 &mu;H (2R2)</button>
           <button type="button" class="res-preset-btn ind-preset-btn" data-uh="4.7">4.7 &mu;H (4R7)</button>
           <button type="button" class="res-preset-btn ind-preset-btn" data-uh="10">10 &mu;H (100)</button>
           <button type="button" class="res-preset-btn ind-preset-btn" data-uh="47">47 &mu;H (470)</button>
@@ -692,23 +766,68 @@ function formatInductorCodeLab(prefix = 'indlab') {
         <div class="ind-val-msg" style="font-size:0.8rem; color:#B45309; font-weight:700; margin-top:0.45rem; min-height:1rem;"></div>
       </div>
 
+      <!-- Physical Coil Geometry Controls (Shown in Mode 2: Coil Formula) -->
+      <div class="res-val-panel ind-coil-panel" style="display:none;">
+        <div class="res-val-row">
+          <div>
+            <label for="${prefix}-coil-n">Turns (N): <strong class="ind-coil-n-lbl">50</strong></label>
+            <input type="range" id="${prefix}-coil-n" class="ind-coil-n" min="10" max="200" step="5" value="50" style="width:140px;">
+          </div>
+          <div>
+            <label for="${prefix}-coil-ur">Core Material (&mu;<sub>r</sub>)</label>
+            <select id="${prefix}-coil-ur" class="ind-coil-ur">
+              <option value="1">Air Core (&mu;r = 1)</option>
+              <option value="75">Iron Powder (&mu;r = 75)</option>
+              <option value="500" selected>Ferrite Core (&mu;r = 500)</option>
+              <option value="2000">Silicon Steel (&mu;r = 2000)</option>
+            </select>
+          </div>
+          <div>
+            <label for="${prefix}-coil-a">Core Area A (mm&sup2;)</label>
+            <input type="number" id="${prefix}-coil-a" class="ind-coil-a" value="50" min="5" max="500" step="5" style="width:95px;">
+          </div>
+          <div>
+            <label for="${prefix}-coil-l">Coil Length l (mm)</label>
+            <input type="number" id="${prefix}-coil-l" class="ind-coil-l" value="25" min="5" max="200" step="5" style="width:95px;">
+          </div>
+        </div>
+      </div>
+
       <!-- Vertical Step-by-Step Formula Working -->
       <div class="ind-working-box"></div>
 
-      <!-- Interactive Inductor Colour Code Table -->
-      <div class="res-table-wrap">
+      <!-- Mode 1 Table: 3-Digit & R-Decimal Inductor Code Table -->
+      <div class="res-table-wrap ind-drum-table-wrap">
+        <table class="res-cc-table">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>1st Char<br><span style="font-weight:400; font-size:0.72rem;">(1st Digit)</span></th>
+              <th>2nd Char<br><span style="font-weight:400; font-size:0.72rem;">(2nd Digit or &lsquo;R&rsquo;)</span></th>
+              <th>3rd Digit Multiplier<br><span style="font-weight:400; font-size:0.72rem;">(&times;10<sup>n</sup> &mu;H)</span></th>
+              <th>Tolerance Letter<br><span style="font-weight:400; font-size:0.72rem;">(Optional 4th Char)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${drumTableRows}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mode 3 Table: MIL-Spec Axial Inductor Colour Code Table (hidden initially) -->
+      <div class="res-table-wrap ind-axial-table-wrap" style="display:none;">
         <table class="res-cc-table">
           <thead>
             <tr>
               <th style="text-align:left; padding-left:0.65rem;">Colour</th>
               <th>Band 1<br><span style="font-weight:400; font-size:0.72rem;">(1st Digit)</span></th>
-              <th>Band 2<br><span style="font-weight:400; font-size:0.72rem;">(2nd Digit)</span></th>
+              <th>Band 2<br><span style="font-weight:400; font-size:0.72rem;">(2nd Digit or &lsquo;.&rsquo;)</span></th>
               <th>Multiplier<br><span style="font-weight:400; font-size:0.72rem;">(&times;10<sup>n</sup> &mu;H)</span></th>
               <th>Tolerance<br><span style="font-weight:400; font-size:0.72rem;">(&plusmn;%)</span></th>
             </tr>
           </thead>
           <tbody>
-            ${tableRows}
+            ${axialTableRows}
           </tbody>
         </table>
       </div>

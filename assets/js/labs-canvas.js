@@ -2207,7 +2207,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================================================
-  // INDUCTOR COLOUR CODE & SMD 3-DIGIT COMPONENT SIMULATOR (BASE UNIT: µH)
+  // INDUCTOR READING & WINDING SIMULATOR (DRUM 3-DIGIT, COIL FORMULA & MIL AXIAL)
   // =========================================================================
   document.querySelectorAll('.ind-lab-root').forEach(root => {
     const COLOR_HEX = {
@@ -2221,16 +2221,32 @@ document.addEventListener('DOMContentLoaded', () => {
       grey: 'Grey', white: 'White', gold: 'Gold', silver: 'Silver'
     };
     const DIGIT_COLORS = ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white'];
-    const MULT_MAP = { '-2': 'silver', '-1': 'gold', '0': 'black', '1': 'brown', '2': 'red', '3': 'orange', '4': 'yellow' };
-    const MULT_KEYS = [-2, -1, 0, 1, 2, 3, 4];
-    const TOL_MAP = { '1': 'brown', '2': 'red', '5': 'gold', '10': 'silver' };
-    const TOL_KEYS = [1, 2, 5, 10];
+    const MULT_MAP = { '-1': 'gold', '0': 'black', '1': 'brown', '2': 'red', '3': 'orange', '4': 'yellow' };
+    const MULT_KEYS = [-1, 0, 1, 2, 3, 4];
+    const TOL_PCT_MAP = { F: 1, G: 2, J: 5, K: 10, M: 20 };
+    const TOL_COLOR_MAP = { '1': 'brown', '2': 'red', '5': 'gold', '10': 'silver' };
+    const TOL_NUM_KEYS = [1, 2, 5, 10];
+    const CORE_STYLE = {
+      '1': { name: 'Air Core', fill: '#E2E8F0', stroke: '#94A3B8' },
+      '75': { name: 'Iron Powder Core', fill: '#78716C', stroke: '#44403C' },
+      '500': { name: 'Ferrite Core', fill: '#475569', stroke: '#1E293B' },
+      '2000': { name: 'Silicon Steel Core', fill: '#334155', stroke: '#0F172A' }
+    };
 
-    const state = { mode: 'axial', b1: 1, b2: 0, mult: 1, tol: 10 };
+    const state = {
+      mode: 'drum', // 'drum' | 'coil' | 'axial'
+      d1: 1, d2: 0, mult: 1, tolChar: 'K', // 101K = 100 µH ±10%
+      tolPct: 10,
+      coilN: 50, coilUr: 500, coilA: 50, coilL: 25
+    };
 
+    const svgDrum = root.querySelector('.ind-svg-drum');
+    const svgCoil = root.querySelector('.ind-svg-coil');
     const svgAxial = root.querySelector('.ind-svg-axial');
-    const svgSmd = root.querySelector('.ind-svg-smd');
-    const smdCodeTxt = root.querySelector('.ind-smd-code');
+    const drumCodeTxt = root.querySelector('.ind-drum-code');
+    const coilCore = root.querySelector('.ind-coil-core');
+    const coilWindings = root.querySelector('.ind-coil-windings');
+    const coilCaption = root.querySelector('.ind-coil-caption');
 
     const svgB1 = root.querySelector('.ind-svg-b1');
     const svgB2 = root.querySelector('.ind-svg-b2');
@@ -2243,13 +2259,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const outNom = root.querySelector('.ind-out-nominal');
     const outHenry = root.querySelector('.ind-out-henry');
-    const outSmd = root.querySelector('.ind-out-smd');
+    const outCode = root.querySelector('.ind-out-code');
     const outRange = root.querySelector('.ind-out-range');
     const workingBox = root.querySelector('.ind-working-box');
+
+    const valPanel = root.querySelector('.ind-val-panel');
+    const coilPanel = root.querySelector('.ind-coil-panel');
+    const drumTableWrap = root.querySelector('.ind-drum-table-wrap');
+    const axialTableWrap = root.querySelector('.ind-axial-table-wrap');
+
     const inpNum = root.querySelector('.ind-val-num');
     const inpUnit = root.querySelector('.ind-val-unit');
-    const inpTol = root.querySelector('.ind-val-tol');
     const valMsg = root.querySelector('.ind-val-msg');
+    const inpCoilN = root.querySelector('.ind-coil-n');
+    const lblCoilN = root.querySelector('.ind-coil-n-lbl');
+    const inpCoilUr = root.querySelector('.ind-coil-ur');
+    const inpCoilA = root.querySelector('.ind-coil-a');
+    const inpCoilL = root.querySelector('.ind-coil-l');
 
     function fmtInd(uh) {
       if (uh >= 1000) return (Math.round((uh / 1000) * 1000) / 1000).toLocaleString('en-US') + ' mH';
@@ -2261,14 +2287,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function fmtMultPlain(m) {
-      const sup = { '-2': '⁻²', '-1': '⁻¹', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴' };
-      return '×10' + (sup[String(m)] || m) + ' µH';
+      const sup = { '-1': '⁻¹', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴' };
+      return '×10' + (sup[String(m)] || m);
     }
 
-    function getSmdCode() {
-      if (state.mult === -1) return `${state.b1}R${state.b2}`;
-      if (state.mult === -2) return `R${state.b1}${state.b2}`;
-      return `${state.b1}${state.b2}${state.mult}`;
+    function getDrumCode() {
+      if (state.mult === -1) return `${state.d1}R${state.d2}${state.tolChar}`;
+      return `${state.d1}${state.d2}${state.mult}${state.tolChar}`;
+    }
+
+    function drawSolenoidCoil(N, ur, A, l) {
+      if (!coilWindings || !coilCore) return;
+      const cs = CORE_STYLE[String(ur)] || CORE_STYLE['500'];
+      coilCore.setAttribute('fill', cs.fill);
+      coilCore.setAttribute('stroke', cs.stroke);
+      // Draw 6 to 22 visible copper loops proportional to N
+      const loops = Math.max(6, Math.min(22, Math.round(N / 9) + 4));
+      const xStart = 128, xEnd = 412;
+      const step = (xEnd - xStart) / loops;
+      const parts = [];
+      // Left & right copper leads
+      parts.push(`<polyline points="68,108 128,108 128,96" fill="none" stroke="#C2410C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`);
+      parts.push(`<polyline points="${xEnd},96 ${xEnd},108 472,108" fill="none" stroke="#C2410C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`);
+      for (let i = 0; i < loops; i++) {
+        const x = xStart + i * step;
+        parts.push(`<path d="M ${x.toFixed(1)},42 C ${(x + step * 0.25).toFixed(1)},26 ${(x + step * 0.75).toFixed(1)},26 ${(x + step).toFixed(1)},42 L ${(x + step * 0.85).toFixed(1)},98 C ${(x + step * 0.65).toFixed(1)},112 ${(x + step * 0.2).toFixed(1)},112 ${(x).toFixed(1)},98 Z" fill="none" stroke="#EA580C" stroke-width="3.6" stroke-linejoin="round"/>`);
+        parts.push(`<line x1="${(x + step * 0.12).toFixed(1)}" y1="43" x2="${(x + step * 0.72).toFixed(1)}" y2="97" stroke="#FDBA74" stroke-width="1.2" opacity="0.7"/>`);
+      }
+      coilWindings.innerHTML = parts.join('');
+      if (coilCaption) {
+        coilCaption.textContent = `N = ${N} turns  |  ${cs.name} (μr = ${ur})  |  A = ${A} mm²  |  l = ${l} mm`;
+      }
     }
 
     function syncIndInputs(uh) {
@@ -2280,87 +2329,158 @@ document.addEventListener('DOMContentLoaded', () => {
         inpUnit.value = '1';
         inpNum.value = Number(uh.toPrecision(4));
       }
-      if (inpTol) inpTol.value = String(state.tol);
     }
 
     function render(syncInputs) {
-      const isSmd = state.mode === 'smd';
-      root.querySelectorAll('.ind-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
-      if (svgAxial) svgAxial.style.display = isSmd ? 'none' : 'block';
-      if (svgSmd) svgSmd.style.display = isSmd ? 'block' : 'none';
+      const m = state.mode;
+      root.querySelectorAll('.ind-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+      if (svgDrum) svgDrum.style.display = m === 'drum' ? 'block' : 'none';
+      if (svgCoil) svgCoil.style.display = m === 'coil' ? 'block' : 'none';
+      if (svgAxial) svgAxial.style.display = m === 'axial' ? 'block' : 'none';
+      if (valPanel) valPanel.style.display = m === 'coil' ? 'none' : '';
+      if (coilPanel) coilPanel.style.display = m === 'coil' ? '' : 'none';
+      if (drumTableWrap) drumTableWrap.style.display = m === 'drum' ? '' : 'none';
+      if (axialTableWrap) axialTableWrap.style.display = m === 'axial' ? '' : 'none';
 
-      const c1 = DIGIT_COLORS[state.b1];
-      const c2 = DIGIT_COLORS[state.b2];
-      const cm = MULT_MAP[String(state.mult)] || 'brown';
-      const ct = TOL_MAP[String(state.tol)] || 'silver';
+      if (m === 'coil') {
+        const N = state.coilN;
+        const ur = state.coilUr;
+        const A_mm2 = state.coilA;
+        const l_mm = state.coilL;
+        const mu0 = 4 * Math.PI * 1e-7;
+        const A_m2 = A_mm2 * 1e-6;
+        const l_m = l_mm * 1e-3;
+        const L_H = (mu0 * ur * N * N * A_m2) / l_m;
+        const L_uH = L_H * 1e6;
+        const L_mH = L_H * 1e3;
+        const XL50 = 2 * Math.PI * 50 * L_H;
 
-      svgB1.setAttribute('fill', COLOR_HEX[c1]);
-      svgB2.setAttribute('fill', COLOR_HEX[c2]);
-      svgMult.setAttribute('fill', COLOR_HEX[cm]);
-      svgTol.setAttribute('fill', COLOR_HEX[ct]);
+        drawSolenoidCoil(N, ur, A_mm2, l_mm);
+        outNom.textContent = fmtInd(L_uH);
+        outHenry.innerHTML = `${Number(L_mH.toPrecision(3))} mH (${L_H.toExponential(2).replace('e', ' &times; 10<sup>').replace('+', '')}</sup> H)`;
+        outCode.textContent = `X_L (50 Hz) = ${XL50.toFixed(2)} Ω`;
+        outRange.textContent = `N² Scaling: Doubling turns N quadruples L (4×)!`;
 
-      lblB1.textContent = `1st: ${state.b1}`;
-      lblB2.textContent = `2nd: ${state.b2}`;
-      lblMult.textContent = `Mult: ${fmtMultPlain(state.mult)}`;
-      lblTol.textContent = `Tol: ±${state.tol}%`;
+        if (workingBox) {
+          workingBox.innerHTML = `
+            <div class="calc-step" style="margin-bottom:0.25rem;">
+              <div class="calc-step-head">Step-by-Step Physical Coil Inductance (L = &mu;<sub>0</sub> &mu;<sub>r</sub> N<sup>2</sup> A / l)</div>
+              <div class="calc-step-note">Convert cross-sectional area mm<sup>2</sup> &rarr; m<sup>2</sup> (&times;10<sup>&minus;6</sup>) and length mm &rarr; m (&times;10<sup>&minus;3</sup>) first.</div>
+              <div class="calc-lines">
+                <div class="calc-line">A = ${A_mm2} mm<sup>2</sup> = ${A_mm2} &times; 10<sup>&minus;6</sup> m<sup>2</sup> &nbsp;|&nbsp; l = ${l_mm} mm = ${l_mm} &times; 10<sup>&minus;3</sup> m</div>
+                <div class="calc-line">L = (&mu;<sub>0</sub> &times; &mu;<sub>r</sub> &times; N<sup>2</sup> &times; A) / l</div>
+                <div class="calc-line">L = (4&pi; &times; 10<sup>&minus;7</sup> H/m &times; ${ur} &times; ${N}<sup>2</sup> &times; ${A_mm2} &times; 10<sup>&minus;6</sup> m<sup>2</sup>) / (${l_mm} &times; 10<sup>&minus;3</sup> m)</div>
+                <div class="calc-line calc-ans">L = ${L_H.toExponential(3).replace('e', ' &times; 10<sup>').replace('+', '')}</sup> H = ${fmtInd(L_uH)}</div>
+              </div>
+            </div>`;
+        }
+        return;
+      }
 
-      const smdCode = getSmdCode();
-      if (smdCodeTxt) smdCodeTxt.textContent = smdCode;
-
-      root.querySelectorAll('.ind-pick-btn').forEach(btn => {
-        const b = btn.dataset.band;
-        const v = parseFloat(btn.dataset.val);
-        const active = (b === 'b1' && v === state.b1) ||
-                       (b === 'b2' && v === state.b2) ||
-                       (b === 'mult' && v === state.mult) ||
-                       (b === 'tol' && v === state.tol);
-        btn.classList.toggle('active', active);
-      });
-
-      const digits = state.b1 * 10 + state.b2;
-      const uh = digits * Math.pow(10, state.mult);
+      // Drum 3-Digit OR Axial MIL-Spec modes
+      const isDecimalR = state.mult === -1;
+      const digits = state.d1 * 10 + state.d2;
+      const uh = isDecimalR ? (state.d1 + state.d2 / 10) : (digits * Math.pow(10, state.mult));
       const mh = uh / 1000;
       const henry = uh * 1e-6;
-      const tolFrac = state.tol / 100;
-      const minUh = uh * (1 - tolFrac);
-      const maxUh = uh * (1 + tolFrac);
+      const tolPct = m === 'drum' ? (TOL_PCT_MAP[state.tolChar] || 10) : state.tolPct;
+      const minUh = uh * (1 - tolPct / 100);
+      const maxUh = uh * (1 + tolPct / 100);
+      const codeStr = getDrumCode();
 
-      outNom.textContent = `${fmtInd(uh)} ±${state.tol}%`;
+      if (drumCodeTxt) drumCodeTxt.textContent = codeStr;
+      outNom.textContent = `${fmtInd(uh)} ±${tolPct}%`;
       outHenry.innerHTML = `${Number(mh.toPrecision(3))} mH (${henry.toExponential(2).replace('e', ' &times; 10<sup>').replace('+', '')}</sup> H)`;
-      outSmd.textContent = `SMD Code: ${smdCode}`;
+      outCode.textContent = `Printed Code: ${codeStr}`;
       outRange.textContent = `Lab Range: ${fmtInd(minUh)} – ${fmtInd(maxUh)}`;
 
       if (syncInputs) syncIndInputs(uh);
 
+      // Update Axial SVG bands (if mult === -1, Band 2 = Gold decimal point & Band 3 = 2nd digit!)
+      const c1 = DIGIT_COLORS[state.d1];
+      const c2 = isDecimalR ? 'gold' : DIGIT_COLORS[state.d2];
+      const cm = isDecimalR ? DIGIT_COLORS[state.d2] : (MULT_MAP[String(state.mult)] || 'brown');
+      const ct = TOL_COLOR_MAP[String(state.tolPct)] || 'silver';
+      if (svgB1) svgB1.setAttribute('fill', COLOR_HEX[c1]);
+      if (svgB2) svgB2.setAttribute('fill', COLOR_HEX[c2]);
+      if (svgMult) svgMult.setAttribute('fill', COLOR_HEX[cm]);
+      if (svgTol) svgTol.setAttribute('fill', COLOR_HEX[ct]);
+      if (lblB1) lblB1.textContent = `1st: ${state.d1}`;
+      if (lblB2) lblB2.textContent = isDecimalR ? 'Dec: (.)' : `2nd: ${state.d2}`;
+      if (lblMult) lblMult.textContent = isDecimalR ? `2nd: ${state.d2}` : `Mult: ${fmtMultPlain(state.mult)}`;
+      if (lblTol) lblTol.textContent = `Tol: ±${state.tolPct}%`;
+
+      // Highlight active cells in Drum table
+      root.querySelectorAll('.ind-code-btn').forEach(btn => {
+        const p = btn.dataset.part;
+        const v = btn.dataset.val;
+        const active = (p === 'd1' && parseInt(v, 10) === state.d1) ||
+                       (p === 'd2' && ((isDecimalR && v === 'R') || (!isDecimalR && parseInt(v, 10) === state.d2))) ||
+                       (p === 'mult' && parseInt(v, 10) === state.mult) ||
+                       (p === 'tol' && v === state.tolChar);
+        btn.classList.toggle('active', active);
+      });
+
+      // Highlight active cells in Axial table
+      root.querySelectorAll('.ind-ax-btn').forEach(btn => {
+        const b = btn.dataset.band;
+        const v = btn.dataset.val;
+        const active = (b === 'b1' && parseInt(v, 10) === state.d1) ||
+                       (b === 'b2' && ((isDecimalR && v === 'R') || (!isDecimalR && parseInt(v, 10) === state.d2))) ||
+                       (b === 'mult' && parseFloat(v) === state.mult) ||
+                       (b === 'tol' && parseFloat(v) === state.tolPct);
+        btn.classList.toggle('active', active);
+      });
+
       if (workingBox) {
-        workingBox.innerHTML = `
-          <div class="calc-step" style="margin-bottom:0.25rem;">
-            <div class="calc-step-head">Step-by-Step Inductor Decoding (${COLOR_NAME[c1]} ${state.b1} – ${COLOR_NAME[c2]} ${state.b2} – ${COLOR_NAME[cm]} &times;${fmtMultExp(state.mult)} &mu;H – ${COLOR_NAME[ct]} &plusmn;${state.tol}% | SMD: ${smdCode})</div>
-            <div class="calc-step-note">Inductor colour codes always start in microhenries (&mu;H = 10<sup>&minus;6</sup> H). Convert to Henry (H) before using X<sub>L</sub> = 2&pi;fL or W<sub>L</sub> = &frac12;LI<sup>2</sup>!</div>
-            <div class="calc-lines">
-              <div class="calc-line">L = (Band 1 &middot; Band 2) &times; Multiplier (&mu;H)</div>
-              <div class="calc-line">L = ${digits} &times; ${fmtMultExp(state.mult)} &mu;H = ${fmtInd(uh)}</div>
-              <div class="calc-line calc-ans">L = ${Number(mh.toPrecision(4))} mH = ${uh.toLocaleString('en-US')} &times; 10<sup>&minus;6</sup> H &nbsp;(&plusmn;${state.tol}%)</div>
-            </div>
-          </div>`;
+        if (isDecimalR) {
+          workingBox.innerHTML = `
+            <div class="calc-step" style="margin-bottom:0.25rem;">
+              <div class="calc-step-head">Step-by-Step Decimal-Point Inductor Decoding (Code: ${codeStr} | MIL Bands: ${COLOR_NAME[c1]} – Gold (.) – ${COLOR_NAME[DIGIT_COLORS[state.d2]]})</div>
+              <div class="calc-step-note">For small inductors (&lt; 10 &mu;H), letter <strong>R</strong> (or a <strong>Gold band</strong> in position 2) acts as the decimal point in &mu;H!</div>
+              <div class="calc-lines">
+                <div class="calc-line">${state.d1}R${state.d2} &rArr; Replace &lsquo;R&rsquo; with decimal point (&lsquo;.&rsquo;)</div>
+                <div class="calc-line">L = ${state.d1}.${state.d2} &mu;H</div>
+                <div class="calc-line calc-ans">L = ${uh.toFixed(1)} &times; 10<sup>&minus;6</sup> H &nbsp;(&plusmn;${tolPct}%)</div>
+              </div>
+            </div>`;
+        } else {
+          workingBox.innerHTML = `
+            <div class="calc-step" style="margin-bottom:0.25rem;">
+              <div class="calc-step-head">Step-by-Step 3-Digit Inductor Decoding (Code: ${codeStr})</div>
+              <div class="calc-step-note">First 2 digits form the base number; 3rd digit is the power of ten in microhenries (&mu;H = 10<sup>&minus;6</sup> H).</div>
+              <div class="calc-lines">
+                <div class="calc-line">L = (1st &middot; 2nd Digit) &times; 10<sup>3rd Digit</sup> &mu;H</div>
+                <div class="calc-line">L = ${digits} &times; ${fmtMultExp(state.mult)} &mu;H = ${fmtInd(uh)}</div>
+                <div class="calc-line calc-ans">L = ${Number(mh.toPrecision(4))} mH = ${uh.toLocaleString('en-US')} &times; 10<sup>&minus;6</sup> H &nbsp;(&plusmn;${tolPct}%)</div>
+              </div>
+            </div>`;
+        }
       }
     }
 
-    function applyUh(rawUh, tolOverride) {
+    function applyUh(rawUh) {
       if (!isFinite(rawUh) || rawUh <= 0) {
-        if (valMsg) valMsg.textContent = 'Enter a positive inductance value (e.g., 10 µH, 100 µH, 1 mH).';
+        if (valMsg) valMsg.textContent = 'Enter a positive inductance value (e.g., 4.7 µH, 100 µH, 1 mH).';
         return;
       }
-      if (tolOverride !== undefined && isFinite(tolOverride)) state.tol = tolOverride;
+      if (rawUh < 10) {
+        const rounded = Math.max(1.0, Math.min(9.9, Math.round(rawUh * 10) / 10));
+        state.d1 = Math.floor(rounded);
+        state.d2 = Math.round((rounded - state.d1) * 10) % 10;
+        state.mult = -1;
+        if (valMsg) valMsg.textContent = '';
+        render(false);
+        return;
+      }
       let exp = Math.floor(Math.log10(rawUh)) - 1;
       let mant = Math.round(rawUh / Math.pow(10, exp));
       if (mant > 99) { mant = Math.round(mant / 10); exp += 1; }
       if (mant < 10) { mant *= 10; exp -= 1; }
       let note = '';
-      if (exp < -2) { exp = -2; mant = 10; note = 'Minimum 4-band inductor code is 0.10 µH.'; }
-      if (exp > 4) { exp = 4; mant = 99; note = 'Maximum 4-band axial code is 990 mH (0.99 H).'; }
-      state.b1 = Math.floor(mant / 10);
-      state.b2 = mant % 10;
+      if (exp > 4) { exp = 4; mant = 99; note = 'Maximum 3-digit code is 994 (990 mH).'; }
+      state.d1 = Math.floor(mant / 10);
+      state.d2 = mant % 10;
       state.mult = exp;
       if (valMsg) valMsg.textContent = note;
       render(false);
@@ -2369,31 +2489,51 @@ document.addEventListener('DOMContentLoaded', () => {
     root.querySelectorAll('.ind-mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.mode = btn.dataset.mode;
+        if (valMsg) valMsg.textContent = '';
         render(false);
       });
     });
 
-    root.querySelectorAll('.ind-pick-btn').forEach(btn => {
+    root.querySelectorAll('.ind-code-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const b = btn.dataset.band;
-        state[b] = parseFloat(btn.dataset.val);
+        const p = btn.dataset.part;
+        const v = btn.dataset.val;
+        if (p === 'd1') state.d1 = parseInt(v, 10);
+        else if (p === 'd2') {
+          if (v === 'R') { state.mult = -1; }
+          else { state.d2 = parseInt(v, 10); if (state.mult === -1) state.mult = 0; }
+        } else if (p === 'mult') state.mult = parseInt(v, 10);
+        else if (p === 'tol') { state.tolChar = v; state.tolPct = TOL_PCT_MAP[v] || 10; }
         if (valMsg) valMsg.textContent = '';
         render(true);
       });
     });
 
-    svgB1.addEventListener('click', () => { state.b1 = (state.b1 % 9) + 1; if (valMsg) valMsg.textContent = ''; render(true); });
-    svgB2.addEventListener('click', () => { state.b2 = (state.b2 + 1) % 10; if (valMsg) valMsg.textContent = ''; render(true); });
-    svgMult.addEventListener('click', () => {
+    root.querySelectorAll('.ind-ax-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const b = btn.dataset.band;
+        const v = btn.dataset.val;
+        if (b === 'b1') state.d1 = parseInt(v, 10);
+        else if (b === 'b2') {
+          if (v === 'R') state.mult = -1;
+          else { state.d2 = parseInt(v, 10); if (state.mult === -1) state.mult = 0; }
+        } else if (b === 'mult') state.mult = parseInt(v, 10);
+        else if (b === 'tol') state.tolPct = parseFloat(v);
+        if (valMsg) valMsg.textContent = '';
+        render(true);
+      });
+    });
+
+    if (svgB1) svgB1.addEventListener('click', () => { state.d1 = (state.d1 + 1) % 10; render(true); });
+    if (svgB2) svgB2.addEventListener('click', () => { state.d2 = (state.d2 + 1) % 10; render(true); });
+    if (svgMult) svgMult.addEventListener('click', () => {
       const idx = MULT_KEYS.indexOf(state.mult);
       state.mult = MULT_KEYS[(idx + 1) % MULT_KEYS.length];
-      if (valMsg) valMsg.textContent = '';
       render(true);
     });
-    svgTol.addEventListener('click', () => {
-      const idx = TOL_KEYS.indexOf(state.tol);
-      state.tol = TOL_KEYS[(idx + 1) % TOL_KEYS.length];
-      if (valMsg) valMsg.textContent = '';
+    if (svgTol) svgTol.addEventListener('click', () => {
+      const idx = TOL_NUM_KEYS.indexOf(state.tolPct);
+      state.tolPct = TOL_NUM_KEYS[(idx + 1) % TOL_NUM_KEYS.length];
       render(true);
     });
 
@@ -2401,13 +2541,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const triggerIndApply = () => {
       const num = parseFloat(inpNum.value);
       const unitUh = parseFloat(inpUnit.value) || 1;
-      const tol = parseFloat(inpTol.value);
-      applyUh(num * unitUh, tol);
+      applyUh(num * unitUh);
     };
     if (applyBtn) applyBtn.addEventListener('click', triggerIndApply);
     if (inpNum) inpNum.addEventListener('keydown', e => { if (e.key === 'Enter') triggerIndApply(); });
     if (inpUnit) inpUnit.addEventListener('change', triggerIndApply);
-    if (inpTol) inpTol.addEventListener('change', triggerIndApply);
 
     root.querySelectorAll('.ind-preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2415,6 +2553,20 @@ document.addEventListener('DOMContentLoaded', () => {
         applyUh(uh);
         syncIndInputs(uh);
       });
+    });
+
+    // Coil geometry controls
+    const syncCoil = () => {
+      state.coilN = parseInt(inpCoilN.value, 10) || 50;
+      if (lblCoilN) lblCoilN.textContent = String(state.coilN);
+      state.coilUr = parseFloat(inpCoilUr.value) || 500;
+      state.coilA = Math.max(1, parseFloat(inpCoilA.value) || 50);
+      state.coilL = Math.max(1, parseFloat(inpCoilL.value) || 25);
+      render(false);
+    };
+    [inpCoilN, inpCoilUr, inpCoilA, inpCoilL].forEach(el => {
+      if (el) el.addEventListener('input', syncCoil);
+      if (el) el.addEventListener('change', syncCoil);
     });
 
     render(true);

@@ -409,9 +409,46 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       </div>
     </section>
 
-    <!-- Section 6: 2-Minute Setup Guide with 1-Click Copy Code.gs -->
+    <!-- Section 6: Student Login & Registration Attempt Monitor (Tab: Login_Logs) -->
+    <section class="dash-card" id="sec-login-logs" style="border-left:5px solid #991B1B;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+        <h2 style="margin:0; border:none; padding:0;">6. 🔐 Login &amp; Registration Attempt Monitor (Tab: Login_Logs)</h2>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <select id="filter-ll-status" style="padding:0.45rem 0.65rem; border:1px solid #C9D3E0; border-radius:6px; font-size:0.85rem;">
+            <option value="FAILED" selected>🚫 Failed Attempts Only</option>
+            <option value="">All Attempts (Success &amp; Failed)</option>
+            <option value="SUCCESS">✅ Successful Only</option>
+            <option value="WRONG_PW">🔑 Incorrect Password</option>
+            <option value="NOT_FOUND">❓ Account Not Found</option>
+            <option value="CODE_TAC">⚠️ Access Code / TAC / Session</option>
+          </select>
+          <input type="text" id="filter-ll-query" placeholder="Search matric / email / reason..." style="padding:0.45rem 0.75rem; border:1px solid #C9D3E0; border-radius:6px; font-size:0.85rem;">
+          <button type="button" class="sim-btn" id="btn-export-login-csv" style="background:#991B1B; color:#FFF;">📥 Export Login CSV</button>
+        </div>
+      </div>
+      <p style="font-size:0.83rem; color:#475569; margin-bottom:0.75rem;">Tracks student login, registration, and password-reset attempts (passwords are <strong>never</strong> stored) so you can spot students who are stuck with wrong passwords, expired codes, or unregistered emails.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-bottom:0.85rem; font-size:0.83rem; font-weight:700;">
+        <span style="background:#F1F5F9; color:#0B2A4A; padding:4px 10px; border-radius:999px;">Total Logged: <strong id="ll-kpi-total">0</strong></span>
+        <span style="background:#FEE2E2; color:#991B1B; padding:4px 10px; border-radius:999px;">🚫 Failed Attempts: <strong id="ll-kpi-failed">0</strong></span>
+        <span style="background:#FEF3C7; color:#92400E; padding:4px 10px; border-radius:999px;">🔑 Wrong Password: <strong id="ll-kpi-pw">0</strong></span>
+        <span style="background:#FFEDD5; color:#9A3412; padding:4px 10px; border-radius:999px;">❓ Not Registered: <strong id="ll-kpi-notfound">0</strong></span>
+        <span style="background:#DCFCE7; color:#166534; padding:4px 10px; border-radius:999px;">✅ Successful: <strong id="ll-kpi-ok">0</strong></span>
+      </div>
+      <div class="eet-table-wrap">
+        <table class="eet-table">
+          <thead>
+            <tr><th>Timestamp</th><th>Action</th><th>Identifier Typed</th><th>Status</th><th>Reason / Error</th><th>Matched Account</th></tr>
+          </thead>
+          <tbody id="tb-login-logs">
+            <tr><td colspan="6" style="text-align:center; color:#5B6675;">No login attempt logs loaded yet (deploy latest Code.gs as New version to start recording).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 7: 2-Minute Setup Guide with 1-Click Copy Code.gs -->
     <section class="dash-card" id="sec-setup">
-      <h2>6. ⚙️ Google Sheet Setup Guide (2 Minutes) + <code>Code.gs</code></h2>
+      <h2>7. ⚙️ Google Sheet Setup Guide (2 Minutes) + <code>Code.gs</code></h2>
       <ol style="margin-left:1.25rem; font-size:0.92rem; line-height:1.65; margin-bottom:1rem;">
         <li>Open <a href="https://sheets.new" target="_blank" rel="noopener">Google Sheets (sheets.new)</a> and name the spreadsheet <strong>DJJ20263_Student_Records_PMM</strong>.</li>
         <li>Click <strong>Extensions &rarr; Apps Script</strong>.</li>
@@ -531,12 +568,16 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       let allRecords = [];
       let allCodes = [];
       let allChatbotLogs = [];
+      let allLoginLogs = [];
       let activeClassCounts = {};
       let cachedSessions = [];
 
       const tbChatbot = document.getElementById('tb-chatbot-logs');
       const filterCbStatus = document.getElementById('filter-cb-status');
       const filterCbQuery = document.getElementById('filter-cb-query');
+      const tbLoginLogs = document.getElementById('tb-login-logs');
+      const filterLlStatus = document.getElementById('filter-ll-status');
+      const filterLlQuery = document.getElementById('filter-ll-query');
 
       function escHtml(v) {
         return String(v == null ? '' : v)
@@ -1637,6 +1678,88 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
 
       if (filterCbStatus) filterCbStatus.addEventListener('change', renderChatbotLogs);
       if (filterCbQuery) filterCbQuery.addEventListener('input', renderChatbotLogs);
+
+      function renderLoginLogs() {
+        if (!tbLoginLogs) return;
+        const stFilter = (filterLlStatus && filterLlStatus.value) ? filterLlStatus.value : '';
+        const q = (filterLlQuery && filterLlQuery.value) ? filterLlQuery.value.trim().toLowerCase() : '';
+        let failCnt = 0, okCnt = 0, pwCnt = 0, nfCnt = 0;
+        allLoginLogs.forEach(l => {
+          const st = String(l.status || '').toUpperCase();
+          const rsn = String(l.reason || '').toLowerCase();
+          if (st === 'FAILED') {
+            failCnt++;
+            if (rsn.indexOf('incorrect password') !== -1) pwCnt++;
+            if (rsn.indexOf('not found') !== -1) nfCnt++;
+          } else if (st === 'SUCCESS') {
+            okCnt++;
+          }
+        });
+        const setK = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setK('ll-kpi-total', allLoginLogs.length);
+        setK('ll-kpi-failed', failCnt);
+        setK('ll-kpi-pw', pwCnt);
+        setK('ll-kpi-notfound', nfCnt);
+        setK('ll-kpi-ok', okCnt);
+
+        const filtered = allLoginLogs.filter(l => {
+          const st = String(l.status || '').toUpperCase();
+          const rsn = String(l.reason || '').toLowerCase();
+          if (stFilter === 'FAILED' && st !== 'FAILED') return false;
+          if (stFilter === 'SUCCESS' && st !== 'SUCCESS') return false;
+          if (stFilter === 'WRONG_PW' && rsn.indexOf('incorrect password') === -1) return false;
+          if (stFilter === 'NOT_FOUND' && rsn.indexOf('not found') === -1) return false;
+          if (stFilter === 'CODE_TAC' && !(rsn.indexOf('code') !== -1 || rsn.indexOf('tac') !== -1 || rsn.indexOf('session') !== -1 || rsn.indexOf('expired') !== -1)) return false;
+          if (!q) return true;
+          const hay = (String(l.identifier || '') + ' ' + String(l.reason || '') + ' ' + String(l.matchedName || '') + ' ' + String(l.matchedClass || '') + ' ' + String(l.action || '')).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (allLoginLogs.length === 0) {
+          tbLoginLogs.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#5B6675;">No login or registration attempts logged yet (deploy latest Code.gs as New version to start recording).</td></tr>';
+          return;
+        }
+        if (filtered.length === 0) {
+          tbLoginLogs.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#5B6675;">No login attempts match your current filter.</td></tr>';
+          return;
+        }
+        tbLoginLogs.innerHTML = filtered.map(l => {
+          const st = String(l.status || 'FAILED').toUpperCase();
+          const isFail = st === 'FAILED';
+          const bg = isFail ? '#FEE2E2' : '#DCFCE7';
+          const fg = isFail ? '#991B1B' : '#166534';
+          const matched = l.matchedName
+            ? '<strong>' + escHtml(String(l.matchedName).toUpperCase()) + '</strong>' + (l.matchedClass ? ('<br><span style="font-size:0.78rem; color:#475569;">' + escHtml(String(l.matchedClass).toUpperCase()) + '</span>') : '')
+            : '<span style="color:#94A3B8; font-size:0.8rem;">-</span>';
+          return \`<tr>
+            <td style="white-space:nowrap; font-size:0.8rem;">\${escHtml(l.timestamp || '-')}</td>
+            <td style="font-size:0.8rem; font-weight:700;">\${escHtml(l.action || 'login')}</td>
+            <td style="font-family:monospace; font-size:0.84rem; font-weight:700; color:#0B2A4A;">\${escHtml(l.identifier || '-')}</td>
+            <td><span style="background:\${bg}; color:\${fg}; padding:2px 8px; border-radius:999px; font-weight:700; font-size:0.73rem;">\${escHtml(st)}</span></td>
+            <td style="font-size:0.83rem; color:\${isFail ? '#991B1B' : '#166534'}; font-weight:600;">\${escHtml(l.reason || '-')}</td>
+            <td>\${matched}</td>
+          </tr>\`;
+        }).join('');
+      }
+
+      if (filterLlStatus) filterLlStatus.addEventListener('change', renderLoginLogs);
+      if (filterLlQuery) filterLlQuery.addEventListener('input', renderLoginLogs);
+      const btnExportLl = document.getElementById('btn-export-login-csv');
+      if (btnExportLl) {
+        btnExportLl.addEventListener('click', () => {
+          if (!allLoginLogs.length) return alert('No login logs to export yet.');
+          const rows = [['Timestamp', 'Action', 'Identifier', 'Status', 'Reason', 'Matched Name', 'Matched Class', 'Role']];
+          allLoginLogs.forEach(l => {
+            rows.push([l.timestamp || '', l.action || '', l.identifier || '', l.status || '', l.reason || '', l.matchedName || '', l.matchedClass || '', l.role || '']);
+          });
+          const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'DJJ20263_Login_Logs_' + new Date().toISOString().slice(0, 10) + '.csv';
+          a.click();
+        });
+      }
       const btnExportCb = document.getElementById('btn-export-chatbot-csv');
       if (btnExportCb) {
         btnExportCb.addEventListener('click', () => {
@@ -1703,6 +1826,8 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             renderSessionsTable(data.sessions || []);
             allChatbotLogs = data.chatbotLogs || [];
             renderChatbotLogs();
+            allLoginLogs = data.loginLogs || [];
+            renderLoginLogs();
             renderCodesTable();
             renderStudentsAndStaff(filterInput.value);
             renderRecordsTable(filterRecordInput.value);

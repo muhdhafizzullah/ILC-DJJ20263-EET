@@ -17,6 +17,7 @@ var SHEET_RECORDS = 'Rekod_Kemajuan_Kuiz';
 var SHEET_DIAGNOSTICS = 'Diagnostic_Records';
 var SHEET_SESSIONS = 'Academic_Sessions';
 var SHEET_CHATBOT = 'Chatbot_Logs';
+var SHEET_LOGIN_LOGS = 'Login_Logs';
 
 function getSheets_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -82,8 +83,28 @@ function getSheets_() {
     chat.setFrozenRows(1);
   }
 
+  var loginLogs = ss.getSheetByName(SHEET_LOGIN_LOGS);
+  if (!loginLogs) {
+    loginLogs = ss.insertSheet(SHEET_LOGIN_LOGS);
+    loginLogs.appendRow(['timestamp', 'action', 'identifier', 'status', 'reason', 'matched_name', 'matched_class', 'role']);
+    loginLogs.getRange(1, 1, 1, 8).setFontWeight('bold').setBackground('#991B1B').setFontColor('#FFFFFF');
+    loginLogs.setFrozenRows(1);
+  }
+
   ensureAdmin_(u);
-  return { u: u, t: t, c: c, r: r, d: d, sess: sess, chat: chat };
+  return { u: u, t: t, c: c, r: r, d: d, sess: sess, chat: chat, loginLogs: loginLogs };
+}
+
+function logAuthAttempt_(sheet, nowMy, action, identifier, status, reason, userRow) {
+  try {
+    if (!sheet) return;
+    var safeId = String(identifier || '').trim().slice(0, 120);
+    var safeReason = String(reason || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 220);
+    var mName = userRow ? String(userRow[4] || '').trim().toUpperCase() : '';
+    var mClass = userRow ? String(userRow[6] || '').trim().toUpperCase() : '';
+    var mRole = userRow ? String(userRow[3] || '').trim().toLowerCase() : '';
+    sheet.appendRow([nowMy, String(action || 'login'), safeId, String(status || 'FAILED'), safeReason, mName, mClass, mRole]);
+  } catch (e) {}
 }
 
 function sha256Hex_(text) {
@@ -700,7 +721,23 @@ function doGet(e) {
         });
       }
 
-      return out_({ ok: true, students: students, users: students, records: records, codes: codes, sessions: sessions, chatbotLogs: chatbotLogs });
+      var llAll = s.loginLogs.getDataRange().getValues();
+      var loginLogs = [];
+      var llStartIdx = Math.max(1, llAll.length - 300);
+      for (var lli = llAll.length - 1; lli >= llStartIdx; lli--) {
+        loginLogs.push({
+          timestamp: llAll[lli][0],
+          action: llAll[lli][1],
+          identifier: llAll[lli][2],
+          status: llAll[lli][3],
+          reason: llAll[lli][4],
+          matchedName: llAll[lli][5],
+          matchedClass: llAll[lli][6],
+          role: llAll[lli][7]
+        });
+      }
+
+      return out_({ ok: true, students: students, users: students, records: records, codes: codes, sessions: sessions, chatbotLogs: chatbotLogs, loginLogs: loginLogs });
     }
 
     if (matricParam) {
@@ -747,11 +784,23 @@ function doPost(e) {
     if (act === 'request_tac') {
       var email = String(b.email || '').trim().toLowerCase();
       var matric = String(b.matric || '').trim().toUpperCase();
-      if (matric.length < 4) return out_({ ok: false, error: 'Please enter a valid Student Matric Number.' });
+      var reqId = matric ? (matric + ' / ' + email) : email;
+      if (matric.length < 4) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'register_tac', reqId, 'FAILED', 'Invalid matric number (< 4 chars)', null);
+        return out_({ ok: false, error: 'Please enter a valid Student Matric Number.' });
+      }
       var cc = checkCode_(s.c, b.access_code, s.sess);
-      if (!cc.ok) return out_(cc);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return out_({ ok: false, error: 'Invalid email address.' });
-      if (findUser_(s.u, email) || findUser_(s.u, matric)) {
+      if (!cc.ok) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'register_tac', reqId, 'FAILED', cc.error, null);
+        return out_(cc);
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'register_tac', reqId, 'FAILED', 'Invalid email format', null);
+        return out_({ ok: false, error: 'Invalid email address.' });
+      }
+      var exReg = findUser_(s.u, email) || findUser_(s.u, matric);
+      if (exReg) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'register_tac', reqId, 'FAILED', 'Already registered (duplicate email/matric)', exReg.row);
         return out_({ ok: false, error: 'Email or Matric Number is already registered. Please Login or Reset Password.' });
       }
       var tac = String(Math.floor(100000 + Math.random() * 900000));
@@ -762,6 +811,7 @@ function doPost(e) {
         subject: '[' + COURSE_TITLE + '] 6-Digit Registration TAC: ' + tac,
         body: 'Your 6-digit registration TAC code is: ' + tac + '\nValid for ' + TAC_EXPIRY_MIN + ' minutes (single-use).\n\nDepartment of Mechanical Engineering, Politeknik Merlimau Melaka.'
       });
+      logAuthAttempt_(s.loginLogs, nowMy, 'register_tac', reqId, 'SUCCESS', '6-digit TAC sent', null);
       return out_({ ok: true, message: '6-digit TAC sent to ' + email + ' (valid ' + TAC_EXPIRY_MIN + ' min).' });
     }
 
@@ -773,17 +823,31 @@ function doPost(e) {
       var rMatric = String(b.matric || '').trim().toUpperCase();
       var rCls = normalizeStudentClass_(b.student_class || b.studentClass);
       var rCode = String(b.access_code || b.accessCode || '').trim().toUpperCase();
+      var vRegId = rMatric ? (rMatric + ' / ' + rEmail) : rEmail;
       if (!rEmail || !rTac || !rName || !rMatric || !rCls || !rCode || rPw.length < 6) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'register', vRegId, 'FAILED', 'Incomplete registration fields or password < 6 chars', null);
         return out_({ ok: false, error: 'All fields required (password min 6 characters).' });
       }
       var cc2 = checkCode_(s.c, rCode, s.sess);
-      if (!cc2.ok) return out_(cc2);
-      if (findUser_(s.u, rEmail)) return out_({ ok: false, error: 'Email already registered.' });
+      if (!cc2.ok) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'register', vRegId, 'FAILED', cc2.error, null);
+        return out_(cc2);
+      }
+      var dupU = findUser_(s.u, rEmail);
+      if (dupU) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'register', vRegId, 'FAILED', 'Email already registered', dupU.row);
+        return out_({ ok: false, error: 'Email already registered.' });
+      }
       var tc = checkTac_(s.t, rEmail, rTac, 'register');
-      if (!tc.ok) return out_(tc);
+      if (!tc.ok) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'register', vRegId, 'FAILED', tc.error, null);
+        return out_(tc);
+      }
       s.t.getRange(tc.rowIndex, 5).setValue('TRUE');
       var salt = Utilities.getUuid().slice(0, 12);
-      s.u.appendRow([rEmail, hashPw_(rPw, salt), salt, 'student', rName, rMatric, rCls, 'TRUE', 'active', nowIso, nowIso, rCode]);
+      var newRow = [rEmail, hashPw_(rPw, salt), salt, 'student', rName, rMatric, rCls, 'TRUE', 'active', nowIso, nowIso, rCode];
+      s.u.appendRow(newRow);
+      logAuthAttempt_(s.loginLogs, nowMy, 'register', vRegId, 'SUCCESS', 'New student account registered (' + rCode + ')', newRow);
       return out_({
         ok: true,
         user: { email: rEmail, role: 'student', name: rName, matric: rMatric, studentClass: rCls }
@@ -794,21 +858,34 @@ function doPost(e) {
       var idf = String(b.identifier || b.email || '').trim();
       var pw = String(b.password || '');
       var found = findUser_(s.u, idf);
-      if (!found) return out_({ ok: false, error: 'Account not found. Please register first.' });
-      if (String(found.row[8]).toLowerCase() !== 'active') return out_({ ok: false, error: 'Account suspended. Contact lecturer.' });
+      if (!found) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'login', idf, 'FAILED', 'Account not found (not registered)', null);
+        return out_({ ok: false, error: 'Account not found. Please register first.' });
+      }
+      if (String(found.row[8]).toLowerCase() !== 'active') {
+        logAuthAttempt_(s.loginLogs, nowMy, 'login', idf, 'FAILED', 'Account suspended', found.row);
+        return out_({ ok: false, error: 'Account suspended. Contact lecturer.' });
+      }
       var storedSalt = String(found.row[2]);
       var storedHash = String(found.row[1]);
       var okPw = (storedSalt === 'DIRECT_SHA256') ? (sha256Hex_(pw) === storedHash) : (hashPw_(pw, storedSalt) === storedHash);
-      if (!okPw) return out_({ ok: false, error: 'Incorrect password.' });
+      if (!okPw) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'login', idf, 'FAILED', 'Incorrect password', found.row);
+        return out_({ ok: false, error: 'Incorrect password.' });
+      }
       var loginRole = String(found.row[3]).toLowerCase();
       var isStaffLogin = (loginRole.indexOf('staff') !== -1 || loginRole.indexOf('admin') !== -1);
       var batchInfo = { ok: true, sessionCode: '', sessionEndDate: '' };
       if (!isStaffLogin) {
         batchInfo = checkBatchSessionAccess_(s, found.row[11]);
-        if (!batchInfo.ok) return out_({ ok: false, expired: true, error: batchInfo.error });
+        if (!batchInfo.ok) {
+          logAuthAttempt_(s.loginLogs, nowMy, 'login', idf, 'FAILED', batchInfo.error, found.row);
+          return out_({ ok: false, expired: true, error: batchInfo.error });
+        }
       }
       s.u.getRange(found.rowIndex, 11).setValue(nowIso);
       var sessToken = isStaffLogin ? issueSession_(found.row) : '';
+      logAuthAttempt_(s.loginLogs, nowMy, 'login', idf, 'SUCCESS', 'Login OK', found.row);
       return out_({
         ok: true,
         token: sessToken,
@@ -827,7 +904,10 @@ function doPost(e) {
     if (act === 'request_reset_tac') {
       var resEmail = String(b.email || '').trim().toLowerCase();
       var fu = findUser_(s.u, resEmail);
-      if (!fu) return out_({ ok: false, error: 'Email not found in registered users.' });
+      if (!fu) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'reset_tac', resEmail, 'FAILED', 'Email not found in registered users', null);
+        return out_({ ok: false, error: 'Email not found in registered users.' });
+      }
       var rtac = String(Math.floor(100000 + Math.random() * 900000));
       var rexp = new Date(Date.now() + TAC_EXPIRY_MIN * 60000).toISOString();
       s.t.appendRow([String(fu.row[0]).toLowerCase(), rtac, 'reset', rexp, 'FALSE', nowIso]);
@@ -836,6 +916,7 @@ function doPost(e) {
         subject: '[' + COURSE_TITLE + '] Password Reset TAC: ' + rtac,
         body: 'Your 6-digit password reset TAC is: ' + rtac + '\nValid for ' + TAC_EXPIRY_MIN + ' minutes.\n\nIf you did not request this, ignore this email.'
       });
+      logAuthAttempt_(s.loginLogs, nowMy, 'reset_tac', resEmail, 'SUCCESS', 'Reset TAC sent', fu.row);
       return out_({ ok: true, message: '6-digit Reset TAC sent to ' + fu.row[0] + '.' });
     }
 
@@ -843,15 +924,25 @@ function doPost(e) {
       var vrEmail = String(b.email || '').trim().toLowerCase();
       var vrTac = String(b.tac || '').trim();
       var newPw = String(b.new_password || b.password || '');
-      if (newPw.length < 6) return out_({ ok: false, error: 'New password must be at least 6 characters.' });
+      if (newPw.length < 6) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'reset_password', vrEmail, 'FAILED', 'New password < 6 chars', null);
+        return out_({ ok: false, error: 'New password must be at least 6 characters.' });
+      }
       var fu2 = findUser_(s.u, vrEmail);
-      if (!fu2) return out_({ ok: false, error: 'Account not found.' });
+      if (!fu2) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'reset_password', vrEmail, 'FAILED', 'Account not found', null);
+        return out_({ ok: false, error: 'Account not found.' });
+      }
       var vtc = checkTac_(s.t, String(fu2.row[0]).toLowerCase(), vrTac, 'reset');
-      if (!vtc.ok) return out_(vtc);
+      if (!vtc.ok) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'reset_password', vrEmail, 'FAILED', vtc.error, fu2.row);
+        return out_(vtc);
+      }
       s.t.getRange(vtc.rowIndex, 5).setValue('TRUE');
       var nsalt = Utilities.getUuid().slice(0, 12);
       s.u.getRange(fu2.rowIndex, 2).setValue(hashPw_(newPw, nsalt));
       s.u.getRange(fu2.rowIndex, 3).setValue(nsalt);
+      logAuthAttempt_(s.loginLogs, nowMy, 'reset_password', vrEmail, 'SUCCESS', 'Password updated via TAC', fu2.row);
       return out_({ ok: true, message: 'Password reset successful! You may now log in.' });
     }
 

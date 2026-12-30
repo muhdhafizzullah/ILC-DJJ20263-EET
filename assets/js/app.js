@@ -56,13 +56,57 @@ document.addEventListener('DOMContentLoaded', () => {
     document.head.appendChild(s);
   })();
 
-  // 1. Collapsible Sections
+  // 1. Collapsible Sections (Collapsed by default on load for clean navigation; click header or TOC link to expand)
+  const allTopicSections = document.querySelectorAll('.topic-section');
+  allTopicSections.forEach(sec => sec.classList.remove('open'));
+
+  function openSectionForTarget(targetEl) {
+    if (!targetEl) return;
+    const sec = targetEl.classList.contains('topic-section')
+      ? targetEl
+      : targetEl.closest('.topic-section');
+    if (sec && !sec.classList.contains('open')) {
+      sec.classList.add('open');
+      try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+    }
+  }
+
+  function openFromHash(scrollNow) {
+    const rawHash = (window.location.hash || '').replace(/^#/, '');
+    if (!rawHash) return;
+    const target = document.getElementById(decodeURIComponent(rawHash));
+    if (!target) return;
+    openSectionForTarget(target);
+    if (scrollNow) {
+      setTimeout(() => {
+        try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      }, 60);
+    }
+  }
+  openFromHash(true);
+  window.addEventListener('hashchange', () => openFromHash(false));
+
   const sectionHeaders = document.querySelectorAll('.section-header');
   sectionHeaders.forEach(header => {
     header.addEventListener('click', (e) => {
       if (e.target.closest('.section-done-control')) return;
       const section = header.closest('.topic-section');
-      if (section) section.classList.toggle('open');
+      if (section) {
+        section.classList.toggle('open');
+        if (section.classList.contains('open')) {
+          try { window.dispatchEvent(new Event('resize')); } catch (err) {}
+        }
+      }
+    });
+  });
+
+  // Auto-expand target section when clicking any sidebar TOC link or in-page anchor
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', () => {
+      const id = (link.getAttribute('href') || '').slice(1);
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (target) openSectionForTarget(target);
     });
   });
 

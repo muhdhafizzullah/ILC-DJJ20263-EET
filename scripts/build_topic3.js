@@ -323,9 +323,14 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
               </tbody>
             </table>
           </div>
-          <div class="callout-box" style="margin-top:0.85rem; background:#EFF6FB; border-left:4px solid #1E69AA; padding:0.75rem 1rem; border-radius:6px; font-size:0.9rem;">
-            <strong>4 Factors Affecting Induced Voltage in an AC Generator (Electromagnetic Induction):</strong>
-            (1) Strength of the magnetic field (<em>B</em>), (2) Angle at which the conductor cuts the magnetic field lines (<em>&theta;</em>), (3) Speed of rotor/conductor motion (<em>v</em>), and (4) Active length of the conductor inside the magnetic field (<em>l</em>).
+          <div class="callout-box" style="margin-top:0.85rem; background:#EFF6FB; border-left:4px solid #1E69AA; padding:0.85rem 1.05rem; border-radius:8px; font-size:0.9rem;">
+            <strong style="color:#0B2A4A; display:block; margin-bottom:0.4rem;">4 Factors Affecting Induced Voltage in an AC Generator (Electromagnetic Induction):</strong>
+            <ol style="margin:0 0 0 1.25rem; padding:0; line-height:1.65;">
+              <li>Strength of the magnetic field (<em>B</em>)</li>
+              <li>Angle at which the conductor cuts the magnetic field lines (<em>&theta;</em>)</li>
+              <li>Speed of rotor / conductor motion (<em>v</em>)</li>
+              <li>Active length of the conductor inside the magnetic field (<em>l</em>)</li>
+            </ol>
           </div>
 
           <div style="margin-top:0.9rem; background:#FFFBEB; border:1px solid #FDE68A; border-left:4px solid #E0A526; border-radius:8px; padding:0.9rem 1rem; font-size:0.88rem; color:#451A03;">

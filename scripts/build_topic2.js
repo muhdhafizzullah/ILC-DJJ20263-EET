@@ -235,7 +235,14 @@ const html = `${getHead('Topic 2.0: Electromagnetisms and Electrostatic')}
           <ul>
             <li><strong>2.2.1 North–South Polarity:</strong> Magnetic flux lines form closed loops—leaving the <strong>North (N)</strong> pole and entering the <strong>South (S)</strong> pole outside the magnet, and returning S &rarr; N inside.</li>
             <li><strong>2.2.2 Faraday's Law &amp; Lenz's Law:</strong> Faraday's Law states that the magnitude of induced EMF is proportional to the rate of change of magnetic flux linkage (<em>e = &minus;N d&Phi;/dt</em>). Lenz's Law supplies the negative sign: the induced current always opposes the flux change causing it.</li>
-            <li><strong>2.2.3 Factors Affecting Electromagnetic Strength:</strong> (1) Magnitude of current <em>I</em>, (2) Number of coil turns <em>N</em>, (3) Core material permeability <em>&mu;</em>, and (4) Core length <em>l</em> / air gap.</li>
+            <li><strong>2.2.3 Factors Affecting Electromagnetic Strength:</strong>
+              <ol style="margin:0.35rem 0 0.2rem 1.25rem; line-height:1.6;">
+                <li>Magnitude of electric current (<em>I</em>)</li>
+                <li>Number of coil turns (<em>N</em>)</li>
+                <li>Core material permeability (<em>&mu;</em>)</li>
+                <li>Core length (<em>l</em>) and air gap</li>
+              </ol>
+            </li>
           </ul>
 
           <!-- INTERACTIVE LAB 5B: FARADAY'S & LENZ'S LAW VISUAL INDUCTION SIMULATOR -->

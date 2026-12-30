@@ -377,14 +377,26 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
               <text x="141" y="115" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">N</text>
               <path d="M244 80 L274 80 L274 140 L244 140 Z" fill="#1F5FA8" opacity="0.9"/>
               <text x="259" y="115" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">S</text>
-              <!-- Rotor -->
-              <circle cx="200" cy="110" r="42" fill="#FFF4D6" stroke="#0B2A4A" stroke-width="2.2"/>
-              <circle cx="200" cy="110" r="14" fill="#5B6675" stroke="#0B2A4A" stroke-width="2"/>
-              <!-- Coil slots -->
-              <circle cx="200" cy="76" r="5" fill="#E0A526" stroke="#0B2A4A"/>
-              <circle cx="200" cy="144" r="5" fill="#E0A526" stroke="#0B2A4A"/>
-              <circle cx="166" cy="110" r="5" fill="#E0A526" stroke="#0B2A4A"/>
-              <circle cx="234" cy="110" r="5" fill="#E0A526" stroke="#0B2A4A"/>
+              <!-- Animated Magnetic Flux Lines N -> S across Air Gap -->
+              <g stroke="#2563EB" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.55">
+                <line x1="156" y1="90" x2="244" y2="90"><animate attributeName="stroke-dashoffset" from="10" to="0" dur="1.1s" repeatCount="indefinite"/></line>
+                <line x1="156" y1="110" x2="244" y2="110"><animate attributeName="stroke-dashoffset" from="10" to="0" dur="1.1s" repeatCount="indefinite"/></line>
+                <line x1="156" y1="130" x2="244" y2="130"><animate attributeName="stroke-dashoffset" from="10" to="0" dur="1.1s" repeatCount="indefinite"/></line>
+              </g>
+              <!-- Animated Rotating Rotor & Coil Slots -->
+              <g>
+                <animateTransform attributeName="transform" type="rotate" from="0 200 110" to="360 200 110" dur="3.6s" repeatCount="indefinite"/>
+                <circle cx="200" cy="110" r="42" fill="#FFF4D6" stroke="#0B2A4A" stroke-width="2.2"/>
+                <line x1="200" y1="74" x2="200" y2="146" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <line x1="164" y1="110" x2="236" y2="110" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <circle cx="200" cy="110" r="14" fill="#5B6675" stroke="#0B2A4A" stroke-width="2"/>
+                <line x1="200" y1="110" x2="200" y2="97" stroke="#FFE6A8" stroke-width="2.4"/>
+                <!-- Coil slots -->
+                <circle cx="200" cy="76" r="5" fill="#E0A526" stroke="#0B2A4A"/>
+                <circle cx="200" cy="144" r="5" fill="#E0A526" stroke="#0B2A4A"/>
+                <circle cx="166" cy="110" r="5" fill="#E0A526" stroke="#0B2A4A"/>
+                <circle cx="234" cy="110" r="5" fill="#E0A526" stroke="#0B2A4A"/>
+              </g>
               <!-- Callouts -->
               <g font-size="12" font-weight="700" fill="#0B2A4A">
                 <line x1="270" y1="55" x2="345" y2="35" stroke="#0B2A4A" stroke-width="1.5"/>
@@ -408,13 +420,16 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
               <!-- Left Panel: Split-Ring Commutator (DC) -->
               <rect x="8" y="8" width="320" height="178" rx="10" fill="#F8FBFE" stroke="#C9D3E0" stroke-width="1.5"/>
               <text x="168" y="28" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0B2A4A">DC Machine: Split-Ring Commutator</text>
-              <!-- Split ring halves -->
-              <path d="M128 96 A36 36 0 0 1 164 60 L164 74 A22 22 0 0 0 142 96 Z" fill="#D97706" stroke="#78350F" stroke-width="1.5"/>
-              <path d="M172 60 A36 36 0 0 1 208 96 L194 96 A22 22 0 0 0 172 74 Z" fill="#F59E0B" stroke="#78350F" stroke-width="1.5"/>
-              <path d="M208 104 A36 36 0 0 1 172 140 L172 126 A22 22 0 0 0 194 104 Z" fill="#F59E0B" stroke="#78350F" stroke-width="1.5"/>
-              <path d="M164 140 A36 36 0 0 1 128 104 L142 104 A22 22 0 0 0 164 126 Z" fill="#D97706" stroke="#78350F" stroke-width="1.5"/>
-              <!-- Insulation split gap -->
-              <line x1="168" y1="54" x2="168" y2="146" stroke="#FFFFFF" stroke-width="4"/>
+              <!-- Animated Rotating Split-Ring Commutator Halves -->
+              <g>
+                <animateTransform attributeName="transform" type="rotate" from="0 168 100" to="360 168 100" dur="4s" repeatCount="indefinite"/>
+                <path d="M128 96 A36 36 0 0 1 164 60 L164 74 A22 22 0 0 0 142 96 Z" fill="#D97706" stroke="#78350F" stroke-width="1.5"/>
+                <path d="M172 60 A36 36 0 0 1 208 96 L194 96 A22 22 0 0 0 172 74 Z" fill="#F59E0B" stroke="#78350F" stroke-width="1.5"/>
+                <path d="M208 104 A36 36 0 0 1 172 140 L172 126 A22 22 0 0 0 194 104 Z" fill="#F59E0B" stroke="#78350F" stroke-width="1.5"/>
+                <path d="M164 140 A36 36 0 0 1 128 104 L142 104 A22 22 0 0 0 164 126 Z" fill="#D97706" stroke="#78350F" stroke-width="1.5"/>
+                <!-- Insulation split gap -->
+                <line x1="168" y1="54" x2="168" y2="146" stroke="#FFFFFF" stroke-width="4"/>
+              </g>
               <text x="168" y="103" text-anchor="middle" font-size="9" font-weight="800" fill="#0B2A4A">Mica Gap</text>
               <!-- Carbon Brushes -->
               <rect x="102" y="90" width="24" height="20" rx="2" fill="#334155"/>
@@ -429,9 +444,11 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
               <text x="512" y="28" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0B2A4A">AC Machine: Continuous Slip Rings</text>
               <!-- Shaft -->
               <rect x="425" y="92" width="174" height="16" rx="4" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
-              <!-- Two unbroken rings -->
+              <!-- Two unbroken rings with animated AC rotation highlight -->
               <ellipse cx="478" cy="100" rx="14" ry="34" fill="#FDE68A" stroke="#B45309" stroke-width="2.5"/>
+              <ellipse cx="478" cy="100" rx="10" ry="26" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="8 8"><animate attributeName="stroke-dashoffset" from="16" to="0" dur="1.4s" repeatCount="indefinite"/></ellipse>
               <ellipse cx="546" cy="100" rx="14" ry="34" fill="#FDE68A" stroke="#B45309" stroke-width="2.5"/>
+              <ellipse cx="546" cy="100" rx="10" ry="26" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="8 8"><animate attributeName="stroke-dashoffset" from="16" to="0" dur="1.4s" repeatCount="indefinite"/></ellipse>
               <!-- Carbon Brushes on top -->
               <rect x="468" y="48" width="20" height="18" rx="2" fill="#334155"/>
               <rect x="536" y="48" width="20" height="18" rx="2" fill="#334155"/>

@@ -605,6 +605,64 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
           </div>
           <p><strong>Peninsular Malaysia National Grid (TNB):</strong> Power plants generate at ~11–20 kV &rarr; stepped up to <strong>500 kV, 275 kV, and 132 kV</strong> for long-distance transmission &rarr; stepped down at substations to <strong>33 kV, 22 kV, and 11 kV</strong> for distribution &rarr; stepped down at local transformers to <strong>400 V (3-phase) / 230 V (1-phase domestic)</strong> at <strong>50 Hz &plusmn;1%</strong> (<a href="https://www.mytnb.com.my/ms-MY/business/get-electricity/tnb-electricity-system" target="_blank" rel="noopener" style="color:#1F5FA8; font-weight:600;">Official TNB Electricity System Reference</a>).</p>
 
+          <!-- Animated Malaysian TNB National Grid Power Flow SVG -->
+          <div class="diagram-frame" style="margin:0.75rem 0 1rem;">
+            <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Animated Malaysian TNB National Grid Generation Transmission and Distribution Flow">
+              <rect x="0" y="0" width="720" height="150" rx="8" fill="#F8FBFE" stroke="#CBD5E1"/>
+              <text x="360" y="20" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B2A4A">PENINSULAR MALAYSIA NATIONAL GRID (TNB) — LIVE POWER FLOW (50 Hz)</text>
+              <text x="16" y="20" font-size="8.8" font-weight="800" fill="#DC2626">● Live Power Flow</text>
+              <!-- Main power transmission bus line -->
+              <line x1="94" y1="74" x2="620" y2="74" stroke="#0B2A4A" stroke-width="2.8"/>
+              <!-- Branch to Factory (400 V 3-ph) & Home (230 V 1-ph) -->
+              <path d="M 556 74 L 584 74 L 584 52 L 616 52" fill="none" stroke="#1F5FA8" stroke-width="2.4"/>
+              <path d="M 556 74 L 584 74 L 584 102 L 616 102" fill="none" stroke="#15803D" stroke-width="2.4"/>
+
+              <!-- Stage 1: Power Plant -->
+              <rect x="16" y="46" width="84" height="56" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+              <text x="58" y="69" text-anchor="middle" font-size="10" font-weight="800" fill="#92400E">Power Plant</text>
+              <text x="58" y="83" text-anchor="middle" font-size="9" font-weight="700" fill="#B45309">11–20 kV</text>
+              <text x="58" y="95" text-anchor="middle" font-size="8" fill="#78350F">Generation</text>
+
+              <!-- Stage 2: Step-Up Tx -->
+              <rect x="140" y="48" width="86" height="52" rx="7" fill="#FFFFFF" stroke="#0B2A4A" stroke-width="2"/>
+              <text x="183" y="69" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0B2A4A">Step-Up Tx</text>
+              <text x="183" y="83" text-anchor="middle" font-size="8.8" font-weight="700" fill="#DC2626">V &uarr; &bull; I &darr;</text>
+              <text x="183" y="94" text-anchor="middle" font-size="8" fill="#475569">Low I&sup2;R Loss</text>
+
+              <!-- Stage 3: HV Pylons -->
+              <rect x="268" y="46" width="112" height="56" rx="7" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+              <text x="324" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#991B1B">HV Transmission</text>
+              <text x="324" y="82" text-anchor="middle" font-size="9" font-weight="800" fill="#DC2626">132 / 275 / 500 kV</text>
+              <text x="324" y="95" text-anchor="middle" font-size="8" fill="#7F1D1D">Long-Distance Grid</text>
+
+              <!-- Stage 4: Substation -->
+              <rect x="422" y="48" width="96" height="52" rx="7" fill="#EFF6FF" stroke="#1F5FA8" stroke-width="2"/>
+              <text x="470" y="69" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E3A8A">Substation</text>
+              <text x="470" y="83" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1F5FA8">33 / 22 / 11 kV</text>
+              <text x="470" y="94" text-anchor="middle" font-size="8" fill="#475569">Distribution</text>
+
+              <!-- Stage 5: Industrial & Domestic -->
+              <rect x="616" y="32" width="90" height="40" rx="6" fill="#DBEAFE" stroke="#1F5FA8" stroke-width="1.8"/>
+              <text x="661" y="49" text-anchor="middle" font-size="9.2" font-weight="800" fill="#1E3A8A">Factory (3-&phi;)</text>
+              <text x="661" y="63" text-anchor="middle" font-size="9" font-weight="700" fill="#1F5FA8">400 V AC</text>
+
+              <rect x="616" y="82" width="90" height="40" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+              <text x="661" y="99" text-anchor="middle" font-size="9.2" font-weight="800" fill="#14532D">Home (1-&phi;)</text>
+              <text x="661" y="113" text-anchor="middle" font-size="9" font-weight="700" fill="#15803D">230 V AC</text>
+
+              <!-- Live Animated Power Flow Pulses -->
+              <g pointer-events="none">
+                <circle r="4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="0s" path="M 100 74 L 584 74 L 584 52 L 616 52"/></circle>
+                <circle r="4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-1.13s" path="M 100 74 L 584 74 L 584 52 L 616 52"/></circle>
+                <circle r="4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-2.26s" path="M 100 74 L 584 74 L 584 52 L 616 52"/></circle>
+                <circle r="4" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-0.55s" path="M 100 74 L 584 74 L 584 102 L 616 102"/></circle>
+                <circle r="4" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-1.7s" path="M 100 74 L 584 74 L 584 102 L 616 102"/></circle>
+                <circle r="4" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-2.83s" path="M 100 74 L 584 74 L 584 102 L 616 102"/></circle>
+              </g>
+              <text x="360" y="138" text-anchor="middle" font-size="9.2" font-weight="700" fill="#475569">High-voltage transmission slashes line current I (I = P / V), minimizing I&sup2;R heat losses before step-down to 400 V / 230 V.</text>
+            </svg>
+          </div>
+
           <h3 style="color:#0B2A4A; margin:1.1rem 0 0.5rem;">1.2.3 Distribution &amp; Standard Cable Colour Code</h3>
           <div class="eet-table-wrap">
             <table class="eet-table">

@@ -207,6 +207,19 @@
               <text x="368" y="265" text-anchor="middle" font-size="9" fill="#166534">(Thermistor / Encoder / Tacho)</text>
               <path d="M 296 254 L 142 254 L 142 212" fill="none" stroke="#16A34A" stroke-width="2.3" marker-end="url(#olcl-arr-fb)"/>
               <text x="220" y="248" text-anchor="middle" font-size="9.5" font-weight="700" fill="#166534">Measured Signal</text>
+
+              <!-- Live Animated Control & Feedback Signal Pulses -->
+              <g pointer-events="none">
+                <!-- Open-loop forward-only amber pulses -->
+                <circle r="3.6" fill="#D97706" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.0s" repeatCount="indefinite" begin="0s" path="M 100 68 L 554 68"/></circle>
+                <circle r="3.6" fill="#D97706" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.0s" repeatCount="indefinite" begin="-1.5s" path="M 100 68 L 554 68"/></circle>
+                <!-- Closed-loop forward blue pulses -->
+                <circle r="3.6" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.0s" repeatCount="indefinite" begin="0s" path="M 84 192 L 604 192"/></circle>
+                <circle r="3.6" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.0s" repeatCount="indefinite" begin="-1.5s" path="M 84 192 L 604 192"/></circle>
+                <!-- Closed-loop negative feedback green pulses returning to Summing Junction -->
+                <circle r="3.8" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="2.8s" repeatCount="indefinite" begin="0s" path="M 566 192 L 566 254 L 142 254 L 142 212"/></circle>
+                <circle r="3.8" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="2.8s" repeatCount="indefinite" begin="-1.4s" path="M 566 192 L 566 254 L 142 254 L 142 212"/></circle>
+              </g>
             </svg>
             <div class="diagram-caption">Figure 4.0: Structural comparison between Open-Loop Control (no feedback path) and Closed-Loop Control (continuous sensor feedback comparing actual output against setpoint to eliminate error).</div>
           </div>

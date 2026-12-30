@@ -6,6 +6,7 @@ var ADMIN_DEFAULT_PASS_HASH = 'b2588f381a06d9c79597e85c1a69db54aa839b3762c931461
 var TAC_EXPIRY_MIN = 10;
 var IDLE_LOGOUT_DEFAULT_MIN = 30;
 var IDLE_LOGOUT_PROP = 'IDLE_LOGOUT_MIN';
+var TOPIC_LOCKS_PROP = 'TOPIC_LOCK_CONFIG';
 var GEMINI_KEY_PROP = 'GEMINI_API_KEY';
 var SESSION_TTL_SEC = 21600;
 var COURSE_TITLE = 'DJJ20263 - Electrical and Electronic Technology (PMM)';
@@ -583,6 +584,26 @@ function isTutorial41Enabled_(sessSheet) {
   return getTutorialEffectiveStatus_('4.1', sessSheet).open;
 }
 
+function sanitizeTopicLocks_(raw) {
+  var cfg = { mode: 'sequential', topics: { '2': 'auto', '3': 'auto', '4': 'auto', '5': 'auto' } };
+  if (!raw || typeof raw !== 'object') return cfg;
+  if (raw.mode === 'open' || raw.mode === 'sequential') cfg.mode = raw.mode;
+  var t = raw.topics || {};
+  ['2', '3', '4', '5'].forEach(function(k) {
+    var v = String(t[k] || 'auto').toLowerCase();
+    if (v === 'unlocked' || v === 'locked' || v === 'auto') cfg.topics[k] = v;
+  });
+  return cfg;
+}
+
+function getTopicLocks_() {
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty(TOPIC_LOCKS_PROP);
+    if (raw) return sanitizeTopicLocks_(JSON.parse(raw));
+  } catch (e) {}
+  return sanitizeTopicLocks_(null);
+}
+
 function doGet(e) {
   try {
     var s = getSheets_();
@@ -601,6 +622,7 @@ function doGet(e) {
       return out_({
         ok: true,
         idle_logout_min: getIdleMin_(),
+        topic_locks: getTopicLocks_(),
         tutorial_1_1_enabled: st11.open,
         tutorial_2_1_enabled: st21.open,
         tutorial_3_1_enabled: st31.open,
@@ -1631,6 +1653,16 @@ function doPost(e) {
       }
       PropertiesService.getScriptProperties().setProperty(IDLE_LOGOUT_PROP, String(idleMin));
       return out_({ ok: true, idle_logout_min: idleMin });
+    }
+
+    if (act === 'admin_set_topic_locks') {
+      var actorLockRow = sessionUser_(s.u, b.token, ['admin']);
+      if (!actorLockRow) {
+        return out_({ ok: false, error: 'Unauthorized: Admin role required to change topic lock settings.' });
+      }
+      var cleanLocks = sanitizeTopicLocks_(b.topic_locks || { mode: b.mode, topics: b.topics });
+      PropertiesService.getScriptProperties().setProperty(TOPIC_LOCKS_PROP, JSON.stringify(cleanLocks));
+      return out_({ ok: true, topic_locks: cleanLocks });
     }
 
     if (act === 'admin_delete_user') {

@@ -132,6 +132,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
     <!-- Quick Dashboard Jump Menu -->
     <nav class="quick-menu-bar" aria-label="Quick Dashboard Menu">
       <span class="quick-menu-lbl">⚡ Quick Menu:</span>
+      <a href="#sec-topic-lock" class="quick-menu-link">🔓 Topic Locks</a>
       <a href="#sec-sessions" class="quick-menu-link">📅 Student Sessions</a>
       <a href="#sec-codes" class="quick-menu-link">🔑 Access Codes</a>
       <a href="#sec-students" class="quick-menu-link">🎓 Students</a>
@@ -169,6 +170,64 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       </div>
       <button type="button" class="sim-btn" id="btn-save-idle" style="margin-bottom:0.75rem;">💾 Save Auto-Logout Period</button>
       <div id="idle-msg" style="font-size:0.86rem; font-weight:700;"></div>
+    </section>
+
+    <!-- Section 1A-1: Admin-only Topic Lock / Unlock Control -->
+    <section class="dash-card" id="sec-topic-lock" style="border-left:5px solid #0E7490; display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.65rem; border-bottom:2px solid #E0A526; padding-bottom:0.45rem;">
+        <h2 style="margin:0; border:none; padding:0;">🔓 Topic Lock &amp; Sequential Access Control (Admin Only)</h2>
+        <span id="tl-mode-badge" class="mode-indicator">MODE: SEQUENTIAL LOCK</span>
+      </div>
+      <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.85rem;">
+        Control whether students must unlock Topics 2.0&ndash;5.0 sequentially (by completing sections &amp; End-of-Topic Diagnostics) or access topics freely. You can also <strong>Force Unlock</strong> or <strong>Force Lock</strong> individual topics. Staff &amp; Admin always have full access. Student browsers pick up changes within ~2 minutes (or immediately on refresh).
+      </p>
+      <div class="sim-controls" style="margin-bottom:0.85rem;">
+        <div class="sim-field" style="min-width:260px;">
+          <label for="tl-master-mode">Master Topic Access Mode</label>
+          <select id="tl-master-mode" style="font-weight:700;">
+            <option value="sequential">🔒 Sequential Lock (Students complete Topic N before Topic N+1)</option>
+            <option value="open">🔓 Open Access (Unlock All Topics 1.0 – 5.0)</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label for="tl-t2">Topic 2.0 (Electromagnetism &amp; RLC)</label>
+          <select id="tl-t2">
+            <option value="auto">Follow Master Mode (Auto)</option>
+            <option value="unlocked">🔓 Force Unlock</option>
+            <option value="locked">⛔ Force Lock</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label for="tl-t3">Topic 3.0 (Machines &amp; Drives)</label>
+          <select id="tl-t3">
+            <option value="auto">Follow Master Mode (Auto)</option>
+            <option value="unlocked">🔓 Force Unlock</option>
+            <option value="locked">⛔ Force Lock</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label for="tl-t4">Topic 4.0 (Automation &amp; Logic)</label>
+          <select id="tl-t4">
+            <option value="auto">Follow Master Mode (Auto)</option>
+            <option value="unlocked">🔓 Force Unlock</option>
+            <option value="locked">⛔ Force Lock</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label for="tl-t5">Topic 5.0 (Practical &amp; Safety)</label>
+          <select id="tl-t5">
+            <option value="auto">Follow Master Mode (Auto)</option>
+            <option value="unlocked">🔓 Force Unlock</option>
+            <option value="locked">⛔ Force Lock</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.55rem; margin-bottom:0.65rem;">
+        <button type="button" class="sim-btn" id="btn-save-topic-locks" style="background:#0B2A4A; color:#FFE6A8; font-weight:800;">💾 Save Topic Lock Settings</button>
+        <button type="button" class="sim-btn" id="btn-tl-unlock-all" style="background:#166534; color:#FFFFFF; font-weight:700;">🔓 Preset: Unlock All Topics (1–5)</button>
+        <button type="button" class="sim-btn" id="btn-tl-seq-reset" style="background:#B45309; color:#FFFFFF; font-weight:700;">🔒 Preset: Sequential Lock (Default)</button>
+      </div>
+      <div id="tl-msg" style="font-size:0.86rem; font-weight:700;"></div>
     </section>
 
     <!-- Section 1A-2: Academic Session & Semester Batch Expiry Manager -->
@@ -2001,6 +2060,10 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
                 idleInput.value = res.idle_logout_min;
                 if (window.EETAuth && window.EETAuth.setIdleMinutes) window.EETAuth.setIdleMinutes(res.idle_logout_min);
               }
+              if (res && res.ok && res.topic_locks && typeof applyTopicLockUi === 'function') {
+                applyTopicLockUi(res.topic_locks);
+                if (window.EETAuth && window.EETAuth.setTopicLocks) window.EETAuth.setTopicLocks(res.topic_locks);
+              }
             })
             .catch(() => {});
         }
@@ -2032,6 +2095,96 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           }
         });
       }
+
+      // === Admin-only Topic Lock / Unlock Control ===
+      const tlCard = document.getElementById('sec-topic-lock');
+      const tlMode = document.getElementById('tl-master-mode');
+      const tlBadge = document.getElementById('tl-mode-badge');
+      const tlSelects = {
+        '2': document.getElementById('tl-t2'),
+        '3': document.getElementById('tl-t3'),
+        '4': document.getElementById('tl-t4'),
+        '5': document.getElementById('tl-t5')
+      };
+      const tlSaveBtn = document.getElementById('btn-save-topic-locks');
+      const tlUnlockAllBtn = document.getElementById('btn-tl-unlock-all');
+      const tlSeqResetBtn = document.getElementById('btn-tl-seq-reset');
+      const tlMsg = document.getElementById('tl-msg');
+
+      function applyTopicLockUi(cfg) {
+        if (!cfg || !tlMode) return;
+        tlMode.value = cfg.mode === 'open' ? 'open' : 'sequential';
+        ['2', '3', '4', '5'].forEach(k => {
+          if (tlSelects[k]) tlSelects[k].value = (cfg.topics && cfg.topics[k]) ? cfg.topics[k] : 'auto';
+        });
+        if (tlBadge) {
+          const isOpen = tlMode.value === 'open';
+          tlBadge.textContent = isOpen ? 'MODE: OPEN ACCESS (ALL UNLOCKED)' : 'MODE: SEQUENTIAL LOCK';
+          tlBadge.style.background = isOpen ? '#DCFCE7' : '#FEF3C7';
+          tlBadge.style.color = isOpen ? '#166534' : '#92400E';
+        }
+      }
+
+      if (isAdmin && tlCard) {
+        tlCard.style.display = 'block';
+        if (window.EETAuth && window.EETAuth.getTopicLocks) {
+          applyTopicLockUi(window.EETAuth.getTopicLocks());
+        }
+      }
+
+      if (tlMode) {
+        tlMode.addEventListener('change', () => {
+          applyTopicLockUi({
+            mode: tlMode.value,
+            topics: {
+              '2': tlSelects['2'] ? tlSelects['2'].value : 'auto',
+              '3': tlSelects['3'] ? tlSelects['3'].value : 'auto',
+              '4': tlSelects['4'] ? tlSelects['4'].value : 'auto',
+              '5': tlSelects['5'] ? tlSelects['5'].value : 'auto'
+            }
+          });
+        });
+      }
+
+      async function saveTopicLocks(customCfg) {
+        if (!tlSaveBtn || !tlMsg) return;
+        const payloadCfg = customCfg || {
+          mode: tlMode ? tlMode.value : 'sequential',
+          topics: {
+            '2': tlSelects['2'] ? tlSelects['2'].value : 'auto',
+            '3': tlSelects['3'] ? tlSelects['3'].value : 'auto',
+            '4': tlSelects['4'] ? tlSelects['4'].value : 'auto',
+            '5': tlSelects['5'] ? tlSelects['5'].value : 'auto'
+          }
+        };
+        applyTopicLockUi(payloadCfg);
+        tlSaveBtn.disabled = true;
+        tlMsg.style.color = '#1F5FA8';
+        tlMsg.textContent = '⏳ Saving topic lock settings to Google Sheets...';
+        try {
+          const res = await postDashApi({
+            action: 'admin_set_topic_locks',
+            topic_locks: payloadCfg
+          });
+          if (res && res.topic_locks) {
+            applyTopicLockUi(res.topic_locks);
+            if (window.EETAuth && window.EETAuth.setTopicLocks) window.EETAuth.setTopicLocks(res.topic_locks);
+          }
+          tlMsg.style.color = '#166534';
+          tlMsg.textContent = payloadCfg.mode === 'open'
+            ? '✓ Saved! All Topics (1.0 – 5.0) are now UNLOCKED for students (subject to any individual Force Lock).'
+            : '✓ Saved! Sequential Topic Lock mode is active (subject to any individual Force Unlock/Lock).';
+        } catch (err) {
+          tlMsg.style.color = '#991B1B';
+          tlMsg.textContent = '✗ ' + err.message;
+        } finally {
+          tlSaveBtn.disabled = false;
+        }
+      }
+
+      if (tlSaveBtn) tlSaveBtn.addEventListener('click', () => saveTopicLocks());
+      if (tlUnlockAllBtn) tlUnlockAllBtn.addEventListener('click', () => saveTopicLocks({ mode: 'open', topics: { '2': 'auto', '3': 'auto', '4': 'auto', '5': 'auto' } }));
+      if (tlSeqResetBtn) tlSeqResetBtn.addEventListener('click', () => saveTopicLocks({ mode: 'sequential', topics: { '2': 'auto', '3': 'auto', '4': 'auto', '5': 'auto' } }));
 
       document.getElementById('btn-save-gs').addEventListener('click', loadDashboard);
       document.getElementById('btn-reload-all').addEventListener('click', loadDashboard);

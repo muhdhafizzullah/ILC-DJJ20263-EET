@@ -176,11 +176,46 @@
     try { localStorage.setItem(getTopicDiagStorageKey(s), JSON.stringify(store)); } catch (e) {}
   }
 
+  var TOPIC_LOCKS_KEY = 'djj20263_topic_locks_v1';
+
+  function getTopicLocks() {
+    var def = { mode: 'sequential', topics: { '2': 'auto', '3': 'auto', '4': 'auto', '5': 'auto' } };
+    try {
+      var raw = JSON.parse(localStorage.getItem(TOPIC_LOCKS_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        if (raw.mode === 'open' || raw.mode === 'sequential') def.mode = raw.mode;
+        if (raw.topics && typeof raw.topics === 'object') {
+          ['2', '3', '4', '5'].forEach(function(k) {
+            var v = String(raw.topics[k] || 'auto').toLowerCase();
+            if (v === 'unlocked' || v === 'locked' || v === 'auto') def.topics[k] = v;
+          });
+        }
+      }
+    } catch (e) {}
+    return def;
+  }
+
+  function setTopicLocks(cfgObj) {
+    if (!cfgObj || typeof cfgObj !== 'object') return;
+    var clean = { mode: (cfgObj.mode === 'open' ? 'open' : 'sequential'), topics: { '2': 'auto', '3': 'auto', '4': 'auto', '5': 'auto' } };
+    if (cfgObj.topics && typeof cfgObj.topics === 'object') {
+      ['2', '3', '4', '5'].forEach(function(k) {
+        var v = String(cfgObj.topics[k] || 'auto').toLowerCase();
+        if (v === 'unlocked' || v === 'locked' || v === 'auto') clean.topics[k] = v;
+      });
+    }
+    try { localStorage.setItem(TOPIC_LOCKS_KEY, JSON.stringify(clean)); } catch (e) {}
+  }
+
   function isTopicUnlocked(topicNum, p) {
     var n = parseInt(topicNum, 10);
     if (isNaN(n) || n <= 1) return true;
     var s = p || getSession();
     if (isStaffOrAdmin(s)) return true;
+    var locks = getTopicLocks();
+    var override = (locks.topics && locks.topics[String(n)]) || 'auto';
+    if (override === 'locked') return false;
+    if (locks.mode === 'open' || override === 'unlocked') return true;
     return isTopicSectionsComplete(n - 1, s) && isTopicDiagnosticDone(n - 1, s);
   }
 
@@ -282,10 +317,15 @@
         var nextTopicMatch = pageName.match(/^(?:topic|tutorial)([2-5])(?:_1)?\.html$/);
         if (diagPageMatch && !isStaffOrAdmin(session)) {
           var diagT = parseInt(diagPageMatch[1], 10);
-          if (diagT > 1 && !isTopicUnlocked(diagT, session)) {
+          var dLocks = getTopicLocks();
+          var dOverride = (dLocks.topics && dLocks.topics[String(diagT)]) || 'auto';
+          if (diagT > 1 && dOverride === 'locked') {
+            window.location.replace('index.html?topic_locked=' + diagT);
+            allowed = false;
+          } else if (diagT > 1 && !isTopicUnlocked(diagT, session)) {
             window.location.replace('topic' + (diagT - 1) + '.html?need_sections=1');
             allowed = false;
-          } else if (!isTopicSectionsComplete(diagT, session)) {
+          } else if (dLocks.mode !== 'open' && dOverride !== 'unlocked' && !isTopicSectionsComplete(diagT, session)) {
             window.location.replace('topic' + diagT + '.html?need_sections=1');
             allowed = false;
           } else {
@@ -293,7 +333,14 @@
           }
         } else if (nextTopicMatch && !isStaffOrAdmin(session)) {
           var reqTopic = parseInt(nextTopicMatch[1], 10);
-          if (!isTopicSectionsComplete(reqTopic - 1, session)) {
+          var tLocks = getTopicLocks();
+          var tOverride = (tLocks.topics && tLocks.topics[String(reqTopic)]) || 'auto';
+          if (tOverride === 'locked') {
+            window.location.replace('index.html?topic_locked=' + reqTopic);
+            allowed = false;
+          } else if (tLocks.mode === 'open' || tOverride === 'unlocked') {
+            allowed = true;
+          } else if (!isTopicSectionsComplete(reqTopic - 1, session)) {
             window.location.replace('topic' + (reqTopic - 1) + '.html?need_sections=1');
             allowed = false;
           } else if (!isTopicDiagnosticDone(reqTopic - 1, session)) {
@@ -334,16 +381,19 @@
       if (isIdleExpired()) idleLogout();
     }, 30000);
 
-    // Refresh the admin-set idle period from Google Sheets at most every 10 minutes
+    // Refresh admin-set idle period & topic lock settings from Google Sheets every 2 minutes
     try {
       var syncedAt = parseInt(localStorage.getItem(IDLE_SYNC_KEY), 10) || 0;
       var apiUrl = getApiUrl();
-      if (apiUrl && apiUrl.indexOf('https://script.google.com/') === 0 && (Date.now() - syncedAt) > 600000 && window.fetch) {
+      if (apiUrl && apiUrl.indexOf('https://script.google.com/') === 0 && (Date.now() - syncedAt) > 120000 && window.fetch) {
         localStorage.setItem(IDLE_SYNC_KEY, String(Date.now()));
         fetch(apiUrl + '?action=get_settings')
           .then(function(r) { return r.json(); })
           .then(function(res) {
-            if (res && res.ok && res.idle_logout_min) setIdleMinutes(res.idle_logout_min);
+            if (res && res.ok) {
+              if (res.idle_logout_min) setIdleMinutes(res.idle_logout_min);
+              if (res.topic_locks) setTopicLocks(res.topic_locks);
+            }
           })
           .catch(function() {});
       }
@@ -353,6 +403,8 @@
   window.EETAuth = {
     getIdleMinutes: getIdleMinutes,
     setIdleMinutes: setIdleMinutes,
+    getTopicLocks: getTopicLocks,
+    setTopicLocks: setTopicLocks,
     touchActivity: touchActivity,
     getSession: getSession,
     setSession: setSession,

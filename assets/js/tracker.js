@@ -457,17 +457,23 @@ const EETTracker = (function() {
 
       // Mark locked topics (Topic 2-5) clearly with 🔒 & notification for students (keeps all menus visible and explains how to unlock)
       if (typeof window !== 'undefined' && window.EETAuth && !isStaffOrAdmin()) {
+        const topicLocks = (typeof window.EETAuth.getTopicLocks === 'function')
+          ? window.EETAuth.getTopicLocks()
+          : { mode: 'sequential', topics: {} };
         let lockedCount = 0;
         let highestUnlocked = 1;
         for (let tn = 2; tn <= 5; tn++) {
           const unlocked = window.EETAuth.isTopicUnlocked(tn);
+          const isForceLocked = topicLocks && topicLocks.topics && topicLocks.topics[String(tn)] === 'locked';
           if (unlocked) {
             highestUnlocked = tn;
           } else {
             lockedCount++;
             document.querySelectorAll(`a[href="topic${tn}.html"]`).forEach(a => {
               a.setAttribute('aria-disabled', 'true');
-              a.title = `Locked: Complete Topic ${highestUnlocked}.0 activities, tasks, quizzes & Diagnostic first`;
+              a.title = isForceLocked
+                ? `Locked by Lecturer: Topic ${tn}.0 is not yet released`
+                : `Locked: Complete Topic ${highestUnlocked}.0 activities, tasks, quizzes & Diagnostic first`;
               const li = a.closest('li');
               if (li && li.closest('.nav-links')) {
                 if (!a.dataset.lockLabeled) {
@@ -484,7 +490,9 @@ const EETTracker = (function() {
                   const pill = document.createElement('div');
                   pill.className = 'topic-lock-pill';
                   pill.style.cssText = 'margin-top:0.55rem; display:inline-block; background:#FEF3C7; color:#92400E; border:1px solid #F59E0B; border-radius:6px; padding:3px 9px; font-size:0.74rem; font-weight:800;';
-                  pill.textContent = `🔒 Locked — Complete Topic ${tn - 1}.0 first`;
+                  pill.textContent = isForceLocked
+                    ? `⛔ Locked by Lecturer`
+                    : `🔒 Locked — Complete Topic ${tn - 1}.0 first`;
                   a.appendChild(pill);
                 }
               } else {
@@ -495,14 +503,43 @@ const EETTracker = (function() {
                 a.dataset.lockBound = '1';
                 a.addEventListener('click', (ev) => {
                   ev.preventDefault();
-                  showTopicLockToast(tn, highestUnlocked);
+                  if (isForceLocked) {
+                    let toast = document.getElementById('eet-lock-toast');
+                    if (!toast) {
+                      toast = document.createElement('div');
+                      toast.id = 'eet-lock-toast';
+                      toast.style.cssText = 'position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:9999; max-width:92vw; width:500px; background:#0B2A4A; color:#FFFFFF; border:2px solid #F59E0B; border-radius:12px; padding:0.9rem 1.15rem; box-shadow:0 12px 32px rgba(11,42,74,0.38); font-size:0.88rem; line-height:1.45;';
+                      document.body.appendChild(toast);
+                    }
+                    toast.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;"><div><strong style="color:#FDE68A; font-size:0.93rem;">⛔ Topic ${tn}.0 is Locked by Lecturer</strong><br>Your lecturer has temporarily locked <strong>Topic ${tn}.0</strong>. Please wait until it is unlocked in class.</div><button type="button" onclick="this.closest('#eet-lock-toast').style.display='none'" style="background:rgba(255,255,255,0.16); color:#FFF; border:none; border-radius:6px; padding:2px 8px; font-weight:800; cursor:pointer;">✕</button></div>`;
+                    toast.style.display = 'block';
+                    clearTimeout(toast._hideTimer);
+                    toast._hideTimer = setTimeout(() => { toast.style.display = 'none'; }, 6000);
+                  } else {
+                    showTopicLockToast(tn, highestUnlocked);
+                  }
                 });
               }
             });
           }
         }
 
-        // Hub notice on index.html
+        // Redirect notice if student tried to open a lecturer-locked topic
+        try {
+          const urlLocked = new URLSearchParams(window.location.search).get('topic_locked');
+          if (urlLocked) {
+            const grid = document.querySelector('.topics-grid');
+            if (grid && !document.getElementById('hub-force-lock-notice')) {
+              const fn = document.createElement('div');
+              fn.id = 'hub-force-lock-notice';
+              fn.style.cssText = 'background:#FEF2F2; border:1.5px solid #FCA5A5; border-left:5px solid #DC2626; color:#7F1D1D; padding:0.85rem 1.05rem; border-radius:9px; font-size:0.88rem; font-weight:700; margin-bottom:0.85rem;';
+              fn.textContent = `⛔ Topic ${urlLocked}.0 is currently locked by your lecturer. Please check back once your lecturer unlocks it.`;
+              grid.parentNode.insertBefore(fn, grid);
+            }
+          }
+        } catch (e) {}
+
+        // Hub notice on index.html (only when topics are locked)
         if (lockedCount > 0) {
           const grid = document.querySelector('.topics-grid');
           if (grid && !document.getElementById('hub-chain-hint')) {
@@ -514,8 +551,8 @@ const EETTracker = (function() {
           }
         }
 
-        // Persistent progression notice on active Topic 1-4 pages
-        if (topicId && Number(topicId) >= 1 && Number(topicId) < 5) {
+        // Persistent progression notice on active Topic 1-4 pages (hidden when Admin sets Open Access)
+        if (topicId && Number(topicId) >= 1 && Number(topicId) < 5 && topicLocks.mode !== 'open') {
           const mainEl = document.getElementById('main-content') || document.querySelector('main');
           if (mainEl && !document.getElementById('student-unlock-notice')) {
             const banner = document.createElement('div');

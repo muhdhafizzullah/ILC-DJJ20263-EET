@@ -346,12 +346,35 @@ const html = `${getHead('Student Progress Matrix & Class Analytics', extraCss)}
         return 'Self-Study';
       }
 
-      function formatLastLogin(raw) {
+      function formatMyTimestamp(raw, includeSec) {
         if (!raw) return '';
-        const d = new Date(raw);
-        if (isNaN(d.getTime())) return String(raw).slice(0, 16);
-        const pad = n => String(n).padStart(2, '0');
-        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+        const s = String(raw).trim();
+        if (!s) return '';
+        if (/^\\d{4}-\\d{2}-\\d{2}\\s+\\d{2}:\\d{2}(:\\d{2})?$/.test(s)) {
+          return includeSec ? s : s.slice(0, 16);
+        }
+        const d = new Date(s);
+        if (isNaN(d.getTime())) return s.slice(0, includeSec ? 19 : 16);
+        try {
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Kuala_Lumpur',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            hour12: false
+          }).formatToParts(d);
+          const getP = t => (parts.find(p => p.type === t) || {}).value || '00';
+          const hh = getP('hour') === '24' ? '00' : getP('hour');
+          return includeSec
+            ? (getP('year') + '-' + getP('month') + '-' + getP('day') + ' ' + hh + ':' + getP('minute') + ':' + getP('second'))
+            : (getP('year') + '-' + getP('month') + '-' + getP('day') + ' ' + hh + ':' + getP('minute'));
+        } catch (e) {
+          const pad = n => String(n).padStart(2, '0');
+          return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+        }
+      }
+
+      function formatLastLogin(raw) {
+        return formatMyTimestamp(raw, false);
       }
 
       function buildStudentMatrixData() {
@@ -621,7 +644,7 @@ const html = `${getHead('Student Progress Matrix & Class Analytics', extraCss)}
             const progTxt = (l.progress !== '' && l.progress != null) ? (l.progress + '% progress') : '';
             return '<div class="tl-item' + (flagged ? ' tl-flagged' : '') + '">' +
               '<div class="tl-meta">' +
-                '<span>🕒 ' + escHtml(l.timestamp || 'Unknown time') + '</span>' +
+                '<span>🕒 ' + escHtml(formatMyTimestamp(l.timestamp, true) || 'Unknown time') + '</span>' +
                 '<span class="t-pill ' + (flagged ? 't-pill-warn' : 't-pill-low') + '">' + escHtml(kind) + '</span>' +
                 '<span>' + escHtml(l.topic || '-') + '</span>' +
               '</div>' +

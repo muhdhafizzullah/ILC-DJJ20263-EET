@@ -778,6 +778,28 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
         return new Date().toISOString().slice(0, 10);
       }
 
+      function formatMyTimestamp(raw) {
+        if (!raw) return '-';
+        const s = String(raw).trim();
+        if (!s) return '-';
+        if (/^\\d{4}-\\d{2}-\\d{2}\\s+\\d{2}:\\d{2}(:\\d{2})?$/.test(s)) return s;
+        const d = new Date(s);
+        if (isNaN(d.getTime())) return s;
+        try {
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Kuala_Lumpur',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            hour12: false
+          }).formatToParts(d);
+          const getP = t => (parts.find(p => p.type === t) || {}).value || '00';
+          const hh = getP('hour') === '24' ? '00' : getP('hour');
+          return \`\${getP('year')}-\${getP('month')}-\${getP('day')} \${hh}:\${getP('minute')}:\${getP('second')}\`;
+        } catch (e) {
+          return s;
+        }
+      }
+
       function toLocalDatetimeInputVal(rawIso) {
         const ms = Date.parse(String(rawIso || ''));
         const d = isNaN(ms) ? new Date(Date.now() + 24 * 3600000) : new Date(ms);
@@ -1802,7 +1824,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             const progDisplay = String(r.progress == null ? '' : r.progress).includes('%') ? r.progress : (r.progress + '%');
             return \`
             <tr>
-              <td>\${escHtml(r.timestamp || '-')}</td><td><strong>\${escHtml(String(r.matric || '').toUpperCase())}</strong></td>
+              <td style="white-space:nowrap;">\${escHtml(formatMyTimestamp(r.timestamp))}</td><td><strong>\${escHtml(String(r.matric || '').toUpperCase())}</strong></td>
               <td>\${escHtml(String(r.name || '').toUpperCase())}</td><td>\${escHtml(String(r.studentClass || '').toUpperCase())}</td>
               <td>\${escHtml(r.topic)}</td><td>\${escHtml(progDisplay)}</td><td><strong>\${escHtml(r.score)}</strong></td>
             </tr>\`;
@@ -1855,7 +1877,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           if (st === 'UNANSWERED') { bg = '#FEF3C7'; fg = '#92400E'; }
           else if (st.indexOf('BLOCKED') === 0) { bg = '#FEE2E2'; fg = '#991B1B'; }
           return \`<tr>
-            <td style="white-space:nowrap; font-size:0.8rem;">\${escHtml(l.timestamp || '-')}</td>
+            <td style="white-space:nowrap; font-size:0.8rem;">\${escHtml(formatMyTimestamp(l.timestamp))}</td>
             <td><strong>\${escHtml(String(l.matric || 'GUEST').toUpperCase())}</strong><br><span style="font-size:0.78rem; color:#475569;">\${escHtml(String(l.name || '').toUpperCase())}\${l.studentClass ? (' (' + escHtml(String(l.studentClass).toUpperCase()) + ')') : ''}</span></td>
             <td style="font-size:0.8rem;">\${escHtml(l.page || '-')}</td>
             <td style="max-width:260px; font-weight:600; color:#0F172A;">\${escHtml(l.question || '-')}</td>
@@ -1925,7 +1947,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             ? '<strong>' + escHtml(String(l.matchedName).toUpperCase()) + '</strong>' + (l.matchedClass ? ('<br><span style="font-size:0.78rem; color:#475569;">' + escHtml(String(l.matchedClass).toUpperCase()) + '</span>') : '')
             : '<span style="color:#94A3B8; font-size:0.8rem;">-</span>';
           return \`<tr>
-            <td style="white-space:nowrap; font-size:0.8rem;">\${escHtml(l.timestamp || '-')}</td>
+            <td style="white-space:nowrap; font-size:0.8rem;">\${escHtml(formatMyTimestamp(l.timestamp))}</td>
             <td style="font-size:0.8rem; font-weight:700;">\${escHtml(l.action || 'login')}</td>
             <td style="font-family:monospace; font-size:0.84rem; font-weight:700; color:#0B2A4A;">\${escHtml(l.identifier || '-')}</td>
             <td><span style="background:\${bg}; color:\${fg}; padding:2px 8px; border-radius:999px; font-weight:700; font-size:0.73rem;">\${escHtml(st)}</span></td>
@@ -1943,7 +1965,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           if (!allLoginLogs.length) return alert('No login logs to export yet.');
           const rows = [['Timestamp', 'Action', 'Identifier', 'Status', 'Reason', 'Matched Name', 'Matched Class', 'Role']];
           allLoginLogs.forEach(l => {
-            rows.push([l.timestamp || '', l.action || '', l.identifier || '', l.status || '', l.reason || '', l.matchedName || '', l.matchedClass || '', l.role || '']);
+            rows.push([formatMyTimestamp(l.timestamp), l.action || '', l.identifier || '', l.status || '', l.reason || '', l.matchedName || '', l.matchedClass || '', l.role || '']);
           });
           const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\\n');
           const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1959,7 +1981,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
           if (!allChatbotLogs.length) return alert('No chatbot logs to export yet.');
           const rows = [['Timestamp', 'Email', 'Name', 'Matric', 'Class', 'Page', 'Question', 'Status', 'Matched Topic', 'Bot Reply Summary']];
           allChatbotLogs.forEach(l => {
-            rows.push([l.timestamp || '', l.email || '', l.name || '', l.matric || '', l.studentClass || '', l.page || '', l.question || '', l.status || '', l.matchedTopic || '', l.botReply || '']);
+            rows.push([formatMyTimestamp(l.timestamp), l.email || '', l.name || '', l.matric || '', l.studentClass || '', l.page || '', l.question || '', l.status || '', l.matchedTopic || '', l.botReply || '']);
           });
           const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\\n');
           const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2233,7 +2255,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
             const pct = extractPctFromRec(r.progress, r.score);
             if (pct > recByMatric[mat].topics[tn]) recByMatric[mat].topics[tn] = pct;
           }
-          if (r.timestamp) recByMatric[mat].lastTs = String(r.timestamp);
+          if (r.timestamp) recByMatric[mat].lastTs = formatMyTimestamp(r.timestamp);
         });
 
         let activeCount = 0;
@@ -2391,7 +2413,7 @@ const html = `${getHead('Admin Dashboard (Admin Only)', extraCss)}
       document.getElementById('btn-export-records-csv').addEventListener('click', () => {
         if (allRecords.length === 0) { alert('No progress or quiz records to export.'); return; }
         const header = 'Submitted At,Matric No,Student Name,Class,Topic,Progress (%),Score';
-        const lines = allRecords.map(r => [r.timestamp || '', r.matric, '"' + String(r.name).replace(/"/g, '""') + '"', r.studentClass || '', '"' + String(r.topic).replace(/"/g, '""') + '"', r.progress, '"' + String(r.score).replace(/"/g, '""') + '"'].join(','));
+        const lines = allRecords.map(r => [formatMyTimestamp(r.timestamp), r.matric, '"' + String(r.name).replace(/"/g, '""') + '"', r.studentClass || '', '"' + String(r.topic).replace(/"/g, '""') + '"', r.progress, '"' + String(r.score).replace(/"/g, '""') + '"'].join(','));
         const blob = new Blob([header + '\\n' + lines.join('\\n')], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);

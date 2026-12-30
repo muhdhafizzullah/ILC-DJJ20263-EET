@@ -604,6 +604,19 @@ function getTopicLocks_() {
   return sanitizeTopicLocks_(null);
 }
 
+function toMyTs_(val) {
+  if (val === null || val === undefined || val === '') return '';
+  if (Object.prototype.toString.call(val) === '[object Date]') {
+    return isNaN(val.getTime()) ? '' : Utilities.formatDate(val, 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss');
+  }
+  var s = String(val).trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(s)) return s.replace('T', ' ');
+  var ms = Date.parse(s);
+  if (!isNaN(ms)) return Utilities.formatDate(new Date(ms), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm:ss');
+  return s;
+}
+
 function doGet(e) {
   try {
     var s = getSheets_();
@@ -640,7 +653,7 @@ function doGet(e) {
       var diagnostics = [];
       for (var di = 1; di < dRows.length; di++) {
         diagnostics.push({
-          timestamp: dRows[di][0],
+          timestamp: toMyTs_(dRows[di][0]),
           matric: dRows[di][1],
           name: dRows[di][2],
           studentClass: dRows[di][3],
@@ -658,7 +671,7 @@ function doGet(e) {
       var cbStart = Math.max(1, cbRows.length - 500);
       for (var ci = cbRows.length - 1; ci >= cbStart; ci--) {
         chatbotLogs.push({
-          timestamp: cbRows[ci][0],
+          timestamp: toMyTs_(cbRows[ci][0]),
           email: cbRows[ci][1],
           name: cbRows[ci][2],
           matric: cbRows[ci][3],
@@ -688,8 +701,8 @@ function doGet(e) {
           matric: uRows[i][5],
           studentClass: uRows[i][6],
           status: uRows[i][8],
-          registeredAt: uRows[i][9],
-          lastActive: uRows[i][10],
+          registeredAt: toMyTs_(uRows[i][9]),
+          lastActive: toMyTs_(uRows[i][10]),
           accessCode: uRows[i][11]
         });
       }
@@ -697,7 +710,7 @@ function doGet(e) {
       var records = [];
       for (var j = 1; j < rRows.length; j++) {
         records.push({
-          timestamp: rRows[j][0],
+          timestamp: toMyTs_(rRows[j][0]),
           matric: rRows[j][1],
           name: rRows[j][2],
           studentClass: rRows[j][3],
@@ -730,7 +743,7 @@ function doGet(e) {
       var cbStartIdx = Math.max(1, cbAll.length - 300);
       for (var cbi = cbAll.length - 1; cbi >= cbStartIdx; cbi--) {
         chatbotLogs.push({
-          timestamp: cbAll[cbi][0],
+          timestamp: toMyTs_(cbAll[cbi][0]),
           email: cbAll[cbi][1],
           name: cbAll[cbi][2],
           matric: cbAll[cbi][3],
@@ -748,7 +761,7 @@ function doGet(e) {
       var llStartIdx = Math.max(1, llAll.length - 300);
       for (var lli = llAll.length - 1; lli >= llStartIdx; lli--) {
         loginLogs.push({
-          timestamp: llAll[lli][0],
+          timestamp: toMyTs_(llAll[lli][0]),
           action: llAll[lli][1],
           identifier: llAll[lli][2],
           status: llAll[lli][3],
@@ -770,7 +783,7 @@ function doGet(e) {
       for (var m = 1; m < rRows2.length; m++) {
         if (String(rRows2[m][1]).trim().toUpperCase() === matricParam) {
           myRecords.push({
-            timestamp: rRows2[m][0], topic: rRows2[m][4], progress: rRows2[m][5], score: rRows2[m][6]
+            timestamp: toMyTs_(rRows2[m][0]), topic: rRows2[m][4], progress: rRows2[m][5], score: rRows2[m][6]
           });
         }
       }
@@ -905,7 +918,7 @@ function doPost(e) {
           return out_({ ok: false, expired: true, error: batchInfo.error });
         }
       }
-      s.u.getRange(found.rowIndex, 11).setValue(nowIso);
+      s.u.getRange(found.rowIndex, 11).setValue(nowMy);
       var sessToken = isStaffLogin ? issueSession_(found.row) : '';
       logAuthAttempt_(s.loginLogs, nowMy, 'login', idf, 'SUCCESS', 'Login OK', found.row);
       return out_({
@@ -1333,7 +1346,7 @@ function doPost(e) {
         usersA.push({
           email: uRowsA[ua][0], role: uRowsA[ua][3], name: uRowsA[ua][4],
           matric: uRowsA[ua][5], studentClass: uRowsA[ua][6], status: uRowsA[ua][8],
-          registeredAt: uRowsA[ua][9], lastActive: uRowsA[ua][10], accessCode: uRowsA[ua][11]
+          registeredAt: toMyTs_(uRowsA[ua][9]), lastActive: toMyTs_(uRowsA[ua][10]), accessCode: uRowsA[ua][11]
         });
       }
       return out_({ ok: true, users: usersA, students: usersA });
@@ -1345,7 +1358,7 @@ function doPost(e) {
       var recsA = [];
       for (var ra = 1; ra < rRowsA.length; ra++) {
         recsA.push({
-          timestamp: rRowsA[ra][0], matric: rRowsA[ra][1], name: rRowsA[ra][2],
+          timestamp: toMyTs_(rRowsA[ra][0]), matric: rRowsA[ra][1], name: rRowsA[ra][2],
           studentClass: rRowsA[ra][3], topic: rRowsA[ra][4], progress: rRowsA[ra][5], score: rRowsA[ra][6]
         });
       }

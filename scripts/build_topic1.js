@@ -743,13 +743,26 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             </div>
           </div>
 
-          <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-left:4px solid #1E40AF; border-radius:8px; padding:0.75rem 0.95rem; margin:0 0 1rem; font-size:0.86rem; color:#1E293B;">
-            <strong style="color:#0B2A4A; display:block; margin-bottom:0.35rem;">💡 Why Do Engineers Use Radians (rad/s) Instead of Degrees (&deg;) in &omega; = 2&pi;f?</strong>
-            <ol style="margin:0 0 0 1.2rem; padding:0; line-height:1.6;">
-              <li><strong>Direct Link to Rotation &amp; Mechanical Power:</strong> One full generator shaft revolution equals <strong>2&pi; rad (360&deg;)</strong>. Radians connect angular speed directly to linear velocity (<em>v = r&omega;</em>) and shaft power (<em>P = &tau;&omega;</em>) with no extra conversion constants.</li>
-              <li><strong>Clean AC Circuit Equations:</strong> Reactance formulas (<em>X<sub>L</sub> = &omega;L = 2&pi;fL</em> and <em>X<sub>C</sub> = 1/(&omega;C)</em>) come from calculus (<em>d/dt [sin(&omega;t)] = &omega; cos(&omega;t)</em>), which is <strong>only true in radians</strong> — using degrees would add an extra <em>&pi;/180</em> factor into every formula!</li>
-              <li><strong>Casio fx-570EX Tip:</strong> When calculating <em>sin(&omega;t)</em> directly, use <strong>RAD</strong> mode — or convert radians to degrees first (<em>&deg; = rad &times; 180/&pi;</em>; e.g., at <em>t = 5 ms</em>, <em>314.16 &times; 0.005 = 1.571 rad = 90&deg;</em>) if staying in <strong>DEG</strong> mode.</li>
+          <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-left:4px solid #1E40AF; border-radius:8px; padding:0.85rem 1rem; margin:0 0 1rem; font-size:0.86rem; color:#1E293B;">
+            <strong style="color:#0B2A4A; display:block; margin-bottom:0.35rem; font-size:0.92rem;">💡 Why Do Engineers Use Radians (rad/s) Instead of Degrees (&deg;/s) in &omega; = 2&pi;f?</strong>
+            <p style="margin:0 0 0.55rem; color:#334155;">Radians keep angular frequency (<strong>&omega;</strong>) directly tied to linear speed, energy, and AC wave derivatives without extra conversion factors. If you used degrees per second (<em>&omega;<sub>deg</sub> = 360f</em>), every major physics and engineering equation would break unless you inserted a <strong>&pi;/180</strong> correction factor:</p>
+            <ol style="margin:0 0 0.65rem 1.2rem; padding:0; line-height:1.6;">
+              <li><strong>Clean Velocity &amp; Acceleration (Spinning Motors):</strong> In radians, tangential speed is simply <em>v = &omega;r</em> and centripetal acceleration is <em>a = &omega;<sup>2</sup>r</em> (and shaft power <em>P = &tau;&omega;</em>) — no messy <em>&pi;/180</em> multipliers.</li>
+              <li><strong>Clean Wave &amp; AC Circuit Equations:</strong> Inductive reactance (<em>X<sub>L</sub> = &omega;L</em>), capacitive reactance (<em>X<sub>C</sub> = 1/(&omega;C)</em>), resonance (<em>&omega;<sub>0</sub> = 1/&radic;(LC)</em>), and rate of change (<em>d/dt [sin(&omega;t)] = &omega; cos(&omega;t)</em>) only hold cleanly in <strong>radians</strong>.</li>
+              <li><strong>Natural Match with Phasors (Euler's Formula):</strong> AC phasor notation <em>e<sup>j&omega;t</sup> = cos(&omega;t) + j sin(&omega;t)</em> works naturally only when <em>&omega;t</em> is in radians.</li>
             </ol>
+            <div class="eet-table-wrap" style="margin:0 0 0.6rem;">
+              <table class="eet-table" style="font-size:0.83rem;">
+                <thead><tr><th>Engineering Formula</th><th>Using &omega; (rad/s) — Clean &amp; Standard</th><th>If Using &deg;/s — Extra &pi;/180 Factor Needed</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Linear Speed (Motor Rotor)</strong></td><td><strong><em>v = &omega;r</em></strong></td><td><em>v = (&pi;/180) &middot; &omega;<sub>deg</sub> r</em></td></tr>
+                  <tr><td><strong>Centripetal Acceleration</strong></td><td><strong><em>a = &omega;<sup>2</sup>r</em></strong></td><td><em>a = (&pi;/180)<sup>2</sup> &middot; &omega;<sub>deg</sub><sup>2</sup> r</em></td></tr>
+                  <tr><td><strong>Resonant Frequency</strong></td><td><strong><em>&omega;<sub>0</sub> = 1 / &radic;(LC)</em></strong></td><td><em>&omega;<sub>0,deg</sub> = 180 / (&pi;&radic;(LC))</em></td></tr>
+                  <tr><td><strong>Euler's AC Phasor</strong></td><td><strong><em>e<sup>j&omega;t</sup></em></strong></td><td><em>e<sup>j(&pi;/180)&omega;<sub>deg</sub>t</sup></em></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="font-size:0.82rem; color:#1E40AF; font-weight:600;">🧮 <strong>Casio fx-570EX Tip:</strong> When calculating <em>sin(&omega;t)</em> directly, use <strong>RAD</strong> mode — or convert radians to degrees first (<em>&deg; = rad &times; 180/&pi;</em>; e.g., at <em>t = 5 ms</em>, <em>314.16 &times; 0.005 = 1.571 rad = 90&deg;</em>) if staying in <strong>DEG</strong> mode.</div>
           </div>
 
           <div class="eet-table-wrap">

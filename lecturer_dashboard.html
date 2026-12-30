@@ -243,42 +243,44 @@
       <p style="font-size:0.9rem; color:#4A5B70; margin-bottom:0.85rem;">
         Control whether students must unlock Topics 2.0&ndash;5.0 sequentially (by completing sections &amp; End-of-Topic Diagnostics) or access topics freely. You can also <strong>Force Unlock</strong> or <strong>Force Lock</strong> individual topics. Staff &amp; Admin always have full access. Student browsers pick up changes within ~2 minutes (or immediately on refresh).
       </p>
-      <div class="sim-controls" style="margin-bottom:0.85rem;">
-        <div class="sim-field" style="min-width:260px;">
+      <div style="margin-bottom:0.75rem; max-width:520px;">
+        <div class="sim-field" style="margin:0;">
           <label for="tl-master-mode">Master Topic Access Mode</label>
-          <select id="tl-master-mode" style="font-weight:700;">
-            <option value="sequential">🔒 Sequential Lock (Students complete Topic N before Topic N+1)</option>
+          <select id="tl-master-mode" style="font-weight:700; width:100%;">
+            <option value="sequential">🔒 Sequential Lock (Complete Topic N before Topic N+1)</option>
             <option value="open">🔓 Open Access (Unlock All Topics 1.0 – 5.0)</option>
           </select>
         </div>
-        <div class="sim-field">
-          <label for="tl-t2">Topic 2.0 (Electromagnetism &amp; RLC)</label>
-          <select id="tl-t2">
-            <option value="auto">Follow Master Mode (Auto)</option>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.75rem; align-items:end; margin-bottom:0.9rem;">
+        <div class="sim-field" style="margin:0;">
+          <label for="tl-t2">Topic 2.0 - Electromagnetism</label>
+          <select id="tl-t2" style="width:100%;">
+            <option value="auto">Follow Master (Auto)</option>
             <option value="unlocked">🔓 Force Unlock</option>
             <option value="locked">⛔ Force Lock</option>
           </select>
         </div>
-        <div class="sim-field">
-          <label for="tl-t3">Topic 3.0 (Machines &amp; Drives)</label>
-          <select id="tl-t3">
-            <option value="auto">Follow Master Mode (Auto)</option>
+        <div class="sim-field" style="margin:0;">
+          <label for="tl-t3">Topic 3.0 - Machines &amp; Drives</label>
+          <select id="tl-t3" style="width:100%;">
+            <option value="auto">Follow Master (Auto)</option>
             <option value="unlocked">🔓 Force Unlock</option>
             <option value="locked">⛔ Force Lock</option>
           </select>
         </div>
-        <div class="sim-field">
-          <label for="tl-t4">Topic 4.0 (Automation &amp; Logic)</label>
-          <select id="tl-t4">
-            <option value="auto">Follow Master Mode (Auto)</option>
+        <div class="sim-field" style="margin:0;">
+          <label for="tl-t4">Topic 4.0 - Automation &amp; Logic</label>
+          <select id="tl-t4" style="width:100%;">
+            <option value="auto">Follow Master (Auto)</option>
             <option value="unlocked">🔓 Force Unlock</option>
             <option value="locked">⛔ Force Lock</option>
           </select>
         </div>
-        <div class="sim-field">
-          <label for="tl-t5">Topic 5.0 (Practical &amp; Safety)</label>
-          <select id="tl-t5">
-            <option value="auto">Follow Master Mode (Auto)</option>
+        <div class="sim-field" style="margin:0;">
+          <label for="tl-t5">Topic 5.0 - Practical &amp; Safety</label>
+          <select id="tl-t5" style="width:100%;">
+            <option value="auto">Follow Master (Auto)</option>
             <option value="unlocked">🔓 Force Unlock</option>
             <option value="locked">⛔ Force Lock</option>
           </select>

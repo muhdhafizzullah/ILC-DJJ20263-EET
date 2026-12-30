@@ -13,6 +13,29 @@ function drawNode(x, y) {
   return `<circle cx="${x}" cy="${y}" r="3.6" fill="#0B2A4A"/>`;
 }
 
+/**
+ * Pure-SVG animated current-flow dots along each branch path (top terminal -> branch -> bottom terminal).
+ * Uses native <animateMotion> so it runs at 60 fps with zero JS overhead and works inside Fullscreen Lightbox.
+ */
+function drawCurrentFlowAnim(paths, isAc) {
+  if (!paths || !paths.length) return '';
+  const dur = 3.2;
+  const count = 3;
+  let out = '<g class="eet-current-flow" pointer-events="none">';
+  paths.forEach((p, bIdx) => {
+    const color = bIdx === 0 ? '#EF4444' : (bIdx === 1 ? '#F97316' : '#0EA5E9');
+    for (let i = 0; i < count; i++) {
+      const begin = (-((i + bIdx * 0.33) * (dur / count))).toFixed(2) + 's';
+      out += `<circle r="3.5" fill="${color}" stroke="#FFFFFF" stroke-width="1.15" opacity="0.95"><animateMotion dur="${dur}s" repeatCount="indefinite" begin="${begin}" path="${p}"/></circle>`;
+    }
+  });
+  if (isAc) {
+    out += '<text x="12" y="16" font-size="8.8" font-weight="800" fill="#DC2626">● Live Current Path</text>';
+  }
+  out += '</g>';
+  return out;
+}
+
 function drawArrowH(x1, x2, y, label, labelDy = -7) {
   const dir = x2 >= x1 ? 1 : -1;
   const tipX = x2;
@@ -193,6 +216,9 @@ function svgSeries({ source, comps, currentLabel, title, caption }) {
   if (currentLabel) {
     body += drawArrowH(xL + 8, startX - 6, yT - 13, currentLabel, -5);
   }
+  if (source && source.type !== 'terminals') {
+    body += drawCurrentFlowAnim([`M ${xL} ${yT} L ${xR} ${yT} L ${xR} ${yB} L ${xL} ${yB}`], source.type === 'ac');
+  }
   return wrapDiagram(W, H, title || 'Series Circuit Schematic', body, caption);
 }
 
@@ -223,6 +249,10 @@ function svgParallel({ source, branches, currentLabel, title, caption }) {
       body += drawArrowV(bx - 12, yT + 10, yT + 38, b.current, 'left');
     }
   });
+
+  if (source && source.type !== 'terminals') {
+    body += drawCurrentFlowAnim(xs.map(bx => `M ${xL} ${yT} L ${bx} ${yT} L ${bx} ${yB} L ${xL} ${yB}`), source.type === 'ac');
+  }
 
   return wrapDiagram(W, H, title || 'Parallel Circuit Schematic', body, caption);
 }
@@ -261,6 +291,10 @@ function svgSeriesParallel({ source, seriesComps, parallelBranches, currentLabel
     if (b.current) body += drawArrowV(bx - 12, yT + 10, yT + 38, b.current, 'left');
   });
 
+  if (source && source.type !== 'terminals') {
+    body += drawCurrentFlowAnim(pXs.map(bx => `M ${xL} ${yT} L ${bx} ${yT} L ${bx} ${yB} L ${xL} ${yB}`), source.type === 'ac');
+  }
+
   return wrapDiagram(W, H, title || 'Series-Parallel Circuit Schematic', body, caption);
 }
 
@@ -293,6 +327,13 @@ function svgParallelSeries({ source, branchA, branchB, currentLabel, title, capt
   body += drawCompV(branchB.c1, xB, yT, yM, 'right');
   body += drawCompV(branchB.c2, xB, yM, yB, 'right');
   if (branchB.current) body += drawArrowV(xB - 16, yT + 4, yT + 18, branchB.current, 'left');
+
+  if (source && source.type !== 'terminals') {
+    body += drawCurrentFlowAnim([
+      `M ${xL} ${yT} L ${xA} ${yT} L ${xA} ${yB} L ${xL} ${yB}`,
+      `M ${xL} ${yT} L ${xB} ${yT} L ${xB} ${yB} L ${xL} ${yB}`
+    ], source.type === 'ac');
+  }
 
   return wrapDiagram(W, H, title || 'Parallel-Series Circuit Schematic', body, caption);
 }

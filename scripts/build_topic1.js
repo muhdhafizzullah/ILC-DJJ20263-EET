@@ -743,6 +743,15 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
             </div>
           </div>
 
+          <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-left:4px solid #1E40AF; border-radius:8px; padding:0.75rem 0.95rem; margin:0 0 1rem; font-size:0.86rem; color:#1E293B;">
+            <strong style="color:#0B2A4A; display:block; margin-bottom:0.35rem;">💡 Why Do Engineers Use Radians (rad/s) Instead of Degrees (&deg;) in &omega; = 2&pi;f?</strong>
+            <ol style="margin:0 0 0 1.2rem; padding:0; line-height:1.6;">
+              <li><strong>Direct Link to Rotation &amp; Mechanical Power:</strong> One full generator shaft revolution equals <strong>2&pi; rad (360&deg;)</strong>. Radians connect angular speed directly to linear velocity (<em>v = r&omega;</em>) and shaft power (<em>P = &tau;&omega;</em>) with no extra conversion constants.</li>
+              <li><strong>Clean AC Circuit Equations:</strong> Reactance formulas (<em>X<sub>L</sub> = &omega;L = 2&pi;fL</em> and <em>X<sub>C</sub> = 1/(&omega;C)</em>) come from calculus (<em>d/dt [sin(&omega;t)] = &omega; cos(&omega;t)</em>), which is <strong>only true in radians</strong> — using degrees would add an extra <em>&pi;/180</em> factor into every formula!</li>
+              <li><strong>Casio fx-570EX Tip:</strong> When calculating <em>sin(&omega;t)</em> directly, use <strong>RAD</strong> mode — or convert radians to degrees first (<em>&deg; = rad &times; 180/&pi;</em>; e.g., at <em>t = 5 ms</em>, <em>314.16 &times; 0.005 = 1.571 rad = 90&deg;</em>) if staying in <strong>DEG</strong> mode.</li>
+            </ol>
+          </div>
+
           <div class="eet-table-wrap">
             <table class="eet-table">
               <thead><tr><th>AC Parameter</th><th>Formula (Sine Wave)</th><th>Meaning &amp; Where You See It</th><th>Malaysia Mains (230 V)</th></tr></thead>

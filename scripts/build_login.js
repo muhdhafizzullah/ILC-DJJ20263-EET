@@ -358,6 +358,61 @@ const loginHtml = `<!DOCTYPE html>
         return res.json();
       }
 
+      function renderActionGuide(container, title, bodyHtml, actions) {
+        container.style.color = '#7F1D1D';
+        container.innerHTML =
+          '<div style="background:#FEF2F2; border:1.5px solid #FCA5A5; border-left:5px solid #DC2626; border-radius:9px; padding:0.75rem 0.9rem; text-align:left; line-height:1.5; margin-top:0.35rem;">' +
+            '<div style="font-weight:800; color:#991B1B; margin-bottom:0.3rem;">' + title + '</div>' +
+            '<div style="font-size:0.84rem; color:#334155; font-weight:500;">' + bodyHtml + '</div>' +
+            '<div class="ag-btn-row" style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.6rem;"></div>' +
+          '</div>';
+        const row = container.querySelector('.ag-btn-row');
+        (actions || []).forEach(act => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = act.label;
+          btn.style.cssText = 'padding:6px 12px; border:none; border-radius:7px; font-size:0.8rem; font-weight:800; cursor:pointer; background:' + (act.bg || '#0B2A4A') + '; color:' + (act.fg || '#FFE6A8') + ';';
+          btn.addEventListener('click', act.onClick);
+          row.appendChild(btn);
+        });
+      }
+
+      function showDuplicateAccountGuide(container, emailVal, matricVal) {
+        renderActionGuide(
+          container,
+          '⚠️ Account Already Registered (Email or Matric Exists)',
+          'You already have an account — <strong>you do not need to register again</strong>:<br>' +
+          '1. Click <strong>Go to Login</strong> below and sign in with your existing password.<br>' +
+          '2. Forgot your password? Click <strong>Reset Password</strong> to get a 6-digit reset TAC via email.<br>' +
+          '3. Never registered before? Double-check that you did not mistype your Matric Number or Email.',
+          [
+            {
+              label: '🔑 Go to Login',
+              bg: '#0B2A4A',
+              fg: '#FFE6A8',
+              onClick: () => {
+                showSub('login');
+                const logId = document.getElementById('p-log-id');
+                const logPw = document.getElementById('p-log-pw');
+                if (logId && (matricVal || emailVal)) logId.value = matricVal || emailVal;
+                if (logPw) logPw.focus();
+              }
+            },
+            {
+              label: '🔁 Reset Password',
+              bg: '#1E69AA',
+              fg: '#FFFFFF',
+              onClick: () => {
+                showSub('reset');
+                const resEmail = document.getElementById('p-res-email');
+                if (resEmail && emailVal) resEmail.value = emailVal;
+                if (resEmail) resEmail.focus();
+              }
+            }
+          ]
+        );
+      }
+
       // === 1. STUDENT LOGIN ===
       forms.login.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -368,8 +423,46 @@ const loginHtml = `<!DOCTYPE html>
         try {
           const data = await postApi({ action: 'login', identifier, password });
           if (!data || !data.ok) {
-            msg.style.color = '#991B1B';
-            msg.textContent = '✗ ' + ((data && data.error) || 'Login failed.');
+            const errTxt = (data && data.error) || 'Login failed.';
+            if (/incorrect password/i.test(errTxt)) {
+              renderActionGuide(
+                msg,
+                '✗ Incorrect Password',
+                'The password you entered does not match this account. Check Caps Lock, or reset your password via email TAC.',
+                [{
+                  label: '🔁 Reset Password',
+                  bg: '#1E69AA',
+                  fg: '#FFFFFF',
+                  onClick: () => {
+                    showSub('reset');
+                    const resEmail = document.getElementById('p-res-email');
+                    if (resEmail && identifier.includes('@')) resEmail.value = identifier;
+                    if (resEmail) resEmail.focus();
+                  }
+                }]
+              );
+            } else if (/not found/i.test(errTxt)) {
+              renderActionGuide(
+                msg,
+                '✗ Account Not Found',
+                'No account matches that Email or Matric Number. Check your spelling, or register a new student account if this is your first time.',
+                [{
+                  label: '📝 Go to Register',
+                  bg: '#166534',
+                  fg: '#FFFFFF',
+                  onClick: () => {
+                    showSub('reg');
+                    const regMat = document.getElementById('p-reg-matric');
+                    const regEm = document.getElementById('p-reg-email');
+                    if (identifier.includes('@') && regEm) regEm.value = identifier;
+                    else if (identifier && regMat) regMat.value = identifier.toUpperCase();
+                  }
+                }]
+              );
+            } else {
+              msg.style.color = '#991B1B';
+              msg.textContent = '✗ ' + errTxt;
+            }
             return;
           }
           const u = data.user;
@@ -410,7 +503,12 @@ const loginHtml = `<!DOCTYPE html>
           msg.style.color = '#1E69AA'; msg.textContent = '⏳ Step 2/2: Access Code valid! Sending 6-digit TAC to your email...';
           const data = await postApi({ action: 'request_tac', email, matric, access_code });
           if (!data || !data.ok) {
-            msg.style.color = '#991B1B'; msg.textContent = '✗ ' + ((data && data.error) || 'Failed to send TAC.');
+            const errTxt = (data && data.error) || 'Failed to send TAC.';
+            if (/already registered/i.test(errTxt)) {
+              showDuplicateAccountGuide(msg, email, matric);
+            } else {
+              msg.style.color = '#991B1B'; msg.textContent = '✗ ' + errTxt;
+            }
             return;
           }
           msg.style.color = '#166534'; msg.textContent = '✓ ' + data.message;
@@ -457,7 +555,12 @@ const loginHtml = `<!DOCTYPE html>
         try {
           const data = await postApi(payload);
           if (!data || !data.ok) {
-            msg.style.color = '#991B1B'; msg.textContent = '✗ ' + ((data && data.error) || 'Registration failed.');
+            const errTxt = (data && data.error) || 'Registration failed.';
+            if (/already registered/i.test(errTxt)) {
+              showDuplicateAccountGuide(msg, payload.email, payload.matric);
+            } else {
+              msg.style.color = '#991B1B'; msg.textContent = '✗ ' + errTxt;
+            }
             return;
           }
           const u = data.user;

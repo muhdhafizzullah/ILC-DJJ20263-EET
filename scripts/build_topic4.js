@@ -1364,7 +1364,7 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
           ctx.moveTo(164, 122);
           ctx.lineTo(182, 122);
           ctx.moveTo(234, 122);
-          ctx.lineTo(276, 122);
+          ctx.lineTo(256, 122);
           ctx.stroke();
 
           ctx.fillStyle = '#FFFFFF';
@@ -1392,28 +1392,30 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
           ctx.fillText('GND (0 V)', 366, 226);
 
           // Vertical placement depends on NPN (Coil TOP, BJT BOTTOM) vs PNP (BJT TOP, Coil BOTTOM)
-          const bjtY = isPnp ? 86 : 146;
-          const coilTopY = isPnp ? 142 : 40;
+          const bjtX = 304;
+          const bjtR = 25;
+          const bjtY = isPnp ? 74 : 152;
+          const coilTopY = isPnp ? 138 : 38;
           const coilBotY = coilTopY + 46;
 
-          // Base lead angled to bjtY
+          // External orthogonal Base wire from R_B to BJT circle edge
           ctx.strokeStyle = active ? '#16A34A' : '#64748B';
           ctx.lineWidth = 2.4;
           ctx.beginPath();
-          ctx.moveTo(276, 122);
-          ctx.lineTo(276, bjtY);
-          ctx.lineTo(292, bjtY);
+          ctx.moveTo(256, 122);
+          ctx.lineTo(256, bjtY);
+          ctx.lineTo(bjtX - bjtR, bjtY);
           ctx.stroke();
 
-          // Vertical main current leg at x=316
+          // Vertical main current leg at x=316 (terminates cleanly at BJT circle perimeter bjtY ± 22)
           ctx.strokeStyle = active ? '#DC2626' : '#475569';
           ctx.lineWidth = 2.6;
           ctx.beginPath();
           ctx.moveTo(316, 22);
-          ctx.lineTo(316, isPnp ? bjtY - 16 : coilTopY);
-          ctx.moveTo(316, isPnp ? bjtY + 18 : coilBotY);
-          ctx.lineTo(316, isPnp ? coilTopY : bjtY - 16);
-          ctx.moveTo(316, isPnp ? coilBotY : bjtY + 18);
+          ctx.lineTo(316, isPnp ? bjtY - 22 : coilTopY);
+          ctx.moveTo(316, isPnp ? bjtY + 22 : coilBotY);
+          ctx.lineTo(316, isPnp ? coilTopY : bjtY - 22);
+          ctx.moveTo(316, isPnp ? coilBotY : bjtY + 22);
           ctx.lineTo(316, 220);
           ctx.stroke();
 
@@ -1448,37 +1450,78 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
           ctx.fillText(fbActive ? 'D1 CLAMP!' : 'D1 Flyback', 398, midD + 3);
           ctx.textAlign = 'center';
 
-          // BJT Transistor Circle at (301, bjtY)
+          // BJT Transistor Circle at (bjtX=304, bjtY), radius 25
           ctx.beginPath();
-          ctx.arc(301, bjtY, 23, 0, Math.PI * 2);
+          ctx.arc(bjtX, bjtY, bjtR, 0, Math.PI * 2);
           ctx.fillStyle = st.region === 'SATURATION' ? '#DCFCE7' : (st.region === 'ACTIVE' ? '#FEF3C7' : '#FFFFFF');
           ctx.fill();
           ctx.strokeStyle = active ? '#16A34A' : '#0B2A4A';
           ctx.lineWidth = 2.2;
           ctx.stroke();
-          // Base bar
-          ctx.strokeStyle = '#0B2A4A'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(292, bjtY - 13); ctx.lineTo(292, bjtY + 13); ctx.stroke();
-          ctx.lineWidth = 2;
+
+          // Internal Base lead (continuous from circle perimeter straight into Base bar)
+          ctx.strokeStyle = active ? '#16A34A' : '#0B2A4A';
+          ctx.lineWidth = 2.4;
           ctx.beginPath();
-          ctx.moveTo(292, bjtY - 7); ctx.lineTo(316, bjtY - 16);
-          ctx.moveTo(292, bjtY + 7); ctx.lineTo(316, bjtY + 18);
+          ctx.moveTo(bjtX - bjtR, bjtY);
+          ctx.lineTo(294, bjtY);
           ctx.stroke();
+
+          // Vertical Base bar
+          ctx.strokeStyle = '#0B2A4A'; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(294, bjtY - 14); ctx.lineTo(294, bjtY + 14); ctx.stroke();
+
+          // Internal Collector & Emitter legs + clean vertical terminal stubs to circle perimeter (x=316, y=bjtY±22)
+          ctx.strokeStyle = '#0B2A4A'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          // Top leg (C for NPN, E for PNP)
+          ctx.moveTo(294, bjtY - 7);
+          ctx.lineTo(316, bjtY - 17);
+          ctx.lineTo(316, bjtY - 22);
+          // Bottom leg (E for NPN, C for PNP)
+          ctx.moveTo(294, bjtY + 7);
+          ctx.lineTo(316, bjtY + 17);
+          ctx.lineTo(316, bjtY + 22);
+          ctx.stroke();
+
           // Emitter Arrow (NPN: bottom leg pointing OUT; PNP: top leg pointing IN toward base)
           ctx.fillStyle = '#0B2A4A';
           ctx.beginPath();
           if (!isPnp) {
-            ctx.moveTo(316, bjtY + 18); ctx.lineTo(304, bjtY + 16); ctx.lineTo(309, bjtY + 9);
+            ctx.moveTo(316, bjtY + 17); ctx.lineTo(304, bjtY + 16); ctx.lineTo(308, bjtY + 9);
           } else {
-            ctx.moveTo(292, bjtY - 7); ctx.lineTo(304, bjtY - 15); ctx.lineTo(307, bjtY - 7);
+            ctx.moveTo(294, bjtY - 7); ctx.lineTo(306, bjtY - 8); ctx.lineTo(302, bjtY - 15);
           }
           ctx.closePath(); ctx.fill();
-          ctx.font = 'bold 9.5px sans-serif';
-          ctx.fillText('B', 268, bjtY - 6);
-          ctx.fillText(isPnp ? 'E' : 'C', 328, bjtY - 14);
-          ctx.fillText(isPnp ? 'C' : 'E', 328, bjtY + 21);
+
+          // Clear Color-Coded Pin Badges (B, C, E) so students immediately identify every lead
+          function drawPinBadge(x, y, label, bg, fg, border) {
+            ctx.fillStyle = bg;
+            ctx.strokeStyle = border;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') {
+              ctx.roundRect(x - 10, y - 9, 20, 18, 5);
+            } else {
+              ctx.rect(x - 10, y - 9, 20, 18);
+            }
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = fg;
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText(label, x, y + 4);
+          }
+          drawPinBadge(268, bjtY - 15, 'B', '#DCFCE7', '#166534', '#16A34A');
+          if (!isPnp) {
+            drawPinBadge(340, bjtY - 20, 'C', '#FEE2E2', '#991B1B', '#DC2626');
+            drawPinBadge(340, bjtY + 20, 'E', '#E0F2FE', '#075985', '#0284C7');
+          } else {
+            drawPinBadge(340, bjtY - 20, 'E', '#E0F2FE', '#075985', '#0284C7');
+            drawPinBadge(340, bjtY + 20, 'C', '#FEE2E2', '#991B1B', '#DC2626');
+          }
           ctx.fillStyle = '#1F5FA8';
-          ctx.fillText(bjtType, 268, bjtY + 16);
+          ctx.font = 'bold 10.5px sans-serif';
+          ctx.fillText(bjtType, 266, bjtY + 22);
 
           // Right Side: Output Brightness / Load Gauge Panel
           ctx.fillStyle = '#FFFFFF';
@@ -1524,8 +1567,8 @@ const html = `${getHead('Topic 4.0: Automation Control System')}
           // Animated current particles
           if (active) {
             const basePath = isPnp
-              ? [[316, 22], [316, bjtY - 16], [292, bjtY], [276, bjtY], [276, 122], [164, 122]]
-              : [[164, 122], [276, 122], [276, bjtY], [292, bjtY], [316, bjtY + 18], [316, 220]];
+              ? [[316, 22], [316, bjtY - 17], [294, bjtY], [256, bjtY], [256, 122], [164, 122]]
+              : [[164, 122], [256, 122], [256, bjtY], [294, bjtY], [316, bjtY + 17], [316, 220]];
             const loadPath = [[316, 22], [316, 220]];
             for (let k = 0; k < 3; k++) {
               drawDotAlong(basePath, tick + k / 3, '#16A34A', 3.8);

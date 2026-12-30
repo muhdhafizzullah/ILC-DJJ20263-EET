@@ -279,15 +279,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
+      const signStr = phaseDeg >= 0 ? '+' : '−';
+      const absPhase = Math.abs(phaseDeg);
       const eqMap = {
-        dc: `V(t) = ${(Vm + offset).toFixed(1)} V (Constant DC)`,
-        sine: `V(t) = ${offset ? offset + ' + ' : ''}${Vm} sin(${omega.toFixed(1)}t ${phaseDeg >= 0 ? '+' : '−'} ${Math.abs(phaseDeg)}°) V`,
-        square: `Square Wave: ±${Vm} V, f = ${f} Hz (T = ${Tms.toFixed(2)} ms)`,
-        sawtooth: `Sawtooth Wave: ±${Vm} V ramp, f = ${f} Hz (T = ${Tms.toFixed(2)} ms)`
+        dc: `<div style="line-height:1.55;">
+          <div><strong>General Equation:</strong> v(t) = V<sub>DC</sub>${offset ? ' + V<sub>offset</sub>' : ''} &nbsp;(V)</div>
+          <div><strong>Substituted:</strong> v(t) = ${Vm}${offset ? ` + (${offset})` : ''} = <span style="color:#1F5FA8;">${(Vm + offset).toFixed(1)} V</span> (Constant DC)</div>
+        </div>`,
+        sine: `<div style="line-height:1.6;">
+          <div><strong>1. General Equation:</strong> v(t) = ${offset ? 'V<sub>offset</sub> + ' : ''}V<sub>m</sub> sin(&omega;t + &theta;&deg;) V &nbsp;=&nbsp; ${offset ? 'V<sub>offset</sub> + ' : ''}V<sub>m</sub> sin(2&pi;ft + &theta;&deg;) V</div>
+          <div><strong>2. Substitution:</strong> v(t) = ${offset ? `${offset} + ` : ''}${Vm} sin(2&pi;(${f})t ${signStr} ${absPhase}&deg;) V</div>
+          <div><strong>3. Simplified:</strong> <span style="color:#1F5FA8;">v(t) = ${offset ? `${offset} + ` : ''}${Vm} sin(${omega.toFixed(1)}t ${signStr} ${absPhase}&deg;) V</span></div>
+        </div>`,
+        square: `<div style="line-height:1.55;">
+          <div><strong>1. General Equation:</strong> v(t) = ${offset ? 'V<sub>offset</sub> + ' : ''}V<sub>m</sub> &middot; sgn[sin(2&pi;ft + &theta;&deg;)] V &nbsp;|&nbsp; T = 1 / f</div>
+          <div><strong>2. Substituted:</strong> <span style="color:#1F5FA8;">Square Wave: &plusmn;${Vm} V${offset ? ` (offset ${offset} V)` : ''}, f = ${f} Hz, T = 1 / ${f} = ${Tms.toFixed(2)} ms</span></div>
+        </div>`,
+        sawtooth: `<div style="line-height:1.55;">
+          <div><strong>1. General Equation:</strong> Linear ramp from &minus;V<sub>m</sub> to +V<sub>m</sub> every period T = 1 / f</div>
+          <div><strong>2. Substituted:</strong> <span style="color:#1F5FA8;">Sawtooth Wave: &plusmn;${Vm} V${offset ? ` (offset ${offset} V)` : ''}, f = ${f} Hz, T = 1 / ${f} = ${Tms.toFixed(2)} ms</span></div>
+        </div>`
       };
 
       elInfo.innerHTML = `
-        <div style="font-weight:700; color:#0B2A4A; margin-bottom:0.55rem;">Equation: ${eqMap[type]}</div>
+        <div style="font-weight:700; color:#0B2A4A; background:#F8FBFE; border:1px solid #CBD5E1; border-left:4px solid #1F5FA8; border-radius:7px; padding:0.55rem 0.8rem; margin-bottom:0.65rem; font-size:0.88rem;">${eqMap[type]}</div>
         <div class="sim-kpi-grid">
           <div class="sim-kpi" style="border-top-color:#EF4444;"><div class="sim-kpi-val">${absVm.toFixed(1)} V</div><div class="sim-kpi-lbl">V<sub>peak</sub> (V<sub>m</sub>) — 0 to Peak</div></div>
           <div class="sim-kpi" style="border-top-color:#A855F7;"><div class="sim-kpi-val">${vpp.toFixed(1)} V</div><div class="sim-kpi-lbl">V<sub>peak-to-peak</sub> (2V<sub>m</sub>)</div></div>

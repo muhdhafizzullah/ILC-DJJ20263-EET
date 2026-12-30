@@ -611,11 +611,22 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
               <rect x="0" y="0" width="720" height="150" rx="8" fill="#F8FBFE" stroke="#CBD5E1"/>
               <text x="360" y="20" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B2A4A">PENINSULAR MALAYSIA NATIONAL GRID (TNB) — LIVE POWER FLOW (50 Hz)</text>
               <text x="16" y="20" font-size="8.8" font-weight="800" fill="#DC2626">● Live Power Flow</text>
-              <!-- Main power transmission bus line -->
-              <line x1="94" y1="74" x2="620" y2="74" stroke="#0B2A4A" stroke-width="2.8"/>
+              <!-- Main power transmission bus line (ends cleanly at T-junction x=584) -->
+              <line x1="94" y1="74" x2="584" y2="74" stroke="#0B2A4A" stroke-width="2.8"/>
               <!-- Branch to Factory (400 V 3-ph) & Home (230 V 1-ph) -->
-              <path d="M 556 74 L 584 74 L 584 52 L 616 52" fill="none" stroke="#1F5FA8" stroke-width="2.4"/>
-              <path d="M 556 74 L 584 74 L 584 102 L 616 102" fill="none" stroke="#15803D" stroke-width="2.4"/>
+              <path d="M 584 74 L 584 52 L 616 52" fill="none" stroke="#1F5FA8" stroke-width="2.4"/>
+              <path d="M 584 74 L 584 102 L 616 102" fill="none" stroke="#15803D" stroke-width="2.4"/>
+              <circle cx="584" cy="74" r="3.6" fill="#0B2A4A"/>
+
+              <!-- Live Animated Power Flow Pulses (rendered behind stage boxes so text stays 100% crisp) -->
+              <g pointer-events="none">
+                <circle r="4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="0s" path="M 100 74 L 584 74 L 584 52 L 616 52"/></circle>
+                <circle r="4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-1.13s" path="M 100 74 L 584 74 L 584 52 L 616 52"/></circle>
+                <circle r="4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-2.26s" path="M 100 74 L 584 74 L 584 52 L 616 52"/></circle>
+                <circle r="4" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-0.55s" path="M 100 74 L 584 74 L 584 102 L 616 102"/></circle>
+                <circle r="4" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-1.7s" path="M 100 74 L 584 74 L 584 102 L 616 102"/></circle>
+                <circle r="4" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-2.83s" path="M 100 74 L 584 74 L 584 102 L 616 102"/></circle>
+              </g>
 
               <!-- Stage 1: Power Plant -->
               <rect x="16" y="46" width="84" height="56" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
@@ -649,16 +660,6 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
               <rect x="616" y="82" width="90" height="40" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
               <text x="661" y="99" text-anchor="middle" font-size="9.2" font-weight="800" fill="#14532D">Home (1-&phi;)</text>
               <text x="661" y="113" text-anchor="middle" font-size="9" font-weight="700" fill="#15803D">230 V AC</text>
-
-              <!-- Live Animated Power Flow Pulses -->
-              <g pointer-events="none">
-                <circle r="4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="0s" path="M 100 74 L 584 74 L 584 52 L 616 52"/></circle>
-                <circle r="4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-1.13s" path="M 100 74 L 584 74 L 584 52 L 616 52"/></circle>
-                <circle r="4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-2.26s" path="M 100 74 L 584 74 L 584 52 L 616 52"/></circle>
-                <circle r="4" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-0.55s" path="M 100 74 L 584 74 L 584 102 L 616 102"/></circle>
-                <circle r="4" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-1.7s" path="M 100 74 L 584 74 L 584 102 L 616 102"/></circle>
-                <circle r="4" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin="-2.83s" path="M 100 74 L 584 74 L 584 102 L 616 102"/></circle>
-              </g>
               <text x="360" y="138" text-anchor="middle" font-size="9.2" font-weight="700" fill="#475569">High-voltage transmission slashes line current I (I = P / V), minimizing I&sup2;R heat losses before step-down to 400 V / 230 V.</text>
             </svg>
           </div>

@@ -1,7 +1,8 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-30 15:03 (+08:00)  
-> **Latest Synced Commits (`cb20282`, `4d7a0ea`, `8804d6a`, `f4d88de`, `e66d003`, `5ef3f44`, `5dbd1f9`, `e5d6b49`, `1aae9d3`, `e9d669f`):** **Site-Wide Live SVG Animations, Topic 2.11 Complex AC Solver (R–L/R–C/R–L–C), Default-Collapsed Topic Sections UX, Global `.sim-controls` Alignment Fix, Motor Selection Visuals & Topic 3.2 Anatomy Video:**
+> **Last Updated:** 2026-12-30 16:25 (+08:00)  
+> **Latest Synced Commits (`ad79d00`, `cb20282`, `4d7a0ea`, `8804d6a`, `f4d88de`, `e66d003`, `5ef3f44`, `5dbd1f9`, `e5d6b49`, `1aae9d3`, `e9d669f`):** **Notification Bell Clear-on-Read Fix, Site-Wide Live SVG Animations, Topic 2.11 Complex AC Solver (R–L/R–C/R–L–C), Default-Collapsed Topic Sections UX, Global `.sim-controls` Alignment Fix, Motor Selection Visuals & Topic 3.2 Anatomy Video:**
+> - **Course Notification Bell Clear-on-Read (`assets/js/app.js`, `ad79d00`):** Clicking **`Mark all read`** (or an individual item) now clears read items from the bell panel and persists per-account in `localStorage`, showing a clean *"You're all caught up!"* state on future logins until brand-new updates/diagnostics arrive (with an optional `View past updates` toggle).
 > - **Topic 3.2 Basic Motor Components Video & 3.1 Motor Selection Visuals (`topic3.html` via `scripts/build_topic3.js`, `cb20282`, `5ef3f44`):**
 >   - Embedded authentic *The Engineering Mindset* 3D breakdown video (`GQatiB-JHdI` — *How does an Electric Motor work? DC Motor explained*) inside **3.2 Basic Components of an Electrical Motor** alongside existing component/winding videos (zero AI videos).
 >   - Added **6 custom animated SVG application visuals** to **Engineering Motor Selection Guide** (3D Printer Stepper, Robot Arm Servo + Encoder, Hovering BLDC Drone, 3-Phase Factory Pump, Synchronous Mill `N_r = N_s`, Brushed DC Hoist Winch).

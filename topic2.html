@@ -99,6 +99,7 @@
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-dc-vs-ac" class="toc-link">2.5 DC vs AC Behaviour (R–C, R–L, R–L–C)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-rc-circuits" class="toc-link">2.7–2.9 R–C, R–L &amp; R–L–C (4 Topologies)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-live-calc" class="toc-link">2.10 🔒 Fixed-Value Reference Studio (24)</a></div></li>
+        <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-2-11-ac-solver" class="toc-link">2.11 🧩 Complex AC Solver (R–L, R–C, R–L–C)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><a href="#sec-tut-2-1" class="toc-link">📋 Tutorial 2.1 (Timed Assessment)</a></div></li>
         <li class="toc-item"><div class="toc-link-wrapper"><input type="checkbox" id="toc-chk-sec-2-quiz" class="section-chk" data-topic="2" data-section="sec-2-quiz"><a href="#sec-2-quiz" class="toc-link">📝 Reinforcement Quiz (10 Qs)</a></div></li>
       </ul>
@@ -4892,6 +4893,61 @@
         </div>
       </section>
 
+      <!-- 2.11 INTERACTIVE STEP-BY-STEP COMPLEX AC CIRCUIT REDUCTION SOLVER (R-L, R-C & R-L-C) -->
+      <section id="sec-2-11-ac-solver" class="topic-section open" style="border-left:5px solid #1F5FA8;">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-toggle-icon">▶</span>
+            <h2 class="section-title">2.11 🧩 Interactive Examples: Step-by-Step Complex AC Circuit Reduction Solver (R–L, R–C &amp; R–L–C) <span class="auth-badge badge-example">Interactive Solver</span></h2>
+          </div>
+        </div>
+        <div class="section-body">
+          <p style="margin:0 0 0.7rem; font-size:0.9rem;">Select an AC circuit type below (<strong>R–L</strong>, <strong>R–C</strong>, or <strong>R–L–C</strong>), then click <strong>Next Step &rarr;</strong> to watch how parallel &amp; series blocks simplify stage-by-stage all the way down to a single basic impedance circuit (<strong>Z<sub>T</sub></strong>) with live animated current flow!</p>
+
+          <!-- Example Switcher Tabs -->
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+            <button type="button" id="t2-ac-ex1" class="sim-btn" style="background:#0B2A4A; color:#FFE6A8; font-weight:800;">Example 1: Complex R–L (Z<sub>T</sub> = 50 &Omega;)</button>
+            <button type="button" id="t2-ac-ex2" class="sim-btn" style="background:#E2E8F0; color:#0B2A4A; font-weight:800;">Example 2: Complex R–C (Z<sub>T</sub> = 50 &Omega;)</button>
+            <button type="button" id="t2-ac-ex3" class="sim-btn" style="background:#E2E8F0; color:#0B2A4A; font-weight:800;">Example 3: Complex R–L–C (Z<sub>T</sub> = 50 &Omega;)</button>
+          </div>
+
+          <!-- 3-Step AC Reduction Strategy -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.6rem; margin-bottom:0.8rem; font-size:0.82rem;">
+            <div style="background:#FFFFFF; border:1px solid #BFDBFE; border-left:4px solid #1F5FA8; border-radius:8px; padding:0.55rem 0.75rem;">
+              <strong style="color:#1F5FA8; display:block;">1. Reduce Same-Type Blocks First</strong>
+              Combine parallel <strong>R</strong> with <strong>R</strong>, parallel <strong>X<sub>L</sub></strong> with <strong>X<sub>L</sub></strong>, and parallel <strong>X<sub>C</sub></strong> with <strong>X<sub>C</sub></strong> (all in &Omega; use product/sum!).
+            </div>
+            <div style="background:#FFFFFF; border:1px solid #FDE68A; border-left:4px solid #D97706; border-radius:8px; padding:0.55rem 0.75rem;">
+              <strong style="color:#92400E; display:block;">2. Add Series Same-Type &amp; Subtract X<sub>L</sub> &minus; X<sub>C</sub></strong>
+              Add series R's to get <strong>R<sub>T</sub></strong>, series X<sub>L</sub>'s to get <strong>X<sub>LT</sub></strong>, series X<sub>C</sub>'s to get <strong>X<sub>CT</sub></strong>, then net <strong>X<sub>net</sub> = |X<sub>LT</sub> &minus; X<sub>CT</sub>|</strong>.
+            </div>
+            <div style="background:#FFFFFF; border:1px solid #86EFAC; border-left:4px solid #16A34A; border-radius:8px; padding:0.55rem 0.75rem;">
+              <strong style="color:#166534; display:block;">3. Combine R &amp; X by Pythagoras</strong>
+              Never add R + X directly! Use <strong>Z<sub>T</sub> = &radic;(R<sub>T</sub><sup>2</sup> + X<sub>net</sub><sup>2</sup>)</strong>, then find <strong>I<sub>T</sub> = V / Z<sub>T</sub></strong> and <strong>cos&phi; = R<sub>T</sub> / Z<sub>T</sub></strong>.
+            </div>
+          </div>
+
+          <div class="sim-box" style="margin-bottom:0; border-color:#1F5FA8;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.65rem;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
+                <button type="button" id="t2-ac-prev" class="sim-btn" style="background:#E2E8F0; color:#0B2A4A; font-weight:700;" disabled>&larr; Previous</button>
+                <button type="button" id="t2-ac-next" class="sim-btn" style="background:#1F5FA8; color:#FFFFFF; font-weight:800;">Next Step &rarr;</button>
+                <button type="button" id="t2-ac-reset" class="sim-btn" style="background:#475569; color:#FFFFFF; font-weight:700;">↺ Reset</button>
+              </div>
+              <span id="t2-ac-badge" style="background:#0B2A4A; color:#FFE6A8; padding:4px 11px; border-radius:999px; font-size:0.8rem; font-weight:800;">Step 0 / 5 — Original Complex R–L Circuit</span>
+            </div>
+
+            <div id="t2-ac-pills" style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:0.7rem;"></div>
+
+            <div style="overflow-x:auto; margin-bottom:0.7rem;">
+              <canvas id="t2-acsolver-canvas" width="760" height="310" style="width:100%; max-width:760px; height:auto; display:block; margin:0 auto; border-radius:8px; background:#0F172A; border:1.5px solid #334155;"></canvas>
+            </div>
+
+            <div id="t2-ac-panel" style="background:#0B2A4A; color:#F8FAFC; border-radius:9px; padding:0.8rem 1rem; font-size:0.86rem; line-height:1.55;"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- TUTORIAL 2.1 LAUNCH CARD -->
       <section id="sec-tut-2-1" class="topic-section open" style="border-left:5px solid #E0A526;">
         <div class="section-header">
@@ -8421,6 +8477,606 @@
             if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / ' + qs.length;
           });
         });
+      })();
+
+      // =========================================================================
+      // 2.11: INTERACTIVE STEP-BY-STEP COMPLEX AC CIRCUIT REDUCTION SOLVER
+      // =========================================================================
+      (function initComplexAcSolver() {
+        const cv = document.getElementById('t2-acsolver-canvas');
+        const btnPrev = document.getElementById('t2-ac-prev');
+        const btnNext = document.getElementById('t2-ac-next');
+        const btnReset = document.getElementById('t2-ac-reset');
+        const btnEx1 = document.getElementById('t2-ac-ex1');
+        const btnEx2 = document.getElementById('t2-ac-ex2');
+        const btnEx3 = document.getElementById('t2-ac-ex3');
+        const badgeEl = document.getElementById('t2-ac-badge');
+        const pillsEl = document.getElementById('t2-ac-pills');
+        const panelEl = document.getElementById('t2-ac-panel');
+        if (!cv || !cv.getContext || !panelEl) return;
+        const ctx = cv.getContext('2d');
+
+        const STEPS_RL = [
+          {
+            title: 'Original 6-Component Complex R–L Circuit (250 V, 50 Hz)',
+            tag: 'START',
+            explain: 'Look at the 6-component R–L network: feeder <strong>R<sub>1</sub> = 16 &Omega;</strong> &amp; <strong>X<sub>L1</sub> = 18 &Omega;</strong> feeding a parallel resistor bank (<strong>60 &Omega; || 40 &Omega;</strong>) and a parallel inductor bank (<strong>X<sub>L2</sub> = 36 &Omega; || X<sub>L3</sub> = 18 &Omega;</strong>). Start from the far right!',
+            formula: 'Target: Reduce the R–L network step-by-step to find Z<sub>T</sub>, I<sub>T</sub>, and Power Factor cos&phi;.',
+            result: 'Next: Combine parallel inductors X<sub>L2</sub> (36 &Omega;) || X<sub>L3</sub> (18 &Omega;)'
+          },
+          {
+            title: 'Combine Parallel Inductors: X_L2 || X_L3',
+            tag: 'PARALLEL L',
+            explain: 'Because both coils are pure inductive reactances in ohms (&Omega;) connected across the exact same two nodes, combine them using the parallel product-over-sum rule.',
+            formula: 'X<sub>La</sub> = (X<sub>L2</sub> &times; X<sub>L3</sub>) / (X<sub>L2</sub> + X<sub>L3</sub>) = (36 &times; 18) / (36 + 18) = 648 / 54 = <strong>12 &Omega;</strong>',
+            result: 'X<sub>La</sub> = 12 &Omega; (next: combine the parallel resistors R<sub>2</sub> = 60 &Omega; || R<sub>3</sub> = 40 &Omega;!)'
+          },
+          {
+            title: 'Combine Parallel Resistors: R2 || R3',
+            tag: 'PARALLEL R',
+            explain: 'Resistors <strong>R<sub>2</sub> = 60 &Omega;</strong> and <strong>R<sub>3</sub> = 40 &Omega;</strong> share the same left and right nodes. Combine them in parallel to form <strong>R<sub>a</sub></strong>.',
+            formula: 'R<sub>a</sub> = (60 &times; 40) / (60 + 40) = 2400 / 100 = <strong>24 &Omega;</strong>',
+            result: 'R<sub>a</sub> = 24 &Omega; (now all remaining components are in ONE pure series loop!)'
+          },
+          {
+            title: 'Group & Add Same-Type Series Components (R_T & X_LT)',
+            tag: 'SERIES R & L',
+            explain: 'In a series loop, add resistance with resistance (<strong>R<sub>1</sub> + R<sub>a</sub></strong>) and inductive reactance with inductive reactance (<strong>X<sub>L1</sub> + X<sub>La</sub></strong>). Never add R and X<sub>L</sub> directly!',
+            formula: 'R<sub>T</sub> = 16 + 24 = <strong>40 &Omega;</strong> &nbsp;|&nbsp; X<sub>LT</sub> = 18 + 12 = <strong>30 &Omega;</strong>',
+            result: 'Simplified to a basic Series R–L circuit: R<sub>T</sub> = 40 &Omega; and X<sub>LT</sub> = 30 &Omega;!'
+          },
+          {
+            title: 'Combine R_T & X_LT via Impedance Triangle (Pythagoras)',
+            tag: 'IMPEDANCE Z',
+            explain: 'Voltage across R<sub>T</sub> and X<sub>LT</sub> are <strong>90&deg; out of phase</strong>, so combine them using Pythagoras to obtain total impedance <strong>Z<sub>T</sub></strong>.',
+            formula: 'Z<sub>T</sub> = &radic;(R<sub>T</sub><sup>2</sup> + X<sub>LT</sub><sup>2</sup>) = &radic;(40<sup>2</sup> + 30<sup>2</sup>) = &radic;2500 = <strong>50 &Omega;</strong>',
+            result: 'Z<sub>T</sub> = 50 &Omega; (ready to calculate supply current I<sub>T</sub>, Power Factor &amp; Real Power!)'
+          },
+          {
+            title: 'Final Basic Circuit: Z_T = 50 Ω, I_T = 5.00 A (Lagging)',
+            tag: 'FINAL ANSWER',
+            explain: 'The entire 6-component R–L network reduces to one single impedance <strong>Z<sub>T</sub> = 50 &Omega;</strong> across <strong>250 V, 50 Hz</strong>. Because the circuit is inductive, current <strong>lags</strong> supply voltage.',
+            formula: 'I<sub>T</sub> = 250 / 50 = <strong style="color:#4ADE80;">5.00 A</strong> &nbsp;|&nbsp; PF = cos&phi; = R<sub>T</sub> / Z<sub>T</sub> = 40 / 50 = <strong style="color:#38BDF8;">0.80 lagging</strong> &nbsp;|&nbsp; P = 250 &times; 5 &times; 0.80 = <strong style="color:#FDE68A;">1000 W</strong>',
+            result: '🎉 Reduced to basic circuit: 250 V AC driving Z<sub>T</sub> = 50 &Omega; (I<sub>T</sub> = 5.00 A, PF = 0.80 lagging)!'
+          }
+        ];
+
+        const STEPS_RC = [
+          {
+            title: 'Original 6-Component Complex R–C Circuit (200 V, 50 Hz)',
+            tag: 'START',
+            explain: 'Feeder <strong>R<sub>1</sub> = 10 &Omega;</strong> &amp; <strong>X<sub>C1</sub> = 25 &Omega;</strong> feed a parallel resistor bank (<strong>30 &Omega; || 60 &Omega;</strong>) and a parallel capacitor reactance bank (<strong>X<sub>C2</sub> = 60 &Omega; || X<sub>C3</sub> = 20 &Omega;</strong>). Start at the far right!',
+            formula: 'Target: Reduce the R–C network step-by-step to find Z<sub>T</sub>, I<sub>T</sub>, and leading Power Factor cos&phi;.',
+            result: 'Next: Combine parallel capacitive reactances X<sub>C2</sub> (60 &Omega;) || X<sub>C3</sub> (20 &Omega;)'
+          },
+          {
+            title: 'Combine Parallel Capacitive Reactances: X_C2 || X_C3',
+            tag: 'PARALLEL C',
+            explain: 'In ohms (&Omega;), parallel capacitive reactances combine using product-over-sum (just like resistors — because parallel capacitances C<sub>2</sub> + C<sub>3</sub> add up, which lowers total X<sub>C</sub>!).',
+            formula: 'X<sub>Ca</sub> = (X<sub>C2</sub> &times; X<sub>C3</sub>) / (X<sub>C2</sub> + X<sub>C3</sub>) = (60 &times; 20) / (60 + 20) = 1200 / 80 = <strong>15 &Omega;</strong>',
+            result: 'X<sub>Ca</sub> = 15 &Omega; (next: combine parallel resistors R<sub>2</sub> = 30 &Omega; || R<sub>3</sub> = 60 &Omega;!)'
+          },
+          {
+            title: 'Combine Parallel Resistors: R2 || R3',
+            tag: 'PARALLEL R',
+            explain: 'Combine the two parallel resistors <strong>R<sub>2</sub> = 30 &Omega;</strong> and <strong>R<sub>3</sub> = 60 &Omega;</strong> into a single equivalent resistor <strong>R<sub>a</sub></strong>.',
+            formula: 'R<sub>a</sub> = (30 &times; 60) / (30 + 60) = 1800 / 90 = <strong>20 &Omega;</strong>',
+            result: 'R<sub>a</sub> = 20 &Omega; (now every remaining component sits in ONE single series loop!)'
+          },
+          {
+            title: 'Group & Add Same-Type Series Components (R_T & X_CT)',
+            tag: 'SERIES R & C',
+            explain: 'Add series resistances together (<strong>R<sub>1</sub> + R<sub>a</sub></strong>) and series capacitive reactances together (<strong>X<sub>C1</sub> + X<sub>Ca</sub></strong>).',
+            formula: 'R<sub>T</sub> = 10 + 20 = <strong>30 &Omega;</strong> &nbsp;|&nbsp; X<sub>CT</sub> = 25 + 15 = <strong>40 &Omega;</strong>',
+            result: 'Simplified to a basic Series R–C circuit: R<sub>T</sub> = 30 &Omega; and X<sub>CT</sub> = 40 &Omega;!'
+          },
+          {
+            title: 'Combine R_T & X_CT via Impedance Triangle (Pythagoras)',
+            tag: 'IMPEDANCE Z',
+            explain: 'Because V<sub>R</sub> and V<sub>C</sub> are <strong>90&deg; apart</strong>, combine R<sub>T</sub> and X<sub>CT</sub> using Pythagoras to get total impedance <strong>Z<sub>T</sub></strong>.',
+            formula: 'Z<sub>T</sub> = &radic;(R<sub>T</sub><sup>2</sup> + X<sub>CT</sub><sup>2</sup>) = &radic;(30<sup>2</sup> + 40<sup>2</sup>) = &radic;2500 = <strong>50 &Omega;</strong>',
+            result: 'Z<sub>T</sub> = 50 &Omega; (ready to calculate I<sub>T</sub>, Leading Power Factor &amp; Real Power!)'
+          },
+          {
+            title: 'Final Basic Circuit: Z_T = 50 Ω, I_T = 4.00 A (Leading)',
+            tag: 'FINAL ANSWER',
+            explain: 'The entire 6-component R–C network simplifies to <strong>Z<sub>T</sub> = 50 &Omega;</strong> across <strong>200 V, 50 Hz</strong>. Because the circuit is capacitive, current <strong>leads</strong> supply voltage.',
+            formula: 'I<sub>T</sub> = 200 / 50 = <strong style="color:#4ADE80;">4.00 A</strong> &nbsp;|&nbsp; PF = cos&phi; = R<sub>T</sub> / Z<sub>T</sub> = 30 / 50 = <strong style="color:#38BDF8;">0.60 leading</strong> &nbsp;|&nbsp; P = 200 &times; 4 &times; 0.60 = <strong style="color:#FDE68A;">480 W</strong>',
+            result: '🎉 Reduced to basic circuit: 200 V AC driving Z<sub>T</sub> = 50 &Omega; (I<sub>T</sub> = 4.00 A, PF = 0.60 leading)!'
+          }
+        ];
+
+        const STEPS_RLC = [
+          {
+            title: 'Original 9-Component Complex R–L–C Network (250 V, 50 Hz)',
+            tag: 'START',
+            explain: 'This industrial network has series feeders (<strong>R<sub>1</sub> = 16 &Omega;</strong>, <strong>X<sub>L1</sub> = 50 &Omega;</strong>, <strong>X<sub>C1</sub> = 40 &Omega;</strong>) plus 3 parallel banks: <strong>R</strong> (60 || 40 &Omega;), <strong>L</strong> (120 || 60 &Omega;), and <strong>C</strong> (60 || 30 &Omega;). Reduce each parallel bank from right to left!',
+            formula: 'Target: Reduce all 9 components cleanly into Z<sub>T</sub>, I<sub>T</sub>, and Power Factor without complex j-algebra.',
+            result: 'Next: Combine far-right parallel capacitors X<sub>C2</sub> (60 &Omega;) || X<sub>C3</sub> (30 &Omega;)'
+          },
+          {
+            title: 'Combine Parallel Capacitors: X_C2 || X_C3',
+            tag: 'PARALLEL C',
+            explain: 'Combine the far-right parallel capacitive reactances <strong>60 &Omega;</strong> and <strong>30 &Omega;</strong> using product-over-sum.',
+            formula: 'X<sub>Ca</sub> = (60 &times; 30) / (60 + 30) = 1800 / 90 = <strong>20 &Omega;</strong>',
+            result: 'X<sub>Ca</sub> = 20 &Omega; (next: combine parallel inductors X<sub>L2</sub> = 120 &Omega; || X<sub>L3</sub> = 60 &Omega;!)'
+          },
+          {
+            title: 'Combine Parallel Inductors: X_L2 || X_L3',
+            tag: 'PARALLEL L',
+            explain: 'Combine the middle parallel inductive reactances <strong>120 &Omega;</strong> and <strong>60 &Omega;</strong> using product-over-sum.',
+            formula: 'X<sub>La</sub> = (120 &times; 60) / (120 + 60) = 7200 / 180 = <strong>40 &Omega;</strong>',
+            result: 'X<sub>La</sub> = 40 &Omega; (next: combine parallel resistors R<sub>2</sub> = 60 &Omega; || R<sub>3</sub> = 40 &Omega;!)'
+          },
+          {
+            title: 'Combine Parallel Resistors: R2 || R3',
+            tag: 'PARALLEL R',
+            explain: 'Combine the parallel resistors <strong>60 &Omega;</strong> and <strong>40 &Omega;</strong> into <strong>R<sub>a</sub></strong>. Now all 6 remaining elements are in one clean series loop!',
+            formula: 'R<sub>a</sub> = (60 &times; 40) / (60 + 40) = 2400 / 100 = <strong>24 &Omega;</strong>',
+            result: 'R<sub>a</sub> = 24 &Omega; (next: add same-type series elements to get R<sub>T</sub>, X<sub>LT</sub> &amp; X<sub>CT</sub>!)'
+          },
+          {
+            title: 'Group & Add Same-Type Series Elements (R_T, X_LT, X_CT)',
+            tag: 'SERIES R, L, C',
+            explain: 'Add each component family separately in series: R with R, X<sub>L</sub> with X<sub>L</sub>, and X<sub>C</sub> with X<sub>C</sub>.',
+            formula: 'R<sub>T</sub> = 16 + 24 = <strong>40 &Omega;</strong> &nbsp;|&nbsp; X<sub>LT</sub> = 50 + 40 = <strong>90 &Omega;</strong> &nbsp;|&nbsp; X<sub>CT</sub> = 40 + 20 = <strong>60 &Omega;</strong>',
+            result: 'Reduced to a standard Series R–L–C circuit (40 &Omega;, 90 &Omega;, 60 &Omega;)!'
+          },
+          {
+            title: 'Cancel Opposing Reactances: X_net = X_LT − X_CT',
+            tag: 'NET REACTANCE',
+            explain: '<strong>X<sub>L</sub></strong> and <strong>X<sub>C</sub></strong> act <strong>180&deg; opposite</strong> to each other, so they subtract! Because X<sub>LT</sub> (90 &Omega;) &gt; X<sub>CT</sub> (60 &Omega;), the net reactance is <strong>inductive</strong>.',
+            formula: 'X<sub>net</sub> = X<sub>LT</sub> &minus; X<sub>CT</sub> = 90 &minus; 60 = <strong>30 &Omega; (Inductive)</strong>',
+            result: 'Only R<sub>T</sub> = 40 &Omega; and X<sub>net</sub> = 30 &Omega; remain — combine by Pythagoras!'
+          },
+          {
+            title: 'Final Basic Circuit: Z_T = 50 Ω, I_T = 5.00 A (Lagging)',
+            tag: 'FINAL ANSWER',
+            explain: 'Combine <strong>R<sub>T</sub> = 40 &Omega;</strong> and <strong>X<sub>net</sub> = 30 &Omega;</strong> using Pythagoras to reduce all 9 components into a single basic impedance circuit!',
+            formula: 'Z<sub>T</sub> = &radic;(40<sup>2</sup> + 30<sup>2</sup>) = <strong style="color:#4ADE80;">50 &Omega;</strong> &nbsp;|&nbsp; I<sub>T</sub> = 250 / 50 = <strong style="color:#38BDF8;">5.00 A</strong> &nbsp;|&nbsp; PF = 40 / 50 = <strong style="color:#FDE68A;">0.80 lagging</strong> &nbsp;|&nbsp; P = 1000 W',
+            result: '🎉 Reduced all 9 R–L–C components to 250 V AC driving Z<sub>T</sub> = 50 &Omega; (I<sub>T</sub> = 5.00 A, PF = 0.80 lagging)!'
+          }
+        ];
+
+        let activeEx = 1;
+        let step = 0;
+        let animT = 0;
+        function getSteps() { return activeEx === 1 ? STEPS_RL : (activeEx === 2 ? STEPS_RC : STEPS_RLC); }
+
+        function getStyleColors(style, compType) {
+          if (style === 'new') return { stroke: '#4ADE80', fill: '#064E3B', txt: '#86EFAC' };
+          if (style === 'highlight') return { stroke: '#FBBF24', fill: '#451A03', txt: '#FDE68A' };
+          if (compType === 'L') return { stroke: '#F59E0B', fill: '#1E293B', txt: '#FCD34D' };
+          if (compType === 'C') return { stroke: '#22C55E', fill: '#1E293B', txt: '#86EFAC' };
+          if (compType === 'Z') return { stroke: '#38BDF8', fill: '#0C4A6E', txt: '#BAE6FD' };
+          return { stroke: '#94A3B8', fill: '#1E293B', txt: '#E2E8F0' };
+        }
+
+        function drawWire(x1, y1, x2, y2, style) {
+          ctx.save();
+          ctx.strokeStyle = style === 'new' ? '#4ADE80' : (style === 'highlight' ? '#FBBF24' : '#94A3B8');
+          ctx.lineWidth = style ? 2.6 : 2.1;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.restore();
+        }
+
+        function drawDot(x, y) {
+          ctx.save();
+          ctx.fillStyle = '#CBD5E1';
+          ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        function drawAcSource(x, yT, yB, vText) {
+          const ym = (yT + yB) / 2;
+          ctx.save();
+          ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(x, yT); ctx.lineTo(x, ym - 20);
+          ctx.moveTo(x, ym + 20); ctx.lineTo(x, yB);
+          ctx.stroke();
+          ctx.fillStyle = '#0F172A'; ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(x, ym, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(x - 10, ym);
+          ctx.quadraticCurveTo(x - 5, ym - 10, x, ym);
+          ctx.quadraticCurveTo(x + 5, ym + 10, x + 10, ym);
+          ctx.stroke();
+          ctx.fillStyle = '#BAE6FD'; ctx.font = 'bold 11.5px system-ui, sans-serif'; ctx.textAlign = 'right';
+          ctx.fillText(vText, x - 25, ym - 2);
+          ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.fillText('50 Hz AC', x - 25, ym + 12);
+          ctx.restore();
+        }
+
+        function drawCompH(x1, x2, y, compType, label, style, labelPos) {
+          const xm = (x1 + x2) / 2;
+          const col = getStyleColors(style, compType);
+          ctx.save();
+          if (style === 'highlight' || style === 'new') {
+            ctx.shadowColor = col.stroke; ctx.shadowBlur = 9;
+          }
+          ctx.strokeStyle = col.stroke;
+          ctx.lineWidth = style === 'normal' ? 2.2 : 2.9;
+
+          if (compType === 'R' || compType === 'Z') {
+            const w = Math.min(46, Math.max(30, (x2 - x1) * 0.48));
+            ctx.beginPath();
+            ctx.moveTo(x1, y); ctx.lineTo(xm - w / 2, y);
+            ctx.moveTo(xm + w / 2, y); ctx.lineTo(x2, y);
+            ctx.stroke();
+            ctx.fillStyle = col.fill;
+            ctx.fillRect(xm - w / 2, y - 8, w, 16);
+            ctx.strokeRect(xm - w / 2, y - 8, w, 16);
+          } else if (compType === 'L') {
+            const w = 40;
+            const sx = xm - w / 2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y); ctx.lineTo(sx, y);
+            for (let i = 0; i < 4; i++) {
+              ctx.arc(sx + i * 10 + 5, y, 5, Math.PI, 0, false);
+            }
+            ctx.moveTo(sx + w, y); ctx.lineTo(x2, y);
+            ctx.stroke();
+          } else if (compType === 'C') {
+            ctx.beginPath();
+            ctx.moveTo(x1, y); ctx.lineTo(xm - 5, y);
+            ctx.moveTo(xm + 5, y); ctx.lineTo(x2, y);
+            ctx.stroke();
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(xm - 5, y - 12); ctx.lineTo(xm - 5, y + 12);
+            ctx.moveTo(xm + 5, y - 12); ctx.lineTo(xm + 5, y + 12);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Label pill
+          ctx.save();
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          const tw = ctx.measureText(label).width;
+          const ly = labelPos === 'bottom' ? y + 24 : y - 18;
+          ctx.fillStyle = 'rgba(15,23,42,0.92)';
+          ctx.fillRect(xm - tw / 2 - 4, ly - 10, tw + 8, 15);
+          if (style !== 'normal') {
+            ctx.strokeStyle = col.stroke; ctx.lineWidth = 1;
+            ctx.strokeRect(xm - tw / 2 - 4, ly - 10, tw + 8, 15);
+          }
+          ctx.fillStyle = col.txt; ctx.textAlign = 'center';
+          ctx.fillText(label, xm, ly + 1);
+          ctx.restore();
+        }
+
+        function drawCompV(x, y1, y2, compType, label, style, labelSide) {
+          const ym = (y1 + y2) / 2;
+          const col = getStyleColors(style, compType);
+          ctx.save();
+          if (style === 'highlight' || style === 'new') {
+            ctx.shadowColor = col.stroke; ctx.shadowBlur = 9;
+          }
+          ctx.strokeStyle = col.stroke;
+          ctx.lineWidth = style === 'normal' ? 2.2 : 2.9;
+
+          if (compType === 'R' || compType === 'Z') {
+            const h = Math.min(44, Math.max(30, (y2 - y1) * 0.44));
+            ctx.beginPath();
+            ctx.moveTo(x, y1); ctx.lineTo(x, ym - h / 2);
+            ctx.moveTo(x, ym + h / 2); ctx.lineTo(x, y2);
+            ctx.stroke();
+            ctx.fillStyle = col.fill;
+            ctx.fillRect(x - 9, ym - h / 2, 18, h);
+            ctx.strokeRect(x - 9, ym - h / 2, 18, h);
+          } else if (compType === 'L') {
+            const h = 40;
+            const sy = ym - h / 2;
+            ctx.beginPath();
+            ctx.moveTo(x, y1); ctx.lineTo(x, sy);
+            for (let i = 0; i < 4; i++) {
+              ctx.arc(x, sy + i * 10 + 5, 5, -Math.PI / 2, Math.PI / 2, false);
+            }
+            ctx.moveTo(x, sy + h); ctx.lineTo(x, y2);
+            ctx.stroke();
+          } else if (compType === 'C') {
+            ctx.beginPath();
+            ctx.moveTo(x, y1); ctx.lineTo(x, ym - 5);
+            ctx.moveTo(x, ym + 5); ctx.lineTo(x, y2);
+            ctx.stroke();
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x - 12, ym - 5); ctx.lineTo(x + 12, ym - 5);
+            ctx.moveTo(x - 12, ym + 5); ctx.lineTo(x + 12, ym + 5);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.save();
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          const tw = ctx.measureText(label).width;
+          const side = labelSide === 'left' ? -1 : 1;
+          let lx = x + side * Math.max(40, tw / 2 + 16);
+          if (lx + tw / 2 + 6 > cv.width) lx = cv.width - tw / 2 - 8;
+          ctx.fillStyle = 'rgba(15,23,42,0.92)';
+          ctx.fillRect(lx - tw / 2 - 4, ym - 8, tw + 8, 15);
+          if (style !== 'normal') {
+            ctx.strokeStyle = col.stroke; ctx.lineWidth = 1;
+            ctx.strokeRect(lx - tw / 2 - 4, ym - 8, tw + 8, 15);
+          }
+          ctx.fillStyle = col.txt; ctx.textAlign = 'center';
+          ctx.fillText(label, lx, ym + 3);
+          ctx.restore();
+        }
+
+        function drawParallelBoxH(x1, x2, yMid, cTop, cBot, style, dy) {
+          const d = dy || 32;
+          const pad = 16;
+          drawWire(x1, yMid, x1 + pad, yMid);
+          drawWire(x2 - pad, yMid, x2, yMid);
+          drawWire(x1 + pad, yMid - d, x1 + pad, yMid + d, style === 'highlight' ? 'highlight' : '');
+          drawWire(x2 - pad, yMid - d, x2 - pad, yMid + d, style === 'highlight' ? 'highlight' : '');
+          drawCompH(x1 + pad, x2 - pad, yMid - d, cTop.type, cTop.label, style, 'top');
+          drawCompH(x1 + pad, x2 - pad, yMid + d, cBot.type, cBot.label, style, 'bottom');
+          drawDot(x1 + pad, yMid); drawDot(x2 - pad, yMid);
+          return [
+            [[x1, yMid], [x1 + pad, yMid], [x1 + pad, yMid - d], [x2 - pad, yMid - d], [x2 - pad, yMid], [x2, yMid]],
+            [[x1, yMid], [x1 + pad, yMid], [x1 + pad, yMid + d], [x2 - pad, yMid + d], [x2 - pad, yMid], [x2, yMid]]
+          ];
+        }
+
+        function drawFlowOnPath(pts, tOffset, color) {
+          let total = 0;
+          const segs = [];
+          for (let i = 0; i < pts.length - 1; i++) {
+            const len = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+            segs.push(len); total += len;
+          }
+          if (total <= 0) return;
+          const dTarget = ((animT + tOffset) % 1 + 1) % 1 * total;
+          let acc = 0;
+          for (let i = 0; i < segs.length; i++) {
+            if (acc + segs[i] >= dTarget) {
+              const frac = segs[i] ? (dTarget - acc) / segs[i] : 0;
+              const px = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * frac;
+              const py = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * frac;
+              ctx.save();
+              ctx.fillStyle = color;
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.restore();
+              return;
+            }
+            acc += segs[i];
+          }
+        }
+
+        function drawScene() {
+          const W = cv.width, H = cv.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(0, 0, W, H);
+
+          // Top legend
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#EF4444'; ctx.fillText('● Live Current Path', 14, 20);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#FBBF24'; ctx.fillText('● Amber = Combining Next', W - 185, 20);
+          ctx.fillStyle = '#4ADE80'; ctx.fillText('● Green = Newly Reduced', W - 16, 20);
+
+          const xL = 92, yT = 112, yB = 256;
+          const flowPaths = [];
+
+          if (activeEx === 1 || activeEx === 2) {
+            const isRC = activeEx === 2;
+            const vTxt = isRC ? '200 V' : '250 V';
+            const xType = isRC ? 'C' : 'L';
+            drawAcSource(xL, yT, yB, vTxt);
+
+            if (step === 5) {
+              const xMid = 380;
+              drawWire(xL, yT, xMid, yT); drawWire(xL, yB, xMid, yB);
+              drawCompV(xMid, yT, yB, 'Z', 'Z_T = 50 Ω', 'new', 'right');
+              flowPaths.push([[xL, yT], [xMid, yT], [xMid, yB], [xL, yB]]);
+            } else if (step === 4) {
+              const xMid = 380;
+              drawWire(xL, yT, xMid, yT); drawWire(xL, yB, xMid, yB);
+              drawCompV(xMid, yT, yB, 'Z', 'Z_T = 50 Ω', 'new', 'right');
+              flowPaths.push([[xL, yT], [xMid, yT], [xMid, yB], [xL, yB]]);
+            } else if (step === 3) {
+              // Basic Series R_T + X_T
+              const xR = 540;
+              drawCompH(xL, 316, yT, 'R', isRC ? 'R_T = 30 Ω' : 'R_T = 40 Ω', 'new', 'top');
+              drawCompH(316, xR, yT, xType, isRC ? 'X_CT = 40 Ω' : 'X_LT = 30 Ω', 'new', 'top');
+              drawWire(xR, yT, xR, yB); drawWire(xL, yB, xR, yB);
+              flowPaths.push([[xL, yT], [xR, yT], [xR, yB], [xL, yB]]);
+            } else {
+              // Steps 0..2: Feeder (R1, X1) + Middle R block + Right X block
+              const x1 = 225, x2 = 355, x3 = 520, xR = 680;
+              drawCompH(xL, x1, yT, 'R', isRC ? 'R1 = 10 Ω' : 'R1 = 16 Ω', step === 2 ? 'highlight' : 'normal', 'top');
+              drawCompH(x1, x2, yT, xType, isRC ? 'XC1 = 25 Ω' : 'XL1 = 18 Ω', step === 2 ? 'highlight' : 'normal', 'top');
+
+              // Middle R block (x2..x3)
+              let midBranches = [];
+              if (step <= 1) {
+                midBranches = drawParallelBoxH(
+                  x2, x3, yT,
+                  { type: 'R', label: isRC ? 'R2 = 30 Ω' : 'R2 = 60 Ω' },
+                  { type: 'R', label: isRC ? 'R3 = 60 Ω' : 'R3 = 40 Ω' },
+                  step === 1 ? 'highlight' : 'normal', 34
+                );
+              } else {
+                drawCompH(x2, x3, yT, 'R', isRC ? 'Ra = 20 Ω' : 'Ra = 24 Ω', 'new', 'top');
+              }
+
+              // Right X block (x3..xR)
+              let rightBranches = [];
+              if (step === 0) {
+                rightBranches = drawParallelBoxH(
+                  x3, xR, yT,
+                  { type: xType, label: isRC ? 'XC2 = 60 Ω' : 'XL2 = 36 Ω' },
+                  { type: xType, label: isRC ? 'XC3 = 20 Ω' : 'XL3 = 18 Ω' },
+                  'highlight', 34
+                );
+              } else {
+                drawCompH(x3, xR, yT, xType, isRC ? 'XCa = 15 Ω' : 'XLa = 12 Ω', step === 1 ? 'new' : 'highlight', 'top');
+              }
+
+              drawWire(xR, yT, xR, yB);
+              drawWire(xL, yB, xR, yB);
+
+              // Build live current flow paths through active parallel branches
+              if (step === 0) {
+                flowPaths.push([[xL, yT], ...midBranches[0], ...rightBranches[0], [xR, yB], [xL, yB]]);
+                flowPaths.push([[xL, yT], ...midBranches[1], ...rightBranches[1], [xR, yB], [xL, yB]]);
+              } else if (step === 1) {
+                flowPaths.push([[xL, yT], ...midBranches[0], [xR, yT], [xR, yB], [xL, yB]]);
+                flowPaths.push([[xL, yT], ...midBranches[1], [xR, yT], [xR, yB], [xL, yB]]);
+              } else {
+                flowPaths.push([[xL, yT], [xR, yT], [xR, yB], [xL, yB]]);
+              }
+            }
+          } else {
+            // EXAMPLE 3: 9-Component Complex R-L-C Network (250 V, 50 Hz)
+            drawAcSource(xL, yT, yB, '250 V');
+            if (step === 6) {
+              const xMid = 380;
+              drawWire(xL, yT, xMid, yT); drawWire(xL, yB, xMid, yB);
+              drawCompV(xMid, yT, yB, 'Z', 'Z_T = 50 Ω', 'new', 'right');
+              flowPaths.push([[xL, yT], [xMid, yT], [xMid, yB], [xL, yB]]);
+            } else if (step === 5) {
+              const xR = 540;
+              drawCompH(xL, 316, yT, 'R', 'R_T = 40 Ω', 'highlight', 'top');
+              drawCompH(316, xR, yT, 'L', 'X_net = 30 Ω (L)', 'new', 'top');
+              drawWire(xR, yT, xR, yB); drawWire(xL, yB, xR, yB);
+              flowPaths.push([[xL, yT], [xR, yT], [xR, yB], [xL, yB]]);
+            } else if (step === 4) {
+              const xR = 620;
+              drawCompH(xL, 268, yT, 'R', 'R_T = 40 Ω', 'new', 'top');
+              drawCompH(268, 444, yT, 'L', 'X_LT = 90 Ω', 'highlight', 'top');
+              drawCompH(444, xR, yT, 'C', 'X_CT = 60 Ω', 'highlight', 'top');
+              drawWire(xR, yT, xR, yB); drawWire(xL, yB, xR, yB);
+              flowPaths.push([[xL, yT], [xR, yT], [xR, yB], [xL, yB]]);
+            } else {
+              // Steps 0..3: Top row = 3 series feeders (R1, XL1, XC1); Bottom return row = 3 parallel banks (R, L, C)!
+              const yTop = 86, yBot = 232, xR = 690;
+              drawWire(xL, yT, xL, yTop);
+              drawWire(xL, yB, xL, yBot);
+              drawCompH(xL, 290, yTop, 'R', 'R1 = 16 Ω', step === 3 ? 'highlight' : 'normal', 'top');
+              drawCompH(290, 490, yTop, 'L', 'XL1 = 50 Ω', step === 3 ? 'highlight' : 'normal', 'top');
+              drawCompH(490, xR, yTop, 'C', 'XC1 = 40 Ω', step === 3 ? 'highlight' : 'normal', 'top');
+              drawWire(xR, yTop, xR, yBot);
+
+              // Bottom row left-to-right: R bank (xL..290), L bank (290..490), C bank (490..xR)
+              let rB = [], lB = [], cB = [];
+              if (step <= 2) {
+                rB = drawParallelBoxH(xL + 8, 286, yBot, { type: 'R', label: 'R2 = 60 Ω' }, { type: 'R', label: 'R3 = 40 Ω' }, step === 2 ? 'highlight' : 'normal', 28);
+                drawWire(xL, yBot, xL + 8, yBot);
+              } else {
+                drawCompH(xL, 286, yBot, 'R', 'Ra = 24 Ω', 'new', 'bottom');
+              }
+
+              if (step <= 1) {
+                lB = drawParallelBoxH(286, 488, yBot, { type: 'L', label: 'XL2 = 120 Ω' }, { type: 'L', label: 'XL3 = 60 Ω' }, step === 1 ? 'highlight' : 'normal', 28);
+              } else {
+                drawCompH(286, 488, yBot, 'L', 'XLa = 40 Ω', step === 2 ? 'new' : 'highlight', 'bottom');
+              }
+
+              if (step === 0) {
+                cB = drawParallelBoxH(488, xR - 6, yBot, { type: 'C', label: 'XC2 = 60 Ω' }, { type: 'C', label: 'XC3 = 30 Ω' }, 'highlight', 28);
+                drawWire(xR - 6, yBot, xR, yBot);
+              } else {
+                drawCompH(488, xR, yBot, 'C', 'XCa = 20 Ω', step === 1 ? 'new' : 'highlight', 'bottom');
+              }
+
+              // Animated current path flowing clockwise (top left->right, down right, bottom right->left)
+              flowPaths.push([[xL, yT], [xL, yTop], [xR, yTop], [xR, yBot], [xL, yBot], [xL, yB]]);
+              if (step === 0 && cB.length) {
+                flowPaths.push([[xR - 22, yBot], [xR - 22, yBot - 28], [504, yBot - 28], [504, yBot]]);
+                flowPaths.push([[xR - 22, yBot], [xR - 22, yBot + 28], [504, yBot + 28], [504, yBot]]);
+              }
+              if (step <= 1 && lB.length) {
+                flowPaths.push([[472, yBot], [472, yBot - 28], [302, yBot - 28], [302, yBot]]);
+                flowPaths.push([[472, yBot], [472, yBot + 28], [302, yBot + 28], [302, yBot]]);
+              }
+              if (step <= 2 && rB.length) {
+                flowPaths.push([[270, yBot], [270, yBot - 28], [xL + 24, yBot - 28], [xL + 24, yBot]]);
+                flowPaths.push([[270, yBot], [270, yBot + 28], [xL + 24, yBot + 28], [xL + 24, yBot]]);
+              }
+            }
+          }
+
+          // Render animated current dots on every active path
+          flowPaths.forEach((pts, idx) => {
+            const col = idx === 0 ? '#EF4444' : (idx % 2 === 1 ? '#F97316' : '#38BDF8');
+            const dots = idx === 0 ? 4 : 2;
+            for (let k = 0; k < dots; k++) {
+              drawFlowOnPath(pts, k / dots, col);
+            }
+          });
+        }
+
+        function updateUI() {
+          const STEPS = getSteps();
+          const s = STEPS[step];
+          if (btnPrev) btnPrev.disabled = step === 0;
+          if (btnNext) {
+            btnNext.disabled = step === STEPS.length - 1;
+            const doneTxt = activeEx === 1 ? '✓ Completed (Z_T = 50 Ω, 0.80 lag)' : (activeEx === 2 ? '✓ Completed (Z_T = 50 Ω, 0.60 lead)' : '✓ Completed (Z_T = 50 Ω, 0.80 lag)');
+            btnNext.textContent = step === STEPS.length - 1 ? doneTxt : 'Next Step →';
+          }
+          if (badgeEl) badgeEl.textContent = 'Step ' + step + ' / ' + (STEPS.length - 1) + ' — ' + s.title;
+
+          if (pillsEl) {
+            pillsEl.innerHTML = STEPS.map((st, idx) => {
+              const active = idx === step;
+              const done = idx < step;
+              const bg = active ? '#1F5FA8' : (done ? '#DCFCE7' : '#F1F5F9');
+              const fg = active ? '#FFFFFF' : (done ? '#166534' : '#475569');
+              const bd = active ? '#1F5FA8' : (done ? '#86EFAC' : '#CBD5E1');
+              return '<button type="button" class="t2-ac-pill" data-s="' + idx + '" style="padding:3px 9px; border-radius:6px; border:1px solid ' + bd + '; background:' + bg + '; color:' + fg + '; font-size:0.75rem; font-weight:800; cursor:pointer;">' + (idx === 0 ? 'Start' : 'Step ' + idx) + '</button>';
+            }).join('');
+            pillsEl.querySelectorAll('.t2-ac-pill').forEach(b => {
+              b.addEventListener('click', () => { step = parseInt(b.dataset.s, 10) || 0; updateUI(); });
+            });
+          }
+
+          const tagColor = s.tag.includes('PARALLEL') ? '#D97706' : (s.tag === 'FINAL ANSWER' ? '#16A34A' : (s.tag === 'START' ? '#64748B' : '#2563EB'));
+          panelEl.innerHTML =
+            '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:0.45rem;">' +
+            '<span style="background:' + tagColor + '; color:#FFF; padding:2px 8px; border-radius:999px; font-size:0.73rem; font-weight:800;">' + s.tag + '</span>' +
+            '<strong style="color:#FFE6A8; font-size:0.94rem;">' + s.title + '</strong>' +
+            '</div>' +
+            '<div style="margin-bottom:0.45rem; color:#E2E8F0;">' + s.explain + '</div>' +
+            '<div style="background:rgba(255,255,255,0.08); border-left:4px solid #38BDF8; padding:0.45rem 0.7rem; border-radius:6px; font-family:ui-monospace,Consolas,monospace; font-size:0.86rem; color:#F8FAFC; margin-bottom:0.4rem;">' + s.formula + '</div>' +
+            '<div style="font-size:0.82rem; color:#86EFAC; font-weight:700;">' + s.result + '</div>';
+        }
+
+        function switchEx(n) {
+          activeEx = n;
+          step = 0;
+          [btnEx1, btnEx2, btnEx3].forEach((b, idx) => {
+            if (!b) return;
+            const on = (idx + 1) === n;
+            b.style.background = on ? '#0B2A4A' : '#E2E8F0';
+            b.style.color = on ? '#FFE6A8' : '#0B2A4A';
+          });
+          updateUI();
+        }
+
+        if (btnEx1) btnEx1.addEventListener('click', () => switchEx(1));
+        if (btnEx2) btnEx2.addEventListener('click', () => switchEx(2));
+        if (btnEx3) btnEx3.addEventListener('click', () => switchEx(3));
+        if (btnPrev) btnPrev.addEventListener('click', () => { if (step > 0) { step--; updateUI(); } });
+        if (btnNext) btnNext.addEventListener('click', () => { const STEPS = getSteps(); if (step < STEPS.length - 1) { step++; updateUI(); } });
+        if (btnReset) btnReset.addEventListener('click', () => { step = 0; updateUI(); });
+
+        updateUI();
+        (function loop() {
+          animT = (animT + 0.0045) % 1;
+          drawScene();
+          requestAnimationFrame(loop);
+        })();
       })();
     });
   </script>

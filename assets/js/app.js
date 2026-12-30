@@ -1085,28 +1085,57 @@ document.addEventListener('DOMContentLoaded', () => {
       return items;
     }
 
+    let showReadHistory = false;
+
+    function renderNotifLi(it, isUnread) {
+      return `
+        <li class="eet-notif-item${isUnread ? ' unread' : ''}" data-nid="${it.id}">
+          <a href="${it.url}" class="eet-notif-link">
+            <div class="eet-notif-meta">
+              <span class="eet-notif-tag" style="background:${it.tagBg}; color:${it.tagFg};">${it.tag}</span>
+              <span class="eet-notif-date">${it.date}</span>
+            </div>
+            <div class="eet-notif-title">${isUnread ? '<span class="eet-notif-dot"></span>' : ''}${it.title}</div>
+            <div class="eet-notif-desc">${it.desc}</div>
+          </a>
+        </li>`;
+    }
+
     function renderNotifs() {
       const readSet = getReadSet();
       const items = buildActiveFeed();
-      let unreadCount = 0;
-      listEl.innerHTML = items.map(it => {
-        const isUnread = !readSet.has(it.id);
-        if (isUnread) unreadCount++;
-        return `
-          <li class="eet-notif-item${isUnread ? ' unread' : ''}" data-nid="${it.id}">
-            <a href="${it.url}" class="eet-notif-link">
-              <div class="eet-notif-meta">
-                <span class="eet-notif-tag" style="background:${it.tagBg}; color:${it.tagFg};">${it.tag}</span>
-                <span class="eet-notif-date">${it.date}</span>
-              </div>
-              <div class="eet-notif-title">${isUnread ? '<span class="eet-notif-dot"></span>' : ''}${it.title}</div>
-              <div class="eet-notif-desc">${it.desc}</div>
-            </a>
+      const unreadItems = items.filter(it => !readSet.has(it.id));
+      const readItems = items.filter(it => readSet.has(it.id));
+      const unreadCount = unreadItems.length;
+
+      if (unreadCount === 0 && !showReadHistory) {
+        listEl.innerHTML = `
+          <li style="padding:1.25rem 1rem; text-align:center; color:#475569; list-style:none;">
+            <div style="font-size:1.35rem; margin-bottom:0.3rem;">✅</div>
+            <div style="font-weight:800; color:#0B2A4A; font-size:0.88rem; margin-bottom:0.2rem;">You're all caught up!</div>
+            <div style="font-size:0.78rem; color:#64748B; line-height:1.4;">No new notifications. New course updates or unlocked diagnostics will appear here automatically.</div>
+            ${readItems.length > 0 ? `<button type="button" id="eet-notif-toggle-hist" style="margin-top:0.65rem; background:#EFF6FF; color:#1F5FA8; border:1px solid #BFDBFE; border-radius:999px; padding:4px 11px; font-size:0.74rem; font-weight:700; cursor:pointer;">View past updates (${readItems.length})</button>` : ''}
           </li>`;
-      }).join('');
+      } else {
+        const displayItems = showReadHistory ? items : unreadItems;
+        listEl.innerHTML = displayItems.map(it => renderNotifLi(it, !readSet.has(it.id))).join('') +
+          (readItems.length > 0 && showReadHistory
+            ? `<li style="padding:0.55rem; text-align:center; list-style:none; background:#F8FAFC; border-top:1px solid #E2E8F0;"><button type="button" id="eet-notif-toggle-hist" style="background:none; color:#475569; border:none; font-size:0.75rem; font-weight:700; cursor:pointer; text-decoration:underline;">Hide read history</button></li>`
+            : '');
+      }
 
       if (badge) badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
       btn.classList.toggle('has-unread', unreadCount > 0);
+      if (markAllBtn) markAllBtn.style.display = unreadCount > 0 ? '' : 'none';
+
+      const histBtn = document.getElementById('eet-notif-toggle-hist');
+      if (histBtn) {
+        histBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          showReadHistory = !showReadHistory;
+          renderNotifs();
+        });
+      }
 
       listEl.querySelectorAll('.eet-notif-item').forEach(li => {
         li.addEventListener('click', () => {
@@ -1124,8 +1153,10 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const willOpen = !panel.classList.contains('open');
+      if (willOpen) showReadHistory = false;
       panel.classList.toggle('open', willOpen);
       btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (willOpen) renderNotifs();
     });
 
     if (markAllBtn) {
@@ -1134,6 +1165,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const rs = getReadSet();
         buildActiveFeed().forEach(it => rs.add(it.id));
         saveReadSet(rs);
+        showReadHistory = false;
         renderNotifs();
       });
     }

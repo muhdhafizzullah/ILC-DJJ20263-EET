@@ -328,15 +328,143 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
             (1) Strength of the magnetic field (<em>B</em>), (2) Angle at which the conductor cuts the magnetic field lines (<em>&theta;</em>), (3) Speed of rotor/conductor motion (<em>v</em>), and (4) Active length of the conductor inside the magnetic field (<em>l</em>).
           </div>
 
-          <div style="margin-top:0.9rem; background:#FFFBEB; border:1px solid #FDE68A; border-left:4px solid #E0A526; border-radius:8px; padding:0.85rem 1rem; font-size:0.88rem; color:#451A03;">
-            <div style="font-weight:800; color:#0B2A4A; margin-bottom:0.45rem;">🧭 Engineering Motor Selection Guide — Which Motor Fits the Job?</div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.5rem;">
-              <div style="background:#FFF; border:1px solid #FDE68A; border-radius:6px; padding:0.5rem 0.65rem;"><strong>Precise open-loop angle steps?</strong><br>&rarr; <strong>Stepper Motor</strong> (3D printers, CNC)</div>
-              <div style="background:#FFF; border:1px solid #FDE68A; border-radius:6px; padding:0.5rem 0.65rem;"><strong>High-accuracy closed-loop robotics?</strong><br>&rarr; <strong>Servo Motor</strong> (robot arms, valves)</div>
-              <div style="background:#FFF; border:1px solid #FDE68A; border-radius:6px; padding:0.5rem 0.65rem;"><strong>Compact, quiet, battery-powered?</strong><br>&rarr; <strong>BLDC Motor</strong> (drones, cordless tools)</div>
-              <div style="background:#FFF; border:1px solid #FDE68A; border-radius:6px; padding:0.5rem 0.65rem;"><strong>Rugged 3-phase factory drive?</strong><br>&rarr; <strong>Induction Motor</strong> (pumps, lathes, HVAC)</div>
-              <div style="background:#FFF; border:1px solid #FDE68A; border-radius:6px; padding:0.5rem 0.65rem;"><strong>Exact constant speed (zero slip)?</strong><br>&rarr; <strong>Synchronous Motor</strong> (PF correction, mills)</div>
-              <div style="background:#FFF; border:1px solid #FDE68A; border-radius:6px; padding:0.5rem 0.65rem;"><strong>High starting torque from DC?</strong><br>&rarr; <strong>Brushed DC Motor</strong> (starters, hoists)</div>
+          <div style="margin-top:0.9rem; background:#FFFBEB; border:1px solid #FDE68A; border-left:4px solid #E0A526; border-radius:8px; padding:0.9rem 1rem; font-size:0.88rem; color:#451A03;">
+            <div style="font-weight:800; color:#0B2A4A; margin-bottom:0.65rem; font-size:0.96rem;">🧭 Engineering Motor Selection Guide — Which Motor Fits the Job?</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:0.7rem;">
+
+              <!-- 1. Stepper Motor: 3D Printer / CNC -->
+              <div style="background:#FFF; border:1px solid #FDE68A; border-radius:8px; padding:0.65rem 0.75rem; display:flex; flex-direction:column; gap:0.45rem;">
+                <svg viewBox="0 0 180 78" width="180" height="78" style="width:100%; height:auto; border-radius:6px; background:#F8FAFC; border:1px solid #E2E8F0;" role="img" aria-label="Stepper Motor driving 3D Printer Gantry">
+                  <rect x="14" y="64" width="152" height="6" rx="2" fill="#475569"/>
+                  <rect x="20" y="14" width="6" height="50" fill="#64748B"/>
+                  <rect x="154" y="14" width="6" height="50" fill="#64748B"/>
+                  <rect x="20" y="24" width="140" height="5" fill="#94A3B8"/>
+                  <rect x="44" y="54" width="92" height="10" rx="2" fill="#FDE68A" stroke="#D97706" stroke-width="1.4"/>
+                  <!-- Moving 3D Print Head -->
+                  <g>
+                    <animateTransform attributeName="transform" type="translate" values="0 0; 64 0; 0 0" dur="3.2s" repeatCount="indefinite"/>
+                    <rect x="48" y="18" width="20" height="20" rx="3" fill="#0B2A4A"/>
+                    <polygon points="54,38 62,38 58,52" fill="#DC2626"/>
+                    <circle cx="58" cy="53" r="2.2" fill="#F97316"/>
+                  </g>
+                  <text x="90" y="12" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1F5FA8">3D Printer / CNC Axis (1.8&deg;/step)</text>
+                </svg>
+                <div><strong>Precise open-loop angle steps?</strong><br>&rarr; <strong style="color:#0B2A4A;">Stepper Motor</strong> (3D printers, CNC)</div>
+              </div>
+
+              <!-- 2. Servo Motor: Industrial Robot Arm -->
+              <div style="background:#FFF; border:1px solid #FDE68A; border-radius:8px; padding:0.65rem 0.75rem; display:flex; flex-direction:column; gap:0.45rem;">
+                <svg viewBox="0 0 180 78" width="180" height="78" style="width:100%; height:auto; border-radius:6px; background:#F8FAFC; border:1px solid #E2E8F0;" role="img" aria-label="Servo Motor driving Industrial Robot Arm with Encoder Feedback">
+                  <rect x="26" y="62" width="44" height="10" rx="3" fill="#334155"/>
+                  <path d="M 96 58 A 34 34 0 0 0 124 28" fill="none" stroke="#16A34A" stroke-width="1.6" stroke-dasharray="3 3"/>
+                  <text x="142" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#166534">Encoder</text>
+                  <text x="142" y="56" text-anchor="middle" font-size="7.5" font-weight="700" fill="#166534">Feedback</text>
+                  <!-- Rotating Robot Arm -->
+                  <g>
+                    <animateTransform attributeName="transform" type="rotate" values="-18 48 62; 16 48 62; -18 48 62" dur="3.4s" repeatCount="indefinite"/>
+                    <line x1="48" y1="62" x2="88" y2="28" stroke="#1F5FA8" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="88" y1="28" x2="122" y2="38" stroke="#D97706" stroke-width="5.5" stroke-linecap="round"/>
+                    <circle cx="88" cy="28" r="5" fill="#0B2A4A" stroke="#FFE6A8" stroke-width="1.5"/>
+                    <path d="M 122 33 L 130 35 M 122 43 L 130 41" stroke="#0B2A4A" stroke-width="2.2" stroke-linecap="round"/>
+                  </g>
+                  <circle cx="48" cy="62" r="6" fill="#0B2A4A" stroke="#38BDF8" stroke-width="2"/>
+                  <text x="90" y="12" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1E40AF">Robot Arm / Servo Valve</text>
+                </svg>
+                <div><strong>High-accuracy closed-loop robotics?</strong><br>&rarr; <strong style="color:#0B2A4A;">Servo Motor</strong> (robot arms, valves)</div>
+              </div>
+
+              <!-- 3. BLDC Motor: Drone / Cordless Tools -->
+              <div style="background:#FFF; border:1px solid #FDE68A; border-radius:8px; padding:0.65rem 0.75rem; display:flex; flex-direction:column; gap:0.45rem;">
+                <svg viewBox="0 0 180 78" width="180" height="78" style="width:100%; height:auto; border-radius:6px; background:#F8FAFC; border:1px solid #E2E8F0;" role="img" aria-label="BLDC Motor powering Compact Quadcopter Drone">
+                  <!-- Hovering Drone Group -->
+                  <g>
+                    <animateTransform attributeName="transform" type="translate" values="0 2; 0 -4; 0 2" dur="2.2s" repeatCount="indefinite"/>
+                    <line x1="40" y1="44" x2="140" y2="44" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="68" y="36" width="44" height="16" rx="6" fill="#0B2A4A"/>
+                    <rect x="80" y="52" width="20" height="8" rx="2" fill="#16A34A"/>
+                    <text x="90" y="47" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFE6A8">LiPo</text>
+                    <!-- Left & Right BLDC Can + Spinning Props -->
+                    <rect x="34" y="34" width="12" height="10" rx="2" fill="#D97706"/>
+                    <rect x="134" y="34" width="12" height="10" rx="2" fill="#D97706"/>
+                    <ellipse cx="40" cy="31" rx="24" ry="3.5" fill="#38BDF8" opacity="0.75"><animate attributeName="rx" values="24;6;24" dur="0.22s" repeatCount="indefinite"/></ellipse>
+                    <ellipse cx="140" cy="31" rx="24" ry="3.5" fill="#38BDF8" opacity="0.75"><animate attributeName="rx" values="6;24;6" dur="0.22s" repeatCount="indefinite"/></ellipse>
+                  </g>
+                  <text x="90" y="12" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0F766E">Drone / Cordless Drill (No Brushes)</text>
+                </svg>
+                <div><strong>Compact, quiet, battery-powered?</strong><br>&rarr; <strong style="color:#0B2A4A;">BLDC Motor</strong> (drones, cordless tools)</div>
+              </div>
+
+              <!-- 4. 3-Phase Induction Motor: Industrial Pump / Lathe -->
+              <div style="background:#FFF; border:1px solid #FDE68A; border-radius:8px; padding:0.65rem 0.75rem; display:flex; flex-direction:column; gap:0.45rem;">
+                <svg viewBox="0 0 180 78" width="180" height="78" style="width:100%; height:auto; border-radius:6px; background:#F8FAFC; border:1px solid #E2E8F0;" role="img" aria-label="3-Phase Induction Motor driving Centrifugal Factory Pump">
+                  <!-- TEFC Induction Motor Body -->
+                  <rect x="20" y="28" width="58" height="36" rx="5" fill="#1F5FA8" stroke="#0B2A4A" stroke-width="1.8"/>
+                  <line x1="26" y1="36" x2="72" y2="36" stroke="#93C5FD" stroke-width="1.5"/>
+                  <line x1="26" y1="44" x2="72" y2="44" stroke="#93C5FD" stroke-width="1.5"/>
+                  <line x1="26" y1="52" x2="72" y2="52" stroke="#93C5FD" stroke-width="1.5"/>
+                  <rect x="38" y="20" width="22" height="8" rx="2" fill="#0B2A4A"/>
+                  <rect x="24" y="64" width="50" height="5" fill="#475569"/>
+                  <!-- Shaft & Coupling -->
+                  <rect x="78" y="43" width="32" height="6" fill="#64748B"/>
+                  <!-- Centrifugal Pump Housing + Spinning Impeller -->
+                  <circle cx="132" cy="46" r="21" fill="#DBEAFE" stroke="#1F5FA8" stroke-width="2"/>
+                  <rect x="136" y="18" width="14" height="14" fill="#DBEAFE" stroke="#1F5FA8" stroke-width="1.8"/>
+                  <g>
+                    <animateTransform attributeName="transform" type="rotate" from="0 132 46" to="360 132 46" dur="1.4s" repeatCount="indefinite"/>
+                    <line x1="118" y1="46" x2="146" y2="46" stroke="#0B2A4A" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="132" y1="32" x2="132" y2="60" stroke="#0B2A4A" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="132" cy="46" r="4" fill="#DC2626"/>
+                  </g>
+                  <text x="90" y="12" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0B2A4A">3-&phi; Factory Pump / Lathe / HVAC</text>
+                </svg>
+                <div><strong>Rugged 3-phase factory drive?</strong><br>&rarr; <strong style="color:#0B2A4A;">Induction Motor</strong> (pumps, lathes, HVAC)</div>
+              </div>
+
+              <!-- 5. Synchronous Motor: Constant-Speed Mill / PF Correction -->
+              <div style="background:#FFF; border:1px solid #FDE68A; border-radius:8px; padding:0.65rem 0.75rem; display:flex; flex-direction:column; gap:0.45rem;">
+                <svg viewBox="0 0 180 78" width="180" height="78" style="width:100%; height:auto; border-radius:6px; background:#F8FAFC; border:1px solid #E2E8F0;" role="img" aria-label="Synchronous Motor running at Exact Constant Speed with Zero Slip">
+                  <!-- Locked Rotating Drum -->
+                  <circle cx="52" cy="46" r="22" fill="#E0F2FE" stroke="#0369A1" stroke-width="2.2"/>
+                  <g>
+                    <animateTransform attributeName="transform" type="rotate" from="0 52 46" to="360 52 46" dur="2.0s" repeatCount="indefinite"/>
+                    <line x1="52" y1="26" x2="52" y2="66" stroke="#0369A1" stroke-width="2.5"/>
+                    <line x1="32" y1="46" x2="72" y2="46" stroke="#0369A1" stroke-width="2.5"/>
+                    <circle cx="52" cy="30" r="3" fill="#DC2626"/>
+                  </g>
+                  <circle cx="52" cy="46" r="6" fill="#0B2A4A"/>
+                  <!-- Speed & PF Readout Box -->
+                  <rect x="86" y="24" width="82" height="44" rx="6" fill="#0B2A4A"/>
+                  <text x="127" y="40" text-anchor="middle" font-size="9" font-weight="800" fill="#4ADE80">N_r = N_s</text>
+                  <text x="127" y="52" text-anchor="middle" font-size="8" font-weight="700" fill="#FFE6A8">Slip s = 0%</text>
+                  <text x="127" y="63" text-anchor="middle" font-size="7.5" font-weight="700" fill="#38BDF8">PF = 1.0 (Unity)</text>
+                  <text x="90" y="12" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0369A1">Heavy Mill &amp; PF Correction Drive</text>
+                </svg>
+                <div><strong>Exact constant speed (zero slip)?</strong><br>&rarr; <strong style="color:#0B2A4A;">Synchronous Motor</strong> (PF correction, mills)</div>
+              </div>
+
+              <!-- 6. Brushed DC Motor: Starter / Hoist Winch -->
+              <div style="background:#FFF; border:1px solid #FDE68A; border-radius:8px; padding:0.65rem 0.75rem; display:flex; flex-direction:column; gap:0.45rem;">
+                <svg viewBox="0 0 180 78" width="180" height="78" style="width:100%; height:auto; border-radius:6px; background:#F8FAFC; border:1px solid #E2E8F0;" role="img" aria-label="Brushed DC Motor driving High-Torque Overhead Hoist Winch">
+                  <!-- Top Beam & Winch Drum -->
+                  <rect x="16" y="18" width="148" height="6" rx="2" fill="#334155"/>
+                  <rect x="34" y="24" width="38" height="22" rx="4" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.6"/>
+                  <text x="53" y="38" text-anchor="middle" font-size="8" font-weight="800" fill="#FFFFFF">DC</text>
+                  <rect x="72" y="32" width="16" height="6" fill="#64748B"/>
+                  <circle cx="102" cy="35" r="11" fill="#FDE68A" stroke="#B45309" stroke-width="2"/>
+                  <!-- Hoisting Cable & Heavy Load -->
+                  <g>
+                    <animateTransform attributeName="transform" type="translate" values="0 10; 0 -6; 0 10" dur="3.0s" repeatCount="indefinite"/>
+                    <line x1="102" y1="35" x2="102" y2="54" stroke="#475569" stroke-width="2"/>
+                    <rect x="86" y="54" width="32" height="16" rx="3" fill="#0B2A4A" stroke="#E0A526" stroke-width="1.5"/>
+                    <text x="102" y="65" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFE6A8">LOAD</text>
+                  </g>
+                  <text x="144" y="45" text-anchor="middle" font-size="8" font-weight="800" fill="#991B1B">High</text>
+                  <text x="144" y="55" text-anchor="middle" font-size="8" font-weight="800" fill="#991B1B">Torque</text>
+                  <text x="90" y="12" text-anchor="middle" font-size="8.5" font-weight="800" fill="#991B1B">Hoist Winch / Car Starter (12–24 V)</text>
+                </svg>
+                <div><strong>High starting torque from DC?</strong><br>&rarr; <strong style="color:#0B2A4A;">Brushed DC Motor</strong> (starters, hoists)</div>
+              </div>
+
             </div>
           </div>
         </div>

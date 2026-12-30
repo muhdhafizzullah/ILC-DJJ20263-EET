@@ -1,7 +1,21 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2026-12-30 12:57 (+08:00)  
-> **Latest Synced Commits (`69d6061`, `5720637`, `f8264a2`, `11abeca`, `81c1bc1`):** **Actionable Login/Register Error Guidance, Malaysia (`Asia/Kuala_Lumpur`) Timestamp Standardization, Admin Topic Lock/Unlock Control, Topic 1.4.5 Complex Resistor Orthogonal Fix & Topic 4 Transistor CBE Pin Alignment:**
+> **Last Updated:** 2026-12-30 15:03 (+08:00)  
+> **Latest Synced Commits (`cb20282`, `4d7a0ea`, `8804d6a`, `f4d88de`, `e66d003`, `5ef3f44`, `5dbd1f9`, `e5d6b49`, `1aae9d3`, `e9d669f`):** **Site-Wide Live SVG Animations, Topic 2.11 Complex AC Solver (R–L/R–C/R–L–C), Default-Collapsed Topic Sections UX, Global `.sim-controls` Alignment Fix, Motor Selection Visuals & Topic 3.2 Anatomy Video:**
+> - **Topic 3.2 Basic Motor Components Video & 3.1 Motor Selection Visuals (`topic3.html` via `scripts/build_topic3.js`, `cb20282`, `5ef3f44`):**
+>   - Embedded authentic *The Engineering Mindset* 3D breakdown video (`GQatiB-JHdI` — *How does an Electric Motor work? DC Motor explained*) inside **3.2 Basic Components of an Electrical Motor** alongside existing component/winding videos (zero AI videos).
+>   - Added **6 custom animated SVG application visuals** to **Engineering Motor Selection Guide** (3D Printer Stepper, Robot Arm Servo + Encoder, Hovering BLDC Drone, 3-Phase Factory Pump, Synchronous Mill `N_r = N_s`, Brushed DC Hoist Winch).
+> - **Global `.sim-controls` / `.sim-field` Alignment & Dashboard Topic Lock Layout (`assets/css/eet-extras.css`, `lecturer_dashboard.html` via `scripts/build_dashboard.js`, `4d7a0ea`, `f4d88de`):**
+>   - Added `align-items: end`, `minmax(195px, 1fr)`, `flex-direction: column; justify-content: flex-end`, and uniform `min-height: 40px` across all `.sim-controls` / `.sim-field` inputs/dropdowns site-wide (eliminating uneven row drop when labels wrap to 2 lines).
+>   - Separated `Master Topic Access Mode` onto its own full-width row above a 4-column Topics 2–5 grid in `#sec-topic-lock`.
+> - **Topic 1.1 Passive Component Decoder Order (`topic1.html` via `scripts/build_topic1.js`, `8804d6a`):** Reordered **1.1.3 Resistor → 1.1.4 Inductor (μH) → 1.1.5 Capacitor (pF/μF)** (`R → L → C`).
+> - **Clean Numbered `<ol>` Lists (`topic2.html`, `topic3.html`, `e66d003`):** Reformatted inline `(1)–(4)` factor paragraphs in Topic 2.2.3 and Topic 3.1 into clean vertical numbered `<ol>` lists.
+> - **Default-Collapsed Topic Sections UX (`assets/js/app.js`, `e5d6b49`):** All `.topic-section` blocks start collapsed on load across Topics 1–5 for fast scanning; clicking any section header, sidebar TOC link, or `#hash` anchor auto-expands and scrolls smoothly to the target.
+> - **Topic 2.11 Interactive Step-by-Step Complex AC Circuit Reduction Solver (`topic2.html` via `scripts/build_topic2.js`, `1aae9d3`):** Added 3 multi-step AC networks (**Complex R–L**, **Complex R–C**, **Complex R–L–C** — all reducing cleanly to `Z_T = 50 Ω` via Diploma-level Pythagoras without complex `j`-algebra) with live animated current-flow dots, amber/green step highlights, and clickable step pills.
+> - **Site-Wide Live SVG Current/Signal/Machine Animations (`scripts/build_circuit_svgs.js`, `scripts/extra_notes_sections.js`, `topic1.html`–`topic4.html`, `e9d669f`, `5dbd1f9`):**
+>   - Added native SVG `<animateMotion>` live current-flow dots to all **12 Topic 2 R–C/R–L/R–L–C Worked Examples**, all **24 Fixed-Value Reference Studio circuits**, and all **4 Topic 1.4.4 Resistor Worked Examples**.
+>   - Added animated **Peninsular Malaysia TNB National Grid** power flow (`1.2.2`), rotating **Motor Rotor + N→S Flux** (`Figure 3.1`), rotating **DC Split-Ring Commutator & AC Slip Rings** (`Figure 3.2`), and live forward + feedback signal pulses in **Open-Loop vs Closed-Loop Control** (`Figure 4.0`).
+> - **Previous Sync (`a00a691`, `69d6061`, `5720637`, `f8264a2`, `11abeca`, `81c1bc1`):** **Actionable Login/Register Error Guidance, Malaysia (`Asia/Kuala_Lumpur`) Timestamp Standardization, Admin Topic Lock/Unlock Control, Topic 1.4.5 Complex Resistor Orthogonal Fix & Topic 4 Transistor CBE Pin Alignment:**
 > - **Login / Registration Actionable Error Guidance (`login.html` via `scripts/build_login.js`, `69d6061`):**
 >   - Added `renderActionGuide()` & `showDuplicateAccountGuide()` so students hitting `Already registered (duplicate email/matric)` see clear step-by-step instructions with 1-click **`🔑 Go to Login`** (auto-fills Matric/Email & focuses password) and **`🔁 Reset Password`** (auto-fills Email) buttons.
 >   - Added 1-click **`🔁 Reset Password`** on `Incorrect password` and **`📝 Go to Register`** on `Account not found` in the Student Login tab.

@@ -702,13 +702,44 @@ const html = `${getHead('Topic 1.0: Introduction to Electrical and Electronic')}
           <div class="formula-grid">
             <div class="formula-card">
               <div class="formula-label">Instantaneous AC Voltage (Official Form)</div>
-              <div class="formula-math"><var>V</var>(<var>t</var>) = <var>V</var> sin(<var>&omega;t</var> &plusmn; <var>&theta;</var>)</div>
-              <div class="formula-units"><em>Note:</em> Standard textbooks write peak voltage as <em>V<sub>m</sub></em>. Angular frequency <em>&omega; = 2&pi;f</em> (rad/s); <em>&theta;</em> = phase angle.</div>
+              <div class="formula-math"><var>v</var>(<var>t</var>) = <var>V</var><sub>m</sub> sin(<var>&omega;t</var> &plusmn; <var>&theta;</var>) = <var>V</var><sub>m</sub> sin(2&pi;<var>ft</var> &plusmn; <var>&theta;</var>)</div>
+              <div class="formula-units"><em>Note:</em> Peak voltage <em>V<sub>m</sub></em> is also written as <em>V<sub>peak</sub></em> in other textbooks. Angular frequency <em>&omega; = 2&pi;f</em> (rad/s); <em>&theta;</em> = phase angle.</div>
             </div>
             <div class="formula-card">
               <div class="formula-label">Frequency, Period &amp; RMS / Avg Values</div>
               <div class="formula-math"><var>f</var> = <span class="frac"><span>1</span><span><var>T</var></span></span> &nbsp;|&nbsp; <var>V</var><sub>rms</sub> = <span class="frac"><span><var>V</var><sub>m</sub></span><span>&radic;2</span></span> &nbsp;|&nbsp; <var>V</var><sub>avg</sub> = <span class="frac"><span>2<var>V</var><sub>m</sub></span><span>&pi;</span></span></div>
               <div class="formula-units">For Malaysia 230 V, 50 Hz: <em>T</em> = 20 ms, <em>V<sub>peak</sub></em> = 325.3 V, <em>V<sub>pp</sub></em> = 650.5 V, <em>V<sub>rms</sub></em> = 230 V, <em>V<sub>avg</sub></em> = 207.1 V.</div>
+            </div>
+          </div>
+
+          <!-- Quick Breakdown of Angular Frequency (omega = 2*pi*f) & Malaysia 50 Hz Example -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.75rem; margin:0.85rem 0 1rem;">
+            <div style="background:#F8FBFE; border:1px solid #BFDBFE; border-left:4px solid #1F5FA8; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.87rem;">
+              <strong style="color:#0B2A4A; display:block; margin-bottom:0.35rem;">🔎 Quick Breakdown (&omega; = 2&pi;f)</strong>
+              <ul style="margin:0 0 0 1.1rem; padding:0; line-height:1.58; color:#334155;">
+                <li><strong>&omega; (omega):</strong> Angular frequency (angular speed), measured in <strong>rad/s</strong>.</li>
+                <li><strong><em>f</em>:</strong> Ordinary frequency (cycles per second), measured in <strong>Hz</strong>.</li>
+                <li><strong>2&pi;:</strong> Radians in one full cycle (360&deg; = 2&pi; rad).</li>
+                <li><strong><em>t</em>:</strong> Time in <strong>s</strong> (so <em>&omega;t</em> is total angle in radians).</li>
+                <li><strong><em>V<sub>m</sub></em> (or <em>V<sub>peak</sub></em>):</strong> Maximum peak amplitude in <strong>V</strong>.</li>
+              </ul>
+            </div>
+            <div style="background:#FFFBEB; border:1px solid #FDE68A; border-left:4px solid #D97706; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.87rem;">
+              <strong style="color:#92400E; display:block; margin-bottom:0.35rem;">📐 Related Formulas</strong>
+              <ul style="margin:0 0 0 1.1rem; padding:0; line-height:1.75; color:#334155;">
+                <li><strong>&omega; = 2&pi;<em>f</em> = 2&pi; / <em>T</em></strong> (where <em>T</em> is period in s)</li>
+                <li><strong><em>f</em> = &omega; / (2&pi;)</strong></li>
+                <li><strong>Wave / AC Form:</strong><br><em>v(t) = V<sub>m</sub> sin(&omega;t &plusmn; &theta;) = V<sub>m</sub> sin(2&pi;ft &plusmn; &theta;)</em></li>
+              </ul>
+            </div>
+            <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-left:4px solid #16A34A; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.87rem;">
+              <strong style="color:#166534; display:block; margin-bottom:0.35rem;">🇲🇾 Example (Malaysia / 50 Hz Mains)</strong>
+              <p style="margin:0 0 0.45rem; color:#334155;">For standard Malaysian <strong>50 Hz</strong> AC power:</p>
+              <div style="background:#FFFFFF; border:1px solid #BBF7D0; border-radius:6px; padding:0.5rem 0.65rem; font-family:ui-monospace,Consolas,monospace; font-size:0.84rem; line-height:1.65; color:#0B2A4A;">
+                &omega; = 2&pi;f<br>
+                &omega; = 2&pi;(50 Hz)<br>
+                <strong style="color:#15803D;">&omega; &approx; 314.16 rad/s</strong>
+              </div>
             </div>
           </div>
 

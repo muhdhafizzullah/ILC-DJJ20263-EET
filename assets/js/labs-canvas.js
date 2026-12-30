@@ -287,7 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div><strong>Substituted:</strong> v(t) = ${Vm}${offset ? ` + (${offset})` : ''} = <span style="color:#1F5FA8;">${(Vm + offset).toFixed(1)} V</span> (Constant DC)</div>
         </div>`,
         sine: `<div style="line-height:1.6;">
-          <div><strong>1. General Equation:</strong> v(t) = ${offset ? 'V<sub>offset</sub> + ' : ''}V<sub>m</sub> sin(&omega;t + &theta;&deg;) V &nbsp;=&nbsp; ${offset ? 'V<sub>offset</sub> + ' : ''}V<sub>m</sub> sin(2&pi;ft + &theta;&deg;) V</div>
+          <div><strong>1. General Equation:</strong> v(t) = ${offset ? 'V<sub>offset</sub> + ' : ''}V<sub>m</sub> sin(&omega;t + &theta;&deg;) V &nbsp;=&nbsp; ${offset ? 'V<sub>offset</sub> + ' : ''}V<sub>m</sub> sin(2&pi;ft + &theta;&deg;) V <span style="font-weight:600; color:#475569; font-size:0.82rem;">(Note: V<sub>m</sub> is also written as V<sub>peak</sub> in other textbooks)</span></div>
           <div><strong>2. Substitution:</strong> v(t) = ${offset ? `${offset} + ` : ''}${Vm} sin(2&pi;(${f})t ${signStr} ${absPhase}&deg;) V</div>
           <div><strong>3. Simplified:</strong> <span style="color:#1F5FA8;">v(t) = ${offset ? `${offset} + ` : ''}${Vm} sin(${omega.toFixed(1)}t ${signStr} ${absPhase}&deg;) V</span></div>
         </div>`,

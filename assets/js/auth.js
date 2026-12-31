@@ -366,18 +366,47 @@
   // Live idle tracking (throttled; shared across tabs via localStorage)
   if (!isLoginPage && getSession()) {
     var lastWrite = 0;
+    var iframeFocusSince = 0;
+    var IFRAME_ACTIVE_CAP_MS = 45 * 60 * 1000;
     var onActivity = function() {
+      iframeFocusSince = 0;
       var now = Date.now();
       if (now - lastWrite < 15000) return;
       if (isIdleExpired()) { idleLogout(); return; }
       lastWrite = now;
       touchActivity();
     };
-    ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(function(evt) {
+    ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel', 'pointerdown'].forEach(function(evt) {
       window.addEventListener(evt, onActivity, { passive: true });
+    });
+    // Keep session active while student interacts with or watches an embedded <iframe> (YouTube lecture video / fx-570EX simulator)
+    window.addEventListener('blur', function() {
+      setTimeout(function() {
+        if (document.visibilityState === 'visible' && document.activeElement && document.activeElement.tagName === 'IFRAME') {
+          var nowMs = Date.now();
+          iframeFocusSince = nowMs;
+          lastWrite = nowMs;
+          touchActivity();
+        }
+      }, 0);
+    });
+    window.addEventListener('focus', function() {
+      iframeFocusSince = 0;
+      onActivity();
     });
     setInterval(function() {
       if (!getSession()) return;
+      if (document.visibilityState === 'visible' && document.activeElement && document.activeElement.tagName === 'IFRAME') {
+        var nowMs = Date.now();
+        if (!iframeFocusSince) iframeFocusSince = nowMs;
+        if ((nowMs - iframeFocusSince) <= IFRAME_ACTIVE_CAP_MS) {
+          lastWrite = nowMs;
+          touchActivity();
+          return;
+        }
+      } else {
+        iframeFocusSince = 0;
+      }
       if (isIdleExpired()) idleLogout();
     }, 30000);
 
@@ -405,6 +434,7 @@
     setIdleMinutes: setIdleMinutes,
     getTopicLocks: getTopicLocks,
     setTopicLocks: setTopicLocks,
+    getLastActive: getLastActive,
     touchActivity: touchActivity,
     getSession: getSession,
     setSession: setSession,

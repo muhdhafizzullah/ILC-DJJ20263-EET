@@ -12,19 +12,232 @@ const EETTracker = (function() {
 
   let googleScriptUrl = cfg.DEFAULT_WEB_APP_URL || 'https://script.google.com/macros/s/AKfycbzyqMinna8Q8riamGqnuskBXo4JR-19wZFWuN_zg6l734vY0aA67VH_0cldyS2kOUjA/exec';
 
-  // Active study timer (counts only while tab is visible)
-  let activeStudySec = 0;
-  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-    setInterval(() => {
-      if (document.visibilityState === 'visible') activeStudySec++;
-    }, 1000);
-  }
+  // Persistent Active Study Timer (counts visible, engaged time & survives page switches / refreshes)
+  const SESSION_STUDY_KEY_BASE = 'djj20263_active_session_study_v1';
+  const LIFETIME_STUDY_KEY_BASE = 'djj20263_lifetime_study_v1';
+  const ENGAGE_WINDOW_MS = 3 * 60 * 1000;      // 3 min active reading window after scroll/click/key/touch
+  const IFRAME_ENGAGE_CAP_MS = 45 * 60 * 1000; // 45 min cap while focused inside YouTube / calculator iframe
+  const INITIAL_HEARTBEAT_SEC = 30;            // Initial reading verification after 30s
+  const PERIODIC_HEARTBEAT_SEC = 300;          // Periodic update every 5 min of additional active study
+  const EXIT_FLUSH_DELTA_SEC = 60;             // Flush unsynced study time (>= 60s) on tab close / page switch
+
+  let pageActiveSec = 0;
+  let activeTopicId = '';
+  let lastEngageMs = Date.now();
+  let iframeEngageSinceMs = 0;
+  let heartbeatInFlight = false;
 
   function formatDuration(sec) {
     const s = Math.max(0, Math.floor(Number(sec) || 0));
     const m = Math.floor(s / 60);
     const r = s % 60;
     return `${m}m ${String(r).padStart(2, '0')}s`;
+  }
+
+  function inferTopicFromPath(explicitTopicId) {
+    if (explicitTopicId && /^[1-5]$/.test(String(explicitTopicId).trim())) {
+      return String(explicitTopicId).trim();
+    }
+    if (typeof window === 'undefined' || !window.location) return '';
+    const page = (window.location.pathname.split('/').pop() || '').toLowerCase();
+    let m = page.match(/^topic([1-5])(?:_diagnostic)?\.html$/);
+    if (m) return m[1];
+    m = page.match(/^tutorial([1-5])_1\.html$/);
+    if (m) return m[1];
+    return '';
+  }
+
+  function getAccountSlug(profOverride) {
+    const p = profOverride !== undefined ? profOverride : getProfile();
+    const acct = (p && (p.email || p.matric)) ? String(p.email || p.matric).trim().toLowerCase() : '';
+    return acct || 'guest';
+  }
+
+  function getIdleExpiryMs() {
+    if (typeof window !== 'undefined' && window.EETAuth && typeof window.EETAuth.getIdleMinutes === 'function') {
+      return Math.max(5, Number(window.EETAuth.getIdleMinutes()) || 30) * 60000;
+    }
+    return (Number(cfg.IDLE_LOGOUT_DEFAULT_MIN) || 30) * 60000;
+  }
+
+  function freshSessionStore(nowMs) {
+    return {
+      totalSec: 0,
+      topics: {},
+      synced: {},
+      startedAt: nowMs,
+      updatedAt: nowMs,
+      lastTickMs: 0
+    };
+  }
+
+  function readSessionStudyStore() {
+    const now = Date.now();
+    const key = `${SESSION_STUDY_KEY_BASE}::${getAccountSlug()}`;
+    let parsed = null;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = localStorage.getItem(key);
+        if (raw) parsed = JSON.parse(raw);
+      }
+    } catch (e) {}
+    if (!parsed && typeof window !== 'undefined' && window.sessionStorage) {
+      try {
+        const rawS = sessionStorage.getItem(key);
+        if (rawS) parsed = JSON.parse(rawS);
+      } catch (e) {}
+    }
+    if (!parsed && typeof window !== 'undefined' && window.__eet_session_study) {
+      parsed = window.__eet_session_study[key] || null;
+    }
+    if (!parsed || typeof parsed !== 'object') {
+      return freshSessionStore(now);
+    }
+    // Start a fresh session counter if previous session exceeded the idle auto-logout window
+    if (parsed.updatedAt && (now - Number(parsed.updatedAt)) > getIdleExpiryMs()) {
+      return freshSessionStore(now);
+    }
+    parsed.totalSec = Math.max(0, Math.floor(Number(parsed.totalSec) || 0));
+    parsed.topics = (parsed.topics && typeof parsed.topics === 'object') ? parsed.topics : {};
+    parsed.synced = (parsed.synced && typeof parsed.synced === 'object') ? parsed.synced : {};
+    return parsed;
+  }
+
+  function writeSessionStudyStore(store) {
+    const key = `${SESSION_STUDY_KEY_BASE}::${getAccountSlug()}`;
+    const json = JSON.stringify(store);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) localStorage.setItem(key, json);
+    } catch (e) {}
+    try {
+      if (typeof window !== 'undefined' && window.sessionStorage) sessionStorage.setItem(key, json);
+    } catch (e) {}
+    if (typeof window !== 'undefined') {
+      if (!window.__eet_session_study) window.__eet_session_study = {};
+      window.__eet_session_study[key] = store;
+    }
+  }
+
+  function clearSessionStudyStore(profOverride) {
+    const key = `${SESSION_STUDY_KEY_BASE}::${getAccountSlug(profOverride)}`;
+    try { if (typeof localStorage !== 'undefined') localStorage.removeItem(key); } catch (e) {}
+    try { if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(key); } catch (e) {}
+    if (typeof window !== 'undefined' && window.__eet_session_study) {
+      delete window.__eet_session_study[key];
+    }
+  }
+
+  function addLifetimeStudySecond(tKey) {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return;
+      const key = `${LIFETIME_STUDY_KEY_BASE}::${getAccountSlug()}`;
+      const raw = localStorage.getItem(key);
+      const obj = raw ? JSON.parse(raw) : { totalSec: 0, topics: {} };
+      obj.totalSec = Math.max(0, Math.floor(Number(obj.totalSec) || 0)) + 1;
+      if (!obj.topics || typeof obj.topics !== 'object') obj.topics = {};
+      if (tKey) obj.topics[tKey] = Math.max(0, Math.floor(Number(obj.topics[tKey]) || 0)) + 1;
+      obj.updatedAt = Date.now();
+      localStorage.setItem(key, JSON.stringify(obj));
+    } catch (e) {}
+  }
+
+  function getTopicStudySec(topicId) {
+    const tKey = String(topicId || activeTopicId || '').trim();
+    const store = readSessionStudyStore();
+    if (tKey && /^[1-5]$/.test(tKey)) {
+      return Math.max(pageActiveSec, Math.floor(Number(store.topics[tKey]) || 0));
+    }
+    return Math.max(pageActiveSec, Math.floor(Number(store.totalSec) || 0));
+  }
+
+  function getTotalSessionStudySec() {
+    const store = readSessionStudyStore();
+    return Math.max(pageActiveSec, Math.floor(Number(store.totalSec) || 0));
+  }
+
+  function getTopicSyncedSec(topicId) {
+    const tKey = String(topicId || activeTopicId || '').trim();
+    if (!tKey) return 0;
+    const store = readSessionStudyStore();
+    return Math.max(0, Math.floor(Number(store.synced[tKey]) || 0));
+  }
+
+  function markTopicSynced(topicId, syncedSec) {
+    const tKey = String(topicId || activeTopicId || '').trim();
+    if (!tKey || !/^[1-5]$/.test(tKey)) return;
+    const store = readSessionStudyStore();
+    const prev = Math.max(0, Math.floor(Number(store.synced[tKey]) || 0));
+    store.synced[tKey] = Math.max(prev, Math.floor(Number(syncedSec) || 0));
+    store.updatedAt = Date.now();
+    writeSessionStudyStore(store);
+  }
+
+  function updateLiveStudyPill() {
+    if (typeof document === 'undefined') return;
+    const pill = document.getElementById('eet-live-study-pill');
+    if (!pill) return;
+    const totStr = formatDuration(getTotalSessionStudySec());
+    if (activeTopicId && /^[1-5]$/.test(activeTopicId)) {
+      const topStr = formatDuration(getTopicStudySec(activeTopicId));
+      pill.textContent = `⏱️ T${activeTopicId}: ${topStr} • Session: ${totStr}`;
+    } else {
+      pill.textContent = `⏱️ Study Time: ${totStr}`;
+    }
+  }
+
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const markEngaged = () => {
+      lastEngageMs = Date.now();
+      iframeEngageSinceMs = 0;
+    };
+    ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel', 'pointerdown'].forEach(evt => {
+      window.addEventListener(evt, markEngaged, { passive: true });
+    });
+    window.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (document.visibilityState === 'visible' && document.activeElement && document.activeElement.tagName === 'IFRAME') {
+          const now = Date.now();
+          lastEngageMs = now;
+          iframeEngageSinceMs = now;
+        }
+      }, 0);
+    });
+    window.addEventListener('focus', markEngaged);
+
+    setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      const inIframe = !!(document.activeElement && document.activeElement.tagName === 'IFRAME');
+      let engaged = false;
+      if (inIframe) {
+        if (!iframeEngageSinceMs) iframeEngageSinceMs = now;
+        engaged = (now - iframeEngageSinceMs) <= IFRAME_ENGAGE_CAP_MS;
+      } else {
+        iframeEngageSinceMs = 0;
+        engaged = (now - lastEngageMs) <= ENGAGE_WINDOW_MS;
+      }
+      if (!engaged) return;
+
+      pageActiveSec++;
+      if (!activeTopicId) activeTopicId = inferTopicFromPath('');
+
+      const prof = getProfile();
+      if (prof && (prof.matric || prof.email)) {
+        const store = readSessionStudyStore();
+        // Multi-tab 1-second lock prevents double-counting when two ILC tabs are visible side by side
+        if (!store.lastTickMs || (now - Number(store.lastTickMs)) >= 850) {
+          store.totalSec = Math.max(0, Math.floor(Number(store.totalSec) || 0)) + 1;
+          if (activeTopicId && /^[1-5]$/.test(activeTopicId)) {
+            store.topics[activeTopicId] = Math.max(0, Math.floor(Number(store.topics[activeTopicId]) || 0)) + 1;
+          }
+          store.lastTickMs = now;
+          store.updatedAt = now;
+          writeSessionStudyStore(store);
+          addLifetimeStudySecond(activeTopicId);
+        }
+      }
+      updateLiveStudyPill();
+    }, 1000);
   }
 
   function getUserStorageKey() {
@@ -68,6 +281,10 @@ const EETTracker = (function() {
   }
 
   function setProfile(profile) {
+    const prevProf = getProfile();
+    if (!profile && prevProf) {
+      clearSessionStudyStore(prevProf);
+    }
     if (typeof window !== 'undefined' && window.EETAuth) {
       window.EETAuth.setSession(profile);
     } else {
@@ -108,6 +325,8 @@ const EETTracker = (function() {
     return !!(p && (p.role === 'admin' || p.role === 'staff'));
   }
 
+  let flushHookFn = null;
+
   function updateStudentBar() {
     const bar = document.getElementById('student-status-bar');
     if (!bar) return;
@@ -147,16 +366,21 @@ const EETTracker = (function() {
           <span style="background:#1E69AA; color:#FFFFFF; font-weight:800; padding:2px 9px; border-radius:999px; font-size:0.78rem;">👤 STUDENT</span>
           <span class="student-badge-logged">${profile.name} (${profile.matric})</span>
           <span style="color:#A0B8D0;">&bull; Class: <strong>${profile.studentClass || '-'}</strong></span>
+          <span id="eet-live-study-pill" title="Cumulative active study time in this session (preserved across page switches)" style="background:rgba(255,255,255,0.14); color:#FDE68A; font-weight:700; padding:2px 9px; border-radius:999px; font-size:0.76rem; white-space:nowrap;">⏱️ Study Time: ${formatDuration(getTotalSessionStudySec())}</span>
         </div>
         <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
           <a href="my_achievements.html" class="btn-auth-action" style="background:#E0A526; color:#0B2A4A; text-decoration:none; font-weight:800;">🏅 My Achievements &amp; Certificate</a>
           <button type="button" class="btn-auth-action" id="btn-change-student">🚪 Logout</button>
         </div>
       `;
+      updateLiveStudyPill();
       const changeBtn = document.getElementById('btn-change-student');
       if (changeBtn) {
         changeBtn.addEventListener('click', () => {
           if (confirm('Log out from your student account on this device?')) {
+            if (typeof flushHookFn === 'function') {
+              try { flushHookFn('logout', 15); } catch (e) {}
+            }
             setProfile(null);
             window.location.replace('login.html');
           }
@@ -192,7 +416,11 @@ const EETTracker = (function() {
     getScriptUrl,
     setScriptUrl,
     formatDuration,
-    getActiveTimeStr: function() { return formatDuration(activeStudySec); },
+    getActiveTimeStr: function(topicId) {
+      return formatDuration(topicId ? getTopicStudySec(topicId) : (activeTopicId ? getTopicStudySec(activeTopicId) : getTotalSessionStudySec()));
+    },
+    getSessionStudySeconds: getTotalSessionStudySec,
+    getTopicStudySeconds: getTopicStudySec,
 
     getStoredTopicPct: function(topicId, totalSections) {
       const data = getStorageData();
@@ -203,14 +431,25 @@ const EETTracker = (function() {
     },
 
     getTopicSectionCounts: function(topicId) {
-      const boxes = Array.from(document.querySelectorAll(`input.section-chk[data-topic="${topicId}"]`));
+      const boxes = typeof document !== 'undefined'
+        ? Array.from(document.querySelectorAll(`input.section-chk[data-topic="${topicId}"]`))
+        : [];
       const uniqueIds = [];
       boxes.forEach(cb => {
         const sid = cb.getAttribute('data-section');
         if (sid && !uniqueIds.includes(sid)) uniqueIds.push(sid);
       });
       const data = getStorageData();
-      const tData = data[topicId] || {};
+      const tData = data[String(topicId)] || {};
+      if (uniqueIds.length === 0) {
+        const storedDone = Object.values(tData).filter(Boolean).length;
+        const fallbackTotal = 6;
+        return {
+          doneCount: Math.min(fallbackTotal, storedDone),
+          total: fallbackTotal,
+          pct: Math.min(100, Math.round((storedDone / fallbackTotal) * 100))
+        };
+      }
       let doneCount = 0;
       uniqueIds.forEach(sid => { if (tData[sid]) doneCount++; });
       return { doneCount, total: uniqueIds.length, pct: uniqueIds.length ? Math.round((doneCount / uniqueIds.length) * 100) : 0 };
@@ -240,10 +479,11 @@ const EETTracker = (function() {
         const profile = getProfile();
         if (profile && profile.matric) {
           const counts = this.getTopicSectionCounts(topicId);
-          const timeStr = formatDuration(activeStudySec);
+          const timeStr = formatDuration(getTopicStudySec(topicId));
+          const totStr = formatDuration(getTotalSessionStudySec());
           const secTitle = getSectionTitle(triggerCb, sectionId);
-          const scoreStr = `${counts.doneCount}/${counts.total} sections (${counts.pct}%)`;
-          const detailStr = `Self-directed revision (${timeStr}) - Up to: ${secTitle}`;
+          const scoreStr = `${counts.doneCount}/${counts.total} sections (${counts.pct}%) | Time: ${timeStr}`;
+          const detailStr = `Self-directed revision (${timeStr} on topic, Session total: ${totStr}) - Up to: ${secTitle}`;
           this.sendProgressToCloud(topicId, scoreStr, {
             activity: 'Self-Study Progress',
             progress: `${counts.pct}% (Self-Study)`,
@@ -251,7 +491,7 @@ const EETTracker = (function() {
           }).then(res => {
             const statusMsg = document.getElementById(`sync-status-${topicId}`);
             if (statusMsg && res && res.ok && !res.local) {
-              statusMsg.textContent = `✓ Auto-saved to Google Sheet (${scoreStr} • ${timeStr})`;
+              statusMsg.textContent = `✓ Auto-saved to Google Sheet (${counts.doneCount}/${counts.total} sections • ${timeStr})`;
               statusMsg.style.color = '#166534';
             }
           }).catch(() => {});
@@ -273,12 +513,16 @@ const EETTracker = (function() {
     sendProgressToCloud: function(topicId, scoreString = '', opts = {}) {
       const profile = getProfile();
       if (!profile || !profile.matric) {
-        window.location.href = 'login.html';
+        if (!opts.silent && !opts.keepalive && typeof window !== 'undefined') {
+          window.location.href = 'login.html';
+        }
         return Promise.reject('Login required');
       }
       const scriptUrl = getScriptUrl();
       const pct = this.getTopicProgress(topicId);
-      const timeStr = formatDuration(activeStudySec);
+      const topicSec = getTopicStudySec(topicId);
+      const timeStr = formatDuration(topicSec);
+      const totStr = formatDuration(getTotalSessionStudySec());
       const payload = {
         action: 'log_progress',
         course: 'DJJ20263',
@@ -289,16 +533,19 @@ const EETTracker = (function() {
         topic: 'Topic ' + topicId,
         progress: opts.progress != null ? opts.progress : `${pct}% (Self-Study)`,
         score: scoreString || `Completed Study (${pct}%) | Time: ${timeStr}`,
-        detail: opts.detail || `Self-directed revision (${timeStr})`
+        detail: opts.detail || `Self-directed revision (${timeStr} on topic, Session total: ${totStr})`
       };
+      markTopicSynced(topicId, topicSec);
       if (!scriptUrl) {
         return Promise.resolve({ local: true, ok: true });
       }
-      return fetch(scriptUrl, {
+      const fetchOpts = {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },
         body: JSON.stringify(payload)
-      })
+      };
+      if (opts.keepalive) fetchOpts.keepalive = true;
+      return fetch(scriptUrl, fetchOpts)
         .then(res => res.json())
         .then(data => ({ ok: !!(data && data.ok), success: !!(data && data.ok), data }))
         .catch(() => ({ local: true, ok: false }));
@@ -426,6 +673,7 @@ const EETTracker = (function() {
     },
 
     init: function(topicId) {
+      activeTopicId = inferTopicFromPath(topicId);
       updateStudentBar();
 
       // Helper: Floating toast notification when student clicks a locked topic
@@ -585,28 +833,6 @@ const EETTracker = (function() {
       if (topicId) {
         this.updateUI(topicId);
 
-        // Auto-log 1 verified Active Reading heartbeat per topic per browser session (after 30s active reading)
-        const visitProf = getProfile();
-        if (visitProf && visitProf.matric && !isStaffOrAdmin() && typeof sessionStorage !== 'undefined') {
-          const visitKey = `djj20263_visit_logged_T${topicId}`;
-          if (!sessionStorage.getItem(visitKey)) {
-            const visitCheck = setInterval(() => {
-              if (activeStudySec >= 30) {
-                clearInterval(visitCheck);
-                if (sessionStorage.getItem(visitKey)) return;
-                sessionStorage.setItem(visitKey, '1');
-                const cNow = this.getTopicSectionCounts(topicId);
-                const tStr = formatDuration(activeStudySec);
-                this.sendProgressToCloud(topicId, `Active Reading (${cNow.doneCount}/${cNow.total} sections) | Time: ${tStr}`, {
-                  activity: 'Topic Visit / Reading',
-                  progress: `${cNow.pct}% (Reading)`,
-                  detail: `Opened Topic ${topicId}.0 notes (active reading ${tStr})`
-                }).catch(() => {});
-              }
-            }, 5000);
-          }
-        }
-
         const syncBtn = document.getElementById(`btn-sync-${topicId}`);
         const statusMsg = document.getElementById(`sync-status-${topicId}`);
         if (syncBtn) {
@@ -629,6 +855,88 @@ const EETTracker = (function() {
                 syncBtn.disabled = false;
                 syncBtn.textContent = '📤 Submit Progress to Lecturer';
               });
+          });
+        }
+      }
+
+      // Verified Study-Time Cloud Heartbeats for Students:
+      // 1) Initial ping after 30s active reading on a topic
+      // 2) Periodic update every 5 min (300s) of additional active study
+      // 3) Tab-close / page-switch / logout keepalive flush when >= 60s (or >= 15s on logout) unsynced
+      const trackedTopic = activeTopicId;
+      const visitProf = getProfile();
+      if (trackedTopic && visitProf && visitProf.matric && !isStaffOrAdmin()) {
+        const self = this;
+        const sendStudyHeartbeat = (reason, minDeltaSec, useKeepalive) => {
+          if (heartbeatInFlight && !useKeepalive) return;
+          const profNow = getProfile();
+          if (!profNow || !profNow.matric || isStaffOrAdmin()) return;
+          const curSec = getTopicStudySec(trackedTopic);
+          if (curSec < INITIAL_HEARTBEAT_SEC) return;
+          const syncedSec = getTopicSyncedSec(trackedTopic);
+          const isInitial = (syncedSec === 0);
+          const deltaSec = curSec - syncedSec;
+          if (!isInitial && deltaSec < minDeltaSec) return;
+
+          const cNow = self.getTopicSectionCounts(trackedTopic);
+          const tStr = formatDuration(curSec);
+          const totStr = formatDuration(getTotalSessionStudySec());
+          const labelPrefix = isInitial ? 'Active Reading' : 'Active Study';
+          const actLabel = isInitial
+            ? 'Topic Visit / Reading'
+            : (reason === 'periodic' ? 'Active Study Heartbeat' : 'Study Session Checkpoint');
+          const detailText = isInitial
+            ? `Opened Topic ${trackedTopic}.0 notes (Session total: ${totStr})`
+            : `Studying Topic ${trackedTopic}.0 (${tStr} on topic, Session total: ${totStr})`;
+
+          heartbeatInFlight = true;
+          self.sendProgressToCloud(
+            trackedTopic,
+            `${labelPrefix} (${cNow.doneCount}/${cNow.total} sections) | Time: ${tStr}`,
+            {
+              activity: actLabel,
+              progress: `${cNow.pct}% (Reading)`,
+              detail: detailText,
+              keepalive: !!useKeepalive,
+              silent: true
+            }
+          ).then(res => {
+            heartbeatInFlight = false;
+            const statusMsg = typeof document !== 'undefined' ? document.getElementById(`sync-status-${trackedTopic}`) : null;
+            if (statusMsg && res && res.ok && !res.local && !isInitial) {
+              statusMsg.textContent = `✓ Active study time auto-saved (${tStr} on Topic ${trackedTopic}.0 • Session: ${totStr})`;
+              statusMsg.style.color = '#166534';
+            }
+          }).catch(() => {
+            heartbeatInFlight = false;
+          });
+        };
+
+        flushHookFn = (reason, minDelta) => {
+          sendStudyHeartbeat(reason || 'logout', Math.max(15, Number(minDelta) || 15), true);
+        };
+
+        setInterval(() => {
+          if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+          const curSec = getTopicStudySec(trackedTopic);
+          const syncedSec = getTopicSyncedSec(trackedTopic);
+          if (syncedSec === 0 && curSec >= INITIAL_HEARTBEAT_SEC) {
+            sendStudyHeartbeat('initial', 0, false);
+          } else if (syncedSec > 0 && (curSec - syncedSec) >= PERIODIC_HEARTBEAT_SEC) {
+            sendStudyHeartbeat('periodic', PERIODIC_HEARTBEAT_SEC, false);
+          }
+        }, 5000);
+
+        if (typeof document !== 'undefined') {
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+              sendStudyHeartbeat('hidden', EXIT_FLUSH_DELTA_SEC, true);
+            }
+          });
+        }
+        if (typeof window !== 'undefined') {
+          window.addEventListener('pagehide', () => {
+            sendStudyHeartbeat('pagehide', EXIT_FLUSH_DELTA_SEC, true);
           });
         }
       }

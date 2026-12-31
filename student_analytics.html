@@ -195,6 +195,7 @@
           <option value="matric_desc">Matric No. (Z &rarr; A)</option>
           <option value="progress_desc">Overall Progress (High &rarr; Low)</option>
           <option value="progress_asc">Overall Progress (Low &rarr; High)</option>
+          <option value="study_desc">Study Time (High &rarr; Low)</option>
           <option value="quiz_desc">Avg Quiz Score (High &rarr; Low)</option>
           <option value="name_asc">Student Name (A &rarr; Z)</option>
         </select>
@@ -274,13 +275,14 @@
               <th>T5</th>
               <th>Overall (%)</th>
               <th>Avg Quiz (%)</th>
-              <th>Last Login</th>
+              <th>Study Time</th>
+              <th>Last Activity</th>
               <th>Integrity</th>
               <th>Detail</th>
             </tr>
           </thead>
           <tbody id="matrixTbody">
-            <tr><td colspan="14" style="text-align:center; color:#64748B; padding:1.5rem;">Loading registered students...</td></tr>
+            <tr><td colspan="15" style="text-align:center; color:#64748B; padding:1.5rem;">Loading registered students...</td></tr>
           </tbody>
         </table>
       </div>
@@ -395,7 +397,7 @@
 
       function parseQuizScore(scoreStr) {
         const s = String(scoreStr || '').trim();
-        if (!s || /^completed/i.test(s) || /section|self-study|self-directed|paper scan|paper check/i.test(s)) return null;
+        if (!s || /^completed/i.test(s) || /section|self-study|self-directed|active reading|active study|study checkpoint|paper scan|paper check/i.test(s)) return null;
         const frac = s.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
         if (frac) {
           const num = parseFloat(frac[1]);
@@ -431,7 +433,7 @@
         const sc = String(rec.score || '');
         if (isIntegrityFlagged(rec)) return 'Integrity Flag';
         if (/diagnostic/i.test(String(rec.topic || '') + ' ' + sc)) return 'Diagnostic';
-        if (/active reading|opened topic/i.test(sc)) return 'Reading / Visit';
+        if (/active reading|active study|study checkpoint|opened topic/i.test(sc)) return 'Reading / Study';
         if (parseQuizScore(sc)) return 'Quiz';
         if (/ocr|photo|paper|working|calc/i.test(sc)) return 'Paper-Work / OCR';
         if (/lab|sim|task|submit/i.test(sc)) return 'Lab / Task';
@@ -469,6 +471,80 @@
         return formatMyTimestamp(raw, false);
       }
 
+      function parseTimestampMs(raw) {
+        const my = formatMyTimestamp(raw, true);
+        if (!my) return 0;
+        const iso = my.length === 16 ? (my.replace(' ', 'T') + ':00+08:00') : (my.replace(' ', 'T') + '+08:00');
+        const ms = Date.parse(iso);
+        return isNaN(ms) ? 0 : ms;
+      }
+
+      function parseLoggedDurationSec(scoreStr) {
+        const s = String(scoreStr || '');
+        let m = s.match(/Time:\s*(\d+)m\s*(\d+)s/i);
+        if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+        m = s.match(/[(](\d+)m\s*(\d+)s(?:\s+on\s+topic)?[)]/i);
+        if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+        return 0;
+      }
+
+      function formatStudyDuration(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        if (s === 0) return '0m';
+        if (s < 60) return s + 's';
+        if (s < 3600) {
+          const m = Math.floor(s / 60);
+          const r = s % 60;
+          return m + 'm ' + String(r).padStart(2, '0') + 's';
+        }
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        return h + 'h ' + String(m).padStart(2, '0') + 'm';
+      }
+
+      function computeStudentStudySeconds(logs) {
+        if (!logs || logs.length === 0) return 0;
+        const items = logs.map((r, idx) => ({
+          idx,
+          tsMs: parseTimestampMs(r.timestamp),
+          tKey: 'T' + (parseTopicNum(r.topic) || '0'),
+          sec: parseLoggedDurationSec(r.score),
+          isTrackerCumulative: /active reading|active study|study checkpoint|self-directed|completed study|paper scan/i.test(String(r.score || ''))
+        })).filter(x => x.sec > 0);
+        if (items.length === 0) return 0;
+
+        items.sort((a, b) => (a.tsMs - b.tsMs) || (a.idx - b.idx));
+        const SESSION_GAP_MS = 3 * 3600 * 1000;
+        const trackerRuns = {};
+        const trackerTimestamps = {};
+        let totalSec = 0;
+
+        items.forEach(it => {
+          if (!it.isTrackerCumulative) return;
+          if (!trackerTimestamps[it.tKey]) trackerTimestamps[it.tKey] = [];
+          trackerTimestamps[it.tKey].push(it.tsMs);
+          const prev = trackerRuns[it.tKey];
+          if (prev && prev.tsMs && it.tsMs && (it.tsMs - prev.tsMs) <= SESSION_GAP_MS && it.sec >= prev.sec) {
+            totalSec += (it.sec - prev.sec);
+          } else {
+            totalSec += it.sec;
+          }
+          trackerRuns[it.tKey] = { sec: it.sec, tsMs: it.tsMs || (prev && prev.tsMs) || 0 };
+        });
+
+        // Add standalone quiz/tutorial/diagnostic timer logs only when not superseded by a subsequent tracker heartbeat on that topic
+        items.forEach(it => {
+          if (it.isTrackerCumulative) return;
+          const tList = trackerTimestamps[it.tKey] || [];
+          const coveredByLaterHeartbeat = it.tsMs > 0 && tList.some(tMs => tMs >= (it.tsMs - 5000) && (tMs - it.tsMs) <= SESSION_GAP_MS);
+          if (!coveredByLaterHeartbeat) {
+            totalSec += it.sec;
+          }
+        });
+
+        return totalSec;
+      }
+
       function buildStudentMatrixData() {
         const recByMatric = {};
         rawRecords.forEach(r => {
@@ -491,9 +567,12 @@
           });
 
           let integrityFlags = 0;
+          let latestLogStr = '';
 
           logs.forEach(r => {
             if (isIntegrityFlagged(r)) integrityFlags++;
+            const logTs = formatLastLogin(r.timestamp || '');
+            if (logTs && logTs > latestLogStr) latestLogStr = logTs;
             const tNum = parseTopicNum(r.topic);
             if (!tNum || !topicStats[tNum]) return;
             const st = topicStats[tNum];
@@ -520,13 +599,19 @@
           const avgQuizPct = quizPcts.length > 0
             ? Math.round(quizPcts.reduce((a, b) => a + b, 0) / quizPcts.length)
             : null;
+          const loginTs = formatLastLogin(stu.lastActive || '');
+          const lastActive = (latestLogStr && (!loginTs || latestLogStr > loginTs)) ? latestLogStr : loginTs;
+          const studySec = computeStudentStudySeconds(logs);
 
           return {
             matric,
             name,
             email,
             studentClass,
-            lastActive: formatLastLogin(stu.lastActive || ''),
+            loginTs,
+            lastActive,
+            studySec,
+            studyLabel: studySec > 0 ? formatStudyDuration(studySec) : '',
             topicStats,
             overallPct,
             avgQuizPct,
@@ -660,6 +745,7 @@
           if (sortBy === 'matric_desc') return b.matric.localeCompare(a.matric, undefined, { numeric: true, sensitivity: 'base' });
           if (sortBy === 'progress_desc') return (b.overallPct - a.overallPct) || a.matric.localeCompare(b.matric, undefined, { numeric: true, sensitivity: 'base' });
           if (sortBy === 'progress_asc') return (a.overallPct - b.overallPct) || a.matric.localeCompare(b.matric, undefined, { numeric: true, sensitivity: 'base' });
+          if (sortBy === 'study_desc') return (b.studySec - a.studySec) || a.matric.localeCompare(b.matric, undefined, { numeric: true, sensitivity: 'base' });
           if (sortBy === 'quiz_desc') {
             const qa = a.avgQuizPct === null ? -1 : a.avgQuizPct;
             const qb = b.avgQuizPct === null ? -1 : b.avgQuizPct;
@@ -673,7 +759,7 @@
         matrixCountLbl.textContent = filtered.length + (filtered.length === 1 ? ' student shown' : ' students shown');
 
         if (filtered.length === 0) {
-          matrixTbody.innerHTML = '<tr><td colspan="14" style="text-align:center; color:#64748B; padding:1.5rem;">No registered students match the current class/search filter.</td></tr>';
+          matrixTbody.innerHTML = '<tr><td colspan="15" style="text-align:center; color:#64748B; padding:1.5rem;">No registered students match the current class/search filter.</td></tr>';
           return;
         }
 
@@ -682,8 +768,15 @@
           const qBadge = r.avgQuizPct !== null
             ? '<span class="t-pill ' + (r.avgQuizPct >= 80 ? 't-pill-high' : (r.avgQuizPct >= 50 ? 't-pill-mid' : 't-pill-warn')) + '">' + r.avgQuizPct + '%</span>'
             : '<span class="t-pill t-pill-none">&mdash;</span>';
+          const studyCls = r.studySec >= 1800 ? 't-pill-high' : (r.studySec >= 600 ? 't-pill-mid' : (r.studySec > 0 ? 't-pill-low' : 't-pill-none'));
+          const studyBadge = r.studySec > 0
+            ? '<span class="t-pill ' + studyCls + '" title="Cumulative logged active study time">' + escHtml(r.studyLabel) + '</span>'
+            : '<span class="t-pill t-pill-none">&mdash;</span>';
+          const loginTip = (r.loginTs && r.lastActive && r.loginTs !== r.lastActive)
+            ? (' title="Last login: ' + escHtml(r.loginTs) + ' • Latest activity: ' + escHtml(r.lastActive) + '"')
+            : '';
           const loginBadge = r.lastActive
-            ? '<span style="font-size:0.75rem; font-weight:700; color:#1E293B; white-space:nowrap;">' + escHtml(r.lastActive) + '</span>'
+            ? '<span' + loginTip + ' style="font-size:0.75rem; font-weight:700; color:#1E293B; white-space:nowrap;">' + escHtml(r.lastActive) + '</span>'
             : '<span class="t-pill t-pill-none">Never</span>';
           const intBadge = r.integrityFlags > 0
             ? '<span class="t-pill t-pill-warn">⚠️ ' + r.integrityFlags + ' Flag' + (r.integrityFlags > 1 ? 's' : '') + '</span>'
@@ -700,6 +793,7 @@
             '<td>' + renderTopicCell(r.topicStats[5]) + '</td>' +
             '<td><span class="t-pill ' + ovCls + '">' + r.overallPct + '%</span></td>' +
             '<td>' + qBadge + '</td>' +
+            '<td>' + studyBadge + '</td>' +
             '<td>' + loginBadge + '</td>' +
             '<td>' + intBadge + '</td>' +
             '<td><button type="button" class="sim-btn btn-detail-stu" data-matric="' + escHtml(r.matric) + '" style="padding:4px 9px; font-size:0.76rem; background:#1F5FA8; color:#FFF; white-space:nowrap;">🔍 Detail (' + r.logCount + ')</button></td>' +
@@ -721,6 +815,7 @@
         sdmSummary.innerHTML =
           '<span class="t-pill t-pill-low">Overall Progress: ' + row.overallPct + '%</span>' +
           '<span class="t-pill t-pill-mid">Avg Best Quiz: ' + (row.avgQuizPct !== null ? (row.avgQuizPct + '%') : '—') + '</span>' +
+          '<span class="t-pill ' + (row.studySec > 0 ? 't-pill-high' : 't-pill-none') + '">⏱️ Total Study Time: ' + escHtml(row.studyLabel || '0m') + '</span>' +
           '<span class="t-pill t-pill-none">Total Logs: ' + row.logCount + '</span>' +
           (row.integrityFlags > 0
             ? '<span class="t-pill t-pill-warn">⚠️ ' + row.integrityFlags + ' Integrity Flag(s)</span>'
@@ -816,7 +911,7 @@
           'T3 Progress (%)', 'T3 Best Quiz',
           'T4 Progress (%)', 'T4 Best Quiz',
           'T5 Progress (%)', 'T5 Best Quiz',
-          'Overall Progress (%)', 'Avg Best Quiz (%)', 'Logged Activities', 'Integrity Flags'
+          'Overall Progress (%)', 'Avg Best Quiz (%)', 'Total Study Time', 'Last Activity', 'Logged Activities', 'Integrity Flags'
         ].join(',');
         const qCsv = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
         const lines = currentFilteredRows.map(r => {
@@ -825,7 +920,7 @@
             const st = r.topicStats[t.id];
             cols.push(st.maxProgress, qCsv(st.bestQuizLabel || '-'));
           });
-          cols.push(r.overallPct, r.avgQuizPct !== null ? r.avgQuizPct : '-', r.logCount, r.integrityFlags);
+          cols.push(r.overallPct, r.avgQuizPct !== null ? r.avgQuizPct : '-', qCsv(r.studyLabel || '0m'), qCsv(r.lastActive || 'Never'), r.logCount, r.integrityFlags);
           return cols.join(',');
         });
         const blob = new Blob([header + '\n' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });

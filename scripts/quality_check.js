@@ -207,6 +207,8 @@ const tdCheck = verifyTopicDiagnosticBanks();
 check(tdCheck.ok && tdCheck.topics === 5 && tdCheck.totalQuestions === 37, 'All 5 Topic Diagnostic banks (37 Qs total) pass independent math & time verification');
 const authSrc = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'auth.js'), 'utf8');
 check(authSrc.includes('isTopicUnlocked') && authSrc.includes('markTopicDiagnosticDone'), 'auth.js enforces sequential Topic Diagnostic progression gate for students');
+check(authSrc.includes('IFRAME_ACTIVE_CAP_MS') && authSrc.includes("tagName === 'IFRAME'"), 'auth.js protects active embedded YouTube video & calculator iframe sessions from false idle auto-logout');
+check(analyticsHtml.includes('computeStudentStudySeconds') && analyticsHtml.includes('study_desc'), 'student_analytics.html computes cumulative logged study duration and supports Study Time sorting');
 const achHtml = fs.readFileSync(path.join(__dirname, '..', 'my_achievements.html'), 'utf8');
 check(achHtml.includes('journey-map') && achHtml.includes('cert-section') && achHtml.includes('btn-print-cert'), 'my_achievements.html includes unlock medal map & printable achievement certificate');
 const calcHtml = fs.readFileSync(path.join(__dirname, '..', 'calculator_guide.html'), 'utf8');
@@ -228,6 +230,10 @@ check(Math.abs(sF10.RT - 10) < 1e-9 && Math.abs(sF10.IT - 4) < 1e-9 && Math.abs(
 console.log('\n=== 5. VERIFYING ZERO PLAINTEXT PASSWORDS & ZERO NO-CORS ===');
 const trackerSrc = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'tracker.js'), 'utf8');
 check(!trackerSrc.includes("mode: 'no-cors'"), 'tracker.js uses real JSON POST (no silent mode: no-cors)');
+check(
+  trackerSrc.includes('SESSION_STUDY_KEY_BASE') && trackerSrc.includes('PERIODIC_HEARTBEAT_SEC') && trackerSrc.includes('fetchOpts.keepalive = true'),
+  'tracker.js persists cumulative session study time across page switches and flushes periodic/exit heartbeats via keepalive'
+);
 check(!codeGs.includes('muhdhafiz123') && !dashHtml.includes('muhdhafiz123'), 'Zero plaintext passwords in Code.gs and dashboard');
 
 console.log('\n=== 6. RE-VERIFYING WORKED EXAMPLE ARITHMETIC IN CODE ===');

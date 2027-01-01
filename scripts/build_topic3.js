@@ -3,6 +3,172 @@ const path = require('path');
 const { getHead, getHeader, getFooter, calcStep, formatWorkedExample, formatSyncCard, formatSlideDeckBar, getCommonScripts } = require('./build_helpers');
 const { topic3Html } = require('./extra_notes_sections');
 
+function buildTorqueSpeedFigure() {
+  const x0 = 108, xMax = 838, plotW = xMax - x0; // 730 px for 0..1500 rpm
+  const y0 = 372, yTop = 66, plotH = y0 - yTop;  // 306 px for 0..300% T_FL
+  const Ns = 1500, TflNm = 25.0;
+
+  function torquePct(s) {
+    if (s <= 0) return 0;
+    const sm = 0.20, Tk = 260;
+    const kloss = (2 * Tk) / (s / sm + sm / s);
+    const deepBar = s > sm ? 50 * Math.pow((s - sm) / (1 - sm), 3) : 0;
+    return kloss + deepBar;
+  }
+  const xOfNr = (nr) => +(x0 + (nr / Ns) * plotW).toFixed(1);
+  const yOfPct = (tp) => +(y0 - (tp / 300) * plotH).toFixed(1);
+
+  // Build 151-point exact curve path + soft area fill
+  const pts = [];
+  for (let i = 0; i <= 150; i++) {
+    const nr = i * 10;
+    const s = (Ns - nr) / Ns;
+    const tp = torquePct(s);
+    pts.push(`${i === 0 ? 'M' : 'L'}${xOfNr(nr)} ${yOfPct(tp)}`);
+  }
+  const curvePath = pts.join(' ');
+  const areaPath = `${curvePath} L${xMax} ${y0} L${x0} ${y0} Z`;
+
+  // Grid paths & axis ticks (drawn with <path> so schematic plate-short checks never misfire)
+  const hGrid = [];
+  const yLabels = [];
+  for (let tp = 0; tp <= 300; tp += 50) {
+    const y = yOfPct(tp);
+    const nm = (tp / 100) * TflNm;
+    if (tp > 0) {
+      const isRated = tp === 100;
+      hGrid.push(`<path d="M${x0} ${y} L${xMax} ${y}" fill="none" stroke="${isRated ? '#16A34A' : '#E2E8F0'}" stroke-width="${isRated ? '1.8' : '1.1'}" ${isRated ? 'stroke-dasharray="6,4"' : ''}/>`);
+    }
+    hGrid.push(`<path d="M${x0 - 6} ${y} L${x0} ${y}" fill="none" stroke="#0B2A4A" stroke-width="1.8"/>`);
+    yLabels.push(`<text x="${x0 - 11}" y="${y + 4}" text-anchor="end" font-size="11.5" font-weight="${tp === 100 ? '800' : '700'}" fill="${tp === 100 ? '#15803D' : '#1E293B'}">${tp}% (${nm % 1 === 0 ? nm : nm.toFixed(1)} N·m)</text>`);
+  }
+
+  const vGrid = [];
+  const xLabels = [];
+  [0, 300, 600, 900, 1200, 1500].forEach(nr => {
+    const x = xOfNr(nr);
+    const s = ((Ns - nr) / Ns).toFixed(2);
+    if (nr > 0) {
+      const isPeak = nr === 1200;
+      vGrid.push(`<path d="M${x} ${yTop} L${x} ${y0}" fill="none" stroke="${isPeak ? '#F59E0B' : '#E2E8F0'}" stroke-width="${isPeak ? '1.5' : '1.1'}" ${isPeak ? 'stroke-dasharray="5,4"' : ''}/>`);
+    }
+    vGrid.push(`<path d="M${x} ${y0} L${x} ${y0 + 6}" fill="none" stroke="#0B2A4A" stroke-width="1.8"/>`);
+    xLabels.push(`<text x="${x}" y="${y0 + 21}" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2A4A">${nr === 1500 ? '1500 (Nₛ)' : nr}</text>`);
+    xLabels.push(`<text x="${x}" y="${y0 + 40}" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">s = ${s}</text>`);
+  });
+
+  const xFlMin = xOfNr(1410), xFlMax = xOfNr(1470); // s = 6%..2%
+  const xFl = xOfNr(1440), yFl = yOfPct(100);        // 1440 rpm, 100% (25 N·m)
+  const xPull = xOfNr(225), yPull = yOfPct(torquePct(0.85));
+  const xPeak = xOfNr(1200), yPeak = yOfPct(260);
+  const yStart = yOfPct(150);
+
+  return `
+          <div class="diagram-frame" style="padding:1.15rem 1.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem; padding:0.55rem 0.8rem; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:9px; text-align:left;">
+              <div id="t3-ts-readout" style="font-size:0.84rem; font-weight:700; color:#0B2A4A; line-height:1.45;">
+                🎯 <strong>Interactive Probe (Click / Drag Curve):</strong>
+                <span style="color:#1F5FA8;">N<sub>r</sub> = 1440 rpm</span> &bull;
+                <span style="color:#475569;">Slip s = 0.040 (4.0%)</span> &bull;
+                <span style="color:#15803D;">Torque T = 100.0% T<sub>FL</sub> (25.0 N&middot;m)</span> &bull;
+                <span style="background:#DCFCE7; color:#166534; padding:1px 7px; border-radius:999px; font-size:0.76rem;">Rated Full-Load (Stable)</span>
+              </div>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                <button type="button" class="t3-ts-preset" data-nr="0" style="padding:3px 8px; border-radius:6px; border:1px solid #FCA5A5; background:#FEF2F2; color:#991B1B; font-size:0.74rem; font-weight:800; cursor:pointer;">Start (s=1)</button>
+                <button type="button" class="t3-ts-preset" data-nr="1200" style="padding:3px 8px; border-radius:6px; border:1px solid #FCD34D; background:#FFFBEB; color:#92400E; font-size:0.74rem; font-weight:800; cursor:pointer;">Max Torque (s=0.20)</button>
+                <button type="button" class="t3-ts-preset" data-nr="1440" style="padding:3px 8px; border-radius:6px; border:1px solid #86EFAC; background:#DCFCE7; color:#166534; font-size:0.74rem; font-weight:800; cursor:pointer;">Full-Load (s=4%)</button>
+                <button type="button" class="t3-ts-preset" data-nr="1500" style="padding:3px 8px; border-radius:6px; border:1px solid #CBD5E1; background:#F1F5F9; color:#0B2A4A; font-size:0.74rem; font-weight:800; cursor:pointer;">Sync N<sub>s</sub> (s=0)</button>
+              </div>
+            </div>
+
+            <svg id="t3-ts-svg" viewBox="0 0 960 478" width="100%" style="width:100%; max-width:980px; height:auto; display:block; margin:0 auto; cursor:crosshair; touch-action:none; user-select:none;" role="img" aria-label="3-Phase Induction Motor Torque-Speed Characteristic Curve (4-Pole, 50 Hz, Ns = 1500 rpm)">
+              <rect x="0" y="0" width="960" height="478" rx="10" fill="#FFFFFF"/>
+
+              <!-- Top Operating Region Header Strips -->
+              <rect x="${x0 + 2}" y="34" width="${xPeak - x0 - 4}" height="22" rx="5" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+              <text x="${((x0 + xPeak) / 2).toFixed(1)}" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#92400E">Acceleration Zone (Unstable Slope: s = 1.00 → 0.20)</text>
+              <rect x="${xPeak + 2}" y="34" width="${xMax - xPeak - 2}" height="22" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1"/>
+              <text x="${((xPeak + xMax) / 2).toFixed(1)}" y="49" text-anchor="middle" font-size="10.8" font-weight="800" fill="#166534">Stable Working Zone</text>
+
+              <!-- Gridlines & Ticks -->
+              ${vGrid.join('\n              ')}
+              ${hGrid.join('\n              ')}
+
+              <!-- Shaded Full-Load Operating Band (s = 2% to 6%, 1410 to 1470 rpm) -->
+              <rect x="${xFlMin}" y="${yOfPct(150)}" width="${(xFlMax - xFlMin).toFixed(1)}" height="${(y0 - yOfPct(150)).toFixed(1)}" fill="rgba(22,163,74,0.16)" stroke="#16A34A" stroke-width="1.4" stroke-dasharray="4,3"/>
+
+              <!-- Soft Area Under Torque-Speed Curve -->
+              <path d="${areaPath}" fill="rgba(31,95,168,0.07)"/>
+
+              <!-- Orthogonal Y-Axis & X-Axis with Explicit Arrowheads (y & x) -->
+              <path d="M${x0} ${y0} L${x0} 20" fill="none" stroke="#0B2A4A" stroke-width="2.4"/>
+              <polygon points="${x0},11 ${x0 - 5.5},23 ${x0 + 5.5},23" fill="#0B2A4A"/>
+              <text x="${x0 - 14}" y="21" text-anchor="end" font-size="12.5" font-weight="800" font-style="italic" fill="#0B2A4A">y (T)</text>
+
+              <path d="M${x0} ${y0} L896 ${y0}" fill="none" stroke="#0B2A4A" stroke-width="2.4"/>
+              <polygon points="906,${y0} 894,${y0 - 5.5} 894,${y0 + 5.5}" fill="#0B2A4A"/>
+              <text x="913" y="${y0 + 4}" text-anchor="start" font-size="12.5" font-weight="800" font-style="italic" fill="#0B2A4A">x (Nᵣ)</text>
+
+              <!-- Axis Tick Labels & Titles -->
+              ${yLabels.join('\n              ')}
+              <rect x="${x0 - 34}" y="${y0 + 28}" width="${plotW + 76}" height="17" rx="4" fill="#F1F5F9"/>
+              ${xLabels.join('\n              ')}
+              <text x="18" y="${((y0 + yTop) / 2).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#0B2A4A" transform="rotate(-90 18 ${((y0 + yTop) / 2).toFixed(1)})">Motor Torque T (% Rated T_FL  &amp;  N·m)</text>
+              <text x="${((x0 + xMax) / 2).toFixed(1)}" y="442" text-anchor="middle" font-size="13" font-weight="800" fill="#0B2A4A">Rotor Speed Nᵣ (rpm)  →   [4-Pole, 50 Hz Motor: Nₛ = 1500 rpm]</text>
+              <text x="${((x0 + xMax) / 2).toFixed(1)}" y="462" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">Slip s = (Nₛ − Nᵣ) / Nₛ decreases from 1.00 (Locked Rotor) to 0.00 (Synchronous Speed)</text>
+
+              <!-- Rated Load Torque Reference Label -->
+              <text x="${x0 + 10}" y="${yFl - 6}" text-anchor="start" font-size="10.8" font-weight="800" fill="#15803D">Rated Load Torque T_FL = 100% (25.0 N·m)</text>
+
+              <!-- Main Induction Motor Torque-Speed Characteristic Curve -->
+              <path d="${curvePath}" fill="none" stroke="#1F5FA8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Leader Lines & Collision-Free Callout Boxes -->
+              <!-- 1. Starting Torque (Nr = 0, s = 1.00, T = 150%) -->
+              <path d="M132 188 L${x0 + 3} ${yStart - 4}" fill="none" stroke="#DC2626" stroke-width="1.6"/>
+              <rect x="124" y="142" width="234" height="46" rx="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4"/>
+              <text x="134" y="161" font-size="11.5" font-weight="800" fill="#991B1B">Starting Torque T = 150% (37.5 N·m)</text>
+              <text x="134" y="178" font-size="10.6" font-weight="700" fill="#7F1D1D">Locked Rotor: Nᵣ = 0 rpm, Slip s = 1.00</text>
+
+              <!-- 2. Pull-Up Torque (Nr = 225, s = 0.85, T = 143%) -->
+              <path d="M${xPull} 288 L${xPull} ${yPull + 7}" fill="none" stroke="#6D28D9" stroke-width="1.4" stroke-dasharray="3,2"/>
+              <rect x="138" y="288" width="212" height="32" rx="6" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2"/>
+              <text x="244" y="308" text-anchor="middle" font-size="10.8" font-weight="800" fill="#5B21B6">Pull-Up Dip ≈ 143% (35.7 N·m)</text>
+
+              <!-- 3. Breakdown / Maximum Torque (Nr = 1200, s = 0.20, T = 260%) -->
+              <path d="M610 95 L${xPeak - 7} ${yPeak}" fill="none" stroke="#D97706" stroke-width="1.6"/>
+              <rect x="364" y="72" width="246" height="46" rx="7" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
+              <text x="374" y="91" font-size="11.5" font-weight="800" fill="#92400E">Breakdown / Max Torque = 260% (65 N·m)</text>
+              <text x="374" y="108" font-size="10.6" font-weight="700" fill="#B45309">Pull-out peak at Nᵣ = 1200 rpm (s = 0.20)</text>
+
+              <!-- 4. Normal Full-Load Operating Point (Nr = 1440, s = 0.04, T = 100%) -->
+              <path d="M680 242 L${xFl - 7} ${yFl - 2}" fill="none" stroke="#16A34A" stroke-width="1.6"/>
+              <rect x="442" y="216" width="238" height="46" rx="7" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.4"/>
+              <text x="452" y="235" font-size="11.5" font-weight="800" fill="#166534">Full-Load Zone (s = 2%–6%)</text>
+              <text x="452" y="252" font-size="10.6" font-weight="700" fill="#15803D">Rated: Nᵣ = 1440 rpm (s = 4%), T = 25 N·m</text>
+
+              <!-- 5. Synchronous Speed (Ns = 1500 rpm, s = 0.00, T = 0) -->
+              <path d="M852 138 L${xMax + 2} ${y0 - 7}" fill="none" stroke="#0B2A4A" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <rect x="766" y="92" width="184" height="46" rx="7" fill="#F8FAFC" stroke="#0B2A4A" stroke-width="1.4"/>
+              <text x="775" y="111" font-size="11.2" font-weight="800" fill="#0B2A4A">Sync Speed Nₛ = 1500 rpm</text>
+              <text x="775" y="128" font-size="10.5" font-weight="700" fill="#334155">s = 0.00  →  Torque T = 0 N·m</text>
+
+              <!-- Key Operating Point Markers -->
+              <circle cx="${x0}" cy="${yStart}" r="6" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="${xPull}" cy="${yPull}" r="5" fill="#7C3AED" stroke="#FFFFFF" stroke-width="1.8"/>
+              <circle cx="${xPeak}" cy="${yPeak}" r="6.5" fill="#D97706" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="${xFl}" cy="${yFl}" r="6.5" fill="#16A34A" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="${xMax}" cy="${y0}" r="6" fill="#0B2A4A" stroke="#FFFFFF" stroke-width="2"/>
+
+              <!-- Live Interactive Probe Crosshair & Marker -->
+              <path id="t3-ts-probe-v" d="M${xFl} ${yTop} L${xFl} ${y0}" fill="none" stroke="#0EA5E9" stroke-width="1.7" stroke-dasharray="4,3"/>
+              <path id="t3-ts-probe-h" d="M${x0} ${yFl} L${xFl} ${yFl}" fill="none" stroke="#0EA5E9" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <circle id="t3-ts-probe-dot" cx="${xFl}" cy="${yFl}" r="7.5" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="2.4"/>
+            </svg>
+            <div class="diagram-caption">Figure 3.3: Enlarged 3-phase squirrel-cage induction motor Torque&ndash;Speed characteristic curve (4-pole, 50 Hz, <em>N<sub>s</sub></em> = 1500 rpm, Rated <em>T<sub>FL</sub></em> = 25.0 N&middot;m) showing Starting Torque (<em>s</em> = 1.00), Pull-Up Dip, Breakdown / Max Torque (<em>s</em> = 0.20), normal Full-Load operating zone (<em>s</em> = 2%&ndash;6%), and zero torque at Synchronous Speed <em>N<sub>s</sub></em> (<em>s</em> = 0). Click or drag anywhere along the graph to inspect live values.</div>
+          </div>`;
+}
+
 const topic3Quiz = [
   {
     tag: "3.1",
@@ -692,30 +858,7 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
             </div>
           </div>
 
-          <div class="diagram-frame">
-            <svg viewBox="0 0 640 190" width="640" height="190" role="img" aria-label="Induction Motor Torque vs Speed Characteristic Curve">
-              <rect x="0" y="0" width="640" height="190" rx="8" fill="#FFFFFF"/>
-              <!-- Axes -->
-              <line x1="65" y1="155" x2="580" y2="155" stroke="#0B2A4A" stroke-width="2"/>
-              <line x1="65" y1="155" x2="65" y2="24" stroke="#0B2A4A" stroke-width="2"/>
-              <text x="320" y="180" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B2A4A">Rotor Speed N_r (rpm)  &rarr;  (Slip s decreases from 1 to 0)</text>
-              <text x="22" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B2A4A" transform="rotate(-90 22 92)">Torque T (N·m)</text>
-              <!-- Typical Induction Motor Torque-Speed Curve -->
-              <path d="M65 102 C140 108, 280 95, 385 40 C435 28, 490 75, 530 155" fill="none" stroke="#1F5FA8" stroke-width="3.2"/>
-              <!-- Key points -->
-              <circle cx="65" cy="102" r="5" fill="#DC2626"/>
-              <text x="76" y="94" font-size="10.2" font-weight="800" fill="#DC2626">Starting Torque (N_r = 0, s = 1)</text>
-              <circle cx="404" cy="36" r="5" fill="#D97706"/>
-              <text x="404" y="25" text-anchor="middle" font-size="10.2" font-weight="800" fill="#B45309">Breakdown / Max Torque</text>
-              <!-- Full-load operating zone -->
-              <rect x="488" y="88" width="26" height="67" fill="rgba(22,163,74,0.18)" stroke="#16A34A" stroke-dasharray="3,2"/>
-              <circle cx="501" cy="106" r="5" fill="#16A34A"/>
-              <text x="482" y="102" text-anchor="end" font-size="10" font-weight="800" fill="#166534">Full-Load (s &approx; 2%–6%)</text>
-              <circle cx="530" cy="155" r="5" fill="#0B2A4A"/>
-              <text x="540" y="148" font-size="10" font-weight="800" fill="#0B2A4A">N_s (s = 0, T = 0)</text>
-            </svg>
-            <div class="diagram-caption">Figure 3.3: Typical 3-phase induction motor Torque–Speed curve showing Starting Torque (s = 1), Breakdown Torque, normal Full-Load operating region (s = 2%–6%), and zero torque at Synchronous Speed N<sub>s</sub> (s = 0).</div>
-          </div>
+${buildTorqueSpeedFigure()}
 
           <h3 style="color:#0B2A4A; margin:1rem 0 0.5rem;">3.3.3 &amp; 3.3.4 DC Motor vs AC Induction Motor Comparison</h3>
           <div class="eet-table-wrap">
@@ -1010,6 +1153,87 @@ const html = `${getHead('Topic 3.0: Motor & Generator')}
       EETTracker.init('3');
       EETQuiz.init('3', topic3QuizData);
       EETCalcChecker.init(3);
+
+      (function initTorqueSpeedProbe() {
+        const svg = document.getElementById('t3-ts-svg');
+        const vLine = document.getElementById('t3-ts-probe-v');
+        const hLine = document.getElementById('t3-ts-probe-h');
+        const dot = document.getElementById('t3-ts-probe-dot');
+        const out = document.getElementById('t3-ts-readout');
+        if (!svg || !vLine || !hLine || !dot || !out) return;
+
+        const x0 = 108, xMax = 838, plotW = 730;
+        const y0 = 372, yTop = 66, plotH = 306;
+        const Ns = 1500, TflNm = 25.0;
+
+        function torquePct(s) {
+          if (s <= 0) return 0;
+          const sm = 0.20, Tk = 260;
+          const kloss = (2 * Tk) / (s / sm + sm / s);
+          const deepBar = s > sm ? 50 * Math.pow((s - sm) / (1 - sm), 3) : 0;
+          return kloss + deepBar;
+        }
+
+        function setProbeNr(rawNr) {
+          const nr = Math.max(0, Math.min(Ns, Math.round(Number(rawNr) || 0)));
+          const s = (Ns - nr) / Ns;
+          const tp = torquePct(s);
+          const nm = (tp / 100) * TflNm;
+          const px = (x0 + (nr / Ns) * plotW).toFixed(1);
+          const py = (y0 - (tp / 300) * plotH).toFixed(1);
+
+          vLine.setAttribute('d', 'M' + px + ' ' + yTop + ' L' + px + ' ' + y0);
+          hLine.setAttribute('d', 'M' + x0 + ' ' + py + ' L' + px + ' ' + py);
+          dot.setAttribute('cx', px);
+          dot.setAttribute('cy', py);
+
+          let zoneTxt = 'Accelerating (Unstable Slope)';
+          let zoneBg = '#FEF3C7', zoneFg = '#92400E';
+          if (nr === 0) {
+            zoneTxt = 'Locked Rotor / Starting'; zoneBg = '#FEE2E2'; zoneFg = '#991B1B';
+          } else if (nr >= 1500) {
+            zoneTxt = 'Synchronous Speed (Zero Torque)'; zoneBg = '#E2E8F0'; zoneFg = '#0B2A4A';
+          } else if (nr >= 1410 && nr <= 1470) {
+            zoneTxt = 'Rated Full-Load Zone (Stable)'; zoneBg = '#DCFCE7'; zoneFg = '#166534';
+          } else if (nr > 1215) {
+            zoneTxt = 'Light / Normal Working Slope (Stable)'; zoneBg = '#DCFCE7'; zoneFg = '#166534';
+          } else if (nr >= 1185 && nr <= 1215) {
+            zoneTxt = 'Breakdown / Max Torque Peak'; zoneBg = '#FFEDD5'; zoneFg = '#9A3412';
+          }
+
+          out.innerHTML =
+            '🎯 <strong>Interactive Probe:</strong> ' +
+            '<span style="color:#1F5FA8;">N<sub>r</sub> = ' + nr + ' rpm</span> &bull; ' +
+            '<span style="color:#475569;">Slip s = ' + s.toFixed(3) + ' (' + (s * 100).toFixed(1) + '%)</span> &bull; ' +
+            '<span style="color:#15803D;">Torque T = ' + tp.toFixed(1) + '% T<sub>FL</sub> (' + nm.toFixed(1) + ' N&middot;m)</span> &bull; ' +
+            '<span style="background:' + zoneBg + '; color:' + zoneFg + '; padding:1px 7px; border-radius:999px; font-size:0.76rem;">' + zoneTxt + '</span>';
+        }
+
+        function clientXToNr(clientX) {
+          const rect = svg.getBoundingClientRect();
+          if (!rect.width) return 1440;
+          const svgX = ((clientX - rect.left) / rect.width) * 960;
+          return ((svgX - x0) / plotW) * Ns;
+        }
+
+        let dragging = false;
+        svg.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+          setProbeNr(clientXToNr(e.clientX));
+        });
+        svg.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          setProbeNr(clientXToNr(e.clientX));
+        });
+        ['pointerup', 'pointercancel'].forEach(ev => {
+          svg.addEventListener(ev, () => { dragging = false; });
+        });
+
+        document.querySelectorAll('.t3-ts-preset').forEach(btn => {
+          btn.addEventListener('click', () => setProbeNr(btn.getAttribute('data-nr')));
+        });
+      })();
     });
   </script>
 </body>

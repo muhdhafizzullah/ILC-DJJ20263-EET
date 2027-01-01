@@ -1,7 +1,10 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2027-01-01 16:30 (+08:00)  
-> **Latest Synced Commits (`92cd176`, `18334c0`):** **Persistent Notification Read/Delete Controls Across All Roles (Local + Cookie + Cloud Sync), `1m 30s` / `2-Min` Study Heartbeats + `sendBeacon`, In-Place `Code.gs` Reading Row Updates & Student Analytics `Study Time` Column:**
+> **Last Updated:** 2027-01-01 16:36 (+08:00)  
+> **Latest Synced Commits (`dc8adaf`, `92cd176`, `18334c0`):** **Topic 2.11 Complex R–L–C Wiring Fix, Persistent Notification Read/Delete Controls Across All Roles (Local + Cookie + Cloud Sync), `1m 30s` / `2-Min` Study Heartbeats + `sendBeacon`, In-Place `Code.gs` Reading Row Updates & Student Analytics `Study Time` Column:**
+> - **Topic 2.11 Example 3 Complex R–L–C Orthogonal Corner & Current-Flow Fix (`topic2.html` via `scripts/build_topic2.js`, `dc8adaf`):**
+>   - Eliminated the 24 px overshot dead-end vertical wire stub below the bottom-left corner `(92, 232)` under the `250 V 50 Hz AC` source in Steps 0–3 by binding `drawAcSource(xL, yTop, yBot, '250 V')` directly to the active loop rails (`yTop = 86`, `yBot = 232`).
+>   - Routed clockwise return current-flow dots strictly along the real parallel branch wires (`rev(cB)`, `rev(lB)`, `rev(rB)`) instead of cutting horizontally through empty mid-box air, and sharpened the dielectric gap between highlighted capacitor plates.
 > - **Persistent Notification Bell Read & Delete Controls for All Users & Roles (`assets/js/app.js`, `assets/css/eet-extras.css`, `scripts/build_helpers.js`, `scripts/build_login.js`, `google-sheets/Code.gs`, `92cd176`):**
 >   - Added individual **`✓ Read`** / **`🗑️ Delete`** buttons on every notification item plus a bulk **`🗑️ Delete read (N)`** button in the panel header and caught-up view so read notifications can be permanently removed by any **Student, Staff, or Admin**.
 >   - Upgraded notification persistence to 4 layers: multi-identifier `localStorage` (`djj20263_notifs_state_v2::<email>` + `::<matric>`), 1-year persistent cookie (`djj20263_ns_<hash>`, `max-age=31536000`), cross-tab `storage` sync, and Google Sheets `Users` col 13 (`notif_prefs_json` via `save_notif_state` / `get_notif_state` & seeded at `login` in `login.html`), plus `?v=20261231b` asset cache-busters across all generated HTML pages.

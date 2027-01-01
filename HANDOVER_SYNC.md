@@ -1,7 +1,10 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
-> **Last Updated:** 2027-01-01 16:36 (+08:00)  
-> **Latest Synced Commits (`dc8adaf`, `92cd176`, `18334c0`):** **Topic 2.11 Complex R–L–C Wiring Fix, Persistent Notification Read/Delete Controls Across All Roles (Local + Cookie + Cloud Sync), `1m 30s` / `2-Min` Study Heartbeats + `sendBeacon`, In-Place `Code.gs` Reading Row Updates & Student Analytics `Study Time` Column:**
+> **Last Updated:** 2027-01-01 16:46 (+08:00)  
+> **Latest Synced Commits (`baf9f95`, `dc8adaf`, `92cd176`, `18334c0`):** **Enlarged Topic 3 Figure 3.3 Torque–Speed Interactive Graph, Topic 2.11 Complex R–L–C Wiring Fix, Persistent Notification Read/Delete Controls Across All Roles & `1m 30s` / `2-Min` Study Heartbeats:**
+> - **Enlarged Topic 3.3.2 `Figure 3.3` Induction Motor Torque–Speed Characteristic Curve (`topic3.html` via `scripts/build_topic3.js`, `baf9f95`):**
+>   - Upgraded `Figure 3.3` from a small `640×190` static diagram to a full-width `960×478` (`max-width: 980px`, `width: 100%`) academic engineering plot with explicit **`y (T)`** and **`x (Nᵣ)`** axis arrowheads, major gridlines, `% Rated T_FL` (`0%–300%`) & `N·m` (`0–75 N·m`, `T_FL = 25 N·m`) Y-axis ticks, and a dual `Rotor Speed Nᵣ (0–1500 rpm)` + `Slip s (1.00–0.00)` X-axis.
+>   - Replaced overlapping raw `N_r` / `N_s` text with Unicode subscripts (`Nᵣ`, `Nₛ`) inside 5 collision-free callout boxes (Starting Torque `150% / 37.5 N·m`, Pull-Up Dip `143%`, Breakdown / Max Torque `260% / 65 N·m @ s = 0.20`, Full-Load Zone `s = 2%–6% / 1440 rpm`, and Synchronous Speed `Nₛ = 1500 rpm, T = 0`), plus a live click/drag interactive probe and preset jump buttons.
 > - **Topic 2.11 Example 3 Complex R–L–C Orthogonal Corner & Current-Flow Fix (`topic2.html` via `scripts/build_topic2.js`, `dc8adaf`):**
 >   - Eliminated the 24 px overshot dead-end vertical wire stub below the bottom-left corner `(92, 232)` under the `250 V 50 Hz AC` source in Steps 0–3 by binding `drawAcSource(xL, yTop, yBot, '250 V')` directly to the active loop rails (`yTop = 86`, `yBot = 232`).
 >   - Routed clockwise return current-flow dots strictly along the real parallel branch wires (`rev(cB)`, `rev(lB)`, `rev(rB)`) instead of cutting horizontally through empty mid-box air, and sharpened the dielectric gap between highlighted capacitor plates.

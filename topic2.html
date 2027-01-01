@@ -8730,14 +8730,15 @@
             ctx.moveTo(sx + w, y); ctx.lineTo(x2, y);
             ctx.stroke();
           } else if (compType === 'C') {
+            if (style === 'highlight' || style === 'new') ctx.shadowBlur = 5;
             ctx.beginPath();
-            ctx.moveTo(x1, y); ctx.lineTo(xm - 5, y);
-            ctx.moveTo(xm + 5, y); ctx.lineTo(x2, y);
+            ctx.moveTo(x1, y); ctx.lineTo(xm - 6, y);
+            ctx.moveTo(xm + 6, y); ctx.lineTo(x2, y);
             ctx.stroke();
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(xm - 5, y - 12); ctx.lineTo(xm - 5, y + 12);
-            ctx.moveTo(xm + 5, y - 12); ctx.lineTo(xm + 5, y + 12);
+            ctx.moveTo(xm - 6, y - 12); ctx.lineTo(xm - 6, y + 12);
+            ctx.moveTo(xm + 6, y - 12); ctx.lineTo(xm + 6, y + 12);
             ctx.stroke();
           }
           ctx.restore();
@@ -8788,14 +8789,15 @@
             ctx.moveTo(x, sy + h); ctx.lineTo(x, y2);
             ctx.stroke();
           } else if (compType === 'C') {
+            if (style === 'highlight' || style === 'new') ctx.shadowBlur = 5;
             ctx.beginPath();
-            ctx.moveTo(x, y1); ctx.lineTo(x, ym - 5);
-            ctx.moveTo(x, ym + 5); ctx.lineTo(x, y2);
+            ctx.moveTo(x, y1); ctx.lineTo(x, ym - 6);
+            ctx.moveTo(x, ym + 6); ctx.lineTo(x, y2);
             ctx.stroke();
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(x - 12, ym - 5); ctx.lineTo(x + 12, ym - 5);
-            ctx.moveTo(x - 12, ym + 5); ctx.lineTo(x + 12, ym + 5);
+            ctx.moveTo(x - 12, ym - 6); ctx.lineTo(x + 12, ym - 6);
+            ctx.moveTo(x - 12, ym + 6); ctx.lineTo(x + 12, ym + 6);
             ctx.stroke();
           }
           ctx.restore();
@@ -8883,23 +8885,18 @@
             const xType = isRC ? 'C' : 'L';
             drawAcSource(xL, yT, yB, vTxt);
 
-            if (step === 5) {
+            if (step === 5 || step === 4) {
               const xMid = 380;
               drawWire(xL, yT, xMid, yT); drawWire(xL, yB, xMid, yB);
               drawCompV(xMid, yT, yB, 'Z', 'Z_T = 50 Ω', 'new', 'right');
-              flowPaths.push([[xL, yT], [xMid, yT], [xMid, yB], [xL, yB]]);
-            } else if (step === 4) {
-              const xMid = 380;
-              drawWire(xL, yT, xMid, yT); drawWire(xL, yB, xMid, yB);
-              drawCompV(xMid, yT, yB, 'Z', 'Z_T = 50 Ω', 'new', 'right');
-              flowPaths.push([[xL, yT], [xMid, yT], [xMid, yB], [xL, yB]]);
+              flowPaths.push([[xL, yT], [xMid, yT], [xMid, yB], [xL, yB], [xL, yT]]);
             } else if (step === 3) {
               // Basic Series R_T + X_T
               const xR = 540;
               drawCompH(xL, 316, yT, 'R', isRC ? 'R_T = 30 Ω' : 'R_T = 40 Ω', 'new', 'top');
               drawCompH(316, xR, yT, xType, isRC ? 'X_CT = 40 Ω' : 'X_LT = 30 Ω', 'new', 'top');
               drawWire(xR, yT, xR, yB); drawWire(xL, yB, xR, yB);
-              flowPaths.push([[xL, yT], [xR, yT], [xR, yB], [xL, yB]]);
+              flowPaths.push([[xL, yT], [xR, yT], [xR, yB], [xL, yB], [xL, yT]]);
             } else {
               // Steps 0..2: Feeder (R1, X1) + Middle R block + Right X block
               const x1 = 225, x2 = 355, x3 = 520, xR = 680;
@@ -8937,47 +8934,49 @@
 
               // Build live current flow paths through active parallel branches
               if (step === 0) {
-                flowPaths.push([[xL, yT], ...midBranches[0], ...rightBranches[0], [xR, yB], [xL, yB]]);
-                flowPaths.push([[xL, yT], ...midBranches[1], ...rightBranches[1], [xR, yB], [xL, yB]]);
+                flowPaths.push([[xL, yT], ...midBranches[0], ...rightBranches[0], [xR, yB], [xL, yB], [xL, yT]]);
+                flowPaths.push([[xL, yT], ...midBranches[1], ...rightBranches[1], [xR, yB], [xL, yB], [xL, yT]]);
               } else if (step === 1) {
-                flowPaths.push([[xL, yT], ...midBranches[0], [xR, yT], [xR, yB], [xL, yB]]);
-                flowPaths.push([[xL, yT], ...midBranches[1], [xR, yT], [xR, yB], [xL, yB]]);
+                flowPaths.push([[xL, yT], ...midBranches[0], [xR, yT], [xR, yB], [xL, yB], [xL, yT]]);
+                flowPaths.push([[xL, yT], ...midBranches[1], [xR, yT], [xR, yB], [xL, yB], [xL, yT]]);
               } else {
-                flowPaths.push([[xL, yT], [xR, yT], [xR, yB], [xL, yB]]);
+                flowPaths.push([[xL, yT], [xR, yT], [xR, yB], [xL, yB], [xL, yT]]);
               }
             }
           } else {
             // EXAMPLE 3: 9-Component Complex R-L-C Network (250 V, 50 Hz)
-            drawAcSource(xL, yT, yB, '250 V');
             if (step === 6) {
+              drawAcSource(xL, yT, yB, '250 V');
               const xMid = 380;
               drawWire(xL, yT, xMid, yT); drawWire(xL, yB, xMid, yB);
               drawCompV(xMid, yT, yB, 'Z', 'Z_T = 50 Ω', 'new', 'right');
-              flowPaths.push([[xL, yT], [xMid, yT], [xMid, yB], [xL, yB]]);
+              flowPaths.push([[xL, yT], [xMid, yT], [xMid, yB], [xL, yB], [xL, yT]]);
             } else if (step === 5) {
+              drawAcSource(xL, yT, yB, '250 V');
               const xR = 540;
               drawCompH(xL, 316, yT, 'R', 'R_T = 40 Ω', 'highlight', 'top');
               drawCompH(316, xR, yT, 'L', 'X_net = 30 Ω (L)', 'new', 'top');
               drawWire(xR, yT, xR, yB); drawWire(xL, yB, xR, yB);
-              flowPaths.push([[xL, yT], [xR, yT], [xR, yB], [xL, yB]]);
+              flowPaths.push([[xL, yT], [xR, yT], [xR, yB], [xL, yB], [xL, yT]]);
             } else if (step === 4) {
+              drawAcSource(xL, yT, yB, '250 V');
               const xR = 620;
               drawCompH(xL, 268, yT, 'R', 'R_T = 40 Ω', 'new', 'top');
               drawCompH(268, 444, yT, 'L', 'X_LT = 90 Ω', 'highlight', 'top');
               drawCompH(444, xR, yT, 'C', 'X_CT = 60 Ω', 'highlight', 'top');
               drawWire(xR, yT, xR, yB); drawWire(xL, yB, xR, yB);
-              flowPaths.push([[xL, yT], [xR, yT], [xR, yB], [xL, yB]]);
+              flowPaths.push([[xL, yT], [xR, yT], [xR, yB], [xL, yB], [xL, yT]]);
             } else {
-              // Steps 0..3: Top row = 3 series feeders (R1, XL1, XC1); Bottom return row = 3 parallel banks (R, L, C)!
+              // Steps 0..3: Top row = 3 series feeders (R1, XL1, XC1) at yTop; Bottom return row = 3 parallel banks (R, L, C) at yBot.
+              // Connect AC source cleanly between yTop and yBot with zero overshot stub below yBot!
               const yTop = 86, yBot = 232, xR = 690;
-              drawWire(xL, yT, xL, yTop);
-              drawWire(xL, yB, xL, yBot);
+              drawAcSource(xL, yTop, yBot, '250 V');
               drawCompH(xL, 290, yTop, 'R', 'R1 = 16 Ω', step === 3 ? 'highlight' : 'normal', 'top');
               drawCompH(290, 490, yTop, 'L', 'XL1 = 50 Ω', step === 3 ? 'highlight' : 'normal', 'top');
               drawCompH(490, xR, yTop, 'C', 'XC1 = 40 Ω', step === 3 ? 'highlight' : 'normal', 'top');
               drawWire(xR, yTop, xR, yBot);
 
-              // Bottom row left-to-right: R bank (xL..290), L bank (290..490), C bank (490..xR)
+              // Bottom row left-to-right: R bank (xL..286), L bank (286..488), C bank (488..xR)
               let rB = [], lB = [], cB = [];
               if (step <= 2) {
                 rB = drawParallelBoxH(xL + 8, 286, yBot, { type: 'R', label: 'R2 = 60 Ω' }, { type: 'R', label: 'R3 = 40 Ω' }, step === 2 ? 'highlight' : 'normal', 28);
@@ -8999,19 +8998,19 @@
                 drawCompH(488, xR, yBot, 'C', 'XCa = 20 Ω', step === 1 ? 'new' : 'highlight', 'bottom');
               }
 
-              // Animated current path flowing clockwise (top left->right, down right, bottom right->left)
-              flowPaths.push([[xL, yT], [xL, yTop], [xR, yTop], [xR, yBot], [xL, yBot], [xL, yB]]);
-              if (step === 0 && cB.length) {
-                flowPaths.push([[xR - 22, yBot], [xR - 22, yBot - 28], [504, yBot - 28], [504, yBot]]);
-                flowPaths.push([[xR - 22, yBot], [xR - 22, yBot + 28], [504, yBot + 28], [504, yBot]]);
-              }
-              if (step <= 1 && lB.length) {
-                flowPaths.push([[472, yBot], [472, yBot - 28], [302, yBot - 28], [302, yBot]]);
-                flowPaths.push([[472, yBot], [472, yBot + 28], [302, yBot + 28], [302, yBot]]);
-              }
-              if (step <= 2 && rB.length) {
-                flowPaths.push([[270, yBot], [270, yBot - 28], [xL + 24, yBot - 28], [xL + 24, yBot]]);
-                flowPaths.push([[270, yBot], [270, yBot + 28], [xL + 24, yBot + 28], [xL + 24, yBot]]);
+              // Route clockwise current strictly along real drawn wires (right-to-left along bottom parallel branches)
+              if (step === 3) {
+                flowPaths.push([[xL, yTop], [xR, yTop], [xR, yBot], [xL, yBot], [xL, yTop]]);
+              } else {
+                const rev = (pts) => pts.slice().reverse();
+                const cTopPts = (step === 0 && cB.length) ? rev(cB[0]) : [[xR, yBot], [488, yBot]];
+                const cBotPts = (step === 0 && cB.length) ? rev(cB[1]) : [[xR, yBot], [488, yBot]];
+                const lTopPts = (step <= 1 && lB.length) ? rev(lB[0]) : [[488, yBot], [286, yBot]];
+                const lBotPts = (step <= 1 && lB.length) ? rev(lB[1]) : [[488, yBot], [286, yBot]];
+                const rTopPts = (step <= 2 && rB.length) ? rev(rB[0]) : [[286, yBot], [xL, yBot]];
+                const rBotPts = (step <= 2 && rB.length) ? rev(rB[1]) : [[286, yBot], [xL, yBot]];
+                flowPaths.push([[xL, yTop], [xR, yTop], [xR, yBot], ...cTopPts, ...lTopPts, ...rTopPts, [xL, yBot], [xL, yTop]]);
+                flowPaths.push([[xL, yTop], [xR, yTop], [xR, yBot], ...cBotPts, ...lBotPts, ...rBotPts, [xL, yBot], [xL, yTop]]);
               }
             }
           }

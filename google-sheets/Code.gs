@@ -26,9 +26,11 @@ function getSheets_() {
   var u = ss.getSheetByName(SHEET_USERS);
   if (!u) {
     u = ss.insertSheet(SHEET_USERS);
-    u.appendRow(['email', 'password_hash', 'salt', 'role', 'name', 'matric', 'student_class', 'verified', 'status', 'created_at', 'last_login', 'access_code_used']);
-    u.getRange(1, 1, 1, 12).setFontWeight('bold').setBackground('#0B2A4A').setFontColor('#FFFFFF');
+    u.appendRow(['email', 'password_hash', 'salt', 'role', 'name', 'matric', 'student_class', 'verified', 'status', 'created_at', 'last_login', 'access_code_used', 'notif_prefs_json']);
+    u.getRange(1, 1, 1, 13).setFontWeight('bold').setBackground('#0B2A4A').setFontColor('#FFFFFF');
     u.setFrozenRows(1);
+  } else if (u.getLastColumn() < 13 || !String(u.getRange(1, 13).getValue() || '').trim()) {
+    u.getRange(1, 13).setValue('notif_prefs_json').setFontWeight('bold').setBackground('#0B2A4A').setFontColor('#FFFFFF');
   }
 
   var t = ss.getSheetByName(SHEET_TAC);
@@ -617,6 +619,51 @@ function toMyTs_(val) {
   return s;
 }
 
+function sanitizeNotifPrefs_(raw) {
+  var obj = raw;
+  if (typeof raw === 'string') {
+    var trimmed = raw.trim();
+    if (!trimmed) return { read: [], deleted: [] };
+    try { obj = JSON.parse(trimmed); } catch (e) { return { read: [], deleted: [] }; }
+  }
+  if (!obj || typeof obj !== 'object') return { read: [], deleted: [] };
+  var readMap = {};
+  var delMap = {};
+  var readOut = [];
+  var delOut = [];
+  var idRe = /^[A-Za-z0-9_-]{1,64}$/;
+  var rawRead = Array.isArray(obj.read) ? obj.read : [];
+  var rawDel = Array.isArray(obj.deleted) ? obj.deleted : [];
+  for (var i = 0; i < rawRead.length && readOut.length < 100; i++) {
+    var rid = String(rawRead[i] || '').trim();
+    if (idRe.test(rid) && !readMap[rid]) {
+      readMap[rid] = true;
+      readOut.push(rid);
+    }
+  }
+  for (var j = 0; j < rawDel.length && delOut.length < 100; j++) {
+    var did = String(rawDel[j] || '').trim();
+    if (idRe.test(did) && !delMap[did]) {
+      delMap[did] = true;
+      delOut.push(did);
+      if (!readMap[did] && readOut.length < 100) {
+        readMap[did] = true;
+        readOut.push(did);
+      }
+    }
+  }
+  return { read: readOut, deleted: delOut };
+}
+
+function mergeNotifPrefs_(existingRaw, incomingRaw) {
+  var a = sanitizeNotifPrefs_(existingRaw);
+  var b = sanitizeNotifPrefs_(incomingRaw);
+  return sanitizeNotifPrefs_({
+    read: a.read.concat(b.read),
+    deleted: a.deleted.concat(b.deleted)
+  });
+}
+
 function doGet(e) {
   try {
     var s = getSheets_();
@@ -625,6 +672,14 @@ function doGet(e) {
 
     if (action === 'verify_code') {
       return out_(checkCode_(s.c, e.parameter.code, s.sess));
+    }
+
+    if (action === 'get_notif_state') {
+      var nfId = String((e && e.parameter && (e.parameter.identifier || e.parameter.email || e.parameter.matric)) || '').trim();
+      if (!nfId) return out_({ ok: false, error: 'Missing identifier.' });
+      var nfUser = findUser_(s.u, nfId);
+      if (!nfUser) return out_({ ok: true, notifState: { read: [], deleted: [] } });
+      return out_({ ok: true, notifState: sanitizeNotifPrefs_(nfUser.row[12]) });
     }
 
     if (action === 'get_settings') {
@@ -931,9 +986,21 @@ function doPost(e) {
           matric: String(found.row[5]),
           studentClass: String(found.row[6]),
           sessionCode: batchInfo.sessionCode || '',
-          sessionEndDate: batchInfo.sessionEndDate || ''
+          sessionEndDate: batchInfo.sessionEndDate || '',
+          notifState: sanitizeNotifPrefs_(found.row[12])
         }
       });
+    }
+
+    if (act === 'save_notif_state') {
+      var snId = String(b.email || b.matric || b.identifier || '').trim();
+      if (!snId) return out_({ ok: false, error: 'Missing user identifier.' });
+      var snUser = findUser_(s.u, snId);
+      if (!snUser && b.matric) snUser = findUser_(s.u, String(b.matric).trim());
+      if (!snUser) return out_({ ok: false, error: 'User not found.' });
+      var mergedNotifs = mergeNotifPrefs_(snUser.row[12], { read: b.read, deleted: b.deleted });
+      s.u.getRange(snUser.rowIndex, 13).setNumberFormat('@').setValue(JSON.stringify(mergedNotifs));
+      return out_({ ok: true, notifState: mergedNotifs });
     }
 
     if (act === 'request_reset_tac') {
@@ -1754,12 +1821,13 @@ function doPost(e) {
       return out_({ ok: true, timestamp: nowMy, status: cbStatus });
     }
 
-    // Progress / Quiz Score Submission
+    // Progress / Quiz Score Submission (updates active reading session row in-place within 2h to avoid 0m 30s spam)
     var pMatric = String(b.matric || '').trim().toUpperCase();
     if (!pMatric) return out_({ ok: false, error: 'Missing matric.' });
     if (b.topic) {
       var pName = String(b.name || '').trim().toUpperCase();
       var pClass = String(b.studentClass || b.student_class || '').trim().toUpperCase();
+      var pTopic = String(b.topic);
       var rawProg = (b.progress !== undefined && b.progress !== null && String(b.progress).trim() !== '') ? b.progress : 0;
       var pProg = isNaN(Number(rawProg)) ? String(rawProg).trim() : Number(rawProg);
       var pScore = String(b.score || 'Completed').trim();
@@ -1767,9 +1835,50 @@ function doPost(e) {
       if (pDetail && pScore.indexOf(pDetail) === -1) {
         pScore = pScore + ' | ' + pDetail;
       }
+
+      var actType = String(b.activity || '').trim();
+      var isReadingBeat = (
+        actType === 'Topic Visit / Reading' ||
+        actType === 'Active Study Heartbeat' ||
+        actType === 'Study Session Checkpoint' ||
+        pScore.indexOf('Active Reading (') === 0 ||
+        pScore.indexOf('Active Study (') === 0
+      );
+
+      if (isReadingBeat) {
+        var parseDurSec_ = function(txt) {
+          var m = String(txt || '').match(/Time:\s*(\d+)m\s*(\d+)s/i);
+          return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) : 0;
+        };
+        var newDurSec = parseDurSec_(pScore);
+        var lastRowR = s.r.getLastRow();
+        if (lastRowR >= 2) {
+          var scanCount = Math.min(100, lastRowR - 1);
+          var startRowR = lastRowR - scanCount + 1;
+          var recentRows = s.r.getRange(startRowR, 1, scanCount, 7).getValues();
+          var nowEpoch = Date.now();
+          for (var ri = recentRows.length - 1; ri >= 0; ri--) {
+            var rRow = recentRows[ri];
+            if (String(rRow[1] || '').trim().toUpperCase() !== pMatric) continue;
+            if (String(rRow[4] || '').trim() !== pTopic) continue;
+            var prevScoreStr = String(rRow[6] || '');
+            if (prevScoreStr.indexOf('Active Reading (') !== 0 && prevScoreStr.indexOf('Active Study (') !== 0) continue;
+            var prevTsStr = toMyTs_(rRow[0]);
+            var prevEpoch = prevTsStr ? Date.parse(prevTsStr.replace(' ', 'T') + '+08:00') : 0;
+            var prevDurSec = parseDurSec_(prevScoreStr);
+            if (prevEpoch > 0 && (nowEpoch - prevEpoch) <= 7200000 && newDurSec >= prevDurSec) {
+              var targetRowIdx = startRowR + ri;
+              s.r.getRange(targetRowIdx, 1, 1, 7).setValues([[nowMy, pMatric, pName, pClass, pTopic, pProg, pScore]]);
+              return out_({ ok: true, updated: true, row: targetRowIdx, matric: pMatric, timestamp: nowMy });
+            }
+            break;
+          }
+        }
+      }
+
       s.r.appendRow([
         nowMy, pMatric, pName, pClass,
-        String(b.topic), pProg, pScore
+        pTopic, pProg, pScore
       ]);
     }
     return out_({ ok: true, matric: pMatric, timestamp: nowMy });

@@ -18,8 +18,9 @@ const EETTracker = (function() {
   const ENGAGE_WINDOW_MS = 3 * 60 * 1000;      // 3 min active reading window after scroll/click/key/touch
   const IFRAME_ENGAGE_CAP_MS = 45 * 60 * 1000; // 45 min cap while focused inside YouTube / calculator iframe
   const INITIAL_HEARTBEAT_SEC = 30;            // Initial reading verification after 30s
-  const PERIODIC_HEARTBEAT_SEC = 300;          // Periodic update every 5 min of additional active study
-  const EXIT_FLUSH_DELTA_SEC = 60;             // Flush unsynced study time (>= 60s) on tab close / page switch
+  const SECOND_HEARTBEAT_SEC = 90;             // Second milestone at 1m 30s so >1 min study is recorded fast
+  const PERIODIC_HEARTBEAT_SEC = 120;          // Periodic update every 2 min of additional active study
+  const EXIT_FLUSH_DELTA_SEC = 20;             // Flush unsynced study time (>= 20s) on tab close / page switch
 
   let pageActiveSec = 0;
   let activeTopicId = '';
@@ -539,10 +540,17 @@ const EETTracker = (function() {
       if (!scriptUrl) {
         return Promise.resolve({ local: true, ok: true });
       }
+      const bodyJson = JSON.stringify(payload);
+      if (opts.keepalive && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function' && typeof Blob !== 'undefined') {
+        try {
+          const sent = navigator.sendBeacon(scriptUrl, new Blob([bodyJson], { type: 'text/plain;charset=UTF-8' }));
+          if (sent) return Promise.resolve({ ok: true, success: true, beacon: true });
+        } catch (e) {}
+      }
       const fetchOpts = {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        body: JSON.stringify(payload)
+        body: bodyJson
       };
       if (opts.keepalive) fetchOpts.keepalive = true;
       return fetch(scriptUrl, fetchOpts)
@@ -922,7 +930,9 @@ const EETTracker = (function() {
           const syncedSec = getTopicSyncedSec(trackedTopic);
           if (syncedSec === 0 && curSec >= INITIAL_HEARTBEAT_SEC) {
             sendStudyHeartbeat('initial', 0, false);
-          } else if (syncedSec > 0 && (curSec - syncedSec) >= PERIODIC_HEARTBEAT_SEC) {
+          } else if (syncedSec > 0 && syncedSec < SECOND_HEARTBEAT_SEC && curSec >= SECOND_HEARTBEAT_SEC) {
+            sendStudyHeartbeat('periodic', 30, false);
+          } else if (syncedSec >= SECOND_HEARTBEAT_SEC && (curSec - syncedSec) >= PERIODIC_HEARTBEAT_SEC) {
             sendStudyHeartbeat('periodic', PERIODIC_HEARTBEAT_SEC, false);
           }
         }, 5000);

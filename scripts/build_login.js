@@ -413,6 +413,35 @@ const loginHtml = `<!DOCTYPE html>
         );
       }
 
+      function seedCloudNotifState(u, fallbackMatric) {
+        try {
+          if (!u || !u.notifState) return;
+          const slugs = [];
+          const em = String(u.email || '').trim().toLowerCase();
+          const mc = String(u.matric || fallbackMatric || '').trim().toLowerCase();
+          if (em) slugs.push(em);
+          if (mc && !slugs.includes(mc)) slugs.push(mc);
+          if (slugs.length === 0) return;
+          const rSet = new Set(Array.isArray(u.notifState.read) ? u.notifState.read : []);
+          const dSet = new Set(Array.isArray(u.notifState.deleted) ? u.notifState.deleted : []);
+          dSet.forEach(id => rSet.add(id));
+          slugs.forEach(sl => {
+            const k2 = 'djj20263_notifs_state_v2::' + sl;
+            try {
+              const prev = JSON.parse(localStorage.getItem(k2) || 'null');
+              if (prev && Array.isArray(prev.read)) prev.read.forEach(id => rSet.add(id));
+              if (prev && Array.isArray(prev.deleted)) prev.deleted.forEach(id => { dSet.add(id); rSet.add(id); });
+            } catch (e) {}
+          });
+          const payload = JSON.stringify({ read: Array.from(rSet), deleted: Array.from(dSet), updatedAt: Date.now() });
+          const legacyPayload = JSON.stringify(Array.from(rSet));
+          slugs.forEach(sl => {
+            localStorage.setItem('djj20263_notifs_state_v2::' + sl, payload);
+            localStorage.setItem('djj20263_notifs_read_v1::' + sl, legacyPayload);
+          });
+        } catch (e) {}
+      }
+
       // === 1. STUDENT LOGIN ===
       forms.login.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -468,6 +497,7 @@ const loginHtml = `<!DOCTYPE html>
           const u = data.user;
           const rStr = String(u.role || 'student').toLowerCase();
           const role = rStr.includes('admin') ? 'admin' : (rStr.includes('staff') ? 'staff' : 'student');
+          seedCloudNotifState(u, u.matric);
           EETTracker.setProfile({ role, name: u.name, matric: u.matric, studentClass: u.studentClass, email: u.email, sessionCode: u.sessionCode || '', sessionEndDate: u.sessionEndDate || '' });
           msg.style.color = '#166534'; msg.textContent = \`✓ Welcome back, \${u.name}! Redirecting...\`;
           setTimeout(() => window.location.replace(getSafeNext('index.html')), 400);
@@ -627,6 +657,7 @@ const loginHtml = `<!DOCTYPE html>
               : (uRole.includes('staff') || uRole.includes('admin'));
             if (canEnterRole) {
               const roleLabel = role === 'admin' ? 'Admin' : 'Staff';
+              seedCloudNotifState(online.user, codeUp);
               EETTracker.setProfile({
                 role,
                 name: online.user.name,

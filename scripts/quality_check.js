@@ -159,6 +159,12 @@ check(liveSrc.includes("'pmm/djj20263/page/'") && !liveSrc.includes('40352'), 'l
 check(!/[\u2014]/.test(liveSrc), 'live-page-sync.js contains zero em-dash characters');
 check(liveSrc.includes('isStaffOrAdmin()') && liveSrc.includes('isStaff ? staffApi'), 'live-page-sync.js exposes broadcasting to staff/admin only');
 check(appSrc.includes('assets/js/live-page-sync.js') && appSrc.includes('id="eet-ann-live"') && appSrc.includes('id="eet-ann-live-link"'), 'app.js loads Live Page Sync and adds Go Live + Student Link to the Laser / Annotate dock');
+check(
+  appSrc.includes('djj20263_notifs_state_v2') && appSrc.includes('data-del-nid') &&
+  appSrc.includes('save_notif_state') && codeGs.includes("act === 'save_notif_state'") &&
+  codeGs.includes("action === 'get_notif_state'"),
+  'Notification bell persists read/deleted state (multi-key localStorage + 1-year cookie + Code.gs cloud sync) and provides Delete controls for all roles'
+);
 const analyticsHtml = fs.readFileSync(path.join(__dirname, '..', 'student_analytics.html'), 'utf8');
 check(
   analyticsHtml.includes('id="selClass"') && analyticsHtml.includes('id="selSort"') &&

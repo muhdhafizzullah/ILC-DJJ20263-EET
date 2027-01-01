@@ -959,8 +959,8 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
 
   // =========================================================================
-  // ANIMATED COURSE NOTIFICATION BELL (STUDENT & ADDITIONAL NOTES ONLY)
-  // Excludes all Admin / Staff role features & backend items.
+  // ANIMATED COURSE NOTIFICATION BELL (PERSISTENT READ & DELETE FOR ALL USERS/ROLES)
+  // Content stays strictly student-facing course updates & notes (excludes Admin/Staff items).
   // =========================================================================
   (function initCourseNotifications() {
     const btn = document.getElementById('eet-notif-btn');
@@ -968,8 +968,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const panel = document.getElementById('eet-notif-panel');
     const listEl = document.getElementById('eet-notif-list');
     const markAllBtn = document.getElementById('eet-notif-markall');
+    let delReadHdrBtn = document.getElementById('eet-notif-delread');
     const wrap = document.getElementById('eet-notif-wrap');
     if (!btn || !panel || !listEl) return;
+
+    // Ensure #eet-notif-delread exists even if an older HTML shell was cached
+    if (!delReadHdrBtn) {
+      const hdr = panel.querySelector('.eet-notif-hdr');
+      if (hdr) {
+        let actWrap = hdr.querySelector('.eet-notif-hdr-actions');
+        if (!actWrap) {
+          actWrap = document.createElement('div');
+          actWrap.className = 'eet-notif-hdr-actions';
+          if (markAllBtn) actWrap.appendChild(markAllBtn);
+          hdr.appendChild(actWrap);
+        }
+        delReadHdrBtn = document.createElement('button');
+        delReadHdrBtn.type = 'button';
+        delReadHdrBtn.id = 'eet-notif-delread';
+        delReadHdrBtn.className = 'eet-notif-delread';
+        delReadHdrBtn.style.display = 'none';
+        delReadHdrBtn.title = 'Permanently delete all read notifications';
+        delReadHdrBtn.textContent = '🗑️ Delete read';
+        actWrap.appendChild(delReadHdrBtn);
+      }
+    }
 
     const COURSE_NOTIFICATIONS = [
       {
@@ -1037,31 +1060,201 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     ];
 
-    function getReadStorageKey() {
-      let acct = '';
+    const STATE_KEY_V2 = 'djj20263_notifs_state_v2';
+    const LEGACY_KEY_V1 = 'djj20263_notifs_read_v1';
+
+    function getSessionObj() {
       try {
         if (window.EETAuth && typeof window.EETAuth.getSession === 'function') {
-          const s = window.EETAuth.getSession();
-          if (s && (s.email || s.matric)) acct = String(s.email || s.matric).trim().toLowerCase();
+          return window.EETAuth.getSession();
         }
       } catch (e) {}
-      return acct ? ('djj20263_notifs_read_v1::' + acct) : 'djj20263_notifs_read_v1';
+      return null;
     }
 
-    function getReadSet() {
-      try {
-        const raw = localStorage.getItem(getReadStorageKey());
-        return new Set(raw ? JSON.parse(raw) : []);
-      } catch (e) { return new Set(); }
+    // Collect BOTH email & matric/staff-code slugs for the signed-in user so switching between
+    // Student / Staff / Admin or offline/online login always shares the exact same read/deleted state.
+    function getAccountSlugs() {
+      const s = getSessionObj();
+      const slugs = [];
+      if (s) {
+        const em = String(s.email || '').trim().toLowerCase();
+        const mc = String(s.matric || '').trim().toLowerCase();
+        if (em) slugs.push(em);
+        if (mc && !slugs.includes(mc)) slugs.push(mc);
+      }
+      return slugs;
     }
 
-    function saveReadSet(set) {
+    function shortSlugHash(str) {
+      let h = 2166136261;
+      const s = String(str || 'guest');
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36);
+    }
+
+    function getNotifCookieName() {
+      const slugs = getAccountSlugs();
+      return 'djj20263_ns_' + shortSlugHash(slugs[0] || 'guest');
+    }
+
+    function readNotifCookie() {
       try {
-        localStorage.setItem(getReadStorageKey(), JSON.stringify(Array.from(set)));
+        const name = getNotifCookieName() + '=';
+        const parts = (document.cookie || '').split(';');
+        for (let i = 0; i < parts.length; i++) {
+          const c = parts[i].trim();
+          if (c.indexOf(name) === 0) {
+            const val = decodeURIComponent(c.slice(name.length));
+            const segs = val.split('|');
+            return {
+              read: segs[0] ? segs[0].split(',').filter(Boolean) : [],
+              deleted: segs[1] ? segs[1].split(',').filter(Boolean) : []
+            };
+          }
+        }
+      } catch (e) {}
+      return { read: [], deleted: [] };
+    }
+
+    function writeNotifCookie(readSet, delSet) {
+      try {
+        const rArr = Array.from(readSet).slice(-50);
+        const dArr = Array.from(delSet).slice(-50);
+        const val = encodeURIComponent(rArr.join(',') + '|' + dArr.join(','));
+        const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = getNotifCookieName() + '=' + val + '; path=/; max-age=31536000; SameSite=Lax' + secure;
       } catch (e) {}
     }
 
-    function buildActiveFeed() {
+    function loadNotifState() {
+      const readSet = new Set();
+      const delSet = new Set();
+      const slugs = getAccountSlugs();
+      const v2Keys = slugs.length > 0 ? slugs.map(sl => `${STATE_KEY_V2}::${sl}`) : [STATE_KEY_V2];
+      const v1Keys = slugs.length > 0 ? slugs.map(sl => `${LEGACY_KEY_V1}::${sl}`).concat([LEGACY_KEY_V1]) : [LEGACY_KEY_V1];
+
+      try {
+        v2Keys.forEach(k => {
+          const raw = localStorage.getItem(k);
+          if (!raw) return;
+          const obj = JSON.parse(raw);
+          if (obj && Array.isArray(obj.read)) obj.read.forEach(id => { if (id) readSet.add(String(id)); });
+          if (obj && Array.isArray(obj.deleted)) obj.deleted.forEach(id => { if (id) { delSet.add(String(id)); readSet.add(String(id)); } });
+        });
+      } catch (e) {}
+
+      // Migrate legacy v1 read array so existing read notifications remain read
+      try {
+        v1Keys.forEach(k => {
+          const raw = localStorage.getItem(k);
+          if (!raw) return;
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) arr.forEach(id => { if (id) readSet.add(String(id)); });
+        });
+      } catch (e) {}
+
+      // Merge 1-year persistent cookie backup
+      const ck = readNotifCookie();
+      ck.read.forEach(id => readSet.add(id));
+      ck.deleted.forEach(id => { delSet.add(id); readSet.add(id); });
+
+      return { read: readSet, deleted: delSet };
+    }
+
+    function persistNotifStateLocal(state) {
+      state.deleted.forEach(id => state.read.add(id));
+      const payload = JSON.stringify({
+        read: Array.from(state.read),
+        deleted: Array.from(state.deleted),
+        updatedAt: Date.now()
+      });
+      const slugs = getAccountSlugs();
+      const v2Keys = slugs.length > 0 ? slugs.map(sl => `${STATE_KEY_V2}::${sl}`) : [STATE_KEY_V2];
+      try {
+        v2Keys.forEach(k => localStorage.setItem(k, payload));
+        // Keep legacy v1 key in sync as well
+        const readJson = JSON.stringify(Array.from(state.read));
+        const v1Keys = slugs.length > 0 ? slugs.map(sl => `${LEGACY_KEY_V1}::${sl}`) : [LEGACY_KEY_V1];
+        v1Keys.forEach(k => localStorage.setItem(k, readJson));
+      } catch (e) {}
+      writeNotifCookie(state.read, state.deleted);
+    }
+
+    function pushNotifStateToCloud(state, useKeepalive) {
+      try {
+        const s = getSessionObj();
+        if (!s || (!s.email && !s.matric)) return;
+        const apiUrl = (window.EETAuth && typeof window.EETAuth.getApiUrl === 'function') ? window.EETAuth.getApiUrl() : '';
+        if (!apiUrl || apiUrl.indexOf('https://script.google.com/') !== 0 || !window.fetch) return;
+        const body = JSON.stringify({
+          action: 'save_notif_state',
+          email: String(s.email || '').trim(),
+          matric: String(s.matric || '').trim(),
+          identifier: String(s.email || s.matric || '').trim(),
+          read: Array.from(state.read),
+          deleted: Array.from(state.deleted)
+        });
+        const opts = {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          body
+        };
+        if (useKeepalive) opts.keepalive = true;
+        fetch(apiUrl, opts).catch(() => {});
+      } catch (e) {}
+    }
+
+    function saveNotifState(state, useKeepalive) {
+      persistNotifStateLocal(state);
+      pushNotifStateToCloud(state, !!useKeepalive);
+    }
+
+    function pullNotifStateFromCloudOnce() {
+      try {
+        const s = getSessionObj();
+        const idf = s && String(s.email || s.matric || '').trim();
+        if (!idf) return;
+        const syncFlag = 'djj20263_notif_cloud_synced_v2::' + idf.toLowerCase();
+        if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(syncFlag) === '1') return;
+        const apiUrl = (window.EETAuth && typeof window.EETAuth.getApiUrl === 'function') ? window.EETAuth.getApiUrl() : '';
+        if (!apiUrl || apiUrl.indexOf('https://script.google.com/') !== 0 || !window.fetch) return;
+        if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(syncFlag, '1');
+
+        fetch(apiUrl + '?action=get_notif_state&identifier=' + encodeURIComponent(idf))
+          .then(r => r.json())
+          .then(res => {
+            if (!res || !res.ok || !res.notifState) return;
+            const st = loadNotifState();
+            let changed = false;
+            if (Array.isArray(res.notifState.read)) {
+              res.notifState.read.forEach(id => {
+                if (id && !st.read.has(String(id))) { st.read.add(String(id)); changed = true; }
+              });
+            }
+            if (Array.isArray(res.notifState.deleted)) {
+              res.notifState.deleted.forEach(id => {
+                if (id && !st.deleted.has(String(id))) { st.deleted.add(String(id)); st.read.add(String(id)); changed = true; }
+              });
+            }
+            if (changed) {
+              persistNotifStateLocal(st);
+              renderNotifs();
+            } else if ((st.read.size > 0 || st.deleted.size > 0) &&
+                       (!Array.isArray(res.notifState.read) || res.notifState.read.length < st.read.size ||
+                        !Array.isArray(res.notifState.deleted) || res.notifState.deleted.length < st.deleted.size)) {
+              // Backfill cloud if local browser already had read/deleted notifications
+              pushNotifStateToCloud(st, false);
+            }
+          })
+          .catch(() => {});
+      } catch (e) {}
+    }
+
+    function buildActiveFeed(deletedSet) {
       const items = COURSE_NOTIFICATIONS.slice();
       // Add live student progression reminders (never shown for Admin/Staff)
       try {
@@ -1082,51 +1275,84 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
       } catch (e) {}
-      return items;
+      if (!deletedSet || deletedSet.size === 0) return items;
+      return items.filter(it => !deletedSet.has(it.id));
     }
 
     let showReadHistory = false;
 
     function renderNotifLi(it, isUnread) {
+      const actionBtn = isUnread
+        ? `<button type="button" class="eet-notif-act-read" data-read-nid="${it.id}" title="Mark as read">✓ Read</button>`
+        : `<button type="button" class="eet-notif-act-del" data-del-nid="${it.id}" title="Delete this read notification">🗑️ Delete</button>`;
       return `
-        <li class="eet-notif-item${isUnread ? ' unread' : ''}" data-nid="${it.id}">
+        <li class="eet-notif-item${isUnread ? ' unread' : ' is-read'}" data-nid="${it.id}">
           <a href="${it.url}" class="eet-notif-link">
             <div class="eet-notif-meta">
               <span class="eet-notif-tag" style="background:${it.tagBg}; color:${it.tagFg};">${it.tag}</span>
-              <span class="eet-notif-date">${it.date}</span>
+              <span class="eet-notif-date">${isUnread ? it.date : '✓ Read'}</span>
             </div>
             <div class="eet-notif-title">${isUnread ? '<span class="eet-notif-dot"></span>' : ''}${it.title}</div>
             <div class="eet-notif-desc">${it.desc}</div>
           </a>
+          <div class="eet-notif-side">${actionBtn}</div>
         </li>`;
     }
 
+    function deleteAllReadNotifications() {
+      const st = loadNotifState();
+      const items = buildActiveFeed(st.deleted);
+      items.forEach(it => {
+        if (st.read.has(it.id)) st.deleted.add(it.id);
+      });
+      saveNotifState(st, false);
+      showReadHistory = false;
+      renderNotifs();
+    }
+
     function renderNotifs() {
-      const readSet = getReadSet();
-      const items = buildActiveFeed();
-      const unreadItems = items.filter(it => !readSet.has(it.id));
-      const readItems = items.filter(it => readSet.has(it.id));
+      const st = loadNotifState();
+      const items = buildActiveFeed(st.deleted);
+      const unreadItems = items.filter(it => !st.read.has(it.id));
+      const readItems = items.filter(it => st.read.has(it.id));
       const unreadCount = unreadItems.length;
 
-      if (unreadCount === 0 && !showReadHistory) {
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <li style="padding:1.3rem 1rem; text-align:center; color:#475569; list-style:none;">
+            <div style="font-size:1.35rem; margin-bottom:0.3rem;">✅</div>
+            <div style="font-weight:800; color:#0B2A4A; font-size:0.88rem; margin-bottom:0.2rem;">No notifications</div>
+            <div style="font-size:0.78rem; color:#64748B; line-height:1.4;">All read notifications have been removed. New course updates will appear here automatically.</div>
+          </li>`;
+      } else if (unreadCount === 0 && !showReadHistory) {
         listEl.innerHTML = `
           <li style="padding:1.25rem 1rem; text-align:center; color:#475569; list-style:none;">
             <div style="font-size:1.35rem; margin-bottom:0.3rem;">✅</div>
             <div style="font-weight:800; color:#0B2A4A; font-size:0.88rem; margin-bottom:0.2rem;">You're all caught up!</div>
-            <div style="font-size:0.78rem; color:#64748B; line-height:1.4;">No new notifications. New course updates or unlocked diagnostics will appear here automatically.</div>
-            ${readItems.length > 0 ? `<button type="button" id="eet-notif-toggle-hist" style="margin-top:0.65rem; background:#EFF6FF; color:#1F5FA8; border:1px solid #BFDBFE; border-radius:999px; padding:4px 11px; font-size:0.74rem; font-weight:700; cursor:pointer;">View past updates (${readItems.length})</button>` : ''}
+            <div style="font-size:0.78rem; color:#64748B; line-height:1.4;">No unread notifications. You can view or permanently delete your ${readItems.length} read notification(s) below.</div>
+            <div style="margin-top:0.7rem; display:flex; justify-content:center; gap:0.45rem; flex-wrap:wrap;">
+              <button type="button" id="eet-notif-toggle-hist" style="background:#EFF6FF; color:#1F5FA8; border:1px solid #BFDBFE; border-radius:999px; padding:4px 11px; font-size:0.74rem; font-weight:700; cursor:pointer;">View read (${readItems.length})</button>
+              <button type="button" id="eet-notif-delread-inline" style="background:#FEF2F2; color:#B91C1C; border:1px solid #FCA5A5; border-radius:999px; padding:4px 11px; font-size:0.74rem; font-weight:700; cursor:pointer;">🗑️ Delete all read (${readItems.length})</button>
+            </div>
           </li>`;
       } else {
         const displayItems = showReadHistory ? items : unreadItems;
-        listEl.innerHTML = displayItems.map(it => renderNotifLi(it, !readSet.has(it.id))).join('') +
-          (readItems.length > 0 && showReadHistory
-            ? `<li style="padding:0.55rem; text-align:center; list-style:none; background:#F8FAFC; border-top:1px solid #E2E8F0;"><button type="button" id="eet-notif-toggle-hist" style="background:none; color:#475569; border:none; font-size:0.75rem; font-weight:700; cursor:pointer; text-decoration:underline;">Hide read history</button></li>`
-            : '');
+        const footerBar = readItems.length > 0
+          ? `<li style="padding:0.55rem 0.85rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; list-style:none; background:#F8FAFC; border-top:1px solid #E2E8F0;">
+              <button type="button" id="eet-notif-toggle-hist" style="background:none; color:#1F5FA8; border:none; font-size:0.75rem; font-weight:700; cursor:pointer; text-decoration:underline;">${showReadHistory ? 'Hide read list' : `View read (${readItems.length})`}</button>
+              <button type="button" id="eet-notif-delread-inline" style="background:#FEF2F2; color:#B91C1C; border:1px solid #FCA5A5; border-radius:6px; padding:3px 9px; font-size:0.73rem; font-weight:800; cursor:pointer;">🗑️ Delete all read (${readItems.length})</button>
+            </li>`
+          : '';
+        listEl.innerHTML = displayItems.map(it => renderNotifLi(it, !st.read.has(it.id))).join('') + footerBar;
       }
 
       if (badge) badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
       btn.classList.toggle('has-unread', unreadCount > 0);
       if (markAllBtn) markAllBtn.style.display = unreadCount > 0 ? '' : 'none';
+      if (delReadHdrBtn) {
+        delReadHdrBtn.style.display = readItems.length > 0 ? '' : 'none';
+        delReadHdrBtn.textContent = `🗑️ Delete read (${readItems.length})`;
+      }
 
       const histBtn = document.getElementById('eet-notif-toggle-hist');
       if (histBtn) {
@@ -1137,13 +1363,51 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
-      listEl.querySelectorAll('.eet-notif-item').forEach(li => {
-        li.addEventListener('click', () => {
-          const nid = li.getAttribute('data-nid');
+      const delInlineBtn = document.getElementById('eet-notif-delread-inline');
+      if (delInlineBtn) {
+        delInlineBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          deleteAllReadNotifications();
+        });
+      }
+
+      listEl.querySelectorAll('.eet-notif-link').forEach(a => {
+        a.addEventListener('click', () => {
+          const li = a.closest('.eet-notif-item');
+          const nid = li && li.getAttribute('data-nid');
           if (nid) {
-            const rs = getReadSet();
-            rs.add(nid);
-            saveReadSet(rs);
+            const cur = loadNotifState();
+            cur.read.add(nid);
+            saveNotifState(cur, true);
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-read-nid]').forEach(rBtn => {
+        rBtn.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const nid = rBtn.getAttribute('data-read-nid');
+          if (nid) {
+            const cur = loadNotifState();
+            cur.read.add(nid);
+            saveNotifState(cur, false);
+            showReadHistory = true;
+            renderNotifs();
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-del-nid]').forEach(dBtn => {
+        dBtn.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const nid = dBtn.getAttribute('data-del-nid');
+          if (nid) {
+            const cur = loadNotifState();
+            cur.read.add(nid);
+            cur.deleted.add(nid);
+            saveNotifState(cur, false);
             renderNotifs();
           }
         });
@@ -1162,13 +1426,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (markAllBtn) {
       markAllBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const rs = getReadSet();
-        buildActiveFeed().forEach(it => rs.add(it.id));
-        saveReadSet(rs);
-        showReadHistory = false;
+        const cur = loadNotifState();
+        buildActiveFeed(cur.deleted).forEach(it => cur.read.add(it.id));
+        saveNotifState(cur, false);
+        // Keep list open in read view so user can immediately click Delete on any or all read items
+        showReadHistory = true;
         renderNotifs();
       });
     }
+
+    if (delReadHdrBtn) {
+      delReadHdrBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteAllReadNotifications();
+      });
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e && e.key && (e.key.indexOf(STATE_KEY_V2) === 0 || e.key.indexOf(LEGACY_KEY_V1) === 0)) {
+        renderNotifs();
+      }
+    });
 
     document.addEventListener('click', (e) => {
       if (panel.classList.contains('open') && wrap && !wrap.contains(e.target)) {
@@ -1184,5 +1462,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     renderNotifs();
+    pullNotifStateFromCloudOnce();
   })();
 });

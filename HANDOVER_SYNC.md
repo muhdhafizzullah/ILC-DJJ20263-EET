@@ -1,7 +1,7 @@
 # 🔄 HANDOVER & MULTI-PC SYNC — ILC DJJ20263 (Electrical & Electronic Technology)
 
 > **Last Updated:** 2027-01-03 00:50 (+08:00)  
-> **Latest Synced Commits (`d43e912` + docs):** **Login_Logs Investigation (30 Dec 2026) & Login/Register Hardening:**
+> **Latest Synced Commits (`d43e912`, docs `3d79f3f`):** **Login_Logs Investigation (30 Dec 2026) & Login/Register Hardening:**
 > - **Finding:** the failed rows were **not** caused by session timeout (idle limit is 120 min live; no timeout rows). Causes were: never registered (new DEM2A cohort: `14DEM26F1031/1047/1048`, `kyra.umairah1310@…`), forgotten password (`ipansayson@…`, `airil130408@…` → Reset Password), 6-digit TAC `329463` typed into the login ID / email field, typos (`14DEM26F1900`, `muhd.hafizzullah@` vs `muhdhafizzullah@`), wrong/old TAC or password < 6 chars, and already-registered students re-registering. `14DEM26F1019` "Email already registered" right after 3 "not found" logins = she registered successfully in between, then the form was submitted a second time.
 > - **Fix (`google-sheets/Code.gs`, `login.html` via `scripts/build_login.js`, `lecturer_dashboard.html` rebuilt, `d43e912`):**
 >   - `normId_()` + `findUser_()` now ignore spaces, case and invisible characters (U+200B–U+200D, U+FEFF) in both the typed identifier and stored Users cells; an empty identifier never matches a blank row.

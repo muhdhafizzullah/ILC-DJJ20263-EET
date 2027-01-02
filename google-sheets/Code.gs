@@ -223,14 +223,18 @@ function callGeminiEet_(question, pageName) {
   return { ok: false, reason: 'API_ERROR' };
 }
 
+function normId_(v) {
+  return String(v == null ? '' : v).replace(/[\s\u200B-\u200D\uFEFF]+/g, '').toLowerCase();
+}
+
 function findUser_(u, identifier) {
-  var target = String(identifier || '').trim().toLowerCase();
-  var targetUp = target.toUpperCase();
+  var target = normId_(identifier);
+  if (!target) return null;
   var rows = u.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
-    var em = String(rows[i][0]).trim().toLowerCase();
-    var mc = String(rows[i][5]).trim().toUpperCase();
-    if (em === target || mc === targetUp) {
+    var em = normId_(rows[i][0]);
+    var mc = normId_(rows[i][5]);
+    if (em === target || (mc && mc === target)) {
       return { rowIndex: i + 1, row: rows[i] };
     }
   }
@@ -925,8 +929,19 @@ function doPost(e) {
       }
       var dupU = findUser_(s.u, rEmail);
       if (dupU) {
+        var dupCreated = new Date(dupU.row[9]).getTime();
+        var sameMatric = normId_(dupU.row[5]) === normId_(rMatric);
+        if (sameMatric && !isNaN(dupCreated) && (Date.now() - dupCreated) < 15 * 60000) {
+          logAuthAttempt_(s.loginLogs, nowMy, 'register', vRegId, 'FAILED', 'Repeat submit: account was created minutes ago (please login)', dupU.row);
+          return out_({ ok: false, error: 'Your account was already registered a few minutes ago. Please Login with the password you just set.' });
+        }
         logAuthAttempt_(s.loginLogs, nowMy, 'register', vRegId, 'FAILED', 'Email already registered', dupU.row);
         return out_({ ok: false, error: 'Email already registered.' });
+      }
+      var dupM = findUser_(s.u, rMatric);
+      if (dupM) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'register', vRegId, 'FAILED', 'Matric already registered (different email)', dupM.row);
+        return out_({ ok: false, error: 'Matric Number already registered with another email. Please Login or Reset Password.' });
       }
       var tc = checkTac_(s.t, rEmail, rTac, 'register');
       if (!tc.ok) {
@@ -947,6 +962,10 @@ function doPost(e) {
     if (act === 'login') {
       var idf = String(b.identifier || b.email || '').trim();
       var pw = String(b.password || '');
+      if (/^[0-9]{6}$/.test(idf)) {
+        logAuthAttempt_(s.loginLogs, nowMy, 'login', idf, 'FAILED', 'TAC code typed as login ID (user error)', null);
+        return out_({ ok: false, error: 'That looks like a 6-digit TAC code. Log in with your registered Email or Matric Number and your password.' });
+      }
       var found = findUser_(s.u, idf);
       if (!found) {
         logAuthAttempt_(s.loginLogs, nowMy, 'login', idf, 'FAILED', 'Account not found (not registered)', null);

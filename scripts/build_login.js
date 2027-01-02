@@ -358,6 +358,33 @@ const loginHtml = `<!DOCTYPE html>
         return res.json();
       }
 
+      // Strip spaces / invisible characters pasted from WhatsApp or email apps; lowercase emails.
+      function normalizeIdentifier(raw) {
+        const v = String(raw || '').replace(/[\\s\\u200B-\\u200D\\uFEFF]+/g, '');
+        return v.includes('@') ? v.toLowerCase() : v.toUpperCase();
+      }
+
+      // A bare 6-digit number is a TAC code, never an email or matric number.
+      function looksLikeTac(v) {
+        return /^[0-9]{6}$/.test(String(v || ''));
+      }
+
+      function showTacInWrongFieldGuide(container, where) {
+        const body = where === 'login'
+          ? 'You typed a 6-digit number. That looks like an email <strong>TAC code</strong>, not your login ID.<br>Log in with your <strong>registered Email or Matric Number</strong> and your own <strong>password</strong>. TAC codes are only used inside the Register or Reset Password forms.'
+          : 'The Email field contains a 6-digit number. Enter your <strong>email address</strong> here. Type the 6-digit TAC only in the <strong>TAC box</strong> that appears after the code is emailed to you.';
+        renderActionGuide(container, '⚠️ TAC Code Entered in the Wrong Field', body, []);
+      }
+
+      // Prevent double submits while the Apps Script request is in flight.
+      function lockForm(form, on) {
+        if (!form) return true;
+        if (on && form.dataset.busy === '1') return false;
+        form.dataset.busy = on ? '1' : '';
+        form.querySelectorAll('button[type="submit"]').forEach(b => { b.disabled = !!on; });
+        return true;
+      }
+
       function renderActionGuide(container, title, bodyHtml, actions) {
         container.style.color = '#7F1D1D';
         container.innerHTML =
@@ -445,9 +472,14 @@ const loginHtml = `<!DOCTYPE html>
       // === 1. STUDENT LOGIN ===
       forms.login.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const identifier = document.getElementById('p-log-id').value.trim();
+        const identifier = normalizeIdentifier(document.getElementById('p-log-id').value);
         const password = document.getElementById('p-log-pw').value;
         const msg = document.getElementById('login-status-msg');
+        if (looksLikeTac(identifier)) {
+          showTacInWrongFieldGuide(msg, 'login');
+          return;
+        }
+        if (!lockForm(forms.login, true)) return;
         msg.style.color = '#1E69AA'; msg.textContent = '⏳ Verifying your account...';
         try {
           const data = await postApi({ action: 'login', identifier, password });
@@ -474,7 +506,7 @@ const loginHtml = `<!DOCTYPE html>
               renderActionGuide(
                 msg,
                 '✗ Account Not Found',
-                'No account matches that Email or Matric Number. Check your spelling, or register a new student account if this is your first time.',
+                'No account matches that Email or Matric Number. Check the spelling carefully (every dot and digit counts, e.g. a missing or extra dot in the email), or register a new student account if this is your first time.',
                 [{
                   label: '📝 Go to Register',
                   bg: '#166534',
@@ -492,6 +524,7 @@ const loginHtml = `<!DOCTYPE html>
               msg.style.color = '#991B1B';
               msg.textContent = '✗ ' + errTxt;
             }
+            lockForm(forms.login, false);
             return;
           }
           const u = data.user;
@@ -502,6 +535,7 @@ const loginHtml = `<!DOCTYPE html>
           msg.style.color = '#166534'; msg.textContent = \`✓ Welcome back, \${u.name}! Redirecting...\`;
           setTimeout(() => window.location.replace(getSafeNext('index.html')), 400);
         } catch (err) {
+          lockForm(forms.login, false);
           msg.style.color = '#991B1B'; msg.textContent = '✗ Connection error: ' + err.message;
         }
       });
@@ -509,12 +543,16 @@ const loginHtml = `<!DOCTYPE html>
       // === 2. STUDENT 3-LAYER REGISTRATION (STEP 1: LIVE VERIFY ACCESS CODE -> REQUEST TAC + 60s COOLDOWN) ===
       const btnReqTac = document.getElementById('btn-request-tac');
       btnReqTac.addEventListener('click', async () => {
-        const email = document.getElementById('p-reg-email').value.trim();
+        const email = normalizeIdentifier(document.getElementById('p-reg-email').value).toLowerCase();
         const matric = document.getElementById('p-reg-matric').value.trim().toUpperCase();
         const access_code = document.getElementById('p-reg-access').value.trim().toUpperCase();
         const msg = document.getElementById('reg-error-msg');
         if (!email || !matric || !access_code) {
           msg.style.color = '#991B1B'; msg.textContent = '✗ Please enter your Matric Number, Email, and Lecturer Access Code first.';
+          return;
+        }
+        if (looksLikeTac(email)) {
+          showTacInWrongFieldGuide(msg, 'register');
           return;
         }
         const url = EETTracker.getScriptUrl();
@@ -575,12 +613,29 @@ const loginHtml = `<!DOCTYPE html>
           name: document.getElementById('p-reg-name').value.trim().toUpperCase(),
           matric: document.getElementById('p-reg-matric').value.trim().toUpperCase(),
           student_class: document.getElementById('p-reg-class').value.toUpperCase().replace(/[^A-Z0-9]/g, ''),
-          email: document.getElementById('p-reg-email').value.trim(),
+          email: normalizeIdentifier(document.getElementById('p-reg-email').value).toLowerCase(),
           access_code: document.getElementById('p-reg-access').value.trim().toUpperCase(),
-          tac: document.getElementById('p-reg-tac').value.trim(),
+          tac: document.getElementById('p-reg-tac').value.replace(/[^0-9]/g, ''),
           password: document.getElementById('p-reg-pw').value
         };
         const msg = document.getElementById('reg-error-msg');
+        if (looksLikeTac(payload.email)) {
+          showTacInWrongFieldGuide(msg, 'register');
+          return;
+        }
+        if (!payload.name || !payload.matric || !payload.student_class || !payload.email || !payload.access_code) {
+          msg.style.color = '#991B1B'; msg.textContent = '✗ Please fill in Full Name, Matric Number, Class, Email and Lecturer Access Code.';
+          return;
+        }
+        if (payload.tac.length !== 6) {
+          msg.style.color = '#991B1B'; msg.textContent = '✗ Enter the 6-digit TAC from your latest email (only the newest TAC works).';
+          return;
+        }
+        if (payload.password.length < 6) {
+          msg.style.color = '#991B1B'; msg.textContent = '✗ Password must be at least 6 characters.';
+          return;
+        }
+        if (!lockForm(forms.reg, true)) return;
         msg.style.color = '#1E69AA'; msg.textContent = '⏳ Verifying TAC and creating your account...';
         try {
           const data = await postApi(payload);
@@ -591,6 +646,7 @@ const loginHtml = `<!DOCTYPE html>
             } else {
               msg.style.color = '#991B1B'; msg.textContent = '✗ ' + errTxt;
             }
+            lockForm(forms.reg, false);
             return;
           }
           const u = data.user;
@@ -598,6 +654,7 @@ const loginHtml = `<!DOCTYPE html>
           msg.style.color = '#166534'; msg.textContent = '✓ Registration successful! Entering course...';
           setTimeout(() => window.location.replace(getSafeNext('index.html')), 450);
         } catch (err) {
+          lockForm(forms.reg, false);
           msg.style.color = '#991B1B'; msg.textContent = '✗ Connection error: ' + err.message;
         }
       });
